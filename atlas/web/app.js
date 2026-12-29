@@ -1,6 +1,7 @@
 import { Draft, mermaid } from './draft.js';
 const $ = id => document.getElementById(id);
 let graph, draft, selected, focus, zoom=1, timer, request=0, detailRequest=0;
+let editingEdge, preview = false;
 
 function el(tag, text='', cls='') {
   const item = document.createElement(tag);
@@ -43,11 +44,16 @@ function download(file, data) {
 }
 
 function showPlan(on) {
+  if (!on) {
+    preview = false;
+    editingEdge = null;
+  }
   $('inspect').classList.toggle('active', !on);
   $('plan').classList.toggle('active', on);
   $('evidence').hidden = on;
   $('draft').hidden = !on;
   if (on) drawDraft();
+  else draw();
 }
 
 function drawDraft() {
@@ -61,8 +67,38 @@ function drawDraft() {
   input.value = draft.modules.get(key);
   input.maxLength = 80;
   input.setAttribute('aria-label','模块名');
-  pane.append(el('p','草案仅保留在当前视图。修改不会写回源码或改变左侧原图。','hint'),
-    el('h3', '模块归属 · '+label(key)), row(input, button('移动','move',()=>{
+  const redraw = () => { editingEdge = null; drawDraft(); };
+  pane.append(row(button(preview?'返回原图':'预览草案','preview',()=>{
+    preview = !preview;
+    redraw();
+  },'primary'), el('strong',preview?'草案预览 · 不执行':'当前显示原图')),
+    el('p','点击连线插入已有函数。草案仅保留在当前视图，离开前请导出。','hint'));
+  if (editingEdge && draft.edges.includes(editingEdge)) {
+    const edge = editingEdge;
+    const via = choices('拟插入的函数',key);
+    via.id = 'via';
+    for (const option of via.options) option.disabled = [edge.source,edge.target].includes(option.value);
+    const possible = [...via.options].find(opt => !opt.disabled);
+    via.value = possible?.value || '';
+    const heading = label(edge.source)+' → '+label(edge.target)+(edge.added?' · 草案':' · L'+edge.line);
+    pane.append(el('h3',heading));
+    if (edge.condition) pane.append(el('p','原条件 · '+edge.condition));
+    if (possible) {
+      const contract = el('p');
+      via.onchange = () => {
+        const fn = graph.nodes.find(n => n.id === via.value);
+        contract.textContent = fn.signature+'。请核对两个调用的参数、返回值和分支条件。';
+      };
+      via.onchange();
+      pane.append(via,contract,button('在此插入','insert',()=>{
+        if (draft.insert(edge,via.value)) {
+          redraw();
+          toast('已拆分草案中的调用关系，请预览并核对参数');
+        }
+      },'primary'));
+    } else pane.append(el('p','当前视图没有第三个节点，请扩大范围。'));
+  }
+  pane.append(el('h3', '模块归属 · '+label(key)), row(input, button('移动','move',()=>{
       const value = input.value.trim();
       if (!value) return toast('请填写模块名称');
       draft.modules.set(key,value);
@@ -85,9 +121,11 @@ function drawDraft() {
   for (const [i,edge] of draft.edges.entries()) {
     const item = el('code', label(edge.source)+' → '+label(edge.target)+(edge.added ? ' 新增' : ' L'+edge.line));
     item.title = edge.source+' → '+edge.target+' '+(edge.condition || '');
-    pane.append(row(item, button('移除','',()=>{ draft.edges.splice(i,1); drawDraft(); },'remove')));
+    pane.append(row(item, button('插入','',()=>{editingEdge=edge;drawDraft();pane.scrollTop=0;},'split'),
+      button('移除','',()=>{ draft.edges.splice(i,1); redraw(); },'remove')));
   }
-  const {changes, deps, loops, recursion, groups} = draft.summary();
+  const {changes, deps, loops, recursion, groups, repeats} = draft.summary();
+  if (repeats.length) pane.append(el('p','同一目标有多处调用，请核对重复副作用。\n'+repeats.join('\n'),'hint'));
   for (const [heading,lines] of [['拟保留入口',[focus]],['功能分组',[...groups].map(([name,ids]) =>
     name+' · '+ids.map(label).join('、'))],['跨模块依赖',deps],['环路示例',[...loops,...recursion]],
     ['相对源码的变更',changes]]) {
@@ -95,7 +133,8 @@ function drawDraft() {
   }
   pane.append(el('p','请逐项回归返回值、异常、条件分支及副作用。删除或新增调用可能改变行为。','hint'),
     row(button('导出 Markdown','report',()=>download('refactor.md', draft.report()),'primary'),
-      button('重置','reset',()=>{draft.reset(); drawDraft();})));
+      button('重置','reset',()=>{draft.reset(); redraw();})));
+  draw();
 }
 
 async function inspect(key, line) {
@@ -162,9 +201,16 @@ function clickable(node, fn) {
 function draw() {
   if (!graph) return;
   const canvas = $('graph');
+  const edges = preview ? draft.edges : graph.edges;
+  $('guide').textContent = preview ? '草案预览 · 绿色 ＋ 为拟新增调用，节点布局沿用原图。' :
+    $('draft').hidden ? '数字为函数内语法次序，点击连线定位调用行。' : '原图 · 点击连线可在草案中插入已有函数。';
+  $('focus').textContent = (preview?'草案 · ':'')+graph.nodes[0].qual;
+  const limits = graph.limits.map(k=>k==='nodes'?'节点':'调用').join('、');
+  $('bounds').textContent = graph.nodes.length+' 节点　'+edges.length+' 调用'+(limits?' · 已达'+limits+'上限':'');
+  $('mermaid').textContent = preview?'↓ 导出草案图':'↓ 导出 Mermaid';
   const sizes = new Map(), coords = new Map(), counts = new Map();
   for (const n of graph.nodes) sizes.set(n.level,(sizes.get(n.level)||0)+1);
-  const width = sizes.size * 238 - 26, height = Math.max(...sizes.values()) * 102 + 74;
+  const width = sizes.size * 238 - 12, height = Math.max(...sizes.values()) * 102 + 74;
   const fit = Math.min($('paper').clientWidth/width,$('paper').clientHeight/height);
   const scale = Math.min(1.25, Math.max(.72,fit)) * zoom;
   canvas.setAttribute('viewBox','0 0 '+width+' '+height);
@@ -181,14 +227,15 @@ function draw() {
     coords.set(n.id,{x:column*238+106,y:height*(pos+1)/(sizes.get(n.level)+1)});
   }
   const used = new Map();
-  for (const e of graph.edges) {
+  for (const e of edges) {
     const a = coords.get(e.source), b = coords.get(e.target);
     const sign = Math.sign(b.x-a.x) || 1;
     const x = a.x+sign*83, end = b.x-sign*83;
     const mid = (x+end)/2, y = (a.y+b.y)/2;
-    const group = svg('g',{class:'edge'+(e.condition?' guard':''),'data-line':e.line});
+    const variant = (e.condition?' guard':'')+(e.added?' proposed':'')+(e===editingEdge?' editing':'');
+    const group = svg('g',{class:'edge'+variant,'data-line':e.line||''});
     const pair = [a.x,a.y,b.x,b.y].join('/');
-    const offset = (used.get(pair)||0)*19;
+    const offset = (used.get(pair)||0)*34;
     used.set(pair,(used.get(pair)||0)+1);
     let path = 'M'+x+' '+a.y+' C'+mid+' '+(a.y+offset)+' '+mid+' '+(b.y+offset)+' '+end+' '+b.y;
     let cx = mid, cy = y+offset*.75;
@@ -199,10 +246,16 @@ function draw() {
       path = 'M'+x+' '+a.y+' c26 0 26 '+(b.y-a.y)+' 0 '+(b.y-a.y);
       cx=x+18;
     }
-    group.append(svg('title',{},e.expression+' · L'+e.line+' '+e.condition),
+    group.append(svg('title',{},e.added?'拟新增 '+e.source+' → '+e.target:e.expression+' · L'+e.line+' '+e.condition),
       svg('path',{d:path,'marker-end':'url(#arrow)',class:'stroke'}),
-      svg('path',{d:path,class:'target'}),svg('circle',{cx,cy,r:10}),svg('text',{x:cx,y:cy+4},e.order));
-    clickable(group,()=>{showPlan(false); inspect(e.source,e.line);});
+      svg('path',{d:path,class:'target'}),svg('circle',{cx,cy,r:10}),svg('text',{x:cx,y:cy+4},e.added?'+':e.order));
+    clickable(group,()=>{
+      if ($('draft').hidden) return inspect(e.source,e.line);
+      if (!draft.edges.includes(e)) return toast('这处调用已被移除，可在草案预览中查看新关系');
+      editingEdge=e;
+      drawDraft();
+      $('draft').scrollTop=0;
+    });
     canvas.append(group);
   }
   const clip = (s,max) => s.length > max ? s.slice(0,max-1)+'…' : s;
@@ -231,14 +284,10 @@ async function navigate(key, approved=false) {
   focus = selected = key;
   draft = new Draft(graph);
   zoom = 1;
-  $('focus').textContent = graph.nodes[0].qual;
-  const limits = graph.limits.map(k=>k==='nodes'?'节点':'调用').join('、');
-  $('bounds').textContent = graph.nodes.length+' 节点　'+graph.edges.length+' 调用'+(limits?' · 已达'+limits+'上限':'');
   $('empty').hidden = true;
   $('mermaid').disabled = false;
   for (const b of $('hits').children) b.classList.toggle('chosen', b.dataset.id === key);
   showPlan(false);
-  draw();
   await inspect(key);
   return true;
 }
@@ -286,7 +335,8 @@ $('search').onsubmit = e=>{e.preventDefault();search();};
 $('mode').onchange = ()=>search();
 $('inspect').onclick = ()=>showPlan(false);
 $('plan').onclick = ()=>showPlan(true);
-$('mermaid').onclick = ()=>download('calls.mmd',mermaid(graph));
+$('mermaid').onclick = ()=>preview ? download('draft.mmd',mermaid({...graph,edges:draft.edges},draft.modules))
+  : download('calls.mmd',mermaid(graph));
 for (const name of ['direction','depth']) {
   $(name).onchange = async()=>{
     if (!graph) return;

@@ -67,6 +67,10 @@ header h2 {font-size:21px; font-family:Consolas,monospace;margin-top:4px}
 .edge text {font:600 11px Consolas,monospace;text-anchor:middle; fill:#48637c}
 .edge:hover .stroke {stroke:var(--brand);stroke-width:3}
 .edge:hover circle {fill:#aaf3df}
+.proposed .stroke,.editing .stroke {stroke:#13836d;stroke-width:2.6}
+.proposed circle,.editing circle {fill:#127060;stroke:#127060}
+.proposed text,.editing text {fill:white}
+.split {padding:3px 7px;color:#12695e}
 .legend {padding:12px 20px; font-size:12px;flex-wrap:wrap}
 .legend b,.legend em {font-style:normal;font-size:19px}
 #inspector {display:flex;flex-direction:column;min-height:0;min-width:0;border-left:1px solid var(--rule)}

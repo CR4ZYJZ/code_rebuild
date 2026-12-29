@@ -11,7 +11,7 @@ export function mermaid(graph, modules) {
     lines.push('  '+ids.get(n.id)+'["'+clean(n.qual)+' · '+clean(group)+' L'+n.line+'"]');
   }
   for (const e of graph.edges) {
-    const caption = e.added ? '草案新增' : '#' + e.order + ' L' + e.line + (e.condition ? ' 条件' : '');
+    const caption = e.added ? '草案新增' : '序' + e.order + ' L' + e.line + (e.condition ? ' 条件' : '');
     lines.push('  '+ids.get(e.source)+(e.condition ? ' -.->' : ' -->')+'|'+caption+'| '+ids.get(e.target));
   }
   return lines.join('\n')+'\n';
@@ -47,6 +47,15 @@ export class Draft {
     this.edges = [...this.graph.edges];
   }
 
+  insert(edge, via) {
+    const i = this.edges.indexOf(edge);
+    if (i < 0 || !this.modules.has(via) || [edge.source,edge.target].includes(via)) return false;
+    const origin = edge.origin || edge;
+    const link = (source,target) => ({source,target,added:true,origin,via});
+    this.edges.splice(i,1,link(edge.source,via),link(via,edge.target));
+    return true;
+  }
+
   summary() {
     const changes = [], groups = new Map(), links = new Map();
     for (const [id, mod] of this.modules) {
@@ -55,32 +64,50 @@ export class Draft {
       if (this.original.get(id) !== mod) changes.push('移动 '+id+' → '+mod);
     }
     for (const e of this.graph.edges) {
-      if (!this.edges.includes(e)) changes.push('移除 '+e.source+' → '+e.target+' L'+e.line);
+      if (!this.edges.includes(e)) changes.push('移除 '+e.source+' → '+e.target+' L'+e.line+' #'+e.order);
     }
+    const repeats = new Set(), pairs = new Set();
     for (const e of this.edges) {
+      const pair = e.source+' → '+e.target;
+      if (pairs.has(pair)) repeats.add(pair);
+      pairs.add(pair);
       if (e.added) changes.push('新增 '+e.source+' → '+e.target+'（条件与参数未核实）');
+      if (e.origin) changes.push('插入 '+e.via+' 的关联依据 · '+e.origin.source+
+        (e.origin.line ? ' L'+e.origin.line : ' 草案边')+' → '+e.origin.target);
       const a = this.modules.get(e.source), b = this.modules.get(e.target);
       if (a !== b) links.set(JSON.stringify([a,b]), [a,b]);
     }
     const deps = [...links.values()];
-    return {groups, changes, deps: deps.map(pair => pair.join(' → ')),
+    return {groups, changes:[...new Set(changes)], repeats:[...repeats], deps: deps.map(pair => pair.join(' → ')),
       loops: cycles(groups.keys(), deps),
       recursion: cycles(this.modules.keys(), this.edges.map(e => [e.source, e.target]))};
   }
 
   report() {
-    const {groups, changes, deps, loops, recursion} = this.summary();
+    const {groups, changes, deps, loops, recursion, repeats} = this.summary();
     const block = rows => rows.length ? rows.map(line => '    '+line.replace(/[\r\n]/g,' ')).join('\n') : '无';
     const g = this.graph;
+    const direction = {out:'下游',in:'上游',both:'双向'}[g.direction];
+    const unresolved = g.nodes.flatMap(n => [
+      ...n.unresolved.map(c => n.id+' L'+c.line+' #'+c.order+' · '+c.expression+
+        (c.condition ? ' · '+c.condition : '')),
+      ...(n.omitted ? [n.id+' 另有 '+n.omitted+' 处省略，请在工作台核验'] : [])
+    ]);
     const edges = g.edges.map(e => e.source+' L'+e.line+' #'+e.order+' → '+e.target+
       '    '+(e.condition || '未提取到显式条件'));
     return [
       '# 局部重构草案', '基于静态语法，未运行或修改目标。调用次序不保证执行顺序。',
       '源码快照 `'+g.snapshot+'`'+(g.truncated ? '。视图已截断。' : '。范围限于当前视图。'),
+      '范围为'+direction+' '+g.depth+' 跳，原图共 '+g.nodes.length+' 个节点、'+g.edges.length+' 处调用。'+
+        '箭头从调用方指向被调方。虚线表示提取到了条件，序号是函数内的语法次序，L 后为源码行。',
       '## 拟保留入口', block([g.nodes[0].id]),
+      '## 原图', '```mermaid\n'+mermaid(g)+'```',
+      '## 原函数签名', block(g.nodes.map(n => n.path+' L'+n.line+' · '+n.signature)),
+      '## 未解析调用', block(unresolved),
       '## 功能分组', block([...groups].map(([name, ids]) => name+' · '+ids.join(', '))),
       '## 模块依赖', block(deps), '## 模块环路示例', block(loops),
       '## 函数环路示例', block(recursion), '## 相对源码的变更', block(changes),
+      '## 多处调用同一目标', block(repeats),
       '## 原调用依据', block(edges), '## 拟议关系', '```mermaid\n'+mermaid({...g, edges:this.edges}, this.modules)+'```',
       '## 人工核验', '增删边可能改变行为，移动函数可能影响导入和共享状态。图外调用、动态分派与副作用需要单独检查。',
       '- [ ] 对照原入口与参数契约、返回值及异常。\n- [ ] 回归每个分支、重试路径和外部副作用。\n- [ ] 核对依赖、环路和目标 Agent 原有审核策略。'

@@ -13,7 +13,7 @@ cd code_rebuild
 python -m atlas
 ```
 
-Open the printed loopback URL. The bundled example searches for 工单审核流程 (ticket review). Click edge 2 to inspect the approval call. Use a node as a new entry, switch to callers, or open 重构草案 to propose module moves and call changes. Export the draft before leaving the view. Ctrl+C stops the server.
+Open the printed loopback URL. The bundled example searches for 工单审核流程 (ticket review). Click edge 2 to inspect the approval call. Use a node as a new entry, switch to callers, or open 重构草案 to propose module moves and call changes. Select an edge and a third visible function, then click 在此插入 and 预览草案 to inspect the two proposed links. Verify argument bindings, conditions and side effects manually. Export the draft before leaving the view. Ctrl+C stops the server.
 
 From the checkout, `python -m atlas "/path/to/source" --port 0` opens a different source tree. Only analyze authorized local projects. The user interface is currently in Chinese. This single-user tool keeps plaintext source excerpts and manual reviews in `~/.cache/code_rebuild`. Use `--cache` for another private directory outside the source tree. Do not expose the server through a proxy.
 

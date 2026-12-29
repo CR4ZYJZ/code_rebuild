@@ -44,6 +44,20 @@ async function run() {
     await $('#depth').selectOption('1');
     await page.waitForFunction(() => document.querySelectorAll('.node').length === 6);
     await $('#plan').click();
+    await $('.edge[data-line="10"]').click();
+    await $('#via').selectOption("actions.py::notify");
+    await $('#insert').click();
+    assert.equal(await $('.edge').count(), 5);
+    await $('#preview').click();
+    assert.equal(await $('.edge').count(), 6);
+    assert.equal(await $('.edge.proposed').count(), 2);
+    await page.getByText(/同一目标有多处调用/).waitFor();
+    if (process.env.ATLAS_PREVIEW) {
+      await $('#toast').waitFor({state:'hidden'});
+      await page.screenshot({path: process.env.ATLAS_PREVIEW});
+    }
+    await $('#preview').click();
+    assert.equal(await $('.edge').count(), 5);
     await $('#module').fill('audit');
     await $('#move').click();
     await $('.remove').first().click();
@@ -54,7 +68,10 @@ async function run() {
       return fs.readFileSync(await (await pending).path(), 'utf8');
     };
     const report = await download('#report');
-    for(const term of ['audit', '移除', '新增', 'flowchart LR', '副作用']) assert.ok(report.includes(term));
+    for(const term of ['audit', '移除', '新增', 'flowchart LR', '副作用', '下游', '1 跳',
+      'PermissionError', '未解析调用', '插入', 'notify(ticket)', '原图']) assert.ok(report.includes(term),term);
+    assert.equal(report.match(/flowchart LR/g).length,2);
+    if (process.env.ATLAS_REPORT) fs.writeFileSync(process.env.ATLAS_REPORT,report);
     assert.equal(await $('.edge').count(), 5);
     assert.match(await download('#mermaid'), /approve_ticket/);
     page.on('dialog', dialog => dialog.accept());

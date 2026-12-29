@@ -10,11 +10,21 @@ ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascri
           "/draft.js": ("draft.js", "text/javascript"), "/style.css": ("style.css", "text/css")}
 
 
+def graph_evidence(index, **params):
+    graph = index.graph(**params)
+    for node in graph["nodes"]:
+        fn = index.node(node["id"])
+        pending = index.unresolved(fn)
+        node.update(signature=fn["signature"], unresolved=pending[:30],
+                    omitted=len(pending[30:]))
+    return graph
+
+
 def dispatch(index, path, args):
     routes = {
         "/api/status": lambda: index.stats,
         "/api/search": lambda **kw: search(index, **kw),
-        "/api/graph": index.graph,
+        "/api/graph": lambda **kw: graph_evidence(index, **kw),
         "/api/detail": index.detail,
         "/api/review": index.review,
         "/api/history": index.history,

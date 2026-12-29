@@ -56,3 +56,12 @@ class WorkbenchTests(unittest.TestCase):
         self.file.write_text("def run(): return 2\n", encoding="utf8")
         self.api("refresh")
         self.assertEqual(self.api("detail", key=key)["review"]["state"], "stale")
+
+    def test_graph_carries_review_evidence_for_offline_drafts(self):
+        self.file.write_text("def run(user):\n    return router(user)\n", encoding="utf8")
+        self.api("refresh")
+        n = self.api("graph", key="app.py::run")["nodes"][0]
+        self.assertEqual(n["signature"], "run(user)")
+        self.assertEqual(n["unresolved"][0]["expression"], "router")
+        self.assertEqual(n["unresolved"][0]["line"], 2)
+        self.assertNotIn("source", n)

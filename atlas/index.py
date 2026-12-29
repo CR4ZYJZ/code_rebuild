@@ -181,11 +181,14 @@ class Index:
         return dict(nodes=nodes, edges=list(edges.values()), truncated=bool(limits), limits=sorted(limits),
                     snapshot=self.stats["snapshot"])
 
+    def unresolved(self, n):
+        sites = self.db.execute("SELECT site FROM edges WHERE src=?", (n["id"],))
+        linked = {json.loads(r[0])["order"] for r in sites}
+        return [c for c in n["calls"] if c["order"] not in linked]
+
     def detail(self, key):
         n = self.node(key)
-        sites = list(self.db.execute("SELECT site FROM edges WHERE src=?", (key,)))
-        linked = {json.loads(r[0])["order"] for r in sites}
-        n["unresolved"] = [c for c in n["calls"] if c["order"] not in linked]
+        n["unresolved"] = self.unresolved(n)
         related = [tuple(row) for row in self.db.execute("""
             SELECT src,dst,site,n.data FROM edges e JOIN nodes n
             ON n.id=CASE WHEN e.src=? THEN e.dst ELSE e.src END
