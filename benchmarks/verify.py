@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 from statistics import median
 from math import ceil
@@ -36,7 +37,17 @@ def check_files(path):
         raise ValueError("File list or SHA-256 mismatch")
 
 
-def summarize(rows, sites, cases):
+def site_score(rows, schema=2):
+    skipped = Counter(r["status"] for r in rows if r["status"] in ("truncated", "source_mismatch"))
+    checked = [r for r in rows if schema == 1 or r["status"] not in skipped]
+    result = dict(checked=len(checked), matched=sum(s["expected"] in s["found"] for s in checked),
+                  extra_targets=sum(len(set(s["found"]) - {s["expected"]}) for s in checked))
+    if schema == 2:
+        result["unverified"] = dict(skipped)
+    return result
+
+
+def summarize(rows, sites, cases, schema=2):
     expected = {(project, query, mode, r): (target, more)
                 for project, labels in cases.items() for query, target, more in labels
                 for mode in MODES for r in range(REPEATS)}
@@ -63,8 +74,7 @@ def summarize(rows, sites, cases):
                                 p95_ns=times[ceil(.95 * len(times))-1],
                                 rank_changes=sum(r["ids"] != ranks[r["project"], r["query"]] for r in subset))
         subset = [s for s in sites if include(s["project"])]
-        report["sites"] = dict(checked=len(subset), matched=sum(s["expected"] in s["found"] for s in subset),
-                               extra_targets=sum(len(set(s["found"]) - {s["expected"]}) for s in subset))
+        report["sites"] = site_score(subset, schema)
         result[scope] = report
     return result
 
@@ -72,9 +82,12 @@ def summarize(rows, sites, cases):
 def verify(path):
     check_files(path)
     manifest = load(path / "manifest.json")
-    if manifest["schema"] != 1 or manifest["k"] != K or manifest["repeats"] != REPEATS:
+    if manifest["schema"] not in (1, 2) or manifest["k"] != K or manifest["repeats"] != REPEATS:
         raise ValueError("Unsupported benchmark schema or settings")
-    for name in ("cases.json", "sites.json"):
+    labels_files = ["cases.json", "sites.json"]
+    if manifest["schema"] == 2:
+        labels_files.append("site-inputs.json")
+    for name in labels_files:
         if sha(ROOT / "benchmarks" / name) != manifest["inputs"]["benchmarks/"+name]:
             raise ValueError("Check out the recorded benchmark revision before rescoring")
     if manifest["test_exit"] or manifest["dirty"]:
@@ -85,10 +98,17 @@ def verify(path):
     if labels != [(s["project"], s["source"], s["line"], s["expected"]) for s in sites]:
         raise ValueError("Site labels differ")
     rows = [json.loads(line) for line in (path / "queries.jsonl").read_text(encoding="utf8").splitlines()]
-    summary = summarize(rows, sites, load(ROOT / "benchmarks/cases.json"))
+    summary = summarize(rows, sites, load(ROOT / "benchmarks/cases.json"), manifest["schema"])
     if summary != load(path / "summary.json"):
         raise ValueError("Summary mismatch")
     projects = load(path / "index.json")
+    if manifest["schema"] == 2:
+        pinned = load(ROOT / "benchmarks/site-inputs.json")
+        for site in sites:
+            name = site["project"]
+            mismatch = any(projects[name]["hashes"].get(k) != v for k, v in pinned[name].items())
+            if mismatch != (site["status"] == "source_mismatch"):
+                raise ValueError("Site fingerprint status mismatch")
     for name in expected:
         info = projects[name]
         snapshot = hashlib.sha256(json.dumps(info["hashes"], sort_keys=True).encode()).hexdigest()

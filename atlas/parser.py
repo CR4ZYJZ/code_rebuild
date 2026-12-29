@@ -37,25 +37,64 @@ def imports(body, package):
     return names
 
 
+class Assignments(ast.NodeVisitor):
+    """Collect possible rebindings without leaking nested function scopes."""
+    def __init__(self):
+        self.names = set()
+
+    def visit_Name(self, node):
+        if isinstance(node.ctx, (ast.Store, ast.Del)):
+            self.names.add(node.id)
+
+    def visit_FunctionDef(self, node):
+        self.names.add(node.name)
+
+    visit_ClassDef = visit_AsyncFunctionDef = visit_FunctionDef
+
+    def visit_Lambda(self, node):
+        pass
+
+    def visit_ExceptHandler(self, node):
+        if node.name:
+            self.names.add(node.name)
+        self.generic_visit(node)
+
+    def visit_Import(self, node):
+        self.names.update(i.asname or i.name.split(".")[0] for i in node.names)
+
+    visit_ImportFrom = visit_Import
+
+
+def bindings(body, outer, module, prefix, package, args=None):
+    names = outer.copy()
+    if args is not None:
+        names.update({arg.arg: None for arg in ast.walk(args) if isinstance(arg, ast.arg)})
+    unknown = Assignments()
+    for stmt in body:
+        if isinstance(stmt, (ast.Import, ast.ImportFrom)):
+            names.update(imports([stmt], package))
+        elif isinstance(stmt, FUNCTIONS + (ast.ClassDef,)):
+            names[stmt.name] = join(module, prefix, stmt.name)
+        else:
+            unknown.visit(stmt)
+    names.update(dict.fromkeys(unknown.names))
+    return names
+
+
 class Calls(ast.NodeVisitor):
-    def __init__(self, module, owner, aliases, fn):
+    def __init__(self, module, owner, aliases):
         self.module, self.owner, self.aliases = module, owner, aliases
-        self.shadow = {arg.arg for arg in ast.walk(fn.args) if isinstance(arg, ast.arg)}
         self.guards = []
         self.calls = []
 
     def visit_FunctionDef(self, node):
         # A nested body has its own caller identity.
-        self.shadow.add(node.name)
+        pass
 
     visit_AsyncFunctionDef = visit_ClassDef = visit_FunctionDef
 
     def visit_Lambda(self, node):
         pass
-
-    def visit_Name(self, node):
-        if isinstance(node.ctx, ast.Store):
-            self.shadow.add(node.id)
 
     def visit_Call(self, node):
         self.generic_visit(node)
@@ -65,11 +104,8 @@ class Calls(ast.NodeVisitor):
         if all(part.isidentifier() for part in expression.split(".")):
             if root in ("self", "cls") and dot and self.owner:
                 target = join(self.module, self.owner, tail)
-            elif root not in self.shadow:
-                if root in self.aliases:
-                    target = join(self.aliases[root], tail)
-                else:
-                    target = join(self.module, expression)
+            elif self.aliases.get(root):
+                target = join(self.aliases[root], tail)
         self.calls.append(dict(expression=expression, symbol=target, line=node.lineno,
                                order=len(self.calls) + 1, condition=" ∧ ".join(self.guards)))
 
@@ -98,14 +134,13 @@ class Calls(ast.NodeVisitor):
 def extract(path, text):
     """Call order is syntax traversal order, not a runtime timeline."""
     tree = ast.parse(text, filename=path)
-    lines = text.splitlines()
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     module = module_name(path)
     package = module if path.endswith("__init__.py") else module.rpartition(".")[0]
     found = []
     occurrences = Counter()
 
-    def scan(body, prefix, owner, aliases):
-        local = {**aliases, **imports(body, package)}
+    def scan(body, prefix, owner, local):
         for item in body:
             if isinstance(item, ast.ClassDef):
                 qual = join(prefix, item.name)
@@ -115,7 +150,8 @@ def extract(path, text):
                 occurrences[qual] += 1
                 suffix = "" if occurrences[qual] == 1 else f"@{item.lineno}"
                 args = ast.unparse(item.args)
-                visitor = Calls(module, owner, {**local, **imports(item.body, package)}, item)
+                inner = bindings(item.body, local, module, qual + ".<locals>", package, item.args)
+                visitor = Calls(module, owner, inner)
                 for stmt in item.body:
                     visitor.visit(stmt)
                 start = min([item.lineno] + [d.lineno for d in item.decorator_list])
@@ -127,5 +163,5 @@ def extract(path, text):
                                   calls=visitor.calls))
                 scan(item.body, qual + ".<locals>", "", visitor.aliases)
 
-    scan(tree.body, "", "", {})
+    scan(tree.body, "", "", bindings(tree.body, {}, module, "", package))
     return found

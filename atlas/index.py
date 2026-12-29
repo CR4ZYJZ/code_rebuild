@@ -5,6 +5,7 @@ import json
 import os
 import sqlite3
 import stat
+import sys
 import tokenize
 from collections import defaultdict, deque
 from pathlib import Path
@@ -15,6 +16,9 @@ from .parser import extract
 SKIP = {"venv", "__pycache__", "build", "dist", "node_modules", "site-packages",
         "vendor", "graphify-out", "__pypackages__"}
 SCHEMA = "1"
+PARSER_FINGERPRINT = hashlib.sha256(
+    Path(__file__).with_name("parser.py").read_bytes() + sys.version.encode()
+).hexdigest()
 
 
 def digest(data):
@@ -63,6 +67,7 @@ class Index:
         self.db = sqlite3.connect(cache / f"{token}-{SCHEMA}.sqlite")
         self.db.row_factory = sqlite3.Row
         self.db.executescript("""
+            CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY, value TEXT);
             CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, hash TEXT, error TEXT);
             CREATE TABLE IF NOT EXISTS nodes(id TEXT PRIMARY KEY, path TEXT, symbol TEXT, data TEXT);
             CREATE INDEX IF NOT EXISTS file_nodes ON nodes(path);
@@ -80,6 +85,8 @@ class Index:
 
     def refresh(self):
         prev = dict(self.db.execute("SELECT path,hash FROM files"))
+        fingerprint = self.db.execute("SELECT value FROM metadata WHERE key='parser'").fetchone()
+        reusable = fingerprint and fingerprint[0] == PARSER_FINGERPRINT
         hashes, warnings = {}, []
         parsed = 0
         with self.db:
@@ -91,7 +98,7 @@ class Index:
                 except OSError as exc:
                     warnings.append(dict(path=path, message=type(exc).__name__))
                     continue
-                if hashes[path] == prev.get(path):
+                if reusable and hashes[path] == prev.get(path):
                     continue
                 parsed += 1
                 error = ""
@@ -112,6 +119,9 @@ class Index:
             if parsed or removed:
                 self._link()
                 self.db.execute("DELETE FROM reviews WHERE id NOT IN (SELECT id FROM nodes)")
+            if not reusable:
+                self.db.execute("INSERT OR REPLACE INTO metadata VALUES('parser',?)", (PARSER_FINGERPRINT,))
+                self.catalog = None
         warnings.extend(dict(path=r[0], message=r[1]) for r in
                         self.db.execute("SELECT path,error FROM files WHERE error<>'' ORDER BY path"))
         self.stats = dict(project=self.root.name, files=len(hashes), parsed=parsed,

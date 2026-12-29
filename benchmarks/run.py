@@ -63,8 +63,17 @@ def queries(index, project, labels):
                            expected=target, related=others, status=status, ids=ids, candidates=hits)
 
 
-def check_sites(index, project, sites):
+def comparable(project, hashes):
+    expected = load(ROOT / "benchmarks/site-inputs.json")[project]
+    return all(hashes.get(name) == value for name, value in expected.items())
+
+
+def check_sites(index, project, sites, hashes):
+    compatible = comparable(project, hashes)
     for key, line, target in sites:
+        if not compatible:
+            yield dict(project=project, source=key, line=line, expected=target, found=[], status="source_mismatch")
+            continue
         try:
             graph = index.graph(key, "out", depth=1, limit=100)
             found = [e["target"] for e in graph["edges"] if e["line"] == line]
@@ -98,7 +107,7 @@ def run(out):
     if git("status", "--porcelain"):
         raise ValueError("Commit changes before measuring. Use a clean checkout.")
     out.mkdir(parents=True, exist_ok=False)
-    manifest = dict(schema=1, revision=revision, dirty=False, start_utc=utc(),
+    manifest = dict(schema=2, revision=revision, dirty=False, start_utc=utc(),
                     python=sys.version, sqlite=sqlite3.sqlite_version,
                     os=platform.system(), release=platform.release(), arch=platform.machine(),
                     logical_cpu_count=os.cpu_count(), clock="perf_counter_ns",
@@ -127,7 +136,7 @@ def run(out):
                 for row in queries(index, name, group):
                     raw.write((json.dumps(row, ensure_ascii=False)+"\n").encode())
                     rows.append(row)
-                sites.extend(check_sites(index, name, labels[name]))
+                sites.extend(check_sites(index, name, labels[name], projects[name]["hashes"]))
                 save(out / "sites.json", sites)
         save(out / "synthetic.json", synthetic(tmp))
         # Separate instrumented run so tracing overhead does not distort the timed runs.
@@ -158,6 +167,6 @@ if __name__ == "__main__":
     print(args.output)
     try:
         run(args.output)
-    except Exception as exc:
+    except Exception:
         print("Incomplete run. Keep partial output local for diagnosis.", file=sys.stderr)
         raise

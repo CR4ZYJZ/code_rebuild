@@ -124,3 +124,35 @@ class ProjectTest(unittest.TestCase):
         self.assertTrue(graph["truncated"])
         self.assertEqual(len(graph["edges"]), 300)
         self.assertIn("edges", graph["limits"])
+
+    def test_static_lexical_scope_overrides_import_and_preserves_unknowns(self):
+        self.put("lib.py", "def f(): pass\n")
+        self.put("app.py", "from lib import f\ndef f(): pass\n"
+                 "def run(): f()\n"
+                 "def wrapper(f):\n    def inner(): f()\n    inner()\n"
+                 "def other():\n    if flag: f()\n    f = callback\n")
+        self.index.refresh()
+        linked = self.index.graph("app.py::run")["edges"]
+        self.assertEqual([e["target"] for e in linked], ["app.py::f"])
+        inner = "app.py::wrapper.<locals>.inner"
+        self.assertEqual([e["target"] for e in self.index.graph("app.py::wrapper")["edges"]], [inner])
+        self.assertEqual(self.index.detail(inner)["unresolved"][0]["expression"], "f")
+        self.assertEqual(self.index.graph("app.py::other")["edges"], [])
+
+    def test_source_uses_python_physical_line_boundaries(self):
+        self.put("source.py", "# header\f\ndef go():\n    return check()\n")
+        self.index.refresh()
+        fn = self.index.detail("source.py::go")
+        self.assertEqual(fn["source"], "def go():\n    return check()")
+        self.assertEqual(fn["calls"][0]["line"], 3)
+
+    def test_parser_change_invalidates_cache_without_losing_history(self):
+        from unittest.mock import patch
+        self.put("code.py", "def run(): pass\n")
+        self.index.refresh()
+        key = "code.py::run"
+        self.index.review(key, "verified", "ok", self.index.detail(key)["stamp"])
+        with patch("atlas.index.PARSER_FINGERPRINT", "a different interpreter or parser", create=True):
+            self.assertEqual(self.index.refresh()["parsed"], 1)
+            self.assertEqual(self.index.refresh()["parsed"], 0)
+            self.assertEqual(self.index.history()[0]["note"], "ok")

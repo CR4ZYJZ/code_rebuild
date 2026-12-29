@@ -34,3 +34,14 @@ class MetricsTests(unittest.TestCase):
             (path / "test.json").unlink()
             with self.assertRaises(ValueError):
                 check_files(path)
+
+    def test_scores_only_comparable_call_sites(self):
+        from benchmarks.verify import site_score
+        from benchmarks.run import comparable
+        self.assertFalse(comparable("json", {"__init__.py": "wrong"}))
+        rows = [dict(expected="a", found=["a"], status="matched"),
+                dict(expected="b", found=[], status="miss"),
+                dict(expected="c", found=[], status="truncated"),
+                dict(expected="d", found=[], status="source_mismatch")]
+        self.assertEqual(site_score(rows), dict(checked=2, matched=1, extra_targets=0,
+                                               unverified={"truncated": 1, "source_mismatch": 1}))
