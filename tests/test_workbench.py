@@ -1,0 +1,58 @@
+import json
+import tempfile
+import unittest
+from http.client import HTTPConnection
+from pathlib import Path
+
+from atlas.index import Index
+from atlas.workbench import create_server
+
+
+class WorkbenchTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name) / "fixture"
+        root.mkdir()
+        self.file = root / "app.py"
+        self.code = "def run(): return 1\n"
+        self.file.write_text(self.code, encoding="utf8")
+        self.index = Index(root, Path(tmp.name, "cache"))
+        self.addCleanup(self.index.close)
+        self.index.refresh()
+        self.server = create_server(self.index, 0)
+        self.addCleanup(self.server.server_close)
+        self.port = self.server.server_port
+        self.origin = f"http://127.0.0.1:{self.port}"
+
+    def request(self, path, data=None, **headers):
+        client = HTTPConnection("127.0.0.1", self.port, timeout=5)
+        self.addCleanup(client.close)
+        options = {"Origin": self.origin, "Content-Type": "application/json", **headers}
+        client.request("GET" if data is None else "POST", path, json.dumps(data), options)
+        self.server.handle_request()
+        response = client.getresponse()
+        return response.status, response.read()
+
+    def api(self, route, **kw):
+        status, body = self.request("/api/" + route, kw)
+        self.assertEqual(status, 200, body)
+        return json.loads(body)
+
+    def test_local_only_and_read_only(self):
+        self.assertEqual(self.request("/")[0], 200)
+        self.assertEqual(self.request("/../app.py")[0], 404)
+        self.assertEqual(self.request("/api/status", {}, Origin="https://example.org")[0], 403)
+        self.assertEqual(self.request("/api/status", {}, Host="example.org")[0], 403)
+        self.assertEqual(self.request("/api/graph", {"key": "bad", "depth": 999})[0], 400)
+        self.assertEqual(self.request("/api/refresh", {"path": ".."})[0], 400)
+        self.assertEqual(self.api("status")["nodes"], 1)
+        key = self.api("search", query="run")[0]["id"]
+        self.assertEqual(self.api("graph", key=key)["nodes"][0]["id"], key)
+        detail = self.api("detail", key=key)
+        self.api("review", key=key, stamp=detail["stamp"], state="question", note="check")
+        self.assertEqual(self.api("detail", key=key)["review"]["note"], "check")
+        self.assertEqual(self.file.read_text(encoding="utf8"), self.code)
+        self.file.write_text("def run(): return 2\n", encoding="utf8")
+        self.api("refresh")
+        self.assertEqual(self.api("detail", key=key)["review"]["state"], "stale")

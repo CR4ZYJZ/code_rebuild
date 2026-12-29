@@ -1,0 +1,29 @@
+import argparse
+from contextlib import closing
+from pathlib import Path
+
+from .index import Index
+from .workbench import create_server
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Inspect a Python source tree locally")
+    sample = Path(__file__).resolve().parents[1] / "examples" / "tickets"
+    parser.add_argument("target", nargs="?", type=Path, default=sample)
+    parser.add_argument("--port", type=int, default=8765, help="0 selects a free port")
+    parser.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "code_rebuild")
+    args = parser.parse_args()
+    try:
+        with closing(Index(args.target, args.cache)) as index:
+            index.refresh()
+            with create_server(index, args.port) as server:
+                print(f"http://127.0.0.1:{server.server_port}", flush=True)
+                server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    except (ValueError, OSError, OverflowError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

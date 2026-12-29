@@ -70,6 +70,8 @@ class Index:
             CREATE INDEX IF NOT EXISTS forward ON edges(src);
             CREATE INDEX IF NOT EXISTS reverse ON edges(dst);
             CREATE TABLE IF NOT EXISTS reviews(id TEXT PRIMARY KEY, stamp TEXT, state TEXT, note TEXT);
+            CREATE TABLE IF NOT EXISTS history(id TEXT, stamp TEXT, state TEXT, note TEXT,
+                                                snapshot TEXT, utc TEXT DEFAULT CURRENT_TIMESTAMP);
         """)
         self.stats = {}
 
@@ -109,6 +111,7 @@ class Index:
                 self.db.execute("DELETE FROM nodes WHERE path=?", (key,))
             if parsed or removed:
                 self._link()
+                self.db.execute("DELETE FROM reviews WHERE id NOT IN (SELECT id FROM nodes)")
         warnings.extend(dict(path=r[0], message=r[1]) for r in
                         self.db.execute("SELECT path,error FROM files WHERE error<>'' ORDER BY path"))
         self.stats = dict(project=self.root.name, files=len(hashes), parsed=parsed,
@@ -140,7 +143,7 @@ class Index:
             raise ValueError("Invalid graph bounds")
         queue = deque([key])
         levels, edges = {key: 0}, {}
-        truncated = False
+        limits = set()
         while queue:
             current = queue.popleft()
             if levels[current] >= depth:
@@ -151,12 +154,12 @@ class Index:
                                        (current,))
                 for i, (rowid, src, dst, site) in enumerate(rows):
                     if i >= 300 or len(edges) >= 300:
-                        truncated = True
+                        limits.add("edges")
                         break
                     other = dst if column == "src" else src
                     if other not in levels:
                         if len(levels) >= limit:
-                            truncated = True
+                            limits.add("nodes")
                             continue
                         levels[other] = levels[current] + 1
                         queue.append(other)
@@ -165,7 +168,7 @@ class Index:
         for item, level in levels.items():
             n = self.node(item)
             nodes.append(dict(id=item, level=level, **{k: n[k] for k in ("qual", "path", "line", "doc")}))
-        return dict(nodes=nodes, edges=list(edges.values()), truncated=truncated,
+        return dict(nodes=nodes, edges=list(edges.values()), truncated=bool(limits), limits=sorted(limits),
                     snapshot=self.stats["snapshot"])
 
     def detail(self, key):
@@ -191,5 +194,10 @@ class Index:
         if state not in ("verified", "question", "pending") or len(note) > 2000:
             raise ValueError("核验状态或备注长度不正确")
         with self.db:
+            self.db.execute("INSERT INTO history(id,stamp,state,note,snapshot) VALUES(?,?,?,?,?)",
+                            (key, stamp, state, note, self.stats["snapshot"]))
             self.db.execute("INSERT OR REPLACE INTO reviews VALUES(?,?,?,?)", (key, stamp, state, note))
         return self.detail(key)["review"]
+
+    def history(self):
+        return [dict(r) for r in self.db.execute("SELECT * FROM history ORDER BY rowid DESC LIMIT 100")]

@@ -100,3 +100,27 @@ class ProjectTest(unittest.TestCase):
         edges = self.index.graph("b.py::record", "both")["edges"]
         self.assertEqual([e["line"] for e in edges], [3, 4])
         self.assertEqual([e["order"] for e in edges], [1, 2])
+
+    def test_review_audit_survives_deleted_functions(self):
+        target = self.put("a.py", "def run(): pass\n")
+        key = "a.py::run"
+        self.index.refresh()
+        stamp = self.index.detail(key)["stamp"]
+        self.index.review(key, "question", "first", stamp)
+        self.index.review(key, "verified", "second", stamp)
+        target.rename(self.root / "b.py")
+        self.index.refresh()
+        self.assertEqual(self.index.detail("b.py::run")["review"]["state"], "pending")
+        history = self.index.history()
+        self.assertEqual([r["note"] for r in history], ["second", "first"])
+        self.assertEqual(history[0]["id"], key)
+        self.assertEqual(history[0]["stamp"], stamp)
+        self.assertEqual(history[0]["state"], "verified")
+
+    def test_bounded_fanout(self):
+        self.put("hub.py", "def run():\n" + "    run()\n" * 410)
+        self.index.refresh()
+        graph = self.index.graph("hub.py::run")
+        self.assertTrue(graph["truncated"])
+        self.assertEqual(len(graph["edges"]), 300)
+        self.assertIn("edges", graph["limits"])

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code Atlas · 代码图谱</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:,">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<aside>
+  <h1><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 16 16 6 26 16 16 26ZM6 16H26" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="16" r="4"/><circle cx="16" cy="6" r="4"/><circle cx="26" cy="16" r="4"/><circle cx="16" cy="26" r="4"/></svg> Code Atlas</h1>
+  <div class="project"><strong id="project"></strong><button id="refresh" title="重新扫描源目录">↻ 更新索引</button></div>
+  <p id="stats"></p>
+  <details id="warnings" hidden><summary>解析提示</summary><div></div></details>
+  <form id="search">
+    <label for="query">查找业务或函数</label>
+    <div class="row"><input id="query" maxlength="300" placeholder="试试工单审核流程" required><button class="primary" aria-label="搜索">搜索</button></div>
+    <select id="mode" aria-label="检索模式">
+      <option value="hybrid">混合检索 · 关键词 + 概念</option><option value="keyword">仅关键词</option>
+      <option value="graph">混合检索 + 图扩展</option>
+    </select>
+  </form>
+  <h2 id="count">候选函数</h2><div id="hits"></div>
+  <footer><button id="log">核验历史</button>　● 本机只读分析<br>概念匹配受离线词表覆盖范围限制。</footer>
+</aside>
+<dialog id="history"><button id="close">关闭</button><h3>本项目最近 100 条核验记录</h3><div></div></dialog>
+<main>
+  <header><div><small>工作区　/　静态调用图</small><h2 id="focus">选择入口函数</h2></div>
+    <button id="mermaid" disabled>↓ 导出 Mermaid</button></header>
+  <section class="toolbar">
+    <select id="direction" aria-label="查看方向"><option value="out">下游调用</option><option value="in">上游调用</option><option value="both">双向关联</option></select>
+    <select id="depth" aria-label="跳数"><option value="1">1 跳</option><option value="2" selected>2 跳</option><option value="3">3 跳</option><option value="4">4 跳</option><option value="8">8 跳</option></select>
+    <span id="bounds"></span>
+    <div class="row"><button id="minus" aria-label="缩小">−</button><button id="fit">适应</button><button id="plus" aria-label="放大">＋</button></div>
+  </section>
+  <div id="paper"><svg id="graph" role="group" aria-label="局部调用图"></svg><p id="empty">输入业务问题或函数名，选择入口后查看局部关系。</p></div>
+  <div class="legend"><b>━</b> 调用　 <em>┄</em> 带条件　 <span>数字为函数内语法次序，点击连线定位调用行。</span></div>
+</main>
+<section id="inspector">
+  <nav><button id="inspect" class="active">源码核验</button><button id="plan">重构草案</button></nav>
+  <article id="evidence"><p>点击图中函数查看源码证据。</p></article>
+  <article id="draft" hidden></article>
+</section>
+<div role="status" id="toast" hidden></div>
+</body>
+</html>

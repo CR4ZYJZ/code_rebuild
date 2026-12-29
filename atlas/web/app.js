@@ -1,0 +1,312 @@
+import { Draft, mermaid } from './draft.js';
+const $ = id => document.getElementById(id);
+let graph, draft, selected, focus, zoom=1, timer, request=0, detailRequest=0;
+
+function el(tag, text='', cls='') {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  item.className = cls;
+  return item;
+}
+function button(text, id, click, cls) {
+  const b = el('button', text, cls);
+  if (id) b.id = id;
+  b.onclick = click;
+  return b;
+}
+function row(...children) {
+  const r = el('div','','row');
+  r.append(...children);
+  return r;
+}
+function toast(message) {
+  clearTimeout(timer);
+  $('toast').textContent = message;
+  $('toast').hidden = false;
+  timer = setTimeout(() => $('toast').hidden = true, 3800);
+}
+async function api(route, args={}) {
+  const response = await fetch('/api/'+route, {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(args)});
+  const data = await response.json();
+  if (!response.ok) throw Error(data.error);
+  return data;
+}
+window.addEventListener('unhandledrejection', event => toast(event.reason.message));
+
+function download(file, data) {
+  const link = el('a');
+  link.href = URL.createObjectURL(new Blob([data], {type:'text/plain;charset=utf-8'}));
+  link.download = file;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function showPlan(on) {
+  $('inspect').classList.toggle('active', !on);
+  $('plan').classList.toggle('active', on);
+  $('evidence').hidden = on;
+  $('draft').hidden = !on;
+  if (on) drawDraft();
+}
+
+function drawDraft() {
+  const pane = $('draft');
+  pane.replaceChildren();
+  if (!draft) return pane.append(el('p','先选择一条链路。'));
+  const key = selected;
+  const label = id => graph.nodes.find(n => n.id === id).qual;
+  const input = el('input');
+  input.id = 'module';
+  input.value = draft.modules.get(key);
+  input.maxLength = 80;
+  input.setAttribute('aria-label','模块名');
+  pane.append(el('p','草案仅保留在当前视图。修改不会写回源码或改变左侧原图。','hint'),
+    el('h3', '模块归属 · '+label(key)), row(input, button('移动','move',()=>{
+      const value = input.value.trim();
+      if (!value) return toast('请填写模块名称');
+      draft.modules.set(key,value);
+      drawDraft();
+    })));
+  function choices(name, value) {
+    const select = el('select');
+    select.setAttribute('aria-label', name);
+    for (const n of graph.nodes) select.add(new Option(n.id,n.id));
+    select.value = value;
+    return select;
+  }
+  const from = choices('调用方',key);
+  const to = choices('被调函数',graph.nodes.find(n => n.id !== key)?.id || key);
+  pane.append(el('h3','编排调用关系'),from,to,button('＋ 新增调用','add',()=>{
+    if (draft.edges.some(e => e.source === from.value && e.target === to.value)) return toast('已存在此关系');
+    draft.edges.push({source:from.value,target:to.value,added:true});
+    drawDraft();
+  }));
+  for (const [i,edge] of draft.edges.entries()) {
+    const item = el('code', label(edge.source)+' → '+label(edge.target)+(edge.added ? ' 新增' : ' L'+edge.line));
+    item.title = edge.source+' → '+edge.target+' '+(edge.condition || '');
+    pane.append(row(item, button('移除','',()=>{ draft.edges.splice(i,1); drawDraft(); },'remove')));
+  }
+  const {changes, deps, loops, recursion, groups} = draft.summary();
+  for (const [heading,lines] of [['拟保留入口',[focus]],['功能分组',[...groups].map(([name,ids]) =>
+    name+' · '+ids.map(label).join('、'))],['跨模块依赖',deps],['环路示例',[...loops,...recursion]],
+    ['相对源码的变更',changes]]) {
+    pane.append(el('h3',heading),el('p',lines.join('\n') || '无'));
+  }
+  pane.append(el('p','请逐项回归返回值、异常、条件分支及副作用。删除或新增调用可能改变行为。','hint'),
+    row(button('导出 Markdown','report',()=>download('refactor.md', draft.report()),'primary'),
+      button('重置','reset',()=>{draft.reset(); drawDraft();})));
+}
+
+async function inspect(key, line) {
+  const seq = ++detailRequest;
+  const n = await api('detail',{key});
+  if (seq !== detailRequest) return;
+  selected = key;
+  for (const node of document.querySelectorAll('.node')) node.classList.toggle('selected',node.dataset.id === key);
+  const pane = $('evidence');
+  pane.replaceChildren();
+  const title = el('h3',n.signature);
+  title.id = 'signature';
+  const address = el('p',n.path+'　L'+n.start+'–'+n.end);
+  const source = el('pre');
+  n.source.split('\n').forEach((s,i) => {
+    const ln = el('div','','sourceLine');
+    ln.append(el('span',i+n.start),document.createTextNode(s));
+    if (line === i+n.start) ln.classList.add('marked');
+    source.append(ln);
+  });
+  pane.append(title,address,button('以此为入口','refocus',()=>navigate(key)),source);
+  const state = el('span',{pending:'待核验',verified:'已核验',question:'有疑问',stale:'需复核'}[n.review.state],'badge');
+  const heading = el('h3','人工核验');
+  heading.append(state);
+  const note = el('textarea');
+  note.id = 'note';
+  note.placeholder = '记录依据或待确认的问题…';
+  note.value = n.review.note;
+  note.maxLength = 2000;
+  const buttons = row();
+  for (const [label,value,id] of [['确认核验','verified','verify'],['标记疑问','question','question'],['待核验','pending','pending']]) {
+    buttons.append(button(label,id,async()=>{
+      await api('review',{key,stamp:n.stamp,note:note.value,state:value});
+      if (key === selected) await inspect(key,line);
+      toast('核验记录已保存到本机');
+    },id==='verify'?'primary':''));
+  }
+  pane.append(heading,note,buttons,el('h3','调用证据 · '+n.calls.length));
+  for (const call of n.calls) {
+    const unresolved = n.unresolved.some(c => c.order === call.order);
+    const text = '#'+call.order+'　'+call.expression+'  ·  L'+call.line+(unresolved ? '　待确认' : '');
+    const b = button(text,'',()=>inspect(key,call.line),'site');
+    if (call.condition) b.append(el('small',call.condition));
+    pane.append(b);
+  }
+  if (!n.calls.length) pane.append(el('p','未发现函数内调用。'));
+  if (!$('draft').hidden) drawDraft();
+  if (line) pane.querySelector('.marked')?.scrollIntoView({block:'nearest'});
+  else pane.scrollTop = 0;
+}
+
+function svg(tag, attrs={}, value='') {
+  const item = document.createElementNS('http://www.w3.org/2000/svg',tag);
+  Object.entries(attrs).forEach(([k,v]) => item.setAttribute(k,v));
+  item.textContent = value;
+  return item;
+}
+function clickable(node, fn) {
+  node.setAttribute('tabindex',0);
+  node.setAttribute('role','button');
+  node.onclick = fn;
+  node.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') {e.preventDefault();fn();} };
+}
+function draw() {
+  if (!graph) return;
+  const canvas = $('graph');
+  const sizes = new Map(), coords = new Map(), counts = new Map();
+  for (const n of graph.nodes) sizes.set(n.level,(sizes.get(n.level)||0)+1);
+  const width = sizes.size * 238 - 26, height = Math.max(...sizes.values()) * 102 + 74;
+  const fit = Math.min($('paper').clientWidth/width,$('paper').clientHeight/height);
+  const scale = Math.min(1.25, Math.max(.72,fit)) * zoom;
+  canvas.setAttribute('viewBox','0 0 '+width+' '+height);
+  canvas.setAttribute('width',width*scale);
+  canvas.setAttribute('height',height*scale);
+  canvas.replaceChildren();
+  const marker = svg('marker',{id:'arrow',markerWidth:7,markerHeight:7,refX:6,refY:3,orient:'auto'});
+  marker.append(svg('path',{d:'M0 0 L6 3 L0 6 Z',fill:'#73869f'}));
+  canvas.append(marker);
+  for (const n of graph.nodes) {
+    const pos = counts.get(n.level)||0;
+    counts.set(n.level,pos+1);
+    const column = $('direction').value === 'in' ? sizes.size-1-n.level : n.level;
+    coords.set(n.id,{x:column*238+106,y:height*(pos+1)/(sizes.get(n.level)+1)});
+  }
+  const used = new Map();
+  for (const e of graph.edges) {
+    const a = coords.get(e.source), b = coords.get(e.target);
+    const sign = Math.sign(b.x-a.x) || 1;
+    const x = a.x+sign*83, end = b.x-sign*83;
+    const mid = (x+end)/2, y = (a.y+b.y)/2;
+    const group = svg('g',{class:'edge'+(e.condition?' guard':''),'data-line':e.line});
+    const pair = [a.x,a.y,b.x,b.y].join('/');
+    const offset = (used.get(pair)||0)*19;
+    used.set(pair,(used.get(pair)||0)+1);
+    let path = 'M'+x+' '+a.y+' C'+mid+' '+(a.y+offset)+' '+mid+' '+(b.y+offset)+' '+end+' '+b.y;
+    let cx = mid, cy = y+offset*.75;
+    if (a===b) {
+      path = 'M'+(a.x-28)+' '+(a.y-33)+' c-38 -48 94 -48 56 0';
+      cx=a.x; cy=a.y-69;
+    } else if (a.x === b.x) {
+      path = 'M'+x+' '+a.y+' c26 0 26 '+(b.y-a.y)+' 0 '+(b.y-a.y);
+      cx=x+18;
+    }
+    group.append(svg('title',{},e.expression+' · L'+e.line+' '+e.condition),
+      svg('path',{d:path,'marker-end':'url(#arrow)',class:'stroke'}),
+      svg('path',{d:path,class:'target'}),svg('circle',{cx,cy,r:10}),svg('text',{x:cx,y:cy+4},e.order));
+    clickable(group,()=>{showPlan(false); inspect(e.source,e.line);});
+    canvas.append(group);
+  }
+  const clip = (s,max) => s.length > max ? s.slice(0,max-1)+'…' : s;
+  for (const n of graph.nodes) {
+    const {x,y} = coords.get(n.id);
+    const node = svg('g', {class:'node'+(n.id===selected?' selected':''),transform:'translate('+x+' '+y+')','data-id':n.id});
+    const label = (n.doc.split('\n')[0] || n.path.split('/').pop());
+    node.append(svg('title',{},n.id+' L'+n.line),svg('rect',{x:-83,y:-33,width:166,height:66,rx:10}),
+      svg('text',{x:-70,y:-7,class:'business'},clip(label,10)),
+      svg('text',{x:-70,y:16,class:'symbol'},clip(n.qual,20)));
+    clickable(node,()=>inspect(n.id));
+    canvas.append(node);
+  }
+}
+
+function discard() {
+  return !draft?.summary().changes.length || confirm('更换视图会清除当前草案，是否继续？');
+}
+async function navigate(key, approved=false) {
+  if (!approved && !discard()) return false;
+  const seq = ++request;
+  const direction = $('direction').value, depth = Number($('depth').value);
+  const next = await api('graph',{key, direction, depth});
+  if (seq !== request) return;
+  graph = {...next, direction, depth};
+  focus = selected = key;
+  draft = new Draft(graph);
+  zoom = 1;
+  $('focus').textContent = graph.nodes[0].qual;
+  const limits = graph.limits.map(k=>k==='nodes'?'节点':'调用').join('、');
+  $('bounds').textContent = graph.nodes.length+' 节点　'+graph.edges.length+' 调用'+(limits?' · 已达'+limits+'上限':'');
+  $('empty').hidden = true;
+  $('mermaid').disabled = false;
+  for (const b of $('hits').children) b.classList.toggle('chosen', b.dataset.id === key);
+  showPlan(false);
+  draw();
+  await inspect(key);
+  return true;
+}
+
+async function search(approved=false) {
+  if (!approved && !discard()) return;
+  const seq = ++request;
+  const hits = await api('search',{query:$('query').value,mode:$('mode').value,k:12});
+  if (seq !== request) return;
+  $('count').textContent = '匹配候选　'+hits.length;
+  $('hits').replaceChildren();
+  for (const hit of hits) {
+    const b = button(hit.qual,'',()=>navigate(hit.id),'hit');
+    b.dataset.id = hit.id;
+    b.append(el('small',hit.id.split('::')[0]+' · L'+hit.line),el('small',hit.reasons.join(' / ')));
+    $('hits').append(b);
+  }
+  if (hits.length) return navigate(hits[0].id,true);
+  ++detailRequest;
+  focus = selected = graph = draft = null;
+  $('empty').hidden = false;
+  $('empty').textContent = '没有匹配结果，试试函数名或其他关键词。';
+  $('graph').replaceChildren();
+  $('graph').setAttribute('width',0);
+  $('graph').setAttribute('height',0);
+  $('mermaid').disabled = true;
+  $('focus').textContent = '未找到入口';
+  $('bounds').textContent = '';
+  $('evidence').replaceChildren(el('p','请选择其他函数。'));
+  showPlan(false);
+}
+async function load(refresh=false) {
+  if (refresh && !discard()) return;
+  const stats = await api(refresh?'refresh':'status');
+  $('project').textContent = stats.project;
+  $('stats').textContent = stats.files+' 文件　'+stats.nodes+' 函数　'+stats.edges+' 调用';
+  $('warnings').hidden = !stats.warnings.length;
+  $('warnings').lastElementChild.textContent = stats.warnings.map(w=>w.path+' · '+w.message).join('\n');
+  if (!refresh && stats.project === 'tickets') $('query').value = '工单审核流程';
+  if (refresh) toast('重解析 '+stats.parsed+' 个文件，复用 '+stats.reused+' 个');
+  if ($('query').value || graph) await search(true);
+}
+$('refresh').onclick = ()=>load(true);
+$('search').onsubmit = e=>{e.preventDefault();search();};
+$('mode').onchange = ()=>search();
+$('inspect').onclick = ()=>showPlan(false);
+$('plan').onclick = ()=>showPlan(true);
+$('mermaid').onclick = ()=>download('calls.mmd',mermaid(graph));
+for (const name of ['direction','depth']) {
+  $(name).onchange = async()=>{
+    if (!graph) return;
+    if (!discard()) { $(name).value = graph[name]; return; }
+    await navigate(focus,true);
+  };
+}
+$('plus').onclick=()=>{zoom=Math.min(3,zoom*1.2);draw();};
+$('minus').onclick=()=>{zoom=Math.max(.25,zoom/1.2);draw();};
+$('fit').onclick=()=>{zoom=1;draw();};
+window.addEventListener('resize',draw);
+$('close').onclick = ()=>$('history').close();
+$('log').onclick = async()=>{
+  const rows = await api('history');
+  const body = $('history').lastElementChild;
+  body.replaceChildren();
+  for (const r of rows) {
+    body.append(el('h3',r.id),el('small',r.utc+' UTC · '+r.state+' · '+r.snapshot.slice(0,12)),el('p',r.note));
+  }
+  if (!rows.length) body.append(el('p','还没有核验记录。'));
+  $('history').showModal();
+};
+load();

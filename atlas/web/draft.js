@@ -1,0 +1,89 @@
+// Drafts operate on a snapshot of the visible subgraph only.
+function clean(value) {
+  return String(value).replace(/[^\p{L}\p{N}_. /:@-]/gu, '_');
+}
+
+export function mermaid(graph, modules) {
+  const ids = new Map(graph.nodes.map((n,i) => [n.id, 'n'+i]));
+  const lines = ['flowchart LR'];
+  for (const n of graph.nodes) {
+    const group = modules ? modules.get(n.id) : n.path;
+    lines.push('  '+ids.get(n.id)+'["'+clean(n.qual)+' · '+clean(group)+' L'+n.line+'"]');
+  }
+  for (const e of graph.edges) {
+    const caption = e.added ? '草案新增' : '#' + e.order + ' L' + e.line + (e.condition ? ' 条件' : '');
+    lines.push('  '+ids.get(e.source)+(e.condition ? ' -.->' : ' -->')+'|'+caption+'| '+ids.get(e.target));
+  }
+  return lines.join('\n')+'\n';
+}
+
+function cycles(groups, links) {
+  const adj = new Map([...groups].map(group => [group, []]));
+  for (const [a,b] of links) adj.get(a).push(b);
+  const path = [], seen = new Set(), found = [];
+  function visit(key) {
+    if (path.includes(key)) {
+      found.push([...path.slice(path.indexOf(key)), key].join(' → '));
+    } else if (!seen.has(key)) {
+      seen.add(key);
+      path.push(key);
+      adj.get(key).forEach(visit);
+      path.pop();
+    }
+  }
+  for (const key of adj.keys()) visit(key);
+  return found;
+}
+
+export class Draft {
+  constructor(graph) {
+    this.graph = graph;
+    this.original = new Map(graph.nodes.map(n => [n.id, n.path.replace(/\.py$/, '')]));
+    this.reset();
+  }
+
+  reset() {
+    this.modules = new Map(this.original);
+    this.edges = [...this.graph.edges];
+  }
+
+  summary() {
+    const changes = [], groups = new Map(), links = new Map();
+    for (const [id, mod] of this.modules) {
+      if (!groups.has(mod)) groups.set(mod, []);
+      groups.get(mod).push(id);
+      if (this.original.get(id) !== mod) changes.push('移动 '+id+' → '+mod);
+    }
+    for (const e of this.graph.edges) {
+      if (!this.edges.includes(e)) changes.push('移除 '+e.source+' → '+e.target+' L'+e.line);
+    }
+    for (const e of this.edges) {
+      if (e.added) changes.push('新增 '+e.source+' → '+e.target+'（条件与参数未核实）');
+      const a = this.modules.get(e.source), b = this.modules.get(e.target);
+      if (a !== b) links.set(JSON.stringify([a,b]), [a,b]);
+    }
+    const deps = [...links.values()];
+    return {groups, changes, deps: deps.map(pair => pair.join(' → ')),
+      loops: cycles(groups.keys(), deps),
+      recursion: cycles(this.modules.keys(), this.edges.map(e => [e.source, e.target]))};
+  }
+
+  report() {
+    const {groups, changes, deps, loops, recursion} = this.summary();
+    const block = rows => rows.length ? rows.map(line => '    '+line.replace(/[\r\n]/g,' ')).join('\n') : '无';
+    const g = this.graph;
+    const edges = g.edges.map(e => e.source+' L'+e.line+' #'+e.order+' → '+e.target+
+      '    '+(e.condition || '未提取到显式条件'));
+    return [
+      '# 局部重构草案', '基于静态语法，未运行或修改目标。调用次序不保证执行顺序。',
+      '源码快照 `'+g.snapshot+'`'+(g.truncated ? '。视图已截断。' : '。范围限于当前视图。'),
+      '## 拟保留入口', block([g.nodes[0].id]),
+      '## 功能分组', block([...groups].map(([name, ids]) => name+' · '+ids.join(', '))),
+      '## 模块依赖', block(deps), '## 模块环路示例', block(loops),
+      '## 函数环路示例', block(recursion), '## 相对源码的变更', block(changes),
+      '## 原调用依据', block(edges), '## 拟议关系', '```mermaid\n'+mermaid({...g, edges:this.edges}, this.modules)+'```',
+      '## 人工核验', '增删边可能改变行为，移动函数可能影响导入和共享状态。图外调用、动态分派与副作用需要单独检查。',
+      '- [ ] 对照原入口与参数契约、返回值及异常。\n- [ ] 回归每个分支、重试路径和外部副作用。\n- [ ] 核对依赖、环路和目标 Agent 原有审核策略。'
+    ].join('\n\n')+'\n';
+  }
+}

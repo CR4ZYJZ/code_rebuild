@@ -1,0 +1,85 @@
+// Optional smoke test. Run from the checkout root with Playwright available.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {spawn} = require('node:child_process');
+const {once} = require('node:events');
+const {chromium} = require('playwright');
+
+async function run() {
+  const cache = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-test-'));
+  const src = 'examples/tickets/review.py';
+  const original = fs.readFileSync(src);
+  const server = spawn(process.env.PYTHON || 'python',
+    ['-m', 'atlas', '--port', '0', '--cache', cache], {stdio: ['ignore','pipe','inherit']});
+  let browser;
+  try {
+    const url = await new Promise((resolve, reject) => {
+      server.stdout.once('data', chunk => resolve(chunk.toString().trim()));
+      server.once('error', reject);
+      server.once('exit', () => reject(Error('Cannot start workbench')));
+    });
+    browser = await chromium.launch({executablePath: process.env.BROWSER_PATH || undefined});
+    const page = await browser.newPage({viewport: {width: 1500, height: 910}});
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+    page.setDefaultTimeout(6000);
+    const $ = sel => page.locator(sel);
+    await page.goto(url);
+    await $('#signature').waitFor();
+    assert.match(await $('#signature').textContent(), /review_ticket/);
+    assert.equal(await $('.node').count(), 8);
+    assert.equal(await $('.edge').count(), 8);
+    if (process.env.ATLAS_SCREEN) await page.screenshot({path: process.env.ATLAS_SCREEN});
+    await $('.edge[data-line="10"]').click();
+    await $('.marked').waitFor();
+    assert.match(await $('.marked').textContent(), /approve_ticket/);
+    await $('#note').fill('对照了通过分支');
+    await $('#verify').click();
+    await page.getByText('已核验', {exact:true}).first().waitFor();
+    await page.reload();
+    await $('#note').waitFor();
+    assert.equal(await $('#note').inputValue(), '对照了通过分支');
+    await $('#depth').selectOption('1');
+    await page.waitForFunction(() => document.querySelectorAll('.node').length === 6);
+    await $('#plan').click();
+    await $('#module').fill('audit');
+    await $('#move').click();
+    await $('.remove').first().click();
+    await $('#add').click();
+    const download = async sel => {
+      const pending = page.waitForEvent('download');
+      await $(sel).click();
+      return fs.readFileSync(await (await pending).path(), 'utf8');
+    };
+    const report = await download('#report');
+    for(const term of ['audit', '移除', '新增', 'flowchart LR', '副作用']) assert.ok(report.includes(term));
+    assert.equal(await $('.edge').count(), 5);
+    assert.match(await download('#mermaid'), /approve_ticket/);
+    page.on('dialog', dialog => dialog.accept());
+    await $('#inspect').click();
+    await $('.node').filter({hasText:'approve_ticket'}).click();
+    await page.waitForFunction(() => document.querySelector('#signature')?.textContent.startsWith('approve_ticket'));
+    await $('#refocus').click();
+    await $('#direction').selectOption('in');
+    await page.waitForFunction(() => document.querySelector('#focus').textContent === 'approve_ticket'
+      && document.querySelector('#graph').textContent.includes('review_ticket'));
+    await $('#query').fill('海洋气压预测');
+    await $('#query').press('Enter');
+    await $('#empty').waitFor();
+    assert.equal(await $('.node').count(), 0);
+    assert.deepEqual(fs.readFileSync(src), original);
+    assert.deepEqual(errors, []);
+    console.log('PASS · browser smoke ·', browser.version());
+  } finally {
+    if (browser) await browser.close();
+    if (server.exitCode === null && !server.signalCode && server.pid) {
+      const done = once(server, 'exit');
+      server.kill();
+      await done;
+    }
+    fs.rmSync(cache, {recursive:true, force:true});
+  }
+}
+run().catch(e => { console.error(e); process.exitCode = 1; });
