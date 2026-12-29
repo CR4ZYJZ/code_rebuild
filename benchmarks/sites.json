@@ -1,0 +1,28 @@
+{
+  "tickets": [
+    ["review.py::review_ticket", 8, "access.py::check_permission"],
+    ["review.py::review_ticket", 10, "actions.py::approve_ticket"],
+    ["review.py::review_ticket", 12, "actions.py::reject_ticket"],
+    ["review.py::review_ticket", 13, "actions.py::record_review"],
+    ["review.py::review_ticket", 14, "actions.py::notify"],
+    ["access.py::check_permission", 3, "access.py::read_roles"],
+    ["actions.py::approve_ticket", 3, "actions.py::set_status"],
+    ["actions.py::reject_ticket", 8, "actions.py::set_status"]
+  ],
+  "json": [
+    ["__init__.py::load", 293, "__init__.py::loads"],
+    ["__init__.py::loads", 341, "__init__.py::detect_encoding"],
+    ["decoder.py::JSONDecoder.decode", 337, "decoder.py::JSONDecoder.raw_decode"],
+    ["encoder.py::JSONEncoder.encode", 199, "encoder.py::JSONEncoder.iterencode"]
+  ],
+  "email": [
+    ["parser.py::Parser.parsestr", 67, "parser.py::Parser.parse"]
+  ],
+  "unittest": [
+    ["loader.py::TestLoader.loadTestsFromTestCase", 90, "loader.py::TestLoader.getTestCaseNames"],
+    ["loader.py::TestLoader.discover", 325, "loader.py::TestLoader._find_tests"],
+    ["loader.py::TestLoader.discover", 349, "loader.py::TestLoader._find_tests"],
+    ["loader.py::TestLoader._find_tests", 393, "loader.py::TestLoader._find_test_path"],
+    ["loader.py::TestLoader._find_tests", 405, "loader.py::TestLoader._find_test_path"]
+  ]
+}

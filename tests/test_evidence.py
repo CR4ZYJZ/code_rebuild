@@ -18,3 +18,19 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(metrics["related_total"], 2)
         self.assertEqual(metrics["false_answers"], 1)
         self.assertEqual(metrics["negative"], 2)
+
+    def test_verifier_rejects_corrupt_or_incomplete_data(self):
+        import tempfile
+        from pathlib import Path
+        from benchmarks.verify import seal, check_files
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root)
+            (path / "test.json").write_bytes(b"test")
+            seal(path)
+            check_files(path)
+            (path / "test.json").write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                check_files(path)
+            (path / "test.json").unlink()
+            with self.assertRaises(ValueError):
+                check_files(path)
