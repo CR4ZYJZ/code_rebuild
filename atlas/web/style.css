@@ -110,3 +110,19 @@ textarea {resize:vertical;min-height:70px}
  .toolbar {padding:10px}
  #empty {font-size:13px}
 }
+
+.contract {background:#f5f9fa;border:1px solid #d9e5e6;border-radius:8px;margin:12px 0;padding:10px 12px;font-size:13px}
+.contract summary {color:#12695e;font-weight:600;cursor:pointer}
+.contract[open] summary {margin-bottom:10px}
+.contract p {line-height:1.8;max-height:265px;overflow:auto}
+.fact,.mapping {display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:space-between;padding:6px 0}
+.fact {border-top:1px solid #e0e8eb}
+.fact small {font:13px Consolas,monospace}
+.fact span {font-size:12px;color:#46627b}
+.check {margin:8px 0 12px;padding:10px;background:#f3f7fa;border-radius:8px}
+.mapping {font:13px/1.6 Consolas,"Microsoft YaHei",monospace}
+.mapping select {font:13px "Segoe UI","Microsoft YaHei",sans-serif;padding:7px;margin:0}
+.check .risk {color:#905323;margin:6px 0 0}
+.verdict,.match {color:#12695e}
+.verdict[data-status=review],.unknown {color:#965016}
+.verdict[data-status=blocked],.conflict,.missing {color:#ab3030}

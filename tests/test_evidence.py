@@ -45,3 +45,11 @@ class MetricsTests(unittest.TestCase):
                 dict(expected="d", found=[], status="source_mismatch")]
         self.assertEqual(site_score(rows), dict(checked=2, matched=1, extra_targets=0,
                                                unverified={"truncated": 1, "source_mismatch": 1}))
+
+    def test_contract_scorer_rejects_missing_and_detects_wrong_status(self):
+        from benchmarks.contract_run import evaluate
+        rows = [{"name": "trial", "result": {"status": "review", "codes": ["write"]}}]
+        spec = {"cases": [["trial", 0, "notify", {}, "blocked", ["type"]]], "impacts": []}
+        self.assertEqual(evaluate(spec, rows, [])["failures"], ["trial"])
+        with self.assertRaises(ValueError):
+            evaluate(spec, [], [])

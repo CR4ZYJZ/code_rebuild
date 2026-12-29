@@ -3,6 +3,8 @@ import ast
 from collections import Counter
 from pathlib import PurePosixPath
 
+from .contracts import arguments, extract_contract
+
 
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
@@ -107,6 +109,7 @@ class Calls(ast.NodeVisitor):
             elif self.aliases.get(root):
                 target = join(self.aliases[root], tail)
         self.calls.append(dict(expression=expression, symbol=target, line=node.lineno,
+                               arguments=arguments(node),
                                order=len(self.calls) + 1, condition=" ∧ ".join(self.guards)))
 
     def branch(self, body, condition):
@@ -160,7 +163,7 @@ def extract(path, text):
                                   start=start, end=item.end_lineno, signature=f"{qual}({args})",
                                   doc=(ast.get_docstring(item) or "")[:500],
                                   source="\n".join(lines[start - 1:item.end_lineno]),
-                                  calls=visitor.calls))
+                                  contract=extract_contract(item, owner), calls=visitor.calls))
                 scan(item.body, qual + ".<locals>", "", visitor.aliases)
 
     scan(tree.body, "", "", bindings(tree.body, {}, module, "", package))

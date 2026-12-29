@@ -28,6 +28,8 @@ async function run() {
     const $ = sel => page.locator(sel);
     await page.goto(url);
     await $('#signature').waitFor();
+    assert.match(await $('#contract').textContent(), /Ticket/);
+    assert.match(await $('#contract').textContent(), /PermissionError/);
     assert.match(await $('#signature').textContent(), /review_ticket/);
     assert.equal(await $('.node').count(), 8);
     assert.equal(await $('.edge').count(), 8);
@@ -46,7 +48,19 @@ async function run() {
     await $('#plan').click();
     await $('.edge[data-line="10"]').click();
     await $('#via').selectOption("actions.py::notify");
+    await $('#insertStatus[data-status="review"]').waitFor();
+    await $('#insertCheck select[data-port="target.ticket"]').selectOption('result');
+    await $('#insertStatus[data-status="blocked"]').waitFor();
+    assert.ok(await $('#insert').isDisabled());
+    assert.match(await $('#insertCheck').textContent(), /类型冲突/);
+    if (process.env.ATLAS_CONFLICT) await page.screenshot({path: process.env.ATLAS_CONFLICT});
+    await $('#insertCheck select[data-port="target.ticket"]').selectOption('arg.0');
+    await $('#insertStatus[data-status="review"]').waitFor();
     await $('#insert').click();
+    await $('#impactSummary').waitFor();
+    assert.match(await $('#impactSummary').textContent(), /ticket.outbox/);
+    await $('#impactSummary > summary').click();
+    assert.match(await $('#impactSummary').textContent(), /set_status/);
     assert.equal(await $('.edge').count(), 5);
     await $('#preview').click();
     assert.equal(await $('.edge').count(), 6);
@@ -61,6 +75,8 @@ async function run() {
     await $('#module').fill('audit');
     await $('#move').click();
     await $('.remove').first().click();
+    await page.getByText('新增调用与参数映射').click();
+    await $('#addCheck select[data-port="target.user"]').selectOption('input.reviewer');
     await $('#add').click();
     const download = async sel => {
       const pending = page.waitForEvent('download');
@@ -69,7 +85,8 @@ async function run() {
     };
     const report = await download('#report');
     for(const term of ['audit', '移除', '新增', 'flowchart LR', '副作用', '下游', '1 跳',
-      'PermissionError', '未解析调用', '插入', 'notify(ticket)', '原图']) assert.ok(report.includes(term),term);
+      'PermissionError', '未解析调用', '插入', 'notify(ticket)', '原图', '参数绑定', '影响分析',
+      'ticket.outbox', 'target.ticket', 'set_status']) assert.ok(report.includes(term),term);
     assert.equal(report.match(/flowchart LR/g).length,2);
     if (process.env.ATLAS_REPORT) fs.writeFileSync(process.env.ATLAS_REPORT,report);
     assert.equal(await $('.edge').count(), 5);

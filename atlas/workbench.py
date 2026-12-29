@@ -4,9 +4,12 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from .search import search
+from .compatibility import assess
+from .impact import analyze
 
 WEB = Path(__file__).with_name("web")
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+          "/checks.js": ("checks.js", "text/javascript"),
           "/draft.js": ("draft.js", "text/javascript"), "/style.css": ("style.css", "text/css")}
 
 
@@ -15,7 +18,7 @@ def graph_evidence(index, **params):
     for node in graph["nodes"]:
         fn = index.node(node["id"])
         pending = index.unresolved(fn)
-        node.update(signature=fn["signature"], unresolved=pending[:30],
+        node.update(signature=fn["signature"], contract=fn["contract"], unresolved=pending[:30],
                     omitted=len(pending[30:]))
     return graph
 
@@ -25,6 +28,8 @@ def dispatch(index, path, args):
         "/api/status": lambda: index.stats,
         "/api/search": lambda **kw: search(index, **kw),
         "/api/graph": lambda **kw: graph_evidence(index, **kw),
+        "/api/assess": lambda **kw: assess(index, **kw),
+        "/api/impact": lambda **kw: analyze(index, **kw),
         "/api/detail": index.detail,
         "/api/review": index.review,
         "/api/history": index.history,
@@ -32,8 +37,11 @@ def dispatch(index, path, args):
     }
     if not isinstance(args, dict):
         raise ValueError
+    structures = {"/api/assess": {"bindings": dict, "order": int},
+                  "/api/impact": {"moves": dict, "removed": list, "added": list}}
     for key, value in args.items():
-        if type(value) is not (int if key in ("depth", "limit", "k") else str):
+        expected = structures.get(path, {}).get(key, int if key in ("depth", "limit", "k") else str)
+        if type(value) is not expected:
             raise ValueError
     return routes[path](**args)
 
@@ -76,7 +84,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {"error": "仅允许本机工作台访问"})
         try:
             length = int(self.headers.get("Content-Length", 0))
-            if not 0 < length <= 32768:
+            if not 0 < length <= (262144 if self.path == "/api/impact" else 32768):
                 raise ValueError
             data = dispatch(self.server.index, self.path, json.loads(self.rfile.read(length)))
         except KeyError:

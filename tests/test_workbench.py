@@ -65,3 +65,24 @@ class WorkbenchTests(unittest.TestCase):
         self.assertEqual(n["unresolved"][0]["expression"], "router")
         self.assertEqual(n["unresolved"][0]["line"], 2)
         self.assertNotIn("source", n)
+
+    def test_bindings_and_impact_cannot_replace_the_indexed_graph(self):
+        self.file.write_text("def run(x: int): return sink(x)\n"
+                             "def step(x: int) -> str: return str(x)\n"
+                             "def sink(x: int): pass\n", encoding="utf8")
+        snapshot = self.api("refresh")["snapshot"]
+        key = "app.py::run"
+        target = "app.py::sink"
+        via = "app.py::step"
+        graph = self.api("graph", key=key)
+        self.assertEqual(graph["nodes"][0]["contract"]["inputs"][0]["type"], "int")
+        args = dict(snapshot=snapshot, source=key, target=target, via=via, order=1,
+                    bindings={"target.x": "result"})
+        self.assertEqual(self.api("assess", **args)["status"], "blocked")
+        args["snapshot"] = "obsolete"
+        self.assertEqual(self.request("/api/assess", args)[0], 400)
+        impact = self.api("impact", snapshot=snapshot, removed=[[key, target, 1]],
+                          added=[[key, via], [via, target]], moves={key: "entry"})
+        self.assertEqual(len(impact["direct"]), 3)
+        self.assertEqual(self.api("graph", key=key), graph)
+        self.assertEqual(self.request("/api/impact", {"snapshot":snapshot,"moves":{"x": 1}})[0],400)

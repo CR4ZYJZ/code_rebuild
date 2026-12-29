@@ -1,0 +1,31 @@
+{
+  "version": "tickets/1",
+  "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+  "nodes": {
+    "review.py::review_ticket": {
+      "inputs": {"ticket": "Ticket", "reviewer": "User", "decision": "str"},
+      "output": "str", "writes": ["ticket.status", "ticket.history", "ticket.outbox"]
+    },
+    "access.py::check_permission": {
+      "inputs": {"user": "User", "ticket": "Ticket"}, "output": "bool", "writes": []
+    },
+    "access.py::read_roles": {
+      "inputs": {"user": "User"}, "output": "Roles", "writes": []
+    },
+    "actions.py::approve_ticket": {
+      "inputs": {"ticket": "Ticket"}, "output": "None", "writes": ["ticket.status"]
+    },
+    "actions.py::reject_ticket": {
+      "inputs": {"ticket": "Ticket"}, "output": "None", "writes": ["ticket.status"]
+    },
+    "actions.py::record_review": {
+      "inputs": {"ticket": "Ticket", "reviewer": "User"}, "output": "None", "writes": ["ticket.history"]
+    },
+    "actions.py::notify": {
+      "inputs": {"ticket": "Ticket"}, "output": "None", "writes": ["ticket.outbox"]
+    },
+    "actions.py::set_status": {
+      "inputs": {"ticket": "Ticket", "status": "str"}, "output": "None", "writes": ["ticket.status"]
+    }
+  }
+}

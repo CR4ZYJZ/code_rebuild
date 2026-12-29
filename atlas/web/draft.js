@@ -1,3 +1,4 @@
+import {bindingLines, impactLines} from './checks.js';
 // Drafts operate on a snapshot of the visible subgraph only.
 function clean(value) {
   return String(value).replace(/[^\p{L}\p{N}_. /:@-]/gu, '_');
@@ -45,13 +46,22 @@ export class Draft {
   reset() {
     this.modules = new Map(this.original);
     this.edges = [...this.graph.edges];
+    this.impact = null;
   }
 
-  insert(edge, via) {
+  delta() {
+    return {snapshot:this.graph.snapshot,
+      moves:Object.fromEntries([...this.modules].filter(([id,name]) => this.original.get(id)!==name)),
+      removed:this.graph.edges.filter(e=>!this.edges.includes(e)).map(e=>[e.source,e.target,e.order]),
+      added:this.edges.filter(e=>e.added).map(e=>[e.source,e.target])};
+  }
+
+  insert(edge, via, check) {
     const i = this.edges.indexOf(edge);
     if (i < 0 || !this.modules.has(via) || [edge.source,edge.target].includes(via)) return false;
     const origin = edge.origin || edge;
-    const link = (source,target) => ({source,target,added:true,origin,via});
+    const link = (source,target) => ({source,target,added:true,origin,via,check,
+      condition:source===edge.source ? edge.condition : ''});
     this.edges.splice(i,1,link(edge.source,via),link(via,edge.target));
     return true;
   }
@@ -71,7 +81,7 @@ export class Draft {
       const pair = e.source+' → '+e.target;
       if (pairs.has(pair)) repeats.add(pair);
       pairs.add(pair);
-      if (e.added) changes.push('新增 '+e.source+' → '+e.target+'（条件与参数未核实）');
+      if (e.added) changes.push('新增 '+e.source+' → '+e.target+'（需核验业务语义）');
       if (e.origin) changes.push('插入 '+e.via+' 的关联依据 · '+e.origin.source+
         (e.origin.line ? ' L'+e.origin.line : ' 草案边')+' → '+e.origin.target);
       const a = this.modules.get(e.source), b = this.modules.get(e.target);
@@ -103,6 +113,11 @@ export class Draft {
       '## 拟保留入口', block([g.nodes[0].id]),
       '## 原图', '```mermaid\n'+mermaid(g)+'```',
       '## 原函数签名', block(g.nodes.map(n => n.path+' L'+n.line+' · '+n.signature)),
+      '## 节点契约 v1', block(g.nodes.map(n => n.id+' · '+(n.contract.profile || '静态提取')+
+        ' · '+n.contract.inputs.map(p => p.name+' '+(p.type || '?')+(p.required?' 必填':' 可选')).join(', ')+
+        ' → '+(n.contract.output || '?')+' · 写入线索 '+(n.contract.writes.join(', ') || '未检出'))),
+      '## 参数绑定与兼容性', block(bindingLines(this.edges)),
+      '## 影响分析', block(impactLines(this.impact)),
       '## 未解析调用', block(unresolved),
       '## 功能分组', block([...groups].map(([name, ids]) => name+' · '+ids.join(', '))),
       '## 模块依赖', block(deps), '## 模块环路示例', block(loops),

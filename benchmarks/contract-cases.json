@@ -1,0 +1,43 @@
+{
+  "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+  "nodes": {
+    "review": "review.py::review_ticket",
+    "check": "access.py::check_permission",
+    "roles": "access.py::read_roles",
+    "approve": "actions.py::approve_ticket",
+    "reject": "actions.py::reject_ticket",
+    "status": "actions.py::set_status",
+    "record": "actions.py::record_review",
+    "notify": "actions.py::notify"
+  },
+  "calls": [
+    ["review", "check", 1, 8],
+    ["review", "approve", 2, 10],
+    ["review", "reject", 3, 12],
+    ["review", "record", 4, 13],
+    ["review", "notify", 5, 14],
+    ["check", "roles", 1, 3],
+    ["approve", "status", 1, 3],
+    ["reject", "status", 1, 8]
+  ],
+  "cases": [
+    ["keep-ticket", 1, "notify", {}, "review", ["duplicate", "write"]],
+    ["none-to-ticket", 1, "notify", {"target.ticket":"result"}, "blocked", ["type"]],
+    ["wrong-identity", 1, "check", {"via.user":"input.ticket"}, "blocked", ["type"]],
+    ["rename-reviewer", 1, "check", {"via.user":"input.reviewer"}, "review", ["duplicate","unused"]],
+    ["bool-to-ticket", 1, "check", {"via.user":"input.reviewer", "target.ticket":"result"}, "blocked", ["type"]],
+    ["missing-status", 1, "status", {}, "blocked", ["missing"]],
+    ["same-type-new-meaning", 1, "status", {"via.status":"input.decision"}, "review", ["write"]],
+    ["drop-required", 3, "notify", {"target.reviewer":""}, "blocked", ["missing"]],
+    ["notify-before-reject", 2, "notify", {}, "review", ["duplicate", "write"]],
+    ["roles-not-user", 0, "roles", {"target.user":"result"}, "blocked", ["type"]],
+    ["missing-reviewer", 6, "record", {}, "blocked", ["missing"]],
+    ["switch-user-source", 0, "roles", {"via.user":"input.reviewer", "target.user":"input.reviewer"}, "review", ["rebind","unused"]]
+  ],
+  "impacts": [
+    {"name":"module-move", "moves":{"actions.py::approve_ticket":"audit"}, "codes":["move","write"], "upstream":["review"], "downstream":["status"]},
+    {"name":"remove-permission-check", "removed":[["review.py::review_ticket","access.py::check_permission",1]], "codes":["remove"], "downstream":["roles"]},
+    {"name":"return-to-entry", "added":[["actions.py::set_status","review.py::review_ticket"]], "codes":["cycle"]},
+    {"name":"duplicate-notification", "removed":[["review.py::review_ticket","actions.py::approve_ticket",2]], "added":[["review.py::review_ticket","actions.py::notify"],["actions.py::notify","actions.py::approve_ticket"]], "codes":["duplicate","write"], "downstream":["status"]}
+  ]
+}

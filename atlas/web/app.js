@@ -1,4 +1,5 @@
 import { Draft, mermaid } from './draft.js';
+import { contractView, editor, renderImpact, bindingLines } from './checks.js';
 const $ = id => document.getElementById(id);
 let graph, draft, selected, focus, zoom=1, timer, request=0, detailRequest=0;
 let editingEdge, preview = false;
@@ -68,11 +69,12 @@ function drawDraft() {
   input.maxLength = 80;
   input.setAttribute('aria-label','模块名');
   const redraw = () => { editingEdge = null; drawDraft(); };
+  const impact = el('details','','contract');
   pane.append(row(button(preview?'返回原图':'预览草案','preview',()=>{
     preview = !preview;
     redraw();
   },'primary'), el('strong',preview?'草案预览 · 不执行':'当前显示原图')),
-    el('p','点击连线插入已有函数。草案仅保留在当前视图，离开前请导出。','hint'));
+    el('p','点击连线插入已有函数。草案仅保留在当前视图，离开前请导出。','hint'),impact);
   if (editingEdge && draft.edges.includes(editingEdge)) {
     const edge = editingEdge;
     const via = choices('拟插入的函数',key);
@@ -85,17 +87,23 @@ function drawDraft() {
     if (edge.condition) pane.append(el('p','原条件 · '+edge.condition));
     if (possible) {
       const contract = el('p');
+      const box = el('div','','check');
+      box.id = 'insertCheck';
+      const insert = button('在此插入','insert',null,'primary');
+      pane.append(via,contract,box,insert);
+      const update = editor(api,box,insert,()=>({source:edge.source,target:edge.target,
+        order:edge.order || 0,via:via.value,snapshot:graph.snapshot}),check=>{
+        if (draft.insert(edge,via.value,check)) {
+          redraw();
+          toast('已拆分草案中的调用关系，请预览并核对风险');
+        }
+      });
       via.onchange = () => {
         const fn = graph.nodes.find(n => n.id === via.value);
-        contract.textContent = fn.signature+'。请核对两个调用的参数、返回值和分支条件。';
+        contract.textContent = fn.signature+' → '+(fn.contract.output || '未知');
+        update();
       };
       via.onchange();
-      pane.append(via,contract,button('在此插入','insert',()=>{
-        if (draft.insert(edge,via.value)) {
-          redraw();
-          toast('已拆分草案中的调用关系，请预览并核对参数');
-        }
-      },'primary'));
     } else pane.append(el('p','当前视图没有第三个节点，请扩大范围。'));
   }
   pane.append(el('h3', '模块归属 · '+label(key)), row(input, button('移动','move',()=>{
@@ -113,11 +121,19 @@ function drawDraft() {
   }
   const from = choices('调用方',key);
   const to = choices('被调函数',graph.nodes.find(n => n.id !== key)?.id || key);
-  pane.append(el('h3','编排调用关系'),from,to,button('＋ 新增调用','add',()=>{
+  const add = button('＋ 新增调用','add',null);
+  const box = el('div','','check');
+  box.id = 'addCheck';
+  const addForm = el('details','','contract');
+  addForm.append(el('summary','新增调用与参数映射'),from,to,box,add);
+  pane.append(el('h3','编排调用关系'),addForm);
+  from.onchange = to.onchange = editor(api,box,add,()=>({
+    source:from.value,target:to.value,snapshot:graph.snapshot}),check=>{
     if (draft.edges.some(e => e.source === from.value && e.target === to.value)) return toast('已存在此关系');
-    draft.edges.push({source:from.value,target:to.value,added:true});
+    draft.edges.push({source:from.value,target:to.value,added:true,check});
     drawDraft();
-  }));
+  });
+  addForm.ontoggle = () => { if (addForm.open) from.onchange(); };
   for (const [i,edge] of draft.edges.entries()) {
     const item = el('code', label(edge.source)+' → '+label(edge.target)+(edge.added ? ' 新增' : ' L'+edge.line));
     item.title = edge.source+' → '+edge.target+' '+(edge.condition || '');
@@ -125,15 +141,23 @@ function drawDraft() {
       button('移除','',()=>{ draft.edges.splice(i,1); redraw(); },'remove')));
   }
   const {changes, deps, loops, recursion, groups, repeats} = draft.summary();
+  const checked = bindingLines(draft.edges);
+  if (checked.length) {
+    const summary = el('details','','contract');
+    summary.append(el('summary','参数绑定与风险'),el('p',checked.join('\n')));
+    pane.append(summary);
+  }
   if (repeats.length) pane.append(el('p','同一目标有多处调用，请核对重复副作用。\n'+repeats.join('\n'),'hint'));
   for (const [heading,lines] of [['拟保留入口',[focus]],['功能分组',[...groups].map(([name,ids]) =>
     name+' · '+ids.map(label).join('、'))],['跨模块依赖',deps],['环路示例',[...loops,...recursion]],
     ['相对源码的变更',changes]]) {
     pane.append(el('h3',heading),el('p',lines.join('\n') || '无'));
   }
+  const report = button('导出 Markdown','report',()=>download('refactor.md', draft.report()),'primary');
   pane.append(el('p','请逐项回归返回值、异常、条件分支及副作用。删除或新增调用可能改变行为。','hint'),
-    row(button('导出 Markdown','report',()=>download('refactor.md', draft.report()),'primary'),
+    row(report,
       button('重置','reset',()=>{draft.reset(); redraw();})));
+  renderImpact(api,draft,impact,report);
   draw();
 }
 
@@ -155,7 +179,7 @@ async function inspect(key, line) {
     if (line === i+n.start) ln.classList.add('marked');
     source.append(ln);
   });
-  pane.append(title,address,button('以此为入口','refocus',()=>navigate(key)),source);
+  pane.append(title,address,button('以此为入口','refocus',()=>navigate(key)),contractView(n.contract),source);
   const state = el('span',{pending:'待核验',verified:'已核验',question:'有疑问',stale:'需复核'}[n.review.state],'badge');
   const heading = el('h3','人工核验');
   heading.append(state);

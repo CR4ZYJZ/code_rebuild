@@ -11,13 +11,15 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 from .parser import extract
+from .contracts import apply_profile
 
 
 SKIP = {"venv", "__pycache__", "build", "dist", "node_modules", "site-packages",
         "vendor", "graphify-out", "__pypackages__"}
 SCHEMA = "1"
 PARSER_FINGERPRINT = hashlib.sha256(
-    Path(__file__).with_name("parser.py").read_bytes() + sys.version.encode()
+    Path(__file__).with_name("parser.py").read_bytes() +
+    Path(__file__).with_name("contracts.py").read_bytes() + sys.version.encode()
 ).hexdigest()
 
 
@@ -146,7 +148,7 @@ class Index:
         row = self.db.execute("SELECT data FROM nodes WHERE id=?", (key,)).fetchone()
         if not row:
             raise KeyError(key)
-        return json.loads(row[0])
+        return apply_profile(json.loads(row[0]), self.stats["snapshot"])
 
     def graph(self, key, direction="out", depth=2, limit=45):
         if direction not in ("out", "in", "both") or not 0 <= depth <= 8 or not 1 <= limit <= 100:
