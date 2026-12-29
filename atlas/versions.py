@@ -34,7 +34,8 @@ def replay(index, snapshot, epoch, state):
         if key not in ids:
             n = index.node(key)
             ids.add(key)
-            extra.append(dict(id=key, level=1, unresolved=index.unresolved(n)[:30], omitted=0,
+            pending = index.unresolved(n)
+            extra.append(dict(id=key, level=1, unresolved=pending[:30], omitted=max(0,len(pending)-30),
                               **{k:n[k] for k in ("path","qual","line","doc","revision","contract","signature")}))
 
     def added(a, b, check, **fields):
@@ -82,6 +83,8 @@ def replay(index, snapshot, epoch, state):
             if type(pos) is not int or not 0 <= pos < len(edges):
                 raise ValueError("Invalid edge index")
             edge = edges[pos]
+            if edge.get("origin"):
+                raise ValueError("Undo the entire edit instead of breaking a derived link")
             if kind == "drop":
                 if not edge.get("added"):
                     raise ValueError("Removal requires a plan")
@@ -117,7 +120,12 @@ def describe(view):
         assignments = [b["port"]+"="+b["selected"] for b in e["check"]["bindings"]]
         if e.get("adapter"):
             assignments.append(e["adapter"]["label"]+"="+e["adapter"]["source"])
-        lines.append(e["source"]+" → "+e["target"]+" · "+", ".join(assignments))
+        origin = e.get("origin", {})
+        tag = ""
+        if origin:
+            tag = (origin["source"]+" L"+str(origin.get("line","?"))+" #"+str(origin.get("order",0))+
+                   " → "+origin["target"]+" · ")
+        lines.append(tag+e["source"]+" → "+e["target"]+" · "+", ".join(assignments))
     for s in view["edits"]:
         lines.append(("替换" if s["action"]=="replace" else "拔除")+" "+s["source"]+
                      " L"+str(s["line"])+" #"+str(s["order"])+" → "+s["target"])

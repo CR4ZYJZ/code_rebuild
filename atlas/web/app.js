@@ -72,10 +72,11 @@ function drawDraft() {
   const redraw = () => { editingEdge = null; drawDraft(); };
   async function commit(event) {
     const before=draft, saved=draft.events;
-    const state={...draft.state(),events:[...draft.events,event]};
+    const state={...draft.state(),events:event.kind==='undo'?draft.events.slice(0,-1):[...draft.events,event]};
     const view=await api('replay',{...draft.context(),state});
     if (draft!==before || draft.events!==saved) throw Error('草案已发生变化，请重试。');
     draft.restore(view);
+    if (!draft.modules.has(selected)) selected=focus;
     redraw();
   }
   const impact = el('details','','contract');
@@ -84,7 +85,8 @@ function drawDraft() {
     redraw();
   },'primary'), el('strong',preview?'草案预览 · 不执行':'当前显示原图')),
     el('p',(draft.parent?'基于 v'+draft.parent+' · ':'')+draft.events.length+' 项操作。点击连线调整节点，可在「草案版本」中保存。','hint'),impact);
-  if (editingEdge && draft.edges.includes(editingEdge)) {
+  if (draft.events.length) pane.append(button('撤销上一步','undo',()=>commit({kind:'undo'})));
+  if (editingEdge && draft.edges.includes(editingEdge) && !editingEdge.origin) {
     const edge = editingEdge;
     const via = choices('拟插入的函数',key);
     via.id = 'via';
@@ -145,6 +147,10 @@ function drawDraft() {
   for (const [i,edge] of draft.edges.entries()) {
     const item = el('code', label(edge.source)+' → '+label(edge.target)+(edge.added ? ' 新增' : ' L'+edge.line));
     item.title = edge.source+' → '+edge.target+' '+(edge.condition || '');
+    if (edge.origin) {
+      pane.append(row(item,el('small','关联操作 · 整体撤销')));
+      continue;
+    }
     pane.append(row(item, button('插入','',()=>{editingEdge=edge;drawDraft();pane.scrollTop=0;},'split'),
       button('移除','',()=>edge.added?commit({kind:'drop',index:i}):operation(api,draft,edge,'remove',commit),'remove')));
   }
@@ -284,6 +290,7 @@ function draw() {
     clickable(group,()=>{
       if ($('draft').hidden) return inspect(e.source,e.line);
       if (!draft.edges.includes(e.link||e)) return toast('这处调用已被移除，可在草案预览中查看新关系');
+      if (e.origin) return toast('这条边属于已检查的操作。请整体撤销后再调整。');
       editingEdge=e.link||e;
       drawDraft();
       $('draft').scrollTop=0;
@@ -305,7 +312,7 @@ function draw() {
 }
 
 function discard() {
-  return !draft || draft.saved===draft.events.length || confirm('更换视图会清除未保存的草案修改，是否继续？');
+  return !draft || draft.saved===JSON.stringify(draft.events) || confirm('更换视图会清除未保存的草案修改，是否继续？');
 }
 async function navigate(key, approved=false) {
   if (!approved && !discard()) return false;
@@ -411,7 +418,7 @@ installLibrary(api,{
     if (!await navigate(view.key,true)) return;
     draft.restore(view);
     draft.parent=version;
-    draft.saved=draft.events.length;
+    draft.saved=JSON.stringify(draft.events);
     preview=true;
     showPlan(true);
   }

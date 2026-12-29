@@ -38,6 +38,8 @@ def dispatch(index, path, args):
         "/api/history": index.history,
         "/api/refresh": index.refresh,
         "/api/registry": lambda **kw: registry.entries(index,**kw),
+        "/api/templates": lambda: operations.templates(index),
+        "/api/register_adapter": lambda **kw: registry.register_adapter(index,**kw),
         "/api/revisions": lambda **kw: registry.revisions(index,**kw),
         "/api/declare": lambda **kw: registry.declare(index,**kw),
         "/api/plan": lambda **kw: operations.plan(index,**kw),
@@ -50,6 +52,7 @@ def dispatch(index, path, args):
     if not isinstance(args, dict):
         raise ValueError
     structures = {"/api/registry": {"offset":int},
+                  "/api/register_adapter": {"epoch":int},
                   "/api/declare": {"revision":int, "inputs":dict},
                   "/api/plan": {"order":int, "epoch":int, "adapter":dict, "bindings":dict},
                   "/api/replay": {"state":dict, "epoch":int},

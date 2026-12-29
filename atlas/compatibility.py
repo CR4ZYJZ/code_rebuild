@@ -122,7 +122,7 @@ def check_arguments(index, snapshot, source, target, order, via, bindings, site,
         choices["result"] = dict(label="插入节点返回值", type=middle["output"])
     if adapter:
         src = choices.get(adapter["source"])
-        if not src or compare(src["type"], adapter["input"], True) != "match":
+        if not src or src["type"] != adapter["input"]:
             warn("type", "适配器输入不存在或类型无法确认。")
         choices["adapter"] = dict(label="适配器 · "+adapter["label"], type=adapter["output"])
         bindings = {**bindings, "target."+adapter["port"]: "adapter"}

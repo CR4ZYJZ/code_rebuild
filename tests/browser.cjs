@@ -115,7 +115,10 @@ async function run() {
     await $('#impactSummary').waitFor();
     await $('#preview').click();
     await $('.node.adapter').waitFor();
-    if (process.env.ATLAS_ADAPTER) await page.screenshot({path:process.env.ATLAS_ADAPTER});
+    if (process.env.ATLAS_ADAPTER) {
+      await $('#toast').waitFor({state:'hidden'});
+      await page.screenshot({path:process.env.ATLAS_ADAPTER});
+    }
     await $('#versions').click();
     await $('#versionName').fill('工单适配草案');
     await $('#saveVersion').click();
@@ -127,6 +130,9 @@ async function run() {
     await $('#restoreVersion').click();
     await $('.node.adapter').waitFor();
     assert.match(await download('#report'),/ticket.status/);
+    await $('#undo').click();
+    await $('.node.adapter').waitFor({state:'detached'});
+    assert.equal(await $('.edge').count(),5);
     await $('#reset').click();
     await $('.edge[data-line="10"]').click();
     await $('#unplugNode').click();
@@ -162,6 +168,17 @@ async function run() {
     await $('#query').fill('发件箱');
     await $('#query').press('Enter');
     await $('.hit').filter({hasText:'上游'}).first().waitFor();
+    await $('#registry').click();
+    await $('#fieldEditor summary').click();
+    await $('#recordType').fill('Ticket');
+    await $('#fieldName').fill('priority');
+    await $('#fieldType').fill('str');
+    await $('#registerField').click();
+    await $('#library').waitFor({state:'hidden'});
+    await $('#registry').click();
+    await $('#fieldEditor summary').click();
+    await $('#fieldEditor').getByText(/Ticket.priority/).waitFor();
+    await $('#libraryClose').click();
     assert.deepEqual(fs.readFileSync(src), original);
     assert.deepEqual(errors, []);
     console.log('PASS · browser smoke ·', browser.version());

@@ -54,6 +54,26 @@ export function installLibrary(api, context) {
     grid.append(list,detail);
     body.append(search,grid);
     const status = await api('status');
+    const adapters = await api('templates');
+    const fields=el('details','','fieldEditor');
+    fields.className='contract';
+    const kind=input('recordType','入参类型，如 Ticket');
+    const key=input('fieldName','单个字段名');
+    const type=input('fieldType','字段类型，如 str');
+    const issue=el('p');
+    fields.append(el('summary','字段适配器 · '+adapters.length),
+      el('p','登记仅对当前快照有效，不执行字段访问。需人工核对字段存在性、空值、单位与敏感性。'),
+      el('p',adapters.map(a=>a.template+' → '+a.output+' · '+(a.origin==='manual'?'人工登记':'样例声明')).join('\n')),
+      group(kind,key,type),btn('登记适配器','registerField',async()=>{
+        if (!context.discard()) return;
+        try {
+          await api('register_adapter',{snapshot:status.snapshot,epoch:status.epoch,kind:kind.value.trim(),
+            field:key.value.trim(),output:type.value.trim()});
+          close();
+          await context.reload();
+        } catch(e) {issue.textContent='请使用已登记的记录类型、未重复的简单字段名和类型名，或重新载入当前快照。';}
+      }), issue);
+    grid.before(fields);
     let seq=0, current;
     async function show(item) {
       current=item.id;
@@ -115,7 +135,7 @@ export function installLibrary(api, context) {
       try {
         const row=await api('save',{...draft.context(),state:draft.state(),title:title.value,parent:draft.parent});
         draft.parent=row.id;
-        draft.saved=draft.events.length;
+        draft.saved=JSON.stringify(draft.events);
         $('versions').click();
       } catch(e) { tip.textContent=e.message; save.disabled=false; }
     });

@@ -10,6 +10,9 @@ CREATE TABLE IF NOT EXISTS contracts(
     serial INTEGER PRIMARY KEY, node TEXT, rev INTEGER, base TEXT, data TEXT, source TEXT,
     utc TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(node,rev));
 CREATE TABLE IF NOT EXISTS registered(node TEXT PRIMARY KEY, serial INTEGER);
+CREATE TABLE IF NOT EXISTS field_adapters(
+    snapshot TEXT, kind TEXT, field TEXT, output TEXT, utc TEXT DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY(snapshot,kind,field));
 CREATE TABLE IF NOT EXISTS draft_versions(
     id INTEGER PRIMARY KEY, parent INTEGER, title TEXT, snapshot TEXT, epoch INTEGER,
     digest TEXT, state TEXT, utc TEXT DEFAULT CURRENT_TIMESTAMP);
@@ -42,7 +45,12 @@ def sync(db, snapshot, changed):
             if old != base:
                 record(db, n["id"], base, c, c["profile"] or "python")
         db.execute("INSERT OR REPLACE INTO metadata VALUES('registration',?)", (marker,))
-    return db.execute("SELECT COALESCE(MAX(serial),0) FROM contracts").fetchone()[0]
+    return generation(db)
+
+
+def generation(db):
+    return db.execute("""SELECT (SELECT COALESCE(MAX(serial),0) FROM contracts)
+                         + (SELECT count(*) FROM field_adapters)""").fetchone()[0]
 
 
 def entries(index, query="", offset=0):
@@ -89,7 +97,8 @@ def declare(index, snapshot, key, revision, inputs, output="", meaning=""):
     if c == json.loads(row[2]):
         raise ValueError("No new evidence")
     with index.db:
-        serial = record(index.db, key, row[0], c, "manual")
+        record(index.db, key, row[0], c, "manual")
+        serial = generation(index.db)
     index.stats["epoch"] = serial
     index.catalog = None
     return dict(revision=revision+1, epoch=serial)
@@ -97,3 +106,22 @@ def declare(index, snapshot, key, revision, inputs, output="", meaning=""):
 
 def valid_type(kind):
     return isinstance(kind, str) and bool(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]{0,79}", kind))
+
+
+def register_adapter(index, snapshot, epoch, kind, field, output):
+    from .operations import templates
+    if (epoch != index.stats["epoch"] or snapshot != index.stats["snapshot"]
+            or not valid_type(kind) or not valid_type(output)
+            or kind in {"int","bytes","float","str","bool","None","Any"}
+            or not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]{0,63}",field)):
+        raise ValueError("Expected a single field on a declared record type")
+    found = index.db.execute("""SELECT 1 FROM registered r JOIN contracts c ON c.serial=r.serial,
+                  json_each(c.data,'$.inputs') p WHERE json_extract(p.value,'$.type')=? LIMIT 1""",(kind,)).fetchone()
+    key = kind+"."+field
+    if not found or any(t["template"].casefold()==key.casefold() for t in templates(index)):
+        raise ValueError("Unknown record type or duplicate field")
+    with index.db:
+        index.db.execute("INSERT INTO field_adapters(snapshot,kind,field,output) VALUES(?,?,?,?)",
+                         (snapshot,kind,field,output))
+    index.stats["epoch"] = generation(index.db)
+    return dict(template=key, epoch=index.stats["epoch"])

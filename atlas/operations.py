@@ -13,10 +13,15 @@ FIELDS = {
 
 
 def templates(index):
-    if index.stats["snapshot"] != TICKETS["snapshot"]:
-        return []
-    return [dict(template=key, label=key, input=a, output=b, version=1)
-            for key, (a,b) in FIELDS.items()]
+    snapshot = index.stats["snapshot"]
+    builtins = FIELDS if snapshot == TICKETS["snapshot"] else {}
+    result = [dict(template=key, label=key, input=a, output=b, version=1, origin="tickets/1")
+              for key, (a,b) in builtins.items()]
+    for kind, field, output in index.db.execute(
+            "SELECT kind,field,output FROM field_adapters WHERE snapshot=? ORDER BY kind,field", (snapshot,)):
+        key = kind+"."+field
+        result.append(dict(template=key,label=key,input=kind,output=output,version=1,origin="manual"))
+    return result
 
 
 def adapt(index, supplied):

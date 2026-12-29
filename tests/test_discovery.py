@@ -44,3 +44,12 @@ class DiscoveryTests(unittest.TestCase):
         self.file.write_text("def outer():\n    # outbox\n    def inner(): return 'outbox'\n", encoding="utf8")
         self.index.refresh()
         self.assertEqual([n["name"] for n in search(self.index, "outbox", "keyword")], ["inner"])
+
+    def test_exact_symbol_in_graph_mode_keeps_direct_dependencies_visible(self):
+        self.file.write_text("class DataReader:\n    def parse(self): return invoke()\n"
+                             "def invoke(): pass\n" + "".join(
+            f"def parse_data_reader_{i}(): return DataReader().parse()\n" for i in range(12)), encoding="utf8")
+        self.index.refresh()
+        hits = search(self.index,"DataReader.parse","graph",5)
+        self.assertEqual(hits[0]["qual"], "DataReader.parse")
+        self.assertIn("invoke",[h["name"] for h in hits])

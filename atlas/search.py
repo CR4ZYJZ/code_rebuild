@@ -90,7 +90,9 @@ def search(index, query, mode="hybrid", k=8):
         literals = words & codes.keys()
         matched = topics & meanings.keys()
         lines = sorted({codes[t] for t in literals} | {meanings[t] for t in matched})[:6]
-        score += 1.55 * len(literals)/max(1, len(words)) + 1.15 * len(matched)/max(1, len(topics))
+        # Function body evidence adds coverage, not another vote for the same name or doc term.
+        score += (1.55 * len(literals-doc)/max(1, len(words))
+                  + 1.15 * len(matched-groups)/max(1, len(topics)))
         reasons = ["函数名"] if exact else []
         if lexical:
             reasons.append("关键词 " + " ".join(sorted(words & doc)[:4]))
@@ -109,7 +111,9 @@ def search(index, query, mode="hybrid", k=8):
             for direction in ("out", "in"):
                 for key, trace in routes(index, seed, direction):
                     hops = len(trace["lines"])
-                    candidate = seed["score"] * .48 ** hops
+                    exact_seed = "函数名" in seed["reasons"]
+                    decay = (.78 if direction == "out" else .58) if exact_seed else .48
+                    candidate = seed["score"] * decay ** hops
                     if candidate > hits.get(key, {}).get("score", 0):
                         side = "上游" if direction == "in" else "下游"
                         chain = " → ".join(k.split("::")[-1] for k in trace["path"])

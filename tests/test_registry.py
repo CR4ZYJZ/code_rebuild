@@ -174,3 +174,46 @@ class VersionTests(Base):
         r = replay(self.index,snap["snapshot"],snap["epoch"],state)
         self.assertEqual(len(r["baseline"]),1)
         self.assertEqual([x["target"] for x in r["edges"]],["multi.py::two"]*2)
+
+    def test_derived_links_cannot_be_dropped_to_bypass_required_effects(self):
+        from atlas.versions import replay
+        for first in [dict(kind="plan",action="remove",source=ENTRY,target=APPROVE,order=2),
+                      dict(kind="insert",index=1,via=NOTIFY,bindings={})]:
+            state=dict(key=ENTRY,direction="out",depth=1,events=[first,dict(kind="drop",index=1)])
+            with self.subTest(first=first),self.assertRaises(ValueError):
+                replay(self.index,self.snap,self.epoch,state)
+
+    def test_swapping_adapters_between_call_sites_must_change_diff(self):
+        from atlas.versions import save, compare_versions
+        def version(a,b):
+            events=[dict(kind="plan",action="replace",source=ENTRY,target=target,order=i,replacement=SET,
+                         adapter=dict(template=template,source="input.ticket",port="status"))
+                    for i,target,template in ((2,APPROVE,a),(3,REJECT,b))]
+            return save(self.index,self.snap,self.epoch,dict(key=ENTRY,depth=1,direction="out",events=events),a)["id"]
+        delta = compare_versions(self.index,version("ticket.team","ticket.status"),version("ticket.status","ticket.team"))
+        self.assertEqual(len(delta["added"]),2)
+        self.assertIn("L10",str(delta["added"]))
+
+class AdapterTests(Base):
+    def test_static_adapter_registration_is_scoped_immutable_and_validated(self):
+        from atlas.registry import register_adapter
+        from atlas.operations import templates, plan
+        epoch = self.index.stats["epoch"]
+        register_adapter(self.index,self.snap,epoch,"Ticket","priority","str")
+        current = self.index.stats["epoch"]
+        self.assertGreater(current,epoch)
+        args = dict(action="replace",source=ENTRY,target=APPROVE,order=2,replacement=SET,
+                    adapter=dict(template="Ticket.priority", source="input.ticket",port="status"))
+        with self.assertRaises(ValueError):
+            plan(self.index,self.snap,epoch,**args)
+        result = plan(self.index,self.snap,current,**args)
+        self.assertEqual(result["status"],"review")
+        self.assertEqual(result["sites"][0]["adapter"]["origin"],"manual")
+        for name in ["priority", "__dict__", "code()", "team"]:
+            with self.assertRaises(ValueError):
+                register_adapter(self.index,self.snap,current,"Ticket",name,"str")
+        self.index.refresh()
+        self.assertEqual(self.index.stats["epoch"],current)
+        (self.root/"other.py").write_text("def other(): pass\n",encoding="utf8")
+        self.index.refresh()
+        self.assertFalse(templates(self.index))

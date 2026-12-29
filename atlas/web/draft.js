@@ -50,7 +50,7 @@ export class Draft {
     this.events = [];
     this.edits = [];
     this.parent = 0;
-    this.saved = 0;
+    this.saved = '[]';
     this.impact = null;
   }
 
@@ -80,11 +80,15 @@ export class Draft {
   }
 
   visual() {
-    const nodes = [...this.graph.nodes], edges = [];
-    const level = Math.max(...nodes.map(n=>n.level))+1;
+    const nodes = this.graph.nodes.map(n=>({...n})), edges = [];
+    const adapted = new Set(this.edges.filter(e=>e.adapter).map(e=>e.target));
+    for(const node of nodes) {
+      if(adapted.has(node.id) && node.level===1) node.level=2;
+    }
     for (const [i,e] of this.edges.entries()) {
       if (!e.adapter) { edges.push(e);continue; }
       const id = '@adapter/'+i;
+      const level=Math.max(1,nodes.find(n=>n.id===e.target).level-1);
       nodes.push({id,level,qual:e.adapter.label,doc:'字段适配器',path:'适配器',adapter:e.adapter});
       edges.push({...e,target:id,link:e},{...e,source:id,condition:'',link:e});
     }
