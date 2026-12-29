@@ -1,0 +1,195 @@
+"""Content-addressed parse cache and durable, local call graph."""
+import hashlib
+import io
+import json
+import os
+import sqlite3
+import stat
+import tokenize
+from collections import defaultdict, deque
+from pathlib import Path
+
+from .parser import extract
+
+
+SKIP = {"venv", "__pycache__", "build", "dist", "node_modules", "site-packages",
+        "vendor", "graphify-out", "__pypackages__"}
+SCHEMA = "1"
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def is_link(path):
+    attrs = getattr(path.lstat(), "st_file_attributes", 0)
+    return path.is_symlink() or bool(attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
+def files(root, errors):
+    def warn(exc):
+        errors.append(dict(path=os.path.relpath(exc.filename, root), message=type(exc).__name__))
+
+    for parent, folders, names in os.walk(root, onerror=warn):
+        selected = []
+        for name in sorted(folders):
+            try:
+                if name not in SKIP and not name.startswith(".") and not is_link(Path(parent, name)):
+                    selected.append(name)
+            except OSError as exc:
+                warn(exc)
+        folders[:] = selected
+        for name in sorted(names):
+            if name.startswith(".") or not name.endswith(".py"):
+                continue
+            path = Path(parent, name)
+            try:
+                if path.is_file() and not is_link(path) and path.resolve().is_relative_to(root):
+                    yield path
+            except OSError as exc:
+                warn(exc)
+
+
+class Index:
+    def __init__(self, root, cache):
+        self.root = Path(root).resolve(strict=True)
+        if not self.root.is_dir():
+            raise ValueError("Expected a Python source directory")
+        cache = Path(cache).resolve()
+        if cache.is_relative_to(self.root):
+            raise ValueError("Cache must be outside the source directory")
+        cache.mkdir(exist_ok=True, parents=True)
+        token = digest(str(self.root).encode())[:24]
+        self.db = sqlite3.connect(cache / f"{token}-{SCHEMA}.sqlite")
+        self.db.row_factory = sqlite3.Row
+        self.db.executescript("""
+            CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, hash TEXT, error TEXT);
+            CREATE TABLE IF NOT EXISTS nodes(id TEXT PRIMARY KEY, path TEXT, symbol TEXT, data TEXT);
+            CREATE INDEX IF NOT EXISTS file_nodes ON nodes(path);
+            CREATE TABLE IF NOT EXISTS edges(src TEXT,dst TEXT,site TEXT);
+            CREATE INDEX IF NOT EXISTS forward ON edges(src);
+            CREATE INDEX IF NOT EXISTS reverse ON edges(dst);
+            CREATE TABLE IF NOT EXISTS reviews(id TEXT PRIMARY KEY, stamp TEXT, state TEXT, note TEXT);
+        """)
+        self.stats = {}
+
+    def close(self):
+        self.db.close()
+
+    def refresh(self):
+        prev = dict(self.db.execute("SELECT path,hash FROM files"))
+        hashes, warnings = {}, []
+        parsed = 0
+        with self.db:
+            for file in files(self.root, warnings):
+                path = file.relative_to(self.root).as_posix()
+                try:
+                    raw = file.read_bytes()
+                    hashes[path] = digest(raw)
+                except OSError as exc:
+                    warnings.append(dict(path=path, message=type(exc).__name__))
+                    continue
+                if hashes[path] == prev.get(path):
+                    continue
+                parsed += 1
+                error = ""
+                try:
+                    encoding, _ = tokenize.detect_encoding(io.BytesIO(raw).readline)
+                    nodes = extract(path, raw.decode(encoding))
+                except (SyntaxError, ValueError, UnicodeError, LookupError, RecursionError) as exc:
+                    nodes = []
+                    error = f"{type(exc).__name__}, line {getattr(exc, 'lineno', '?')}"
+                self.db.execute("DELETE FROM nodes WHERE path=?", (path,))
+                self.db.execute("INSERT OR REPLACE INTO files VALUES(?,?,?)", (path, hashes[path], error))
+                self.db.executemany("INSERT INTO nodes VALUES(?,?,?,?)",
+                                    [(n["id"], path, n["symbol"], json.dumps(n)) for n in nodes])
+            removed = prev.keys() - hashes.keys()
+            for key in removed:
+                self.db.execute("DELETE FROM files WHERE path=?", (key,))
+                self.db.execute("DELETE FROM nodes WHERE path=?", (key,))
+            if parsed or removed:
+                self._link()
+        warnings.extend(dict(path=r[0], message=r[1]) for r in
+                        self.db.execute("SELECT path,error FROM files WHERE error<>'' ORDER BY path"))
+        self.stats = dict(project=self.root.name, files=len(hashes), parsed=parsed,
+                          reused=len(hashes) - parsed, removed=len(removed), warnings=warnings,
+                          nodes=self.db.execute("SELECT count(*) FROM nodes").fetchone()[0],
+                          edges=self.db.execute("SELECT count(*) FROM edges").fetchone()[0],
+                          snapshot=digest(json.dumps(hashes, sort_keys=True).encode()))
+        return self.stats
+
+    def _link(self):
+        lookup = defaultdict(list)
+        for row in self.db.execute("SELECT id,symbol FROM nodes"):
+            lookup[row[1]].append(row[0])
+        self.db.execute("DELETE FROM edges")
+        for key, data in self.db.execute("SELECT id,data FROM nodes ORDER BY id"):
+            for call in json.loads(data)["calls"]:
+                targets = lookup.get(call["symbol"], ())
+                if len(targets) == 1:
+                    self.db.execute("INSERT INTO edges VALUES(?,?,?)", (key, targets[0], json.dumps(call)))
+
+    def node(self, key):
+        row = self.db.execute("SELECT data FROM nodes WHERE id=?", (key,)).fetchone()
+        if not row:
+            raise KeyError(key)
+        return json.loads(row[0])
+
+    def graph(self, key, direction="out", depth=2, limit=45):
+        if direction not in ("out", "in", "both") or not 0 <= depth <= 8 or not 1 <= limit <= 100:
+            raise ValueError("Invalid graph bounds")
+        queue = deque([key])
+        levels, edges = {key: 0}, {}
+        truncated = False
+        while queue:
+            current = queue.popleft()
+            if levels[current] >= depth:
+                continue
+            for column in {"out": ("src",), "in": ("dst",), "both": ("src", "dst")}[direction]:
+                # Limit the fan-out of individual adjacency lists as well as the returned graph.
+                rows = self.db.execute(f"SELECT rowid,* FROM edges WHERE {column}=? ORDER BY rowid LIMIT 301",
+                                       (current,))
+                for i, (rowid, src, dst, site) in enumerate(rows):
+                    if i >= 300 or len(edges) >= 300:
+                        truncated = True
+                        break
+                    other = dst if column == "src" else src
+                    if other not in levels:
+                        if len(levels) >= limit:
+                            truncated = True
+                            continue
+                        levels[other] = levels[current] + 1
+                        queue.append(other)
+                    edges[rowid] = dict(source=src, target=dst, **json.loads(site))
+        nodes = []
+        for item, level in levels.items():
+            n = self.node(item)
+            nodes.append(dict(id=item, level=level, **{k: n[k] for k in ("qual", "path", "line", "doc")}))
+        return dict(nodes=nodes, edges=list(edges.values()), truncated=truncated,
+                    snapshot=self.stats["snapshot"])
+
+    def detail(self, key):
+        n = self.node(key)
+        sites = list(self.db.execute("SELECT site FROM edges WHERE src=?", (key,)))
+        linked = {json.loads(r[0])["order"] for r in sites}
+        n["unresolved"] = [c for c in n["calls"] if c["order"] not in linked]
+        related = [tuple(row) for row in self.db.execute("""
+            SELECT src,dst,site,n.data FROM edges e JOIN nodes n
+            ON n.id=CASE WHEN e.src=? THEN e.dst ELSE e.src END
+            WHERE src=? OR dst=? ORDER BY src,dst,site""", (key, key, key))]
+        n["stamp"] = digest(json.dumps([n, related], sort_keys=True).encode())
+        prev = self.db.execute("SELECT * FROM reviews WHERE id=?", (key,)).fetchone()
+        n["review"] = {"state": "pending", "note": ""}
+        if prev:
+            state = prev["state"] if prev["stamp"] == n["stamp"] else "stale"
+            n["review"] = {"state": state, "note": prev["note"]}
+        return n
+
+    def review(self, key, state, note, stamp):
+        if stamp != self.detail(key)["stamp"]:
+            raise ValueError("源码证据已变化，请刷新后重新核验")
+        if state not in ("verified", "question", "pending") or len(note) > 2000:
+            raise ValueError("核验状态或备注长度不正确")
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO reviews VALUES(?,?,?,?)", (key, stamp, state, note))
+        return self.detail(key)["review"]

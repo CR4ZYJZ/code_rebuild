@@ -1,0 +1,36 @@
+工单 票据 ticket tickets
+审核 审批 review approval approve audit
+权限 授权 permission permissions authorization authorize access
+角色 role roles
+账号 用户 user users account
+通知 提醒 notification notify message
+驳回 拒绝 reject deny refuse
+保存 存储 persist store save write
+日志 记录 log logs record
+状态 status state
+更新 修改 update change modify
+校验 验证 检查 check validate verify
+查询 获取 fetch get query find
+读取 加载 load loads read loading
+编码 encode encoder encoding
+解码 decode decoder decoding
+序列化 dump dumps serialize serialization
+解析 parse parser parsing
+邮件 email mail message
+文件 file files
+字符串 string str text
+字节 bytes binary
+测试 test tests testcase
+发现 discover discovery
+运行 run execute runner
+删除 移除 delete remove
+创建 新增 create new add
+订单 order orders
+支付 付款 payment pay
+故障 失败 failure fail error
+重试 retry retries
+路由 route routing
+任务 job task tasks
+分支 branch branches
+缓存 cache caching
+数据库 database db
