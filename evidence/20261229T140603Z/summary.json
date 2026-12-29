@@ -1,0 +1,260 @@
+{
+  "tickets": {
+    "keyword": {
+      "positive": 4,
+      "hits": 4,
+      "reciprocal_rank": 1.0,
+      "related_hits": 4,
+      "related_total": 5,
+      "negative": 1,
+      "false_answers": 0,
+      "median_ns": 33500,
+      "p95_ns": 73600,
+      "rank_changes": 0
+    },
+    "hybrid": {
+      "positive": 4,
+      "hits": 4,
+      "reciprocal_rank": 1.0,
+      "related_hits": 4,
+      "related_total": 5,
+      "negative": 1,
+      "false_answers": 0,
+      "median_ns": 69000,
+      "p95_ns": 98500,
+      "rank_changes": 0
+    },
+    "graph": {
+      "positive": 4,
+      "hits": 4,
+      "reciprocal_rank": 1.0,
+      "related_hits": 4,
+      "related_total": 5,
+      "negative": 1,
+      "false_answers": 0,
+      "median_ns": 1366800,
+      "p95_ns": 1927300,
+      "rank_changes": 0
+    },
+    "sites": {
+      "checked": 8,
+      "matched": 8,
+      "extra_targets": 0
+    }
+  },
+  "json": {
+    "keyword": {
+      "positive": 5,
+      "hits": 4,
+      "reciprocal_rank": 0.8,
+      "related_hits": 1,
+      "related_total": 4,
+      "negative": 1,
+      "false_answers": 0,
+      "median_ns": 86450.0,
+      "p95_ns": 377000,
+      "rank_changes": 0
+    },
+    "hybrid": {
+      "positive": 5,
+      "hits": 5,
+      "reciprocal_rank": 1.0,
+      "related_hits": 2,
+      "related_total": 4,
+      "negative": 1,
+      "false_answers": 0,
+      "median_ns": 186950.0,
+      "p95_ns": 762900,
+      "rank_changes": 0
+    },
+    "graph": {
+      "positive": 5,
+      "hits": 5,
+      "reciprocal_rank": 1.0,
+      "related_hits": 4,
+      "related_total": 4,
+      "negative": 1,
+      "false_answers": 0,
+      "median_ns": 1755550.0,
+      "p95_ns": 4040800,
+      "rank_changes": 0
+    },
+    "sites": {
+      "checked": 4,
+      "matched": 4,
+      "extra_targets": 0
+    }
+  },
+  "email": {
+    "keyword": {
+      "positive": 3,
+      "hits": 2,
+      "reciprocal_rank": 0.6666666666666666,
+      "related_hits": 0,
+      "related_total": 1,
+      "negative": 1,
+      "false_answers": 0,
+      "median_ns": 82300.0,
+      "p95_ns": 523100,
+      "rank_changes": 0
+    },
+    "hybrid": {
+      "positive": 3,
+      "hits": 3,
+      "reciprocal_rank": 1.0,
+      "related_hits": 0,
+      "related_total": 1,
+      "negative": 1,
+      "false_answers": 0,
+      "median_ns": 494400.0,
+      "p95_ns": 1060800,
+      "rank_changes": 0
+    },
+    "graph": {
+      "positive": 3,
+      "hits": 3,
+      "reciprocal_rank": 1.0,
+      "related_hits": 1,
+      "related_total": 1,
+      "negative": 1,
+      "false_answers": 0,
+      "median_ns": 1255750.0,
+      "p95_ns": 2684900,
+      "rank_changes": 0
+    },
+    "sites": {
+      "checked": 1,
+      "matched": 1,
+      "extra_targets": 0
+    }
+  },
+  "unittest": {
+    "keyword": {
+      "positive": 4,
+      "hits": 3,
+      "reciprocal_rank": 0.75,
+      "related_hits": 0,
+      "related_total": 3,
+      "negative": 1,
+      "false_answers": 0,
+      "median_ns": 11911600,
+      "p95_ns": 20028400,
+      "rank_changes": 0
+    },
+    "hybrid": {
+      "positive": 4,
+      "hits": 3,
+      "reciprocal_rank": 0.75,
+      "related_hits": 0,
+      "related_total": 3,
+      "negative": 1,
+      "false_answers": 0,
+      "median_ns": 14457600,
+      "p95_ns": 20853100,
+      "rank_changes": 0
+    },
+    "graph": {
+      "positive": 4,
+      "hits": 3,
+      "reciprocal_rank": 0.75,
+      "related_hits": 3,
+      "related_total": 3,
+      "negative": 1,
+      "false_answers": 0,
+      "median_ns": 16555400,
+      "p95_ns": 29912300,
+      "rank_changes": 0
+    },
+    "sites": {
+      "checked": 5,
+      "matched": 5,
+      "extra_targets": 0
+    }
+  },
+  "stdlib": {
+    "keyword": {
+      "positive": 12,
+      "hits": 9,
+      "reciprocal_rank": 0.75,
+      "related_hits": 1,
+      "related_total": 8,
+      "negative": 3,
+      "false_answers": 0,
+      "median_ns": 113000,
+      "p95_ns": 14730800,
+      "rank_changes": 0
+    },
+    "hybrid": {
+      "positive": 12,
+      "hits": 11,
+      "reciprocal_rank": 0.9166666666666666,
+      "related_hits": 2,
+      "related_total": 8,
+      "negative": 3,
+      "false_answers": 0,
+      "median_ns": 338500,
+      "p95_ns": 18998000,
+      "rank_changes": 0
+    },
+    "graph": {
+      "positive": 12,
+      "hits": 11,
+      "reciprocal_rank": 0.9166666666666666,
+      "related_hits": 8,
+      "related_total": 8,
+      "negative": 3,
+      "false_answers": 0,
+      "median_ns": 1941100,
+      "p95_ns": 19740600,
+      "rank_changes": 0
+    },
+    "sites": {
+      "checked": 10,
+      "matched": 10,
+      "extra_targets": 0
+    }
+  },
+  "all": {
+    "keyword": {
+      "positive": 16,
+      "hits": 13,
+      "reciprocal_rank": 0.8125,
+      "related_hits": 5,
+      "related_total": 13,
+      "negative": 4,
+      "false_answers": 0,
+      "median_ns": 62250.0,
+      "p95_ns": 14097100,
+      "rank_changes": 0
+    },
+    "hybrid": {
+      "positive": 16,
+      "hits": 15,
+      "reciprocal_rank": 0.9375,
+      "related_hits": 6,
+      "related_total": 13,
+      "negative": 4,
+      "false_answers": 0,
+      "median_ns": 199750.0,
+      "p95_ns": 16630300,
+      "rank_changes": 0
+    },
+    "graph": {
+      "positive": 16,
+      "hits": 15,
+      "reciprocal_rank": 0.9375,
+      "related_hits": 12,
+      "related_total": 13,
+      "negative": 4,
+      "false_answers": 0,
+      "median_ns": 1486200.0,
+      "p95_ns": 18180400,
+      "rank_changes": 0
+    },
+    "sites": {
+      "checked": 18,
+      "matched": 18,
+      "extra_targets": 0
+    }
+  }
+}
