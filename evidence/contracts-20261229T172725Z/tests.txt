@@ -1,0 +1,39 @@
+test_absent_type_and_none_are_distinct (tests.test_contracts.Contracts) ... ok
+test_annotations_defaults_and_dynamic_evidence_are_never_evaluated (tests.test_contracts.Contracts) ... ok
+test_class_and_static_methods_have_different_receiver_rules (tests.test_contracts.Contracts) ... ok
+test_impact_follows_paths_beyond_view_and_marks_moves (tests.test_contracts.Contracts) ... ok
+test_impact_is_bounded_for_large_fanout_and_cycles (tests.test_contracts.Contracts) ... ok
+test_invalid_argument_shapes_never_pass (tests.test_contracts.Contracts) ... ok
+test_keeps_original_data_and_condition_when_inserting_notification (tests.test_contracts.Contracts) ... ok
+test_output_matching_keywords_and_result_override (tests.test_contracts.Contracts) ... ok
+test_positional_only_and_variadic_keywords_are_separate (tests.test_contracts.Contracts) ... ok
+test_reassignment_invalidates_type_propagation (tests.test_contracts.Contracts) ... ok
+test_remove_guard_and_add_cycle (tests.test_contracts.Contracts) ... ok
+test_sample_overlay_is_versioned_and_scoped_to_exact_snapshot (tests.test_contracts.Contracts) ... ok
+test_unknown_dynamic_inputs_not_promoted_and_snapshot_required (tests.test_contracts.Contracts) ... ok
+test_validates_specific_site_and_options (tests.test_contracts.Contracts) ... ok
+test_contract_scorer_rejects_missing_and_detects_wrong_status (tests.test_evidence.MetricsTests) ... ok
+test_impact_runs_keep_snapshot_and_latency (tests.test_evidence.MetricsTests) ... ok
+test_retrieval_and_abstention_have_separate_denominators (tests.test_evidence.MetricsTests) ... ok
+test_scores_only_comparable_call_sites (tests.test_evidence.MetricsTests) ... ok
+test_verifier_rejects_corrupt_or_incomplete_data (tests.test_evidence.MetricsTests) ... ok
+test_alias_path_and_repeated_call_sites (tests.test_index.ProjectTest) ... ok
+test_blind_search_and_call_chain (tests.test_index.ProjectTest) ... ok
+test_bounded_fanout (tests.test_index.ProjectTest) ... ok
+test_cache_cannot_be_in_target (tests.test_index.ProjectTest) ... ok
+test_cycle_backtrace_branch_and_bad_file (tests.test_index.ProjectTest) ... ok
+test_incremental_and_reviews_follow_evidence (tests.test_index.ProjectTest) ... ok
+test_parser_change_invalidates_cache_without_losing_history (tests.test_index.ProjectTest) ... ok
+test_read_only_and_exact_call_site (tests.test_index.ProjectTest) ... ok
+test_review_audit_survives_deleted_functions (tests.test_index.ProjectTest) ... ok
+test_shadowing_and_exact_short_name (tests.test_index.ProjectTest) ... ok
+test_source_uses_python_physical_line_boundaries (tests.test_index.ProjectTest) ... ok
+test_static_lexical_scope_overrides_import_and_preserves_unknowns (tests.test_index.ProjectTest) ... ok
+test_bindings_and_impact_cannot_replace_the_indexed_graph (tests.test_workbench.WorkbenchTests) ... ok
+test_graph_carries_review_evidence_for_offline_drafts (tests.test_workbench.WorkbenchTests) ... ok
+test_local_only_and_read_only (tests.test_workbench.WorkbenchTests) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 1.680s
+
+OK

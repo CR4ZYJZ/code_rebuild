@@ -38,6 +38,17 @@ python -m atlas "/path/to/python-source" --port 0
 
 </details>
 
+## 从调用边检查契约
+
+1. 在“源码核验”中展开“节点契约”，查看入参、默认值、返回类型、写入和异常依据。
+2. 在“重构草案”中点通过分支的第 2 条边（第 10 行），选择 `actions.py::notify`。沿用原工单可以保留草案，留意已有的通知调用。
+3. 将下游 `ticket` 改成“插入节点返回值”，就能看到 `None → Ticket` 冲突，插入按钮禁用。改回“原实参 · ticket”后再插入。
+4. 展开“影响分析”，查看画布之外的关联调用、位置、写入和环路。导出的 Markdown 也会保留参数映射和待核验原因。
+
+工单样例使用与源码快照绑定的声明。其他项目按可见注解及语法证据推断。语义、运行时分派与业务等价性仍需核验。[规则和边界](docs/adr/0002-contract-checks.md) · [工单测量和复算](evidence/contracts.md)
+
+![把无返回值的函数绑定为下游工单时的冲突提示](docs/images/contract-check.png)
+
 <a id="concepts"></a>
 ## 工作范围
 
@@ -61,6 +72,7 @@ python -m atlas "/path/to/python-source" --port 0
 ```sh
 python -m unittest discover -v
 python -m benchmarks.verify evidence/20261229T140912Z
+python -m benchmarks.contract_run --verify evidence/contracts-20261229T172725Z
 ```
 
 [试验档案](evidence/README.md)包含真实标准库、工单样例及合成负载，记录了漏检和已知局限。仓库已公开，代码和实验数据的许可条款尚未选定。

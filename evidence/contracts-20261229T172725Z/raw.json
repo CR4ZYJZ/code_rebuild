@@ -1,0 +1,4932 @@
+{
+  "matrix": [
+    {
+      "name": "review:1:roles",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "unused"
+        ],
+        "notes": [
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "arg.1": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "Roles"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "arg.0",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.user",
+            "expected": "User",
+            "selected": "arg.0",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.1",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "access.py::check_permission",
+        "via": "access.py::read_roles",
+        "order": 1,
+        "line": 8,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 978400
+    },
+    {
+      "name": "review:1:approve",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.status",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "arg.1": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.user",
+            "expected": "User",
+            "selected": "arg.0",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.1",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "access.py::check_permission",
+        "via": "actions.py::approve_ticket",
+        "order": 1,
+        "line": 8,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 975100
+    },
+    {
+      "name": "review:1:reject",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.status",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "arg.1": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.user",
+            "expected": "User",
+            "selected": "arg.0",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.1",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "access.py::check_permission",
+        "via": "actions.py::reject_ticket",
+        "order": 1,
+        "line": 8,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 452600
+    },
+    {
+      "name": "review:1:status",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "write"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "可能产生写入 · ticket.status"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "arg.1": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.status",
+            "expected": "str",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.user",
+            "expected": "User",
+            "selected": "arg.0",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.1",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "access.py::check_permission",
+        "via": "actions.py::set_status",
+        "order": 1,
+        "line": 8,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 407300
+    },
+    {
+      "name": "review:1:record",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.history",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "arg.1": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.reviewer",
+            "expected": "User",
+            "selected": "input.reviewer",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.user",
+            "expected": "User",
+            "selected": "arg.0",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.1",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "access.py::check_permission",
+        "via": "actions.py::record_review",
+        "order": 1,
+        "line": 8,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 428700
+    },
+    {
+      "name": "review:1:notify",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.outbox",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "arg.1": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.user",
+            "expected": "User",
+            "selected": "arg.0",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.1",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "access.py::check_permission",
+        "via": "actions.py::notify",
+        "order": 1,
+        "line": 8,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 393500
+    },
+    {
+      "name": "review:2:check",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "duplicate",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "已有相同目标的调用，核对是否重复执行。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "bool"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "via": "access.py::check_permission",
+        "order": 2,
+        "line": 10,
+        "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 389800
+    },
+    {
+      "name": "review:2:roles",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "Roles"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "via": "access.py::read_roles",
+        "order": 2,
+        "line": 10,
+        "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 400800
+    },
+    {
+      "name": "review:2:reject",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.status",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "via": "actions.py::reject_ticket",
+        "order": 2,
+        "line": 10,
+        "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 387900
+    },
+    {
+      "name": "review:2:status",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "write"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "可能产生写入 · ticket.status"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.status",
+            "expected": "str",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "via": "actions.py::set_status",
+        "order": 2,
+        "line": 10,
+        "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 404200
+    },
+    {
+      "name": "review:2:record",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.history",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.reviewer",
+            "expected": "User",
+            "selected": "input.reviewer",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "via": "actions.py::record_review",
+        "order": 2,
+        "line": 10,
+        "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 485100
+    },
+    {
+      "name": "review:2:notify",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.outbox",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "via": "actions.py::notify",
+        "order": 2,
+        "line": 10,
+        "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 426000
+    },
+    {
+      "name": "review:3:check",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "duplicate",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "已有相同目标的调用，核对是否重复执行。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "bool"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::reject_ticket",
+        "via": "access.py::check_permission",
+        "order": 3,
+        "line": 12,
+        "condition": "check_permission(reviewer, ticket) ∧ not (decision == 'approve')",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 410500
+    },
+    {
+      "name": "review:3:roles",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "Roles"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::reject_ticket",
+        "via": "access.py::read_roles",
+        "order": 3,
+        "line": 12,
+        "condition": "check_permission(reviewer, ticket) ∧ not (decision == 'approve')",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 378200
+    },
+    {
+      "name": "review:3:approve",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.status",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::reject_ticket",
+        "via": "actions.py::approve_ticket",
+        "order": 3,
+        "line": 12,
+        "condition": "check_permission(reviewer, ticket) ∧ not (decision == 'approve')",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 423000
+    },
+    {
+      "name": "review:3:status",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "write"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "可能产生写入 · ticket.status"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.status",
+            "expected": "str",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::reject_ticket",
+        "via": "actions.py::set_status",
+        "order": 3,
+        "line": 12,
+        "condition": "check_permission(reviewer, ticket) ∧ not (decision == 'approve')",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 383900
+    },
+    {
+      "name": "review:3:record",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.history",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.reviewer",
+            "expected": "User",
+            "selected": "input.reviewer",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::reject_ticket",
+        "via": "actions.py::record_review",
+        "order": 3,
+        "line": 12,
+        "condition": "check_permission(reviewer, ticket) ∧ not (decision == 'approve')",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 425100
+    },
+    {
+      "name": "review:3:notify",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.outbox",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::reject_ticket",
+        "via": "actions.py::notify",
+        "order": 3,
+        "line": 12,
+        "condition": "check_permission(reviewer, ticket) ∧ not (decision == 'approve')",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 406000
+    },
+    {
+      "name": "review:4:check",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "duplicate",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "已有相同目标的调用，核对是否重复执行。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "bool"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.reviewer",
+            "expected": "User",
+            "selected": "arg.1",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::record_review",
+        "via": "access.py::check_permission",
+        "order": 4,
+        "line": 13,
+        "condition": "check_permission(reviewer, ticket)",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 471000
+    },
+    {
+      "name": "review:4:roles",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "Roles"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.reviewer",
+            "expected": "User",
+            "selected": "arg.1",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::record_review",
+        "via": "access.py::read_roles",
+        "order": 4,
+        "line": 13,
+        "condition": "check_permission(reviewer, ticket)",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 443400
+    },
+    {
+      "name": "review:4:approve",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.status",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.reviewer",
+            "expected": "User",
+            "selected": "arg.1",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::record_review",
+        "via": "actions.py::approve_ticket",
+        "order": 4,
+        "line": 13,
+        "condition": "check_permission(reviewer, ticket)",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 457700
+    },
+    {
+      "name": "review:4:reject",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.status",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.reviewer",
+            "expected": "User",
+            "selected": "arg.1",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::record_review",
+        "via": "actions.py::reject_ticket",
+        "order": 4,
+        "line": 13,
+        "condition": "check_permission(reviewer, ticket)",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 428000
+    },
+    {
+      "name": "review:4:status",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "write"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "可能产生写入 · ticket.status"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.status",
+            "expected": "str",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.reviewer",
+            "expected": "User",
+            "selected": "arg.1",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::record_review",
+        "via": "actions.py::set_status",
+        "order": 4,
+        "line": 13,
+        "condition": "check_permission(reviewer, ticket)",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 394700
+    },
+    {
+      "name": "review:4:notify",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.outbox",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.reviewer",
+            "expected": "User",
+            "selected": "arg.1",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::record_review",
+        "via": "actions.py::notify",
+        "order": 4,
+        "line": 13,
+        "condition": "check_permission(reviewer, ticket)",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 434800
+    },
+    {
+      "name": "review:5:check",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "duplicate",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "已有相同目标的调用，核对是否重复执行。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "bool"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::notify",
+        "via": "access.py::check_permission",
+        "order": 5,
+        "line": 14,
+        "condition": "check_permission(reviewer, ticket)",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 413700
+    },
+    {
+      "name": "review:5:roles",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "Roles"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::notify",
+        "via": "access.py::read_roles",
+        "order": 5,
+        "line": 14,
+        "condition": "check_permission(reviewer, ticket)",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 390400
+    },
+    {
+      "name": "review:5:approve",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.status",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::notify",
+        "via": "actions.py::approve_ticket",
+        "order": 5,
+        "line": 14,
+        "condition": "check_permission(reviewer, ticket)",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 1083200
+    },
+    {
+      "name": "review:5:reject",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.status",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::notify",
+        "via": "actions.py::reject_ticket",
+        "order": 5,
+        "line": 14,
+        "condition": "check_permission(reviewer, ticket)",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 503900
+    },
+    {
+      "name": "review:5:status",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "write"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "可能产生写入 · ticket.status"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.status",
+            "expected": "str",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::notify",
+        "via": "actions.py::set_status",
+        "order": 5,
+        "line": 14,
+        "condition": "check_permission(reviewer, ticket)",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 437400
+    },
+    {
+      "name": "review:5:record",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.history",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.reviewer",
+            "expected": "User",
+            "selected": "input.reviewer",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::notify",
+        "via": "actions.py::record_review",
+        "order": 5,
+        "line": 14,
+        "condition": "check_permission(reviewer, ticket)",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 403800
+    },
+    {
+      "name": "check:1:review",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "raises",
+          "write",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "存在显式异常，请核对原错误处理路径。",
+          "可能产生写入 · ticket.status、ticket.history、ticket.outbox",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.user": {
+            "label": "入口 · user",
+            "type": "User"
+          },
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · user",
+            "type": "User"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "str"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.reviewer",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "via.decision",
+            "expected": "str",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.user",
+            "expected": "User",
+            "selected": "arg.0",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "access.py::check_permission",
+        "target": "access.py::read_roles",
+        "via": "review.py::review_ticket",
+        "order": 1,
+        "line": 3,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 390800
+    },
+    {
+      "name": "check:1:approve",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.status"
+        ],
+        "choices": {
+          "input.user": {
+            "label": "入口 · user",
+            "type": "User"
+          },
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · user",
+            "type": "User"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.user",
+            "expected": "User",
+            "selected": "arg.0",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "access.py::check_permission",
+        "target": "access.py::read_roles",
+        "via": "actions.py::approve_ticket",
+        "order": 1,
+        "line": 3,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 377300
+    },
+    {
+      "name": "check:1:reject",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.status"
+        ],
+        "choices": {
+          "input.user": {
+            "label": "入口 · user",
+            "type": "User"
+          },
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · user",
+            "type": "User"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.user",
+            "expected": "User",
+            "selected": "arg.0",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "access.py::check_permission",
+        "target": "access.py::read_roles",
+        "via": "actions.py::reject_ticket",
+        "order": 1,
+        "line": 3,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 362600
+    },
+    {
+      "name": "check:1:status",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "write"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "可能产生写入 · ticket.status"
+        ],
+        "choices": {
+          "input.user": {
+            "label": "入口 · user",
+            "type": "User"
+          },
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · user",
+            "type": "User"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.status",
+            "expected": "str",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.user",
+            "expected": "User",
+            "selected": "arg.0",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "access.py::check_permission",
+        "target": "access.py::read_roles",
+        "via": "actions.py::set_status",
+        "order": 1,
+        "line": 3,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 697100
+    },
+    {
+      "name": "check:1:record",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "write"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "可能产生写入 · ticket.history"
+        ],
+        "choices": {
+          "input.user": {
+            "label": "入口 · user",
+            "type": "User"
+          },
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · user",
+            "type": "User"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.reviewer",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.user",
+            "expected": "User",
+            "selected": "arg.0",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "access.py::check_permission",
+        "target": "access.py::read_roles",
+        "via": "actions.py::record_review",
+        "order": 1,
+        "line": 3,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 619600
+    },
+    {
+      "name": "check:1:notify",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.outbox"
+        ],
+        "choices": {
+          "input.user": {
+            "label": "入口 · user",
+            "type": "User"
+          },
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · user",
+            "type": "User"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.user",
+            "expected": "User",
+            "selected": "arg.0",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "access.py::check_permission",
+        "target": "access.py::read_roles",
+        "via": "actions.py::notify",
+        "order": 1,
+        "line": 3,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 433200
+    },
+    {
+      "name": "approve:1:review",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "raises",
+          "write",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "存在显式异常，请核对原错误处理路径。",
+          "可能产生写入 · ticket.status、ticket.history、ticket.outbox",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · 'approved'",
+            "type": "str"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "str"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.reviewer",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "via.decision",
+            "expected": "str",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.status",
+            "expected": "str",
+            "selected": "arg.1",
+            "actual": "str",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "actions.py::approve_ticket",
+        "target": "actions.py::set_status",
+        "via": "review.py::review_ticket",
+        "order": 1,
+        "line": 3,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 453000
+    },
+    {
+      "name": "approve:1:check",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · 'approved'",
+            "type": "str"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "bool"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.status",
+            "expected": "str",
+            "selected": "arg.1",
+            "actual": "str",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "actions.py::approve_ticket",
+        "target": "actions.py::set_status",
+        "via": "access.py::check_permission",
+        "order": 1,
+        "line": 3,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 397400
+    },
+    {
+      "name": "approve:1:roles",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · 'approved'",
+            "type": "str"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "Roles"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.status",
+            "expected": "str",
+            "selected": "arg.1",
+            "actual": "str",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "actions.py::approve_ticket",
+        "target": "actions.py::set_status",
+        "via": "access.py::read_roles",
+        "order": 1,
+        "line": 3,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 369000
+    },
+    {
+      "name": "approve:1:reject",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.status"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · 'approved'",
+            "type": "str"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.status",
+            "expected": "str",
+            "selected": "arg.1",
+            "actual": "str",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "actions.py::approve_ticket",
+        "target": "actions.py::set_status",
+        "via": "actions.py::reject_ticket",
+        "order": 1,
+        "line": 3,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 388900
+    },
+    {
+      "name": "approve:1:record",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "write"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "可能产生写入 · ticket.history"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · 'approved'",
+            "type": "str"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.reviewer",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.status",
+            "expected": "str",
+            "selected": "arg.1",
+            "actual": "str",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "actions.py::approve_ticket",
+        "target": "actions.py::set_status",
+        "via": "actions.py::record_review",
+        "order": 1,
+        "line": 3,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 376400
+    },
+    {
+      "name": "approve:1:notify",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.outbox"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · 'approved'",
+            "type": "str"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.status",
+            "expected": "str",
+            "selected": "arg.1",
+            "actual": "str",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "actions.py::approve_ticket",
+        "target": "actions.py::set_status",
+        "via": "actions.py::notify",
+        "order": 1,
+        "line": 3,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 372300
+    },
+    {
+      "name": "reject:1:review",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "raises",
+          "write",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "存在显式异常，请核对原错误处理路径。",
+          "可能产生写入 · ticket.status、ticket.history、ticket.outbox",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · 'rejected'",
+            "type": "str"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "str"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.reviewer",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "via.decision",
+            "expected": "str",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.status",
+            "expected": "str",
+            "selected": "arg.1",
+            "actual": "str",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "actions.py::reject_ticket",
+        "target": "actions.py::set_status",
+        "via": "review.py::review_ticket",
+        "order": 1,
+        "line": 8,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 441900
+    },
+    {
+      "name": "reject:1:check",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · 'rejected'",
+            "type": "str"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "bool"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.status",
+            "expected": "str",
+            "selected": "arg.1",
+            "actual": "str",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "actions.py::reject_ticket",
+        "target": "actions.py::set_status",
+        "via": "access.py::check_permission",
+        "order": 1,
+        "line": 8,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 382200
+    },
+    {
+      "name": "reject:1:roles",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "unused"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · 'rejected'",
+            "type": "str"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "Roles"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.status",
+            "expected": "str",
+            "selected": "arg.1",
+            "actual": "str",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "actions.py::reject_ticket",
+        "target": "actions.py::set_status",
+        "via": "access.py::read_roles",
+        "order": 1,
+        "line": 8,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 383000
+    },
+    {
+      "name": "reject:1:approve",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.status"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · 'rejected'",
+            "type": "str"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.status",
+            "expected": "str",
+            "selected": "arg.1",
+            "actual": "str",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "actions.py::reject_ticket",
+        "target": "actions.py::set_status",
+        "via": "actions.py::approve_ticket",
+        "order": 1,
+        "line": 8,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 392200
+    },
+    {
+      "name": "reject:1:record",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "write"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "可能产生写入 · ticket.history"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · 'rejected'",
+            "type": "str"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.reviewer",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.status",
+            "expected": "str",
+            "selected": "arg.1",
+            "actual": "str",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "actions.py::reject_ticket",
+        "target": "actions.py::set_status",
+        "via": "actions.py::record_review",
+        "order": 1,
+        "line": 8,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 432000
+    },
+    {
+      "name": "reject:1:notify",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.outbox"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · 'rejected'",
+            "type": "str"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.status",
+            "expected": "str",
+            "selected": "arg.1",
+            "actual": "str",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "actions.py::reject_ticket",
+        "target": "actions.py::set_status",
+        "via": "actions.py::notify",
+        "order": 1,
+        "line": 8,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 418200
+    }
+  ],
+  "bindings": [
+    {
+      "name": "keep-ticket",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.outbox",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "via": "actions.py::notify",
+        "order": 2,
+        "line": 10,
+        "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 394000
+    },
+    {
+      "name": "none-to-ticket",
+      "bindings": {
+        "target.ticket": "result"
+      },
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "type",
+          "rebind",
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "类型冲突，需重新绑定或提供经过核验的适配器。",
+          "下游参数来源改变，请核对值、单位及业务语义。",
+          "可能产生写入 · ticket.outbox",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "result",
+            "actual": "None",
+            "required": true,
+            "default": null,
+            "status": "conflict"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "via": "actions.py::notify",
+        "order": 2,
+        "line": 10,
+        "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 406500
+    },
+    {
+      "name": "wrong-identity",
+      "bindings": {
+        "via.user": "input.ticket"
+      },
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "type",
+          "mapping",
+          "duplicate",
+          "unused"
+        ],
+        "notes": [
+          "类型冲突，需重新绑定或提供经过核验的适配器。",
+          "手动映射需要核对字段含义，类型一致也可能存在语义差异。",
+          "已有相同目标的调用，核对是否重复执行。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "bool"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "conflict"
+          },
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "via": "access.py::check_permission",
+        "order": 2,
+        "line": 10,
+        "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 398600
+    },
+    {
+      "name": "rename-reviewer",
+      "bindings": {
+        "via.user": "input.reviewer"
+      },
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "mapping",
+          "duplicate",
+          "unused"
+        ],
+        "notes": [
+          "手动映射需要核对字段含义，类型一致也可能存在语义差异。",
+          "已有相同目标的调用，核对是否重复执行。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "bool"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "input.reviewer",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "via": "access.py::check_permission",
+        "order": 2,
+        "line": 10,
+        "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 429400
+    },
+    {
+      "name": "bool-to-ticket",
+      "bindings": {
+        "via.user": "input.reviewer",
+        "target.ticket": "result"
+      },
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "mapping",
+          "type",
+          "rebind",
+          "duplicate"
+        ],
+        "notes": [
+          "手动映射需要核对字段含义，类型一致也可能存在语义差异。",
+          "类型冲突，需重新绑定或提供经过核验的适配器。",
+          "下游参数来源改变，请核对值、单位及业务语义。",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "bool"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "input.reviewer",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "result",
+            "actual": "bool",
+            "required": true,
+            "default": null,
+            "status": "conflict"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "via": "access.py::check_permission",
+        "order": 2,
+        "line": 10,
+        "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 401300
+    },
+    {
+      "name": "missing-status",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "write"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "可能产生写入 · ticket.status"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.status",
+            "expected": "str",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "via": "actions.py::set_status",
+        "order": 2,
+        "line": 10,
+        "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 376700
+    },
+    {
+      "name": "same-type-new-meaning",
+      "bindings": {
+        "via.status": "input.decision"
+      },
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "mapping",
+          "write"
+        ],
+        "notes": [
+          "手动映射需要核对字段含义，类型一致也可能存在语义差异。",
+          "可能产生写入 · ticket.status"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.status",
+            "expected": "str",
+            "selected": "input.decision",
+            "actual": "str",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "via": "actions.py::set_status",
+        "order": 2,
+        "line": 10,
+        "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 420900
+    },
+    {
+      "name": "drop-required",
+      "bindings": {
+        "target.reviewer": ""
+      },
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "rebind",
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "下游参数来源改变，请核对值、单位及业务语义。",
+          "可能产生写入 · ticket.outbox",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.reviewer",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::record_review",
+        "via": "actions.py::notify",
+        "order": 4,
+        "line": 13,
+        "condition": "check_permission(reviewer, ticket)",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 476600
+    },
+    {
+      "name": "notify-before-reject",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "write",
+          "duplicate"
+        ],
+        "notes": [
+          "可能产生写入 · ticket.outbox",
+          "已有相同目标的调用，核对是否重复执行。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "actions.py::reject_ticket",
+        "via": "actions.py::notify",
+        "order": 3,
+        "line": 12,
+        "condition": "check_permission(reviewer, ticket) ∧ not (decision == 'approve')",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 425200
+    },
+    {
+      "name": "roles-not-user",
+      "bindings": {
+        "target.user": "result"
+      },
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "type",
+          "rebind"
+        ],
+        "notes": [
+          "类型冲突，需重新绑定或提供经过核验的适配器。",
+          "下游参数来源改变，请核对值、单位及业务语义。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "arg.1": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "Roles"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "arg.0",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.user",
+            "expected": "User",
+            "selected": "result",
+            "actual": "Roles",
+            "required": true,
+            "default": null,
+            "status": "conflict"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.1",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "access.py::check_permission",
+        "via": "access.py::read_roles",
+        "order": 1,
+        "line": 8,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 399700
+    },
+    {
+      "name": "missing-reviewer",
+      "bindings": {},
+      "result": {
+        "schema": 1,
+        "status": "blocked",
+        "codes": [
+          "missing",
+          "write"
+        ],
+        "notes": [
+          "缺少必填参数。",
+          "可能产生写入 · ticket.history"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "arg.0": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "arg.1": {
+            "label": "原实参 · 'approved'",
+            "type": "str"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "None"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.ticket",
+            "expected": "Ticket",
+            "selected": "input.ticket",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "via.reviewer",
+            "expected": "User",
+            "selected": "",
+            "actual": null,
+            "required": true,
+            "default": null,
+            "status": "missing"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.0",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.status",
+            "expected": "str",
+            "selected": "arg.1",
+            "actual": "str",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "actions.py::approve_ticket",
+        "target": "actions.py::set_status",
+        "via": "actions.py::record_review",
+        "order": 1,
+        "line": 3,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 378400
+    },
+    {
+      "name": "switch-user-source",
+      "bindings": {
+        "via.user": "input.reviewer",
+        "target.user": "input.reviewer"
+      },
+      "result": {
+        "schema": 1,
+        "status": "review",
+        "codes": [
+          "mapping",
+          "rebind",
+          "unused"
+        ],
+        "notes": [
+          "手动映射需要核对字段含义，类型一致也可能存在语义差异。",
+          "下游参数来源改变，请核对值、单位及业务语义。",
+          "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。"
+        ],
+        "choices": {
+          "input.ticket": {
+            "label": "入口 · ticket",
+            "type": "Ticket"
+          },
+          "input.reviewer": {
+            "label": "入口 · reviewer",
+            "type": "User"
+          },
+          "input.decision": {
+            "label": "入口 · decision",
+            "type": "str"
+          },
+          "arg.0": {
+            "label": "原实参 · reviewer",
+            "type": "User"
+          },
+          "arg.1": {
+            "label": "原实参 · ticket",
+            "type": "Ticket"
+          },
+          "result": {
+            "label": "插入节点返回值",
+            "type": "Roles"
+          }
+        },
+        "bindings": [
+          {
+            "port": "via.user",
+            "expected": "User",
+            "selected": "input.reviewer",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.user",
+            "expected": "User",
+            "selected": "input.reviewer",
+            "actual": "User",
+            "required": true,
+            "default": null,
+            "status": "match"
+          },
+          {
+            "port": "target.ticket",
+            "expected": "Ticket",
+            "selected": "arg.1",
+            "actual": "Ticket",
+            "required": true,
+            "default": null,
+            "status": "match"
+          }
+        ],
+        "source": "review.py::review_ticket",
+        "target": "access.py::check_permission",
+        "via": "access.py::read_roles",
+        "order": 1,
+        "line": 8,
+        "condition": "",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+      },
+      "ns": 415700
+    }
+  ],
+  "impacts": [
+    {
+      "name": "module-move",
+      "ns": 1123700,
+      "result": {
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "direct": [
+          "actions.py::approve_ticket"
+        ],
+        "upstream": [
+          {
+            "id": "review.py::review_ticket",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::approve_ticket"
+            ],
+            "lines": [
+              10
+            ]
+          }
+        ],
+        "downstream": [
+          {
+            "id": "actions.py::set_status",
+            "path": [
+              "actions.py::approve_ticket",
+              "actions.py::set_status"
+            ],
+            "lines": [
+              3
+            ]
+          }
+        ],
+        "cycles": [],
+        "removed": [],
+        "modules": [
+          "actions",
+          "audit",
+          "review"
+        ],
+        "writes": [
+          "ticket.history",
+          "ticket.outbox",
+          "ticket.status"
+        ],
+        "raises": [
+          "PermissionError"
+        ],
+        "uncertain": [],
+        "depth": 3,
+        "truncated": false,
+        "limits": [],
+        "codes": [
+          "move",
+          "write"
+        ],
+        "notes": [
+          "模块归属改变，需核对图外导入、共享状态与测试替身。",
+          "关联范围内存在写入，请检查先后顺序、回滚及重复操作。"
+        ]
+      }
+    },
+    {
+      "name": "remove-permission-check",
+      "ns": 1413300,
+      "result": {
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "direct": [
+          "access.py::check_permission",
+          "review.py::review_ticket"
+        ],
+        "upstream": [],
+        "downstream": [
+          {
+            "id": "access.py::read_roles",
+            "path": [
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "lines": [
+              3
+            ]
+          },
+          {
+            "id": "actions.py::approve_ticket",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::approve_ticket"
+            ],
+            "lines": [
+              10
+            ]
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::reject_ticket"
+            ],
+            "lines": [
+              12
+            ]
+          },
+          {
+            "id": "actions.py::record_review",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::record_review"
+            ],
+            "lines": [
+              13
+            ]
+          },
+          {
+            "id": "actions.py::notify",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::notify"
+            ],
+            "lines": [
+              14
+            ]
+          },
+          {
+            "id": "actions.py::set_status",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::approve_ticket",
+              "actions.py::set_status"
+            ],
+            "lines": [
+              10,
+              3
+            ]
+          }
+        ],
+        "cycles": [],
+        "removed": [
+          {
+            "source": "review.py::review_ticket",
+            "target": "access.py::check_permission",
+            "order": 1,
+            "line": 8,
+            "condition": ""
+          }
+        ],
+        "modules": [
+          "access",
+          "actions",
+          "review"
+        ],
+        "writes": [
+          "ticket.history",
+          "ticket.outbox",
+          "ticket.status"
+        ],
+        "raises": [
+          "PermissionError"
+        ],
+        "uncertain": [],
+        "depth": 3,
+        "truncated": false,
+        "limits": [],
+        "codes": [
+          "remove",
+          "write"
+        ],
+        "notes": [
+          "原调用将被移除或改道，请核对原条件、返回值用途与错误路径。",
+          "关联范围内存在写入，请检查先后顺序、回滚及重复操作。"
+        ]
+      }
+    },
+    {
+      "name": "return-to-entry",
+      "ns": 1545000,
+      "result": {
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "direct": [
+          "actions.py::set_status",
+          "review.py::review_ticket"
+        ],
+        "upstream": [
+          {
+            "id": "actions.py::approve_ticket",
+            "path": [
+              "actions.py::approve_ticket",
+              "actions.py::set_status"
+            ],
+            "lines": [
+              3
+            ]
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "path": [
+              "actions.py::reject_ticket",
+              "actions.py::set_status"
+            ],
+            "lines": [
+              8
+            ]
+          }
+        ],
+        "downstream": [
+          {
+            "id": "access.py::check_permission",
+            "path": [
+              "review.py::review_ticket",
+              "access.py::check_permission"
+            ],
+            "lines": [
+              8
+            ]
+          },
+          {
+            "id": "actions.py::approve_ticket",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::approve_ticket"
+            ],
+            "lines": [
+              10
+            ]
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::reject_ticket"
+            ],
+            "lines": [
+              12
+            ]
+          },
+          {
+            "id": "actions.py::record_review",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::record_review"
+            ],
+            "lines": [
+              13
+            ]
+          },
+          {
+            "id": "actions.py::notify",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::notify"
+            ],
+            "lines": [
+              14
+            ]
+          },
+          {
+            "id": "access.py::read_roles",
+            "path": [
+              "review.py::review_ticket",
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "lines": [
+              8,
+              3
+            ]
+          }
+        ],
+        "cycles": [
+          [
+            "actions.py::set_status",
+            "review.py::review_ticket",
+            "actions.py::approve_ticket",
+            "actions.py::set_status"
+          ]
+        ],
+        "removed": [],
+        "modules": [
+          "access",
+          "actions",
+          "review"
+        ],
+        "writes": [
+          "ticket.history",
+          "ticket.outbox",
+          "ticket.status"
+        ],
+        "raises": [
+          "PermissionError"
+        ],
+        "uncertain": [],
+        "depth": 3,
+        "truncated": false,
+        "limits": [],
+        "codes": [
+          "cycle",
+          "write"
+        ],
+        "notes": [
+          "拟新增边位于环路中，需核对终止条件。",
+          "关联范围内存在写入，请检查先后顺序、回滚及重复操作。"
+        ]
+      }
+    },
+    {
+      "name": "duplicate-notification",
+      "ns": 1662500,
+      "result": {
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "direct": [
+          "actions.py::approve_ticket",
+          "actions.py::notify",
+          "review.py::review_ticket"
+        ],
+        "upstream": [],
+        "downstream": [
+          {
+            "id": "actions.py::set_status",
+            "path": [
+              "actions.py::approve_ticket",
+              "actions.py::set_status"
+            ],
+            "lines": [
+              3
+            ]
+          },
+          {
+            "id": "access.py::check_permission",
+            "path": [
+              "review.py::review_ticket",
+              "access.py::check_permission"
+            ],
+            "lines": [
+              8
+            ]
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::reject_ticket"
+            ],
+            "lines": [
+              12
+            ]
+          },
+          {
+            "id": "actions.py::record_review",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::record_review"
+            ],
+            "lines": [
+              13
+            ]
+          },
+          {
+            "id": "access.py::read_roles",
+            "path": [
+              "review.py::review_ticket",
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "lines": [
+              8,
+              3
+            ]
+          }
+        ],
+        "cycles": [],
+        "removed": [
+          {
+            "source": "review.py::review_ticket",
+            "target": "actions.py::approve_ticket",
+            "order": 2,
+            "line": 10,
+            "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'"
+          }
+        ],
+        "modules": [
+          "access",
+          "actions",
+          "review"
+        ],
+        "writes": [
+          "ticket.history",
+          "ticket.outbox",
+          "ticket.status"
+        ],
+        "raises": [
+          "PermissionError"
+        ],
+        "uncertain": [],
+        "depth": 3,
+        "truncated": false,
+        "limits": [],
+        "codes": [
+          "remove",
+          "duplicate",
+          "write"
+        ],
+        "notes": [
+          "原调用将被移除或改道，请核对原条件、返回值用途与错误路径。",
+          "拟议图存在重复调用，请核对重复写入及幂等性。",
+          "关联范围内存在写入，请检查先后顺序、回滚及重复操作。"
+        ]
+      }
+    }
+  ]
+}

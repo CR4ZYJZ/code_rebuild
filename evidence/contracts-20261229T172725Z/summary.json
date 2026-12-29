@@ -1,0 +1,17 @@
+{
+  "labeled_cases": 12,
+  "impact_cases": 4,
+  "failures": [],
+  "combinations": 48,
+  "statuses": {
+    "review": 24,
+    "blocked": 24
+  },
+  "codes": {
+    "unused": 16,
+    "write": 35,
+    "duplicate": 20,
+    "missing": 24,
+    "raises": 3
+  }
+}

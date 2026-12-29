@@ -1,0 +1,5 @@
+page.waitForFunction: Timeout 6000ms exceeded.
+    at run (tests\browser.cjs:100:16) {
+  log: [],
+  name: 'TimeoutError'
+}

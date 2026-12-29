@@ -17,6 +17,12 @@ Open the printed loopback URL. The bundled example searches for 工单审核流�
 
 From the checkout, `python -m atlas "/path/to/source" --port 0` opens a different source tree. Only analyze authorized local projects. The user interface is currently in Chinese. This single-user tool keeps plaintext source excerpts and manual reviews in `~/.cache/code_rebuild`. Use `--cache` for another private directory outside the source tree. Do not expose the server through a proxy.
 
+## Contract checks
+
+Expand 节点契约 for static parameter and return evidence. In a draft, choose the approval edge at line 10 and select `notify`. Mapping its result to the downstream ticket blocks insertion because `None` cannot provide a `Ticket`. Keep the original argument to review the duplicate notification risk. Expand 影响分析 after editing for bounded upstream and downstream paths, affected modules, writes and possible cycles.
+
+The sample declarations apply to one exact source snapshot. Other projects use Python annotations and static evidence. Known conflicts block draft insertion. Uncertain mappings retain warnings. See the [ticket pilot](evidence/contracts.md).
+
 <a id="concepts"></a>
 ## Core concepts
 
@@ -32,6 +38,7 @@ Analysis does not import, run or rewrite the selected project. Existing agents k
 ```sh
 python -m unittest discover -v
 python -m benchmarks.verify evidence/20261229T140912Z
+python -m benchmarks.contract_run --verify evidence/contracts-20261229T172725Z
 ```
 
 [Archived measurements](evidence/README.md) are development pilots, including misses. No code or dataset license has been selected.
