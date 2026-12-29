@@ -1,0 +1,3659 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图驱动代码工程平台 · 总体设计</title>
+<style>
+:root{--ink:#172f46;--teal:#007367;--light:#e0eee9;--line:#dbe4e8;--muted:#516677;--rail:255px;--mono:Consolas,"Cascadia Code",monospace}
+*{box-sizing:border-box}html{scroll-padding-top:30px}body{margin:0;background:#f2f5f6;color:var(--ink);font:16px/1.86 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;overflow-wrap:anywhere}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}a:hover{color:#12344b}button{font:inherit;cursor:pointer;color:var(--teal);background:white;border:1px solid #bfd4d3;border-radius:6px;font-size:13px;padding:4px 10px}button:hover{background:#e8f5ef}
+#progress{position:fixed;top:0;left:0;height:3px;background:#2bc2ab;width:0;z-index:5}
+aside{position:fixed;top:0;left:0;bottom:0;background:#112c41;width:var(--rail);overflow:auto;padding:22px 13px;color:white;z-index:3}
+aside>a{color:white;text-decoration:none;display:flex;align-items:center;gap:12px;line-height:1.55;padding:0 6px 22px;font-weight:bold;font-size:16px;border-bottom:1px solid #344b5e;margin-bottom:18px}aside>a:hover{color:#83ebd3}aside>a small{font:12px/1.6 var(--mono);color:#92d5c7;display:block;letter-spacing:1px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{display:flex;align-items:center;text-decoration:none;color:#d3e0e9;font-size:14px;padding:5px 10px;gap:10px;border-radius:5px}
+nav a span{font:13px var(--mono);color:#83a7b8}nav a:hover{background:#1e4059;color:white}nav a.on{background:#26515c;color:#fff}nav a.on span{color:#79f1cc}
+aside footer{font-size:12px;color:#acc4d0;padding:16px 12px 0;margin-top:15px;border-top:1px solid #365062}#tools{margin-left:var(--rail);display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);padding:22px clamp(25px,5vw,70px) 0;gap:10px}
+main{margin-left:var(--rail);padding:19px clamp(25px,5vw,70px) 60px}article{margin:auto;max-width:1030px}
+header,section{margin-bottom:24px;background:white;border:1px solid var(--line);border-radius:14px;padding:clamp(22px,3.6vw,52px);box-shadow:0 2px 3px #0b384206}
+header{border-top:5px solid var(--teal)}h1,h2,h3{line-height:1.4;color:#10314b}h1{font-size:clamp(26px,2.6vw,39px);margin:14px 0 17px;letter-spacing:-.02em}h2{font-size:26px;margin:0 0 25px;display:flex;gap:15px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:19px}
+h2 small{white-space:nowrap;flex:none;font:600 23px var(--mono);color:var(--teal)}h3{font-size:19px;margin:32px 0 13px}h2+h3{margin-top:0}
+.kicker{font:600 13px/1.8 "Microsoft YaHei UI",sans-serif;color:var(--teal);letter-spacing:.03em}
+header>p{font-size:17px;line-height:1.95}header h3{margin:30px 0 10px}
+blockquote{border-left:4px solid #178779;background:#eff8f5;margin:22px 0 0;padding:13px 19px;color:#204d48;font-size:15px}
+p{margin:13px 0}blockquote p{margin:0}li{padding-left:4px;margin:.45em 0}ol,ul{padding-left:23px}li::marker{color:var(--teal);font-weight:bold}
+strong{color:#103c50}.table{overflow:auto;border:1px solid var(--line);border-radius:9px;margin:17px 0 23px}
+.table:last-child{margin-bottom:0}table{width:100%;font-size:15px;line-height:1.7;border-collapse:collapse;text-align:left}
+th,td{padding:11px 15px;vertical-align:top}th{background:#eaf1f4;color:#284c5d;font-weight:600;text-align:left}
+td{border-top:1px solid #e0e8eb}td:first-child{font-weight:600;color:#194e5b;width:23%}tr:nth-child(even){background:#f8fafb}tbody tr:hover{background:#eff7f6}
+#acceptance td:first-child{width:15%}#acceptance td:nth-child(2){width:36%}a:focus-visible,button:focus-visible{outline:3px solid #de923c}
+code{font: .92em/1.65 var(--mono);background:#ebf3f3;color:#04594d;border-radius:4px;padding:.12em .28em}pre{overflow:auto;padding:22px 25px;background:#142e42;border-radius:10px;color:#e8f2f4;font:14px/1.7 var(--mono);margin:19px 0 24px;tab-size:2}pre code{font:inherit;color:inherit;background:none;padding:0}
+figure{margin:22px 0 24px;border:1px solid var(--line);border-radius:10px;overflow:hidden;break-inside:avoid}
+figcaption{display:flex;align-items:center;justify-content:space-between;padding:10px 15px;gap:10px;font-size:14px;color:#354f64;border-bottom:1px solid var(--line);background:#f7fafb}figcaption b{color:var(--teal);padding-right:15px}figcaption button{flex-shrink:0}
+.art{overflow:auto;padding:16px 8px;background-color:#f9fbfc;background-image:radial-gradient(#dfe7ed .7px,transparent .8px);background-size:15px 15px}
+.art svg{display:block;margin:auto;max-width:100%;height:auto}svg text{font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif}
+dialog{max-width:96vw;max-height:94vh;padding:0;border:1px solid #d2dee1;border-radius:12px;color:var(--ink)}dialog::backdrop{background:#071f31aa}dialog .art{max-height:80vh;min-width:min(78vw,860px);max-width:95vw;padding:26px}dialog .art svg{max-width:none}dialog .bar{display:flex;gap:8px;align-items:center;padding:12px 15px;font-size:14px}dialog .bar strong{margin-right:auto}dialog button{white-space:nowrap}
+#menu,#mask{display:none}#end{font-size:14px;display:flex;justify-content:space-between;color:var(--muted)}
+@media(max-width:1100px){:root{--rail:218px}nav a{font-size:13px;padding:6px}main{padding:18px 24px 50px}section,header{padding:26px}aside{padding:22px 11px}}
+@media(max-width:900px){:root{--rail:0px}aside{transform:translateX(-110%);width:250px}body.open aside{transform:none}body.open #mask{display:block;position:fixed;inset:0;background:#09233c70;z-index:2}#menu{display:inline-block}#tools{padding:10px 14px;background:#f2f5f6;position:sticky;top:0;z-index:1}html{scroll-padding-top:65px}main{padding:5px 12px 35px}}
+@media(max-width:600px){body{font-size:15px}header,section{padding:18px 15px;margin-bottom:15px;border-radius:9px}h2{font-size:20px;text-wrap:balance;gap:9px;margin-bottom:17px}h2 small{font-size:18px}h3{font-size:17px}header>p{font-size:15px}header h1{font-size:24px}#tools span{display:none}.art svg{max-width:none}table{font-size:14px}td,th{padding:9px 8px}.compact,.compact tbody,.compact tr,.compact td{display:block}.compact thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.compact tr{padding:7px 10px 9px;border-top:1px solid #dbe4e8}.compact tr:first-child{border:0}
+.compact td,#acceptance .compact td,#acceptance .compact td:first-child,#acceptance .compact td:nth-child(2),.compact td:first-child{display:grid;grid-template-columns:24% 1fr;gap:13px;width:100%;padding:6px 3px;border:0}.compact td::before{content:attr(data-label);color:#55707e;font-weight:400;font-size:12px}.compact td:first-child{font-size:15px}.compact td>span{min-width:0}.compact tr:nth-child(even){background:#f4f8f9}figure .art svg{max-width:100%}dialog .art svg{max-width:none}pre{font-size:13px;padding:15px}figcaption{padding:9px;font-size:13px}#end{flex-direction:column}dialog .bar strong{font-size:12px}}
+@media print{body{background:white;font-size:10.5pt}main{margin:0;padding:0}aside,#tools,#progress,#end,button,dialog{display:none!important}header,section{border:none;margin:0;padding:0;box-shadow:none;break-before:page}header{break-before:auto}h2,h3{break-after:avoid}figure,.table,pre{overflow:visible}tr{break-inside:avoid}table{font-size:9.5pt}td,th{padding:6px 8px}.art svg{max-width:100%;max-height:180mm}pre{white-space:pre-wrap;color:#182c41;background:#f3f6f8;font-size:9pt}a{color:inherit}*{print-color-adjust:exact}@page{size:A4;margin:17mm}}
+</style></head>
+<body id="top"><div id="progress"></div><div id="mask"></div>
+<aside><a href="#top"><svg width="33" height="40" viewBox="0 0 36 40" aria-hidden="true"><path d="M6 6L29 20L6 34V6" stroke="#78c9bb" stroke-width="2" fill="none"/><circle cx="6" cy="6" r="5" fill="#8debcf"/><circle cx="29" cy="20" r="5" fill="#fff"/><circle cx="6" cy="34" r="5" fill="#76c0d6"/></svg><div>图驱动代码工程<small>DESIGN / 1.2</small></div></a>
+<nav aria-label="章目录"><a href="#scope"><span>01</span>产品目标与决策</a><a href="#case"><span>02</span>工单审核案例</a><a href="#architecture"><span>03</span>分层架构与图模型</a><a href="#analysis"><span>04</span>代码理解与核验</a><a href="#refactor"><span>05</span>标准工程与重构</a><a href="#nodes"><span>06</span>节点身份与契约</a><a href="#edges"><span>07</span>边、端口与插拔</a><a href="#sync"><span>08</span>双向同步与发布</a><a href="#runtime"><span>09</span>调度与断点续行</a><a href="#dynamic"><span>10</span>动态模板与子图</a><a href="#intervention"><span>11</span>实例干预与沉淀</a><a href="#audit"><span>12</span>权限与审计</a><a href="#storage"><span>13</span>存储与规模</a><a href="#agents"><span>14</span>两个 Agent 的职责</a><a href="#memory"><span>15</span>长期记忆与复用</a><a href="#context"><span>16</span>上下文与跨会话恢复</a><a href="#skills"><span>17</span>Skill 与自我迭代</a><a href="#routing"><span>18</span>多模型与分级缓存</a><a href="#acceptance"><span>19</span>分期与验收</a><a href="#research"><span>20</span>科研与开源工程</a></nav><footer>产品与工程设计基线<br>2026-12-29　·　离线阅读版</footer></aside>
+<div id="tools"><button id="menu" aria-label="打开目录">☰　目录</button><span>设计文档　 /　 20 章　 ·　 12 张图　 ·　 38 个验收场景</span><button id="print">打印文档</button></div>
+<main><article><header><div class="kicker">总体设计　 /　 v1.2　 ·　 2026-12-29</div>
+<h1>图驱动代码工程平台 · 总体设计</h1><p>平台由工程 Agent（下文称平台 Agent）、图形化客户端和可独立使用的轻量运行时组成。人负责定义能力边界、编排业务、核验变化和审计结果。平台 Agent 负责理解工程、管理重构任务、提出变更并验证结果。目标项目原有 Agent 继续按原设计工作。脱离平台后，交付工程仍可通过源码、契约、流程文件及原有依赖维护、测试与运行。</p>
+<blockquote>
+<p><strong>设计边界</strong>　本文记录最终产品目标和分期交付范围。首版只读分析 Python 项目，输出可核验的局部图与重构草案。本轮交付设计文档，文中的工作流、代码结构和运行记录均为设计示例。</p>
+</blockquote>
+<p><strong>v1.2 更新</strong>　<a href="#scope">第 01 章</a>确定产品定位，<a href="#refactor">第 05 章</a>明确三种工程规范模式和默认选择，<a href="#acceptance">第 19 章</a>补充验收场景，<a href="#research">第 20 章</a>规定从首期开始的科研与开源工程要求。</p>
+<h3>阅读导航</h3><div class="table"><table>
+<thead>
+<tr>
+<th>关注点</th>
+<th>章节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>产品与边界</td>
+<td><a href="#scope">01 产品决策</a> · <a href="#case">02 工单案例</a> · <a href="#architecture">03 分层与图模型</a></td>
+</tr>
+<tr>
+<td>拆解现有项目</td>
+<td><a href="#analysis">04 代码理解</a> · <a href="#refactor">05 重构与工程范式</a></td>
+</tr>
+<tr>
+<td>组合能力</td>
+<td><a href="#nodes">06 节点契约</a> · <a href="#edges">07 边与插拔</a> · <a href="#sync">08 双向同步与版本</a></td>
+</tr>
+<tr>
+<td>运行与干预</td>
+<td><a href="#runtime">09 调度与恢复</a> · <a href="#dynamic">10 动态模板与子图</a> · <a href="#intervention">11 实例干预</a></td>
+</tr>
+<tr>
+<td>治理与存储</td>
+<td><a href="#audit">12 权限与审计</a> · <a href="#storage">13 存储与规模</a></td>
+</tr>
+<tr>
+<td>Agent 认知体系</td>
+<td><a href="#agents">14 职责与任务图</a> · <a href="#memory">15 长期记忆</a> · <a href="#context">16 上下文与跨会话恢复</a></td>
+</tr>
+<tr>
+<td>平台能力</td>
+<td><a href="#skills">17 Skill 与自我迭代</a> · <a href="#routing">18 多模型与缓存</a></td>
+</tr>
+<tr>
+<td>工程建设与交付</td>
+<td><a href="#acceptance">19 分期与验收</a> · <a href="#research">20 科研与开源工程</a></td>
+</tr>
+</tbody></table>
+</div></header>
+<section id="scope"><h2><small>01</small>产品目标与决策边界</h2><h3>1.1 产品定位与演进路线</h3>
+<p><strong>以代码重构工具为首个可交付产品，以 AI 软件工程基础设施为技术底座，长期发展跨语言的图驱动软件工程范式。</strong> 三者分别回答先解决谁的问题、哪些能力值得长期复用、工程规范最终如何被不同团队采用。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>定位</th>
+<th>面向用户的价值</th>
+<th>如何验证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="定位"><span>首个产品 · 代码重构工具（A）</span></td>
+<td data-label="面向用户的价值"><span>帮助维护人员读懂存量工程、审查拆分方案并核对行为</span></td>
+<td data-label="如何验证"><span>P1 只读完成“工单审核流程”的证据追踪和带图草案。P2 在隔离环境验证经过授权的行为保持重构</span></td>
+</tr>
+<tr>
+<td data-label="定位"><span>技术底座 · AI 软件工程基础设施（B）</span></td>
+<td data-label="面向用户的价值"><span>让客户端、平台 Agent 及其他获准工具复用同一套解析、检索、上下文、记忆和验证能力</span></td>
+<td data-label="如何验证"><span>同一快照与权限下，界面和工具能引用相同的节点、证据与变更对象。替换适配器可用契约测试验证</span></td>
+</tr>
+<tr>
+<td data-label="定位"><span>长期目标 · 图驱动软件工程范式（C）</span></td>
+<td data-label="面向用户的价值"><span>跨语言统一表达能力、依赖、契约、演进与验证依据，保留各语言和工程的实现习惯</span></td>
+<td data-label="如何验证"><span>通过版本化规范、独立实现及跨语言样例检验可移植性。团队脱离平台后仍可维护工程</span></td>
+</tr>
+</tbody></table></div>
+<p>从第一期起，用实际任务检验接口与规范。优先完成一个真实可走通的 Python 场景，再按需要增加语言和工具接入。长期推广目标不要求首版建成完整的运行时、插件市场或多语言工具链。</p>
+<h3>1.2 要解决的问题</h3>
+<p>一个大型工程的业务规则经常散落在入口函数、共享库、数据库操作、配置和消息处理器中。开发者希望用业务语言找到相关代码，核验真实行为，安全地拆出可复用能力。新增需求时，可以选中一条边插入已有能力，或让平台 Agent 提出跨模块调整。运行期间出现例外时，有权限的人可以单独处理该实例，并决定是否把经验固化为通用流程。</p>
+<p>平台应持续产出五项可独立使用的成果。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>成果</th>
+<th>使用方式</th>
+<th>判断是否有效</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="成果"><span>可追溯的工程知识图谱</span></td>
+<td data-label="使用方式"><span>按业务问题搜索，沿调用、数据、事件和依赖关系多跳探索</span></td>
+<td data-label="判断是否有效"><span>每项结论能定位到具体版本的证据或明确标为待核验</span></td>
+</tr>
+<tr>
+<td data-label="成果"><span>可独立维护的标准工程</span></td>
+<td data-label="使用方式"><span>直接查看目录、代码、契约、测试和流程文件</span></td>
+<td data-label="判断是否有效"><span>不启动平台也能理解、增删、测试和运行功能</span></td>
+</tr>
+<tr>
+<td data-label="成果"><span>可恢复的业务实例</span></td>
+<td data-label="使用方式"><span>按节点执行、等待、动态展开、断点继续</span></td>
+<td data-label="判断是否有效"><span>能说明执行到哪里、哪些已生效、为何可继续</span></td>
+</tr>
+<tr>
+<td data-label="成果"><span>可交接的工程任务</span></td>
+<td data-label="使用方式"><span>查看任务图、已确认决策、当前修改及验证证据</span></td>
+<td data-label="判断是否有效"><span>更换模型或会话后能核实并继续工作，关联经验可以受控复用</span></td>
+</tr>
+<tr>
+<td data-label="成果"><span>可复用的调整记录</span></td>
+<td data-label="使用方式"><span>审查实例差异，提取干预模板或发布新版本</span></td>
+<td data-label="判断是否有效"><span>能追溯谁改变了什么、影响哪些实例、验证结果如何</span></td>
+</tr>
+</tbody></table></div>
+<h3>1.3 已确认的产品规则</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>主题</th>
+<th>决定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>人机协作</td>
+<td>人负责架构、业务方向、维护和审计。AI 实现细节，允许人工直接修改代码</td>
+</tr>
+<tr>
+<td>工程建模</td>
+<td>支持系统、模块、功能、函数与逻辑层级。复合节点能展开为子图。模块依赖允许成环</td>
+</tr>
+<tr>
+<td>架构统一</td>
+<td>统一工程语义、节点标识、边和契约。解析时逻辑拆分，授权重构时以功能节点为单位组织实现，依赖通过标准接口注入</td>
+</tr>
+<tr>
+<td>工程规范</td>
+<td>支持语言适配、严格统一、项目兼容三种模式，默认采用语言适配。模式不改变业务行为或扩大修改权限</td>
+</tr>
+<tr>
+<td>科研与开源</td>
+<td>从第一期建立可复现实验、独立基准、可替换接口、版本化规范、架构决策记录和中英文术语体系</td>
+</tr>
+<tr>
+<td>行为保留</td>
+<td>对存量项目只做重构、规范化和可视化，不增删功能。改进建议单列现状图、建议图、差异和风险，交用户决定</td>
+</tr>
+<tr>
+<td>双向同步</td>
+<td>IDE 改代码可更新图谱。客户端或平台 Agent 改图可形成代码与编排文件的受控变更</td>
+</tr>
+<tr>
+<td>两类 Agent</td>
+<td>平台 Agent 按图管理自身工作。目标项目原有 Agent 保留原功能与审核规则，对它的改进建议和修改交人工审核</td>
+</tr>
+<tr>
+<td>项目隔离</td>
+<td>通用技术经验与 Skill 经筛选后复用。项目专属知识与代码默认隔离，可按明确授权共享</td>
+</tr>
+<tr>
+<td>工程记忆</td>
+<td>允许自动登记有证据的事实和候选经验，重要决策由人确认。上下文可自动重建，独立子任务可并行</td>
+</tr>
+<tr>
+<td>平台迭代</td>
+<td>经验证的低风险只读 Skill 可自动启用。写入型 Skill 与平台自身代码变更需审批。支持多模型路由和分级缓存</td>
+</tr>
+<tr>
+<td>执行</td>
+<td>平台自身及明确采用图调度的工程可引用轻量运行时库，支持功能节点和显式可调度函数的检查点。接入存量工程不强制引入运行时</td>
+</tr>
+<tr>
+<td>数据传递</td>
+<td>显式业务参数、受控上下文、依赖注入、调度器持久化状态分别管理</td>
+</tr>
+<tr>
+<td>版本</td>
+<td>实例锁定启动版本。新版本默认只影响新实例。历史实例经选择和检查后迁移</td>
+</tr>
+<tr>
+<td>人工干预</td>
+<td>支持预设人工节点、实例临时插拔、上下文修正、指定恢复节点、跳过、重试及模板化干预</td>
+</tr>
+<tr>
+<td>已完成部分</td>
+<td>支持只改未执行区域、从检查点重规划、补偿后重执行、分叉验证。由权限与契约共同限制</td>
+</tr>
+<tr>
+<td>动态执行</td>
+<td>支持动态选路、同类或异类扇出、动态编排整张子图。允许递归，限制可配置</td>
+</tr>
+<tr>
+<td>故障处理</td>
+<td>默认隔离失败分支，对可安全重试的失败自动重试，耗尽后人工处理。其他独立分支继续</td>
+</tr>
+<tr>
+<td>未知能力</td>
+<td>暂停并转人工，或由平台 Agent 提案、开发、测试，经人工审批和发布后继续。运行时自动临时装载新代码仅为远期选项</td>
+</tr>
+<tr>
+<td>审计</td>
+<td>所有人工干预留痕，包含经 Agent 代理的操作。临时变更默认仅作用于当前实例</td>
+</tr>
+</tbody></table></div>
+<h3>1.4 实现建议与备选路径</h3>
+<p>后文的字段名、目录名、技术组件、示例阈值和界面布局是可验证的实现建议。文中业务规则仅用于说明机制，接入真实项目时以其源码、测试、实际记录和经确认的需求为准。</p>
+<p>保留只读分析作为第一阶段，降低接入老项目的成本。长期采用双向同步，兼顾 IDE 开发和图上编排，代价是需要稳定标识、冲突检测及版本管理。运行层选择可嵌入项目的轻量库，避免部署平台成为项目运行的前提。将来可增加共享调度服务，继续沿用同一套契约。</p>
+</section>
+<section id="case"><h2><small>02</small>贯穿案例：工单审核与异常处置</h2><h3>2.1 从一句问题定位到一条业务链路</h3>
+<p>开发者输入“工单审核流程”。客户端给出候选入口、匹配理由和局部图。下面展示一个假设的旧工程。实际分析时，查看者可从每一步跳回代码核对条件与调用顺序。</p>
+<figure id="fig-1"><figcaption><span><b>图 01</b>审核链路中的业务分支</span><button type="button" class="zoom">放大查看 ↗</button></figcaption><div class="art"><svg role="img" aria-label="审核链路中的业务分支" style="width:396px"  
+ viewBox="0.00 0.00 344.00 492.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="f1-graph0" class="graph" transform="scale(1 1) rotate(0) translate(10.08 481.6)">
+<title>审核链路中的业务分支</title>
+
+<g id="f1-edge1" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M86.5,-435.14C86.5,-430.26 86.5,-424.85 86.5,-419.58"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="88.88,-419.75 86.5,-412.95 84.12,-419.75 88.88,-419.75"/>
+</g>
+
+<g id="f1-edge2" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M86.5,-374.09C86.5,-369.31 86.5,-363.96 86.5,-358.55"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="88.88,-358.85 86.5,-352.05 84.12,-358.85 88.88,-358.85"/>
+</g>
+
+<g id="f1-edge3" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M76.86,-297.26C71.13,-283.48 63.85,-265.99 57.98,-251.87"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="60.27,-251.18 55.46,-245.82 55.87,-253.01 60.27,-251.18"/>
+<text xml:space="preserve" text-anchor="middle" x="92.81" y="-269.66" font-family="Arial" font-size="13.00" fill="#385879"> &#160;无权限 &#160;</text>
+</g>
+
+<g id="f1-edge4" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M106.94,-301.47C122.55,-286.98 144.17,-266.9 161.09,-251.2"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="162.29,-253.33 165.65,-246.96 159.05,-249.85 162.29,-253.33"/>
+<text xml:space="preserve" text-anchor="middle" x="166.52" y="-269.66" font-family="Arial" font-size="13.00" fill="#385879"> &#160;有权限 &#160;</text>
+</g>
+
+<g id="f1-edge5" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M167.3,-206.11C153.86,-193.75 136.1,-177.42 121.73,-164.2"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="123.46,-162.56 116.85,-159.71 120.24,-166.06 123.46,-162.56"/>
+<text xml:space="preserve" text-anchor="middle" x="162.79" y="-173.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;通过 &#160;</text>
+</g>
+
+<g id="f1-edge6" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M204.2,-204.42C213.96,-192.59 226.34,-177.58 236.6,-165.13"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="238.31,-166.8 240.8,-160.04 234.64,-163.77 238.31,-166.8"/>
+<text xml:space="preserve" text-anchor="middle" x="250.27" y="-173.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;驳回 &#160;</text>
+</g>
+
+<g id="f1-edge7" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M119.78,-121.62C127.74,-115.67 136.77,-108.92 145.21,-102.62"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="146.52,-104.62 150.54,-98.64 143.67,-100.8 146.52,-104.62"/>
+</g>
+
+<g id="f1-edge8" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M232.64,-121.62C224.47,-115.67 215.21,-108.92 206.56,-102.62"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="207.96,-100.7 201.06,-98.62 205.16,-104.55 207.96,-100.7"/>
+</g>
+
+<g id="f1-edge9" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M175.5,-60.62C175.5,-55.74 175.5,-50.33 175.5,-45.06"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="177.88,-45.23 175.5,-38.43 173.12,-45.23 177.88,-45.23"/>
+</g>
+
+<g id="f1-node1" class="node">
+
+<path fill="#183a56" stroke="#183a56" stroke-width="1.15" d="M134.5,-471.52C134.5,-471.52 38.5,-471.52 38.5,-471.52 32.5,-471.52 26.5,-465.52 26.5,-459.52 26.5,-459.52 26.5,-447.52 26.5,-447.52 26.5,-441.52 32.5,-435.52 38.5,-435.52 38.5,-435.52 134.5,-435.52 134.5,-435.52 140.5,-435.52 146.5,-441.52 146.5,-447.52 146.5,-447.52 146.5,-459.52 146.5,-459.52 146.5,-465.52 140.5,-471.52 134.5,-471.52"/>
+<text xml:space="preserve" text-anchor="middle" x="86.5" y="-449.32" font-family="Arial" font-size="14.00" fill="#ffffff">接收审核请求</text>
+</g>
+
+<g id="f1-node2" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M122,-410.52C122,-410.52 51,-410.52 51,-410.52 45,-410.52 39,-404.52 39,-398.52 39,-398.52 39,-386.52 39,-386.52 39,-380.52 45,-374.52 51,-374.52 51,-374.52 122,-374.52 122,-374.52 128,-374.52 134,-380.52 134,-386.52 134,-386.52 134,-398.52 134,-398.52 134,-404.52 128,-410.52 122,-410.52"/>
+<text xml:space="preserve" text-anchor="middle" x="86.5" y="-388.32" font-family="Arial" font-size="14.00" fill="#152e4d">读取工单</text>
+</g>
+
+<g id="f1-node3" class="node">
+
+<polygon fill="#fff3d8" stroke="#ce9535" stroke-width="1.15" points="86.5,-349.52 20,-321.44 86.5,-293.36 153,-321.44 86.5,-349.52"/>
+<text xml:space="preserve" text-anchor="middle" x="86.5" y="-317.24" font-family="Arial" font-size="14.00" fill="#805111">权限校验</text>
+</g>
+
+<g id="f1-node4" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M83,-243.68C83,-243.68 12,-243.68 12,-243.68 6,-243.68 0,-237.68 0,-231.68 0,-231.68 0,-219.68 0,-219.68 0,-213.68 6,-207.68 12,-207.68 12,-207.68 83,-207.68 83,-207.68 89,-207.68 95,-213.68 95,-219.68 95,-219.68 95,-231.68 95,-231.68 95,-237.68 89,-243.68 83,-243.68"/>
+<text xml:space="preserve" text-anchor="middle" x="47.5" y="-221.48" font-family="Arial" font-size="14.00" fill="#104f48">返回拒绝</text>
+</g>
+
+<g id="f1-node5" class="node">
+
+<polygon fill="#fff3d8" stroke="#ce9535" stroke-width="1.15" points="187.5,-253.76 121,-225.68 187.5,-197.6 254,-225.68 187.5,-253.76"/>
+<text xml:space="preserve" text-anchor="middle" x="187.5" y="-221.48" font-family="Arial" font-size="14.00" fill="#805111">审核决定</text>
+</g>
+
+<g id="f1-node6" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M151.5,-158C151.5,-158 41.5,-158 41.5,-158 35.5,-158 29.5,-152 29.5,-146 29.5,-146 29.5,-134 29.5,-134 29.5,-128 35.5,-122 41.5,-122 41.5,-122 151.5,-122 151.5,-122 157.5,-122 163.5,-128 163.5,-134 163.5,-134 163.5,-146 163.5,-146 163.5,-152 157.5,-158 151.5,-158"/>
+<text xml:space="preserve" text-anchor="middle" x="96.5" y="-135.8" font-family="Arial" font-size="14.00" fill="#152e4d">写入已通过状态</text>
+</g>
+
+<g id="f1-node7" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M311.5,-158C311.5,-158 201.5,-158 201.5,-158 195.5,-158 189.5,-152 189.5,-146 189.5,-146 189.5,-134 189.5,-134 189.5,-128 195.5,-122 201.5,-122 201.5,-122 311.5,-122 311.5,-122 317.5,-122 323.5,-128 323.5,-134 323.5,-134 323.5,-146 323.5,-146 323.5,-152 317.5,-158 311.5,-158"/>
+<text xml:space="preserve" text-anchor="middle" x="256.5" y="-135.8" font-family="Arial" font-size="14.00" fill="#152e4d">写入已驳回状态</text>
+</g>
+
+<g id="f1-node8" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M223.5,-97C223.5,-97 127.5,-97 127.5,-97 121.5,-97 115.5,-91 115.5,-85 115.5,-85 115.5,-73 115.5,-73 115.5,-67 121.5,-61 127.5,-61 127.5,-61 223.5,-61 223.5,-61 229.5,-61 235.5,-67 235.5,-73 235.5,-73 235.5,-85 235.5,-85 235.5,-91 229.5,-97 223.5,-97"/>
+<text xml:space="preserve" text-anchor="middle" x="175.5" y="-74.8" font-family="Arial" font-size="14.00" fill="#152e4d">保存审核记录</text>
+</g>
+
+<g id="f1-node9" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M211,-36C211,-36 140,-36 140,-36 134,-36 128,-30 128,-24 128,-24 128,-12 128,-12 128,-6 134,0 140,0 140,0 211,0 211,0 217,0 223,-6 223,-12 223,-12 223,-24 223,-24 223,-30 217,-36 211,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="175.5" y="-13.8" font-family="Arial" font-size="14.00" fill="#104f48">发送通知</text>
+</g>
+</g>
+</svg>
+</div></figure>
+
+
+
+<p>审核人点选“保存审核记录”，应能看到函数签名、文件与行号、调用条件、数据写入、异常去向及未确认事项。例如，若只找到发送通知的入队调用，页面应把“已入队”和“接收人已收到通知”区分开。</p>
+<h3>2.2 同一业务如何演进</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>时刻</th>
+<th>用户行为</th>
+<th>系统产物与作用范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="时刻"><span>接入</span></td>
+<td data-label="用户行为"><span>只读索引旧工程，查询审核链路</span></td>
+<td data-label="系统产物与作用范围"><span>原始证据图、已核验片段和重构草案</span></td>
+</tr>
+<tr>
+<td data-label="时刻"><span>重构</span></td>
+<td data-label="用户行为"><span>将权限、审核决策、记录、通知拆成可复用能力</span></td>
+<td data-label="系统产物与作用范围"><span>保持输入输出、异常、事务顺序和通知次数的候选工程</span></td>
+</tr>
+<tr>
+<td data-label="时刻"><span>新需求</span></td>
+<td data-label="用户行为"><span>单独批准增加复杂工单分类和多任务处理</span></td>
+<td data-label="系统产物与作用范围"><span>新发布的流程版本引入动态模板，原有审核行为作为独立基线留存</span></td>
+</tr>
+<tr>
+<td data-label="时刻"><span>运行</span></td>
+<td data-label="用户行为"><span>某张工单包含账号、网络和权限三类问题</span></td>
+<td data-label="系统产物与作用范围"><span>该实例生成任务子图，权限分支等待人工处理，其他分支继续</span></td>
+</tr>
+<tr>
+<td data-label="时刻"><span>故障</span></td>
+<td data-label="用户行为"><span>网络修复超时且结果不明</span></td>
+<td data-label="系统产物与作用范围"><span>仅暂停相关分支，核实设备状态后决定继续或重试</span></td>
+</tr>
+<tr>
+<td data-label="时刻"><span>干预</span></td>
+<td data-label="用户行为"><span>管理员在该工单的审核与保存之间加入专家复核</span></td>
+<td data-label="系统产物与作用范围"><span>生成实例差异与审计事件，其他工单保持原路径</span></td>
+</tr>
+<tr>
+<td data-label="时刻"><span>沉淀</span></td>
+<td data-label="用户行为"><span>架构师认可处理经验</span></td>
+<td data-label="系统产物与作用范围"><span>提取通用模板，去除实例数据，经审批发布新版。旧实例保持原版本，除非获准迁移</span></td>
+</tr>
+</tbody></table></div>
+<h3>2.3 客户端主工作区</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>常用操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>工程与版本栏</td>
+<td>选择项目、源码修订、流程版本或运行实例，明确当前编辑范围</td>
+</tr>
+<tr>
+<td>左侧资源树</td>
+<td>浏览模块、功能、模板、数据类型与可用节点，支持混合检索</td>
+</tr>
+<tr>
+<td>中央画布</td>
+<td>按层级展开、折叠、聚焦、过滤跳数，选中节点或边查看证据、生成草案或插拔</td>
+</tr>
+<tr>
+<td>右侧检查器</td>
+<td>查看契约、代码差异、数据映射、依赖、副作用、权限、核验及运行状态</td>
+</tr>
+<tr>
+<td>提问与时间线</td>
+<td>基于当前选区追问，查看平台 Agent 的依据、干预历史、执行轨迹和待办</td>
+</tr>
+<tr>
+<td>平台 Agent 工作区</td>
+<td>打开工程任务图、记忆与 Skill，核对载入的资料、模型、消耗和跨会话进度</td>
+</tr>
+</tbody></table></div>
+<p>原始事实、推断、草案、实例临时调整使用图例与文字标签区分。画布明确显示“正在编辑草案”或“仅当前实例”等范围。执行前展示影响范围、契约差异、可能发生的外部操作及需要的审批。</p>
+</section>
+<section id="architecture"><h2><small>03</small>分层架构与图模型</h2><figure id="fig-2"><figcaption><span><b>图 02</b>平台、工程与原有 Agent 的边界</span><button type="button" class="zoom">放大查看 ↗</button></figcaption><div class="art"><svg role="img" aria-label="平台、工程与原有 Agent 的边界" style="width:627px"  
+ viewBox="0.00 0.00 545.00 588.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="f2-graph0" class="graph" transform="scale(1 1) rotate(0) translate(10.08 577.88)">
+<title>平台、工程与原有 Agent 的边界</title>
+
+<g id="f2-edge1" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M390,-531.42C390,-526.54 390,-521.13 390,-515.86"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="392.38,-516.03 390,-509.23 387.62,-516.03 392.38,-516.03"/>
+</g>
+
+<g id="f2-edge2" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M337.37,-470.26C317.31,-463.57 294.29,-455.9 273.55,-448.98"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="274.49,-446.79 267.29,-446.9 272.99,-451.31 274.49,-446.79"/>
+</g>
+
+<g id="f2-edge11" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M412.69,-470.42C435.4,-453.01 467,-428.8 467,-428.8 467,-428.8 467,-428.8 467,-304.8 467,-304.8 436.16,-276.06 413.01,-254.5"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="414.76,-252.88 408.16,-249.98 411.51,-256.36 414.76,-252.88"/>
+<text xml:space="preserve" text-anchor="middle" x="495.89" y="-362.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;授权干预 &#160;</text>
+</g>
+
+<g id="f2-edge3" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M243.03,-409.26C253.61,-403.08 265.64,-396.05 276.75,-389.56"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="277.89,-391.65 282.56,-386.17 275.49,-387.54 277.89,-391.65"/>
+</g>
+
+<g id="f2-edge4" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M156.59,-414.2C101.22,-401.83 25,-384.8 25,-384.8 25,-384.8 0,-367.8 0,-367.8 0,-367.8 0,-367.8 0,-153.6 0,-153.6 104.55,-121.8 176.21,-100.01"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="176.65,-102.36 182.46,-98.11 175.26,-97.81 176.65,-102.36"/>
+</g>
+
+<g id="f2-edge5" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M182.67,-409.26C171.98,-403.08 159.84,-396.05 148.62,-389.56"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="149.82,-387.5 142.74,-386.16 147.43,-391.62 149.82,-387.5"/>
+</g>
+
+<g id="f2-edge6" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M242,-60.62C242,-55.74 242,-50.33 242,-45.06"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="244.38,-45.23 242,-38.43 239.62,-45.23 244.38,-45.23"/>
+</g>
+
+<g id="f2-edge7" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M132.51,-348.42C139.87,-342.47 148.21,-335.72 156.01,-329.42"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="157.07,-331.62 160.86,-325.5 154.08,-327.92 157.07,-331.62"/>
+</g>
+
+<g id="f2-edge8" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M208.8,-287.26C217.43,-281.15 225,-275.8 225,-275.8 225,-275.8 235.13,-159.18 239.75,-105.94"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="242.1,-106.32 240.32,-99.34 237.36,-105.9 242.1,-106.32"/>
+<text xml:space="preserve" text-anchor="middle" x="261.81" y="-188.5" font-family="Arial" font-size="13.00" fill="#385879"> &#160;增量解析 &#160;</text>
+</g>
+
+<g id="f2-edge9" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M232.6,-287.26C262.25,-276.57 300.27,-262.85 331.28,-251.66"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="331.98,-253.94 337.56,-249.4 330.36,-249.47 331.98,-253.94"/>
+<text xml:space="preserve" text-anchor="middle" x="344" y="-264.1" font-family="Arial" font-size="13.00" fill="#385879"> &#160;发布固定版本 &#160;</text>
+</g>
+
+<g id="f2-edge13" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M159.53,-287.26C151.01,-281.15 143.54,-275.8 143.54,-275.8 143.54,-275.8 138.82,-266.46 133.7,-256.33"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="135.86,-255.32 130.67,-250.33 131.61,-257.47 135.86,-255.32"/>
+<text xml:space="preserve" text-anchor="middle" x="183.27" y="-264.1" font-family="Arial" font-size="13.00" fill="#385879"> &#160;原设计已有时 &#160;</text>
+</g>
+
+<g id="f2-edge10" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M388,-211.76C388,-202.84 388,-191.8 388,-181.88"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="390.38,-181.94 388,-175.14 385.62,-181.94 390.38,-181.94"/>
+</g>
+
+<g id="f2-edge12" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M353.4,-136.16C332.73,-125.74 306.32,-112.43 284.41,-101.38"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="285.76,-99.39 278.61,-98.46 283.62,-103.64 285.76,-99.39"/>
+<text xml:space="preserve" text-anchor="middle" x="373.22" y="-112.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;获准的运行证据 &#160;</text>
+</g>
+
+<g id="f2-node1" class="node">
+
+<path fill="#183a56" stroke="#183a56" stroke-width="1.15" d="M445,-567.8C445,-567.8 335,-567.8 335,-567.8 329,-567.8 323,-561.8 323,-555.8 323,-555.8 323,-543.8 323,-543.8 323,-537.8 329,-531.8 335,-531.8 335,-531.8 445,-531.8 445,-531.8 451,-531.8 457,-537.8 457,-543.8 457,-543.8 457,-555.8 457,-555.8 457,-561.8 451,-567.8 445,-567.8"/>
+<text xml:space="preserve" text-anchor="middle" x="390" y="-545.6" font-family="Arial" font-size="14.00" fill="#ffffff">开发者与审核人</text>
+</g>
+
+<g id="f2-node2" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M438,-506.8C438,-506.8 342,-506.8 342,-506.8 336,-506.8 330,-500.8 330,-494.8 330,-494.8 330,-482.8 330,-482.8 330,-476.8 336,-470.8 342,-470.8 342,-470.8 438,-470.8 438,-470.8 444,-470.8 450,-476.8 450,-482.8 450,-482.8 450,-494.8 450,-494.8 450,-500.8 444,-506.8 438,-506.8"/>
+<text xml:space="preserve" text-anchor="middle" x="390" y="-484.6" font-family="Arial" font-size="14.00" fill="#152e4d">图形化客户端</text>
+</g>
+
+<g id="f2-node3" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M257,-445.8C257,-445.8 169,-445.8 169,-445.8 163,-445.8 157,-439.8 157,-433.8 157,-433.8 157,-421.8 157,-421.8 157,-415.8 163,-409.8 169,-409.8 169,-409.8 257,-409.8 257,-409.8 263,-409.8 269,-415.8 269,-421.8 269,-421.8 269,-433.8 269,-433.8 269,-439.8 263,-445.8 257,-445.8"/>
+<text xml:space="preserve" text-anchor="middle" x="213" y="-423.6" font-family="Arial" font-size="14.00" fill="#104f48">平台 Agent</text>
+</g>
+
+<g id="f2-node4" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M407,-384.8C407,-384.8 221,-384.8 221,-384.8 215,-384.8 209,-378.8 209,-372.8 209,-372.8 209,-360.8 209,-360.8 209,-354.8 215,-348.8 221,-348.8 221,-348.8 407,-348.8 407,-348.8 413,-348.8 419,-354.8 419,-360.8 419,-360.8 419,-372.8 419,-372.8 419,-378.8 413,-384.8 407,-384.8"/>
+<text xml:space="preserve" text-anchor="middle" x="314" y="-362.6" font-family="Arial" font-size="14.00" fill="#104f48">工程任务图、记忆与 Skill</text>
+</g>
+
+<g id="f2-node5" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M318,-97C318,-97 166,-97 166,-97 160,-97 154,-91 154,-85 154,-85 154,-73 154,-73 154,-67 160,-61 166,-61 166,-61 318,-61 318,-61 324,-61 330,-67 330,-73 330,-73 330,-85 330,-85 330,-91 324,-97 318,-97"/>
+<text xml:space="preserve" text-anchor="middle" x="242" y="-74.8" font-family="Arial" font-size="14.00" fill="#152e4d">解析、检索与证据管理</text>
+</g>
+
+<g id="f2-node6" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M173,-384.8C173,-384.8 49,-384.8 49,-384.8 43,-384.8 37,-378.8 37,-372.8 37,-372.8 37,-360.8 37,-360.8 37,-354.8 43,-348.8 49,-348.8 49,-348.8 173,-348.8 173,-348.8 179,-348.8 185,-354.8 185,-360.8 185,-360.8 185,-372.8 185,-372.8 185,-378.8 179,-384.8 173,-384.8"/>
+<text xml:space="preserve" text-anchor="middle" x="111" y="-362.6" font-family="Arial" font-size="14.00" fill="#152e4d">编排、重构与验证</text>
+</g>
+
+<g id="f2-node7" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M311,-36C311,-36 173,-36 173,-36 167,-36 161,-30 161,-24 161,-24 161,-12 161,-12 161,-6 167,0 173,0 173,0 311,0 311,0 317,0 323,-6 323,-12 323,-12 323,-24 323,-24 323,-30 317,-36 311,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="242" y="-13.8" font-family="Arial" font-size="14.00" fill="#104f48">工程图谱与检索索引</text>
+</g>
+
+<g id="f2-node8" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M260,-323.8C260,-323.8 108,-323.8 108,-323.8 102,-323.8 96,-317.8 96,-311.8 96,-311.8 96,-299.8 96,-299.8 96,-293.8 102,-287.8 108,-287.8 108,-287.8 260,-287.8 260,-287.8 266,-287.8 272,-293.8 272,-299.8 272,-299.8 272,-311.8 272,-311.8 272,-317.8 266,-323.8 260,-323.8"/>
+<text xml:space="preserve" text-anchor="middle" x="184" y="-301.6" font-family="Arial" font-size="14.00" fill="#152e4d">源码、契约与流程仓库</text>
+</g>
+
+<g id="f2-node9" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M450,-248.2C450,-248.2 326,-248.2 326,-248.2 320,-248.2 314,-242.2 314,-236.2 314,-236.2 314,-224.2 314,-224.2 314,-218.2 320,-212.2 326,-212.2 326,-212.2 450,-212.2 450,-212.2 456,-212.2 462,-218.2 462,-224.2 462,-224.2 462,-236.2 462,-236.2 462,-242.2 456,-248.2 450,-248.2"/>
+<text xml:space="preserve" text-anchor="middle" x="388" y="-226" font-family="Arial" font-size="14.00" fill="#104f48">项目内轻量运行时</text>
+</g>
+
+<g id="f2-node10" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M485,-172.6C485,-172.6 291,-172.6 291,-172.6 285,-172.6 279,-166.6 279,-160.6 279,-160.6 279,-148.6 279,-148.6 279,-142.6 285,-136.6 291,-136.6 291,-136.6 485,-136.6 485,-136.6 491,-136.6 497,-142.6 497,-148.6 497,-148.6 497,-160.6 497,-160.6 497,-166.6 491,-172.6 485,-172.6"/>
+<text xml:space="preserve" text-anchor="middle" x="388" y="-150.4" font-family="Arial" font-size="14.00" fill="#152e4d">实例状态、检查点与执行事件</text>
+</g>
+
+<g id="f2-node11" class="node">
+
+<path fill="#ffedd4" stroke="#b77639" stroke-width="1.15" d="M193,-248.2C193,-248.2 49,-248.2 49,-248.2 43,-248.2 37,-242.2 37,-236.2 37,-236.2 37,-224.2 37,-224.2 37,-218.2 43,-212.2 49,-212.2 49,-212.2 193,-212.2 193,-212.2 199,-212.2 205,-218.2 205,-224.2 205,-224.2 205,-236.2 205,-236.2 205,-242.2 199,-248.2 193,-248.2"/>
+<text xml:space="preserve" text-anchor="middle" x="121" y="-226" font-family="Arial" font-size="14.00" fill="#82441d">目标项目原有 Agent</text>
+</g>
+</g>
+</svg>
+</div></figure>
+
+
+
+<h3>3.1 组件边界</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>组件</th>
+<th>持有的职责</th>
+<th>边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="组件"><span>平台 Agent</span></td>
+<td data-label="持有的职责"><span>识别意图、组织工程任务图、管理上下文、检索证据、生成和验证改动、复用经验</span></td>
+<td data-label="边界"><span>在调用者有效权限内工作，提出改动与批准改动分开</span></td>
+</tr>
+<tr>
+<td data-label="组件"><span>目标项目原有 Agent</span></td>
+<td data-label="持有的职责"><span>承担目标项目本来定义的任务，保留原有记忆、工具、依赖与审批方式</span></td>
+<td data-label="边界"><span>作为被分析与维护的工程组成部分，不强制安装平台能力</span></td>
+</tr>
+<tr>
+<td data-label="组件"><span>客户端</span></td>
+<td data-label="持有的职责"><span>可视化、手工编排、核验、冲突处理、实例控制</span></td>
+<td data-label="边界"><span>图操作与自然语言操作共享同一变更模型</span></td>
+</tr>
+<tr>
+<td data-label="组件"><span>工程引擎</span></td>
+<td data-label="持有的职责"><span>解析、引用解析、节点身份、关系索引、图比较、重构验证与发布</span></td>
+<td data-label="边界"><span>变更先形成可审查差异，索引可从受控资产重建</span></td>
+</tr>
+<tr>
+<td data-label="组件"><span>项目运行时</span></td>
+<td data-label="持有的职责"><span>装载发布版本，调度、等待、重试、扇出、汇合、恢复、干预</span></td>
+<td data-label="边界"><span>业务默认可独立运行。明确声明 LLM 或外部服务依赖的节点仍需相应服务</span></td>
+</tr>
+<tr>
+<td data-label="组件"><span>存储与治理</span></td>
+<td data-label="持有的职责"><span>版本、授权、审计、数据保留、备份与恢复</span></td>
+<td data-label="边界"><span>源码、实例业务数据、索引和审计记录按不同生命周期管理</span></td>
+</tr>
+</tbody></table></div>
+<p>上述项目运行时对应显式采用图编排的工程。对采用原有调度器或独立 Agent 框架的项目，先按其现状建图。运行时替换、Agent 接入和新增人工审批都不属于默认的存量重构。</p>
+<h3>3.2 四类图的权威来源</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>图</th>
+<th>来源</th>
+<th>可变性与用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="图"><span>工程知识图谱</span></td>
+<td data-label="来源"><span>指定源码快照、配置、契约、测试、推断及人工标注</span></td>
+<td data-label="可变性与用途"><span>用于理解和检索，按证据更新。注明来源和可信程度</span></td>
+</tr>
+<tr>
+<td data-label="图"><span>静态流程定义图</span></td>
+<td data-label="来源"><span>工程内版本化流程文件、节点契约和依赖绑定</span></td>
+<td data-label="可变性与用途"><span>草稿可修改，发布版本不可原地修改。描述允许的流程及动态扩展点</span></td>
+</tr>
+<tr>
+<td data-label="图"><span>实例执行图</span></td>
+<td data-label="来源"><span>固定流程版本、持久化展开计划和实例差异</span></td>
+<td data-label="可变性与用途"><span>描述当前任务的实际可执行结构，按修订号演进</span></td>
+</tr>
+<tr>
+<td data-label="图"><span>执行历史图</span></td>
+<td data-label="来源"><span>运行事件、调度决定、分支结果与干预记录</span></td>
+<td data-label="可变性与用途"><span>追加事实，用于回看和审计，历史回看不得触发真实执行</span></td>
+</tr>
+</tbody></table></div>
+<p>平台工作也使用这四类图。记忆按证据关联到知识图谱，Skill 和重构计划可封装为流程定义，各次工程任务各有执行图与历史。其数据域与目标业务实例分离。</p>
+<p>工程视图、函数调用图、业务流程图、数据流图、影响视图和编排视图是面向不同问题的投影。一个调用点可以归属于某个业务步骤，多个调用也可能共同实现一个步骤。系统保留双向映射，避免把函数调用列表直接解释为执行顺序。</p>
+<h3>3.3 图结构与层级</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>层级</th>
+<th>典型实体</th>
+<th>使用方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="层级"><span>L1 系统</span></td>
+<td data-label="典型实体"><span>工单管理系统</span></td>
+<td data-label="使用方式"><span>查看系统边界与外部依赖</span></td>
+</tr>
+<tr>
+<td data-label="层级"><span>L2 模块</span></td>
+<td data-label="典型实体"><span>工单、权限、消息</span></td>
+<td data-label="使用方式"><span>维护模块接口与依赖，允许成环并展示环路影响</span></td>
+</tr>
+<tr>
+<td data-label="层级"><span>L3 功能</span></td>
+<td data-label="典型实体"><span>审核、复核、通知</span></td>
+<td data-label="使用方式"><span>主要编排与物理拆分单位，可封装子图</span></td>
+</tr>
+<tr>
+<td data-label="层级"><span>L4 函数</span></td>
+<td data-label="典型实体"><span>查询、校验、保存</span></td>
+<td data-label="使用方式"><span>源码定位，可显式提升为独立调度单元</span></td>
+</tr>
+<tr>
+<td data-label="层级"><span>L5 逻辑</span></td>
+<td data-label="典型实体"><span>分支、循环、变量、读写及异常</span></td>
+<td data-label="使用方式"><span>按需展开用于核验，默认不独立调度</span></td>
+</tr>
+</tbody></table></div>
+<p>包含关系表达唯一主归属，共享能力通过引用复用，避免把同一函数复制到多个模块。复合节点通过端口映射封装子图，内部节点可继续展开。</p>
+<p>底层采用可带属性的有向图，保留同一对节点间的多种关系及不同调用位置。无环任务依赖区域适合 DAG 调度。模块环、递归调用、业务退回和带退出条件的循环应被明确表达。调度前检查等待关系，识别无入口环、无退出路径或相互等待。对合法循环记录轮次和终止规则。</p>
+</section>
+<section id="analysis"><h2><small>04</small>代码解析、混合检索与人工核验</h2><h3>4.1 接入与增量解析</h3>
+<ol>
+<li><strong>确定范围。</strong> 读取工程根目录、语言、版本及排除配置。首版仅分析本地 Python 文件，默认跳过依赖、构建产物、隐藏目录和符号链接。索引在工具数据目录保存。分析时不导入或执行目标项目。</li>
+<li><strong>建立清单。</strong> 保存工程、源码修订、相对路径、内容指纹与解析器版本。报告本次新增、改变、删除、跳过、失败及复用计数。</li>
+<li><strong>抽取实体。</strong> 获取模块、类、函数、方法、参数、返回、文档、装饰器、调用处与位置。逐步扩展至变量来源、异常、条件、读写目标、事务、配置、事件和外部服务。</li>
+<li><strong>解析引用。</strong> 处理导入别名、相对路径、同名函数、同模块及实例方法。对动态分派、反射、装饰器替换、框架注入保留表达式、候选与未解析原因。</li>
+<li><strong>增量更新。</strong> 对变化文件重新解析，沿导入和反向引用更新受影响的调用者、汇总、全文与向量索引。删除文件时移除当前视图中的失效实体，历史版本仍可追溯。</li>
+<li><strong>发布一致快照。</strong> 查询固定同一索引修订，局部失败要显示覆盖缺口。上一次成功解析的结果若保留，必须标明旧版本，避免混入当前事实。</li>
+</ol>
+<p>函数初次识别使用仓库、相对路径和限定符，后续分配稳定标识。移动、拆分、合并或重命名时结合版本差异、签名、代码结构和人工确认建立演进关系。匹配不确定时不自动继承旧的核验结论。</p>
+<h3>4.2 提问如何生成局部图</h3>
+<figure id="fig-3"><figcaption><span><b>图 03</b>业务提问到源码证据</span><button type="button" class="zoom">放大查看 ↗</button></figcaption><div class="art"><svg role="img" aria-label="业务提问到源码证据" style="width:506px"  
+ viewBox="0.00 0.00 440.00 351.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="f3-graph0" class="graph" transform="scale(1 1) rotate(0) translate(10.08 341.08)">
+<title>业务提问到源码证据</title>
+
+<g id="f3-edge1" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M178.79,-294.43C167.61,-288.69 155.07,-282.25 143.41,-276.27"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="144.79,-274.3 137.66,-273.31 142.62,-278.53 144.79,-274.3"/>
+</g>
+
+<g id="f3-edge2" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M247.52,-294.43C258.8,-288.69 271.46,-282.25 283.21,-276.27"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="284.05,-278.51 289.04,-273.3 281.9,-274.27 284.05,-278.51"/>
+</g>
+
+<g id="f3-edge3" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M136.21,-235.43C147.39,-229.69 159.93,-223.25 171.59,-217.27"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="172.38,-219.53 177.34,-214.31 170.21,-215.3 172.38,-219.53"/>
+</g>
+
+<g id="f3-edge4" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M290.48,-235.43C279.2,-229.69 266.54,-223.25 254.79,-217.27"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="256.1,-215.27 248.96,-214.3 253.95,-219.51 256.1,-215.27"/>
+</g>
+
+<g id="f3-edge5" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M213,-176.59C213,-172.28 213,-167.57 213,-162.95"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="215.38,-163.07 213,-156.27 210.62,-163.07 215.38,-163.07"/>
+</g>
+
+<g id="f3-edge6" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M213,-117.59C213,-113.28 213,-108.57 213,-103.95"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="215.38,-104.07 213,-97.27 210.62,-104.07 215.38,-104.07"/>
+</g>
+
+<g id="f3-edge7" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M213,-58.59C213,-54.28 213,-49.57 213,-44.95"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="215.38,-45.07 213,-38.27 210.62,-45.07 215.38,-45.07"/>
+</g>
+
+<g id="f3-node1" class="node">
+
+<path fill="#183a56" stroke="#183a56" stroke-width="1.15" d="M282,-331C282,-331 144,-331 144,-331 138,-331 132,-325 132,-319 132,-319 132,-307 132,-307 132,-301 138,-295 144,-295 144,-295 282,-295 282,-295 288,-295 294,-301 294,-307 294,-307 294,-319 294,-319 294,-325 288,-331 282,-331"/>
+<text xml:space="preserve" text-anchor="middle" x="213" y="-308.8" font-family="Arial" font-size="14.00" fill="#ffffff">业务问题与当前选区</text>
+</g>
+
+<g id="f3-node2" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M192,-272C192,-272 12,-272 12,-272 6,-272 0,-266 0,-260 0,-260 0,-248 0,-248 0,-242 6,-236 12,-236 12,-236 192,-236 192,-236 198,-236 204,-242 204,-248 204,-248 204,-260 204,-260 204,-266 198,-272 192,-272"/>
+<text xml:space="preserve" text-anchor="middle" x="102" y="-249.8" font-family="Arial" font-size="14.00" fill="#152e4d">函数名、拆词和关键词召回</text>
+</g>
+
+<g id="f3-node3" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M408,-272C408,-272 242,-272 242,-272 236,-272 230,-266 230,-260 230,-260 230,-248 230,-248 230,-242 236,-236 242,-236 242,-236 408,-236 408,-236 414,-236 420,-242 420,-248 420,-248 420,-260 420,-260 420,-266 414,-272 408,-272"/>
+<text xml:space="preserve" text-anchor="middle" x="325" y="-249.8" font-family="Arial" font-size="14.00" fill="#152e4d">中英概念或向量语义召回</text>
+</g>
+
+<g id="f3-node4" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M282,-213C282,-213 144,-213 144,-213 138,-213 132,-207 132,-201 132,-201 132,-189 132,-189 132,-183 138,-177 144,-177 144,-177 282,-177 282,-177 288,-177 294,-183 294,-189 294,-189 294,-201 294,-201 294,-207 288,-213 282,-213"/>
+<text xml:space="preserve" text-anchor="middle" x="213" y="-190.8" font-family="Arial" font-size="14.00" fill="#152e4d">候选融合与入口选择</text>
+</g>
+
+<g id="f3-node5" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M296,-154C296,-154 130,-154 130,-154 124,-154 118,-148 118,-142 118,-142 118,-130 118,-130 118,-124 124,-118 130,-118 130,-118 296,-118 296,-118 302,-118 308,-124 308,-130 308,-130 308,-142 308,-142 308,-148 302,-154 296,-154"/>
+<text xml:space="preserve" text-anchor="middle" x="213" y="-131.8" font-family="Arial" font-size="14.00" fill="#152e4d">按关系、方向和跳数扩展</text>
+</g>
+
+<g id="f3-node6" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M296,-95C296,-95 130,-95 130,-95 124,-95 118,-89 118,-83 118,-83 118,-71 118,-71 118,-65 124,-59 130,-59 130,-59 296,-59 296,-59 302,-59 308,-65 308,-71 308,-71 308,-83 308,-83 308,-89 302,-95 296,-95"/>
+<text xml:space="preserve" text-anchor="middle" x="213" y="-72.8" font-family="Arial" font-size="14.00" fill="#152e4d">提取条件、调用点与证据</text>
+</g>
+
+<g id="f3-node7" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M296,-36C296,-36 130,-36 130,-36 124,-36 118,-30 118,-24 118,-24 118,-12 118,-12 118,-6 124,0 130,0 130,0 296,0 296,0 302,0 308,-6 308,-12 308,-12 308,-24 308,-24 308,-30 302,-36 296,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="213" y="-13.8" font-family="Arial" font-size="14.00" fill="#104f48">局部图、解释与待核验项</text>
+</g>
+</g>
+</svg>
+</div></figure>
+
+
+
+<ul>
+<li><strong>关键词通道</strong> 支持全名、限定名、驼峰与下划线拆词、模块简称、注释和文档。精确函数名命中应容易识别。</li>
+<li><strong>语义通道</strong> 首版使用本地可扩展中英概念词表及概念向量相似度，显示词表覆盖范围。后续可接入本地嵌入模型，对函数职责、业务别名和摘要建立索引。向量记录模型与文本版本。</li>
+<li><strong>融合与排序</strong> 先按访问范围和工程版本过滤，再合并两路候选。建议按各自排名融合，结合精确命中、上下文模块、入口特征和人工别名调整。提供匹配理由，保留同名候选。</li>
+<li><strong>多跳扩展</strong> 允许切换上下游、关系类型、最大深度、节点数和时间预算。处理环时记录已访问状态，保留回边及独立调用位置。高扇出节点先聚合再展开，明确截断位置。</li>
+<li><strong>答案生成</strong> 先展示有依据的链路与源码位置，再补充解释。业务名只命中部分片段时列出候选和缺口。没有证据时说明检索范围，不补造业务规则。</li>
+</ul>
+<p>例如“哪些模块会受审核权限修改影响”应以权限函数为种子反向查调用者，再按业务功能聚合。“审核失败后修改了哪些数据”应结合异常路径和写入点，区分潜在写入、事务回滚和已观测提交。</p>
+<h3>4.3 可核验性</h3>
+<p>每个结论记录证据类别、对应修订、定位信息和适用范围。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>证据类别</th>
+<th>例子</th>
+<th>展示口径</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="证据类别"><span>静态事实</span></td>
+<td data-label="例子"><span>第 42 行位于某个条件内的函数调用</span></td>
+<td data-label="展示口径"><span>代码可能经过此调用点</span></td>
+</tr>
+<tr>
+<td data-label="证据类别"><span>运行观测</span></td>
+<td data-label="例子"><span>某实例某次尝试收到外部响应</span></td>
+<td data-label="展示口径"><span>该次执行发生过，覆盖范围限于记录</span></td>
+</tr>
+<tr>
+<td data-label="证据类别"><span>模型或规则推断</span></td>
+<td data-label="例子"><span>根据命名和上下文推测的审核职责</span></td>
+<td data-label="展示口径"><span>显示推断依据及不确定性</span></td>
+</tr>
+<tr>
+<td data-label="证据类别"><span>人工核验</span></td>
+<td data-label="例子"><span>审核人确认某分支的业务意图</span></td>
+<td data-label="展示口径"><span>标记核验人、时间、范围和关联证据</span></td>
+</tr>
+</tbody></table></div>
+<p>核验状态包括待核验、已核验、有疑问、需复核。源代码、契约、映射或相关证据变化后标出受影响记录。核验说明和反例保留历史。局部图支持导出 Mermaid，重构草案支持导出 Markdown，包含版本、图例、筛选范围和未解析项。</p>
+</section>
+<section id="refactor"><h2><small>05</small>存量重构与统一工程范式</h2><h3>5.1 重构过程</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>步骤</th>
+<th>处理内容</th>
+<th>交付证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="步骤"><span>基线</span></td>
+<td data-label="处理内容"><span>固定源码、依赖、配置与公开入口，盘点已有测试和行为样本</span></td>
+<td data-label="交付证据"><span>入口清单、行为矩阵、未覆盖路径</span></td>
+</tr>
+<tr>
+<td data-label="步骤"><span>逻辑拆分</span></td>
+<td data-label="处理内容"><span>在独立草案聚合函数，识别超长函数、重复实现、循环、共享状态和隐式副作用</span></td>
+<td data-label="交付证据"><span>建议边界、跨模块依赖和原始位置</span></td>
+</tr>
+<tr>
+<td data-label="步骤"><span>契约提取</span></td>
+<td data-label="处理内容"><span>确定输入输出、异常、前后条件、事务边界与依赖接口</span></td>
+<td data-label="交付证据"><span>节点契约、待人工确认规则</span></td>
+</tr>
+<tr>
+<td data-label="步骤"><span>物理拆分</span></td>
+<td data-label="处理内容"><span>在隔离变更中以功能节点为单位组织目录，内部函数按职责保留，增加必要兼容入口</span></td>
+<td data-label="交付证据"><span>代码差异、节点映射和模块装配</span></td>
+</tr>
+<tr>
+<td data-label="步骤"><span>等价核验</span></td>
+<td data-label="处理内容"><span>相同输入和隔离数据运行原版与候选版，核对外部行为</span></td>
+<td data-label="交付证据"><span>一致项、差异项、未验证项、回归用例</span></td>
+</tr>
+<tr>
+<td data-label="步骤"><span>审查发布</span></td>
+<td data-label="处理内容"><span>结合图差异、代码差异、风险和测试结果做决定</span></td>
+<td data-label="交付证据"><span>可回退的工程版本与审计记录</span></td>
+</tr>
+</tbody></table></div>
+<p>首版停在逻辑拆分与草案核验。后续物理重构时，先核验业务行为再决定哪些功能需要运行时调度。将原本一个数据库事务拆成多个独立提交、增加自动重试、改变异常传播或延后通知，都可能改变行为，需要单独评估并获得明确授权。</p>
+<h3>5.2 三种工程规范模板</h3>
+<p>所有模板都遵循同一套<strong>工程语义与交换规则</strong>。节点身份独立于函数名与路径，关系类型、端口语义、契约、源码证据、版本及核验结果具有统一含义。模板只决定如何把这些信息映射到包、目录、文件、函数名、模块简称及适配入口。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>模式</th>
+<th>适用场景</th>
+<th>映射规则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="模式"><span><strong>语言适配（默认）</strong></span></td>
+<td data-label="适用场景"><span>常规重构、多语言仓库</span></td>
+<td data-label="映射规则"><span>按各语言和框架的命名、包组织、导出与测试习惯提出方案。模块简称保留为检索别名，无需写入每个函数名</span></td>
+</tr>
+<tr>
+<td data-label="模式"><span>严格统一</span></td>
+<td data-label="适用场景"><span>明确希望跨团队采用同一套物理结构的工程</span></td>
+<td data-label="映射规则"><span>在语言、工具链及兼容约束允许时统一功能目录、清单与命名。可使用“小驼峰动作与对象 + 下划线 + 蛇形模块简称”，如 <code>checkPermission_tkt_auth</code></span></td>
+</tr>
+<tr>
+<td data-label="模式"><span>项目兼容</span></td>
+<td data-label="适用场景"><span>历史框架、已有特殊规范、公开接口多或暂时不能移动文件的工程</span></td>
+<td data-label="映射规则"><span>优先保留现有布局和标识，以映射清单表达逻辑边界。能安全独立拆分的部分再逐项提出物理调整</span></td>
+</tr>
+</tbody></table></div>
+<p>例如，权限校验能力采用稳定标识 <code>ticket.permission.check</code>。以下是同一个契约在不同语言中的<strong>备选实现映射</strong>。实现是否等价仍需验证，不能仅凭相同名称或标识认定。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>映射</th>
+<th>示例入口</th>
+<th>维护方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="映射"><span>Python 语言适配</span></td>
+<td data-label="示例入口"><span><code>check_permission</code></span></td>
+<td data-label="维护方式"><span>通过模块路径和限定名区分</span></td>
+</tr>
+<tr>
+<td data-label="映射"><span>Java 语言适配</span></td>
+<td data-label="示例入口"><span><code>checkPermission</code></span></td>
+<td data-label="维护方式"><span>通过包、类和方法签名区分</span></td>
+</tr>
+<tr>
+<td data-label="映射"><span>Go 语言适配</span></td>
+<td data-label="示例入口"><span><code>CheckPermission</code></span></td>
+<td data-label="维护方式"><span>示例为导出函数，原有可见性应保留</span></td>
+</tr>
+<tr>
+<td data-label="映射"><span>严格统一</span></td>
+<td data-label="示例入口"><span><code>checkPermission_tkt_auth</code></span></td>
+<td data-label="维护方式"><span>在简称表中登记并查重</span></td>
+</tr>
+<tr>
+<td data-label="映射"><span>项目兼容</span></td>
+<td data-label="示例入口"><span><code>legacy_acl.canReview</code></span></td>
+<td data-label="维护方式"><span>保留已有调用入口，通过映射定位</span></td>
+</tr>
+</tbody></table></div>
+<p><strong>选择与切换。</strong> 未配置时使用语言适配。仓库可选择模板，模块可显式覆盖仓库选择。多语言工程按模块确定语言适配器。目标版本、模板标识与版本、适配器版本、覆盖范围、规则例外和源码映射共同写入方案记录。首版记录保存在平台工作区。</p>
+<p>选择模板只生成差异预览，展示重命名、移动、可见性、依赖、下游引用、测试及不能可靠解析的位置。原始行为、外部接口、反射和序列化名称、框架约定及部署入口优先于样式要求。发现冲突时保留原入口并标注例外。适配器不支持或身份对应不明时，限定为只读映射并提示核验。人工批准的工程补丁经过隔离验证后才能按授权应用。</p>
+<h3>5.3 可脱离平台的工程目录建议</h3>
+<p>以下是选择按功能组织目录并使用图编排时的一种 Python 工程示例。普通接入不要求生成这些文件。项目兼容模式可保留原工程布局，映射信息可独立导出。</p>
+<pre><code class="language-text">ticket-system/
+├── project.yaml                    工程声明、运行时依赖和入口
+├── modules.yaml                    模块标识、简称和别名
+├── contracts/
+│   ├── types/                      业务数据类型
+│   └── interfaces/                 依赖接口
+├── modules/
+│   ├── ticket/
+│   │   ├── module.yaml             模块边界与公开能力
+│   │   ├── features/
+│   │   │   └── review_ticket/
+│   │   │       ├── node.yaml       节点对外契约
+│   │   │       ├── handler.py      代码入口
+│   │   │       ├── functions/      内部实现
+│   │   │       ├── flow.yaml       复合节点的内部编排，可选
+│   │   │       └── tests/
+│   │   ├── templates/
+│   │   │   └── ticket_task/
+│   │   │       ├── template.yaml   子类契约、策略及允许范围
+│   │   │       ├── resolver.py     结构化任务解析
+│   │   │       └── implementations/
+│   │   │           ├── network_repair/
+│   │   │           └── permission_request/
+│   │   └── adapters/               存量接口与数据适配
+│   ├── user/
+│   └── message/
+├── workflows/                      跨模块流程与干预模板
+├── implementations/                依赖接口实现
+├── bootstrap/                      装配、配置和启动
+├── tests/                          集成、契约、回归测试
+└── docs/                           架构、流程、运行和维护说明
+</code></pre>
+<p>简单节点只保留必要文件。复合节点可由流程文件驱动，若同时提供代码入口，该入口只负责调用已声明的编排，避免维护两份控制逻辑。</p>
+<p>默认 Python 示例分别使用 <code>review_ticket</code>、<code>check_permission</code> 和 <code>send_message</code>。工程可通过模块路径、节点 ID 和别名查找这些能力。即使选择严格统一模板，原有对外接口也要保留兼容性。</p>
+<h3>5.4 手工新增与移除一个能力</h3>
+<p>在独立获批的增量开发任务中，开发者可按所选模板新建功能，声明契约、实现、依赖和测试，在模块清单公开入口，再在流程文件中绑定节点、端口与边。用项目自带校验和测试入口完成检查，提交可审查差异。移除时先检查反向依赖和运行版本，解除引用、验证替代路径，再停止新调用。仍被旧实例引用的实现保留至相关版本退出使用。</p>
+<h3>5.5 如何判断行为保持</h3>
+<p>对比输入类型、默认值、返回结构、错误类型、分支结果、数据变更、事务回滚、事件顺序、通知次数及对外协议。基线与候选版使用相同的隔离数据和受控外部依赖，避免真实副作用重复发生。对时间、随机值和第三方响应记录可重复的比较规则。未覆盖的反射、并发和异常路径标为未验证。原有缺陷另列问题并保留其行为基线，修复走单独变更。若工程含 Agent，同时核验原有自动化路径和人工审批触发条件，见<a href="#agents">第 14.2 节</a>。</p>
+</section>
+<section id="nodes"><h2><small>06</small>节点身份与契约</h2><h3>6.1 定义、引用和一次执行</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>标识</th>
+<th>代表什么</th>
+<th>何时变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="标识"><span><code>node_id</code></span></td>
+<td data-label="代表什么"><span>可复用能力的稳定身份</span></td>
+<td data-label="何时变化"><span>拆分、合并或替换为另一能力时记录演进关系</span></td>
+</tr>
+<tr>
+<td data-label="标识"><span><code>node_version</code></span></td>
+<td data-label="代表什么"><span>一组确定的契约和实现</span></td>
+<td data-label="何时变化"><span>实现、依赖绑定或契约发布时产生新版本</span></td>
+</tr>
+<tr>
+<td data-label="标识"><span><code>step_id</code></span></td>
+<td data-label="代表什么"><span>功能在一张流程图中的一次引用</span></td>
+<td data-label="何时变化"><span>同一能力在同图不同位置重复使用，各有独立引用</span></td>
+</tr>
+<tr>
+<td data-label="标识"><span><code>instance_id</code></span></td>
+<td data-label="代表什么"><span>一次业务任务</span></td>
+<td data-label="何时变化"><span>新任务或分叉副本新建</span></td>
+</tr>
+<tr>
+<td data-label="标识"><span><code>activation_id</code></span></td>
+<td data-label="代表什么"><span>某实例中一次逻辑节点执行</span></td>
+<td data-label="何时变化"><span>子流程、循环轮次或扇出项分别分配</span></td>
+</tr>
+<tr>
+<td data-label="标识"><span><code>attempt_id</code></span></td>
+<td data-label="代表什么"><span>逻辑执行的一次尝试</span></td>
+<td data-label="何时变化"><span>重试产生新尝试，保留原逻辑执行及对应幂等键</span></td>
+</tr>
+</tbody></table></div>
+<p>节点按职责可分为结构资源、业务执行、控制、动态模板。模块和数据资源默认不直接调度。函数、功能、子流程和人工任务在提供执行契约后可调度。条件、循环、并行、汇合、事件等待描述控制行为。动态路由、映射和模板负责产生实例子图。</p>
+<h3>6.2 契约涵盖的内容</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>分组</th>
+<th>必要信息</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>身份与维护</td>
+<td>标识、版本、名称、所属模块、对外职责、责任人、状态、标签及源码引用</td>
+</tr>
+<tr>
+<td>输入输出</td>
+<td>类型与版本、必填性、默认值、枚举、字段语义、单位、端口和数据敏感性</td>
+</tr>
+<tr>
+<td>业务约束</td>
+<td>前置条件、后置条件、不变量、正常业务分支、错误分类与可执行核验规则</td>
+</tr>
+<tr>
+<td>依赖</td>
+<td>所需接口及版本、必选或可选、装配要求、外部资源边界</td>
+</tr>
+<tr>
+<td>副作用</td>
+<td>读取与写入、事务范围、事件或外部调用、幂等依据、结果核对和补偿能力</td>
+</tr>
+<tr>
+<td>执行</td>
+<td>调用方式、超时、并发键、重试上限与退避、可恢复点、取消与失败处理</td>
+</tr>
+<tr>
+<td>治理</td>
+<td>可用操作、所需权限、审批要求、审计和数据保留策略引用</td>
+</tr>
+<tr>
+<td>兼容与验证</td>
+<td>契约版本、兼容范围、测试引用、核验证据和废弃计划</td>
+</tr>
+</tbody></table></div>
+<p>公共数据类型注册表管理 <code>Ticket</code>、<code>User</code>、<code>ReviewResult</code> 等类型及演进关系。依赖注入负责把 <code>PermissionService</code> 等接口装配成具体实现。节点以显式端口交换业务数据，通过受控上下文获取运行信息，不任意读写共享全局状态。</p>
+<h3>6.3 示例契约</h3>
+<p>以下字段用于说明语义，实际文件格式与校验模式随原型验证。例子中的“权限不足”是正常业务结果，连接超时才进入技术失败策略。</p>
+<pre><code class="language-yaml">node_id: ticket.permission.check
+node_version: &quot;1.2.0&quot;
+module_id: ticket
+type: function
+display_name: 校验工单审核权限
+entrypoint: check_permission
+inputs:
+  ticket_id: {type: TicketId, required: true}
+  reviewer_id: {type: UserId, required: true}
+outputs:
+  decision: {type: PermissionDecision}
+ports:
+  allowed: {when: &quot;decision.allowed == true&quot;}
+  denied: {when: &quot;decision.allowed == false&quot;}
+  error: {type: TechnicalFailure}
+dependencies:
+  permissions: {interface: PermissionService, version: &quot;1&quot;}
+effects:
+  reads: [user_roles, ticket_scope]
+  writes: []
+  external_mutations: []
+  compensation: none
+execution:
+  schedulable: true
+  mode: sync
+  timeout_seconds: 10
+  checkpoint: after_success
+  retry:
+    retryable_errors: [ConnectionTimeout]
+    max_attempts: 3
+    strategy: exponential
+  on_exhausted: suspend_branch
+governance:
+  policy_ref: ticket.permission.policy
+  tests: [permission_allowed, permission_denied, permission_timeout]
+</code></pre>
+<h3>6.4 替换能力前的检查</h3>
+<p>先检查端口、类型与必填字段，再检查业务语义、单位、错误路径、事务、失败恢复及外部副作用。即使两个接口的参数都是数字，金额单位不同也不能直接替换。适配可以独立测试时允许插入适配节点。语义未知或缺少关键副作用信息时，保留为待核验差异。</p>
+<p>节点声明安全边界，流程可以在允许范围内收紧策略。例如禁止自动重试的扣款操作不能被流程级重试默认值覆盖。未声明可重试不代表可安全重放。</p>
+</section>
+<section id="edges"><h2><small>07</small>边、端口与插拔规则</h2><h3>7.1 三类关系分开表达</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>类别</th>
+<th>关系示例</th>
+<th>由谁维护</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="类别"><span>工程事实</span></td>
+<td data-label="关系示例"><span>包含、调用、依赖、继承、实现、引用、读写、使用类型、触发</span></td>
+<td data-label="由谁维护"><span>解析引擎、运行证据与核验记录</span></td>
+</tr>
+<tr>
+<td data-label="类别"><span>控制边</span></td>
+<td data-label="关系示例"><span>顺序、条件、失败、并行、汇合、循环、事件、超时、补偿</span></td>
+<td data-label="由谁维护"><span>编排文件、实例计划和经过授权的临时调整</span></td>
+</tr>
+<tr>
+<td data-label="类别"><span>数据边</span></td>
+<td data-label="关系示例"><span>上游字段到下游参数、流程入参到节点、分支结果到汇合输入</span></td>
+<td data-label="由谁维护"><span>显式绑定和类型约束，可在客户端与控制边组合显示</span></td>
+</tr>
+</tbody></table></div>
+<p>一条控制边说明何时可以进入下游。数据边说明下游使用哪些输入。调度器同时检查控制条件和必需数据是否就绪。多路写入同一字段必须显式指定汇合规则，禁止因并发完成顺序不同而隐式覆盖。</p>
+<h3>7.2 边的声明与判定</h3>
+<pre><code class="language-yaml">edge_id: review.permission_to_decision
+type: control
+from: {step: check_permission, port: allowed}
+to: {step: review, port: start}
+enabled: true
+routing: exclusive
+priority: 10
+bindings:
+  ticket_id: workflow.input.ticket_id
+  reviewer_id: workflow.input.reviewer_id
+  permission: steps.check_permission.output.decision
+policy_ref: ticket.review.edit
+</code></pre>
+<p>此处 <code>check_permission</code> 与 <code>review</code> 是流程内引用。来源的 <code>allowed</code> 端口已经判定权限结果。边可附加纯条件表达式及简单字段映射，复杂计算、数据库访问、网络调用和副作用放入节点。边身份随版本追溯，同一节点对之间可有多条不同端口或条件的边。</p>
+<ul>
+<li><strong>单选路由</strong> 指定互斥条件或确定的优先级，检查冲突、无匹配和默认路径。</li>
+<li><strong>多选路由</strong> 选择所有满足条件的分支，记录实际展开集合，汇合依据实际激活的分支计算。</li>
+<li><strong>循环</strong> 指定继续条件、退出路径、轮次及可配置限额。静态模块依赖环无需被当成运行循环。</li>
+<li><strong>失败及超时</strong> 正常业务拒绝、节点技术失败和外部结果未知走不同处理逻辑。</li>
+<li><strong>数据映射</strong> 允许受控取值、重命名、常量、默认值与已校验的类型转换。拒绝缺失的必填项和无法识别的敏感数据流向。</li>
+</ul>
+<h3>7.3 统一的图操作</h3>
+<p>开发者可以直接选择一条边操作，也可以向平台 Agent 提交自然语言需求。两种入口形成相同的变更集，包含目标作用域、基准修订、节点与边差异、数据绑定、契约检查、影响范围、审批要求和验证方案。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>操作</th>
+<th>结构变化</th>
+<th>必须核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="操作"><span>串行插入</span></td>
+<td data-label="结构变化"><span>A → B 改成 A → X → B</span></td>
+<td data-label="必须核对"><span>保留原路由条件，重建参数传递，补齐 X 的拒绝、失败和超时路径</span></td>
+</tr>
+<tr>
+<td data-label="操作"><span>旁路订阅</span></td>
+<td data-label="结构变化"><span>在节点、模块或项目级挂接执行事件</span></td>
+<td data-label="必须核对"><span>区分非阻塞日志与强制审计，约定去重、失败处理和数据脱敏</span></td>
+</tr>
+<tr>
+<td data-label="操作"><span>人工环节</span></td>
+<td data-label="结构变化"><span>插入可持久等待的人工任务</span></td>
+<td data-label="必须核对"><span>待办归属、输入表单、人工结果、时限、升级与重复提交</span></td>
+</tr>
+<tr>
+<td data-label="操作"><span>节点替换</span></td>
+<td data-label="结构变化"><span>以新能力或新版实现承接原来的引用</span></td>
+<td data-label="必须核对"><span>语义、接口、异常、事务、依赖和副作用兼容性</span></td>
+</tr>
+<tr>
+<td data-label="操作"><span>拔除重连</span></td>
+<td data-label="结构变化"><span>移除引用，重新连接有效上下游</span></td>
+<td data-label="必须核对"><span>下游必需数据、权限门槛、必要写入和所有异常路径</span></td>
+</tr>
+<tr>
+<td data-label="操作"><span>封装子图</span></td>
+<td data-label="结构变化"><span>将选区变为可复用功能节点</span></td>
+<td data-label="必须核对"><span>对外输入输出、多个出口、共享依赖和内部版本</span></td>
+</tr>
+<tr>
+<td data-label="操作"><span>模块重组</span></td>
+<td data-label="结构变化"><span>调整能力归属、接口和跨模块引用</span></td>
+<td data-label="必须核对"><span>引用更新、循环影响、公开入口兼容和授权范围</span></td>
+</tr>
+</tbody></table></div>
+<p>举例，选中“权限允许 → 审核决策”，插入“专家复核”。原有权限条件保留在前段。复核同意后才进入决策，拒绝进入已定义的拒绝出口，超时进入升级或等待。下游所需的工单、审核人和原权限结果继续显式绑定。只接通成功路径的草案应标为不完整。</p>
+<h3>7.4 生效前校验</h3>
+<p>校验顺序建议为作用域与授权、基准修订、节点与端口存在性、数据和语义兼容、分支完整性、可达性与等待关系、副作用和恢复要求、资源预算、测试与必要审批。失败时显示具体边、缺失字段或冲突条件，保留草案，不对正在执行的图做半成品修改。</p>
+</section>
+<section id="sync"><h2><small>08</small>双向同步、版本与发布</h2><h3>8.1 同一事实只维护一份权威定义</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>内容</th>
+<th>权威载体</th>
+<th>变化如何传播</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="内容"><span>具体算法与内部业务实现</span></td>
+<td data-label="权威载体"><span>工程源码</span></td>
+<td data-label="变化如何传播"><span>IDE 修改后重新解析，比较契约、调用与副作用</span></td>
+</tr>
+<tr>
+<td data-label="内容"><span>标准节点公开接口</span></td>
+<td data-label="权威载体"><span>版本化契约与实现符合性检查</span></td>
+<td data-label="变化如何传播"><span>任一侧改变都生成差异，未解决不兼容前不得按原契约发布</span></td>
+</tr>
+<tr>
+<td data-label="内容"><span>纳入编排的流程</span></td>
+<td data-label="权威载体"><span>版本化流程文件</span></td>
+<td data-label="变化如何传播"><span>画布和文本编辑共享同一份流程定义，由运行时按版本装载</span></td>
+</tr>
+<tr>
+<td data-label="内容"><span>尚未标准化的存量控制流</span></td>
+<td data-label="权威载体"><span>原始代码</span></td>
+<td data-label="变化如何传播"><span>图编辑产生候选补丁，复解析核实后才更新事实</span></td>
+</tr>
+<tr>
+<td data-label="内容"><span>推断、人工核验、草案</span></td>
+<td data-label="权威载体"><span>带版本的独立记录</span></td>
+<td data-label="变化如何传播"><span>不覆盖源码证据，证据变化后重新核验</span></td>
+</tr>
+<tr>
+<td data-label="内容"><span>实例临时调整</span></td>
+<td data-label="权威载体"><span>实例专属修订及事件</span></td>
+<td data-label="变化如何传播"><span>不回写工程源码、静态定义或其他实例</span></td>
+</tr>
+</tbody></table></div>
+<p>在编排文件之外保留纯代码控制逻辑时，客户端应注明可编辑范围。遇到反射、运行时生成代码或框架隐式行为，若尚未确认目标节点与可编辑源码的对应关系，平台 Agent 只提供定位证据、缺口和带图建议。P2 起，确认映射且获得重构授权后，才可在隔离工作区生成候选补丁，再按流程验证和审查。</p>
+<h3>8.2 三种同步场景</h3>
+<ol>
+<li><strong>源码先变。</strong> 比较最近同步快照，更新受影响的节点、边及索引。仅改内部实现且契约兼容时保留身份，发布产生新的实现版本。签名、数据、副作用或调用关系变化时列出受影响的上下游。</li>
+<li><strong>图先变。</strong> 形成结构化变更集。标准工程更新契约、流程或节点实现。老项目产生隔离补丁。重新解析并比较“期望结构”和“实际结构”，用测试验证行为，合并后更新索引。</li>
+<li><strong>两边同时变。</strong> 以最近同步版本为共同基线比较变更。互不影响的改动可合并后复验，同一契约、端口、代码块或控制路径的冲突必须直观呈现，不静默覆盖。</li>
+</ol>
+<h3>8.3 版本清单与迁移</h3>
+<p>一个发布包应绑定源码修订、工程规范模板与语言适配器版本、流程图、节点实现、数据类型、模板子类注册表、依赖与运行时兼容范围、验证报告及审批记录。运行时按清单解析确定的实现版本，可通过归档或兼容部署继续执行旧实例。</p>
+<figure id="fig-4"><figcaption><span><b>图 04</b>从临时变更到新版本</span><button type="button" class="zoom">放大查看 ↗</button></figcaption><div class="art"><svg role="img" aria-label="从临时变更到新版本" style="width:393px"  
+ viewBox="0.00 0.00 342.00 437.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="f4-graph0" class="graph" transform="scale(1 1) rotate(0) translate(10.08 426.68)">
+<title>从临时变更到新版本</title>
+
+<g id="f4-edge1" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M118,-380.22C118,-375.34 118,-369.93 118,-364.66"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="120.38,-364.83 118,-358.03 115.62,-364.83 120.38,-364.83"/>
+</g>
+
+<g id="f4-edge2" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M118,-319.22C118,-314.34 118,-308.93 118,-303.66"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="120.38,-303.83 118,-297.03 115.62,-303.83 120.38,-303.83"/>
+</g>
+
+<g id="f4-edge3" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M118,-258.22C118,-253.34 118,-247.93 118,-242.66"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="120.38,-242.83 118,-236.03 115.62,-242.83 120.38,-242.83"/>
+</g>
+
+<g id="f4-edge4" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M118,-197.22C118,-192.34 118,-186.93 118,-181.66"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="120.38,-181.83 118,-175.03 115.62,-181.83 120.38,-181.83"/>
+</g>
+
+<g id="f4-edge5" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M102.97,-136.22C98.14,-130.63 92.7,-124.33 87.54,-118.36"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="89.63,-117.14 83.38,-113.55 86.03,-120.25 89.63,-117.14"/>
+</g>
+
+<g id="f4-edge6" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M154.57,-136.06C167.95,-129.64 183.24,-122.31 197.19,-115.62"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="197.91,-117.91 203.01,-112.82 195.85,-113.62 197.91,-117.91"/>
+</g>
+
+<g id="f4-edge7" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M241,-75.16C241,-66.24 241,-55.2 241,-45.28"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="243.38,-45.34 241,-38.54 238.62,-45.34 243.38,-45.34"/>
+<text xml:space="preserve" text-anchor="middle" x="275.31" y="-51.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;选择并检查 &#160;</text>
+</g>
+
+<g id="f4-node1" class="node">
+
+<path fill="#183a56" stroke="#183a56" stroke-width="1.15" d="M173,-416.6C173,-416.6 63,-416.6 63,-416.6 57,-416.6 51,-410.6 51,-404.6 51,-404.6 51,-392.6 51,-392.6 51,-386.6 57,-380.6 63,-380.6 63,-380.6 173,-380.6 173,-380.6 179,-380.6 185,-386.6 185,-392.6 185,-392.6 185,-404.6 185,-404.6 185,-410.6 179,-416.6 173,-416.6"/>
+<text xml:space="preserve" text-anchor="middle" x="118" y="-394.4" font-family="Arial" font-size="14.00" fill="#ffffff">实例内临时变更</text>
+</g>
+
+<g id="f4-node2" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M187,-355.6C187,-355.6 49,-355.6 49,-355.6 43,-355.6 37,-349.6 37,-343.6 37,-343.6 37,-331.6 37,-331.6 37,-325.6 43,-319.6 49,-319.6 49,-319.6 187,-319.6 187,-319.6 193,-319.6 199,-325.6 199,-331.6 199,-331.6 199,-343.6 199,-343.6 199,-349.6 193,-355.6 187,-355.6"/>
+<text xml:space="preserve" text-anchor="middle" x="118" y="-333.4" font-family="Arial" font-size="14.00" fill="#152e4d">提取结构与必要参数</text>
+</g>
+
+<g id="f4-node3" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M201,-294.6C201,-294.6 35,-294.6 35,-294.6 29,-294.6 23,-288.6 23,-282.6 23,-282.6 23,-270.6 23,-270.6 23,-264.6 29,-258.6 35,-258.6 35,-258.6 201,-258.6 201,-258.6 207,-258.6 213,-264.6 213,-270.6 213,-270.6 213,-282.6 213,-282.6 213,-288.6 207,-294.6 201,-294.6"/>
+<text xml:space="preserve" text-anchor="middle" x="118" y="-272.4" font-family="Arial" font-size="14.00" fill="#152e4d">去除实例数据，生成草案</text>
+</g>
+
+<g id="f4-node4" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M194,-233.6C194,-233.6 42,-233.6 42,-233.6 36,-233.6 30,-227.6 30,-221.6 30,-221.6 30,-209.6 30,-209.6 30,-203.6 36,-197.6 42,-197.6 42,-197.6 194,-197.6 194,-197.6 200,-197.6 206,-203.6 206,-209.6 206,-209.6 206,-221.6 206,-221.6 206,-227.6 200,-233.6 194,-233.6"/>
+<text xml:space="preserve" text-anchor="middle" x="118" y="-211.4" font-family="Arial" font-size="14.00" fill="#152e4d">契约、影响与回归检查</text>
+</g>
+
+<g id="f4-node5" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M194,-172.6C194,-172.6 42,-172.6 42,-172.6 36,-172.6 30,-166.6 30,-160.6 30,-160.6 30,-148.6 30,-148.6 30,-142.6 36,-136.6 42,-136.6 42,-136.6 194,-136.6 194,-136.6 200,-136.6 206,-142.6 206,-148.6 206,-148.6 206,-160.6 206,-160.6 206,-166.6 200,-172.6 194,-172.6"/>
+<text xml:space="preserve" text-anchor="middle" x="118" y="-150.4" font-family="Arial" font-size="14.00" fill="#152e4d">有权限者审批发布新版</text>
+</g>
+
+<g id="f4-node6" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M122,-111.6C122,-111.6 12,-111.6 12,-111.6 6,-111.6 0,-105.6 0,-99.6 0,-99.6 0,-87.6 0,-87.6 0,-81.6 6,-75.6 12,-75.6 12,-75.6 122,-75.6 122,-75.6 128,-75.6 134,-81.6 134,-87.6 134,-87.6 134,-99.6 134,-99.6 134,-105.6 128,-111.6 122,-111.6"/>
+<text xml:space="preserve" text-anchor="middle" x="67" y="-89.4" font-family="Arial" font-size="14.00" fill="#104f48">新实例使用新版</text>
+</g>
+
+<g id="f4-node7" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M310,-111.6C310,-111.6 172,-111.6 172,-111.6 166,-111.6 160,-105.6 160,-99.6 160,-99.6 160,-87.6 160,-87.6 160,-81.6 166,-75.6 172,-75.6 172,-75.6 310,-75.6 310,-75.6 316,-75.6 322,-81.6 322,-87.6 322,-87.6 322,-99.6 322,-99.6 322,-105.6 316,-111.6 310,-111.6"/>
+<text xml:space="preserve" text-anchor="middle" x="241" y="-89.4" font-family="Arial" font-size="14.00" fill="#152e4d">旧实例仍锁定原版本</text>
+</g>
+
+<g id="f4-node8" class="node">
+
+<path fill="#ffedd4" stroke="#b77639" stroke-width="1.15" d="M303,-36C303,-36 179,-36 179,-36 173,-36 167,-30 167,-24 167,-24 167,-12 167,-12 167,-6 173,0 179,0 179,0 303,0 303,0 309,0 315,-6 315,-12 315,-12 315,-24 315,-24 315,-30 309,-36 303,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="241" y="-13.8" font-family="Arial" font-size="14.00" fill="#82441d">受控迁移指定实例</text>
+</g>
+</g>
+</svg>
+</div></figure>
+
+
+
+<p>受控迁移需比较已完成步骤、运行中任务、等待令牌、变量类型、未完成分支、检查点和已生效副作用。事先生成新旧节点映射、数据转换、保留或撤销实例差异的方案及恢复预案。在一致的暂停点应用，切换失败则保留原版本继续处理。已执行的外部动作另行核对或补偿。发布回退默认只改变未来实例的版本选择。</p>
+</section>
+<section id="runtime"><h2><small>09</small>调度、持久化与断点续行</h2><h3>9.1 完整运行时职责与分期边界</h3>
+<p>本章描述显式采用图调度时的完整运行时。业务逻辑保留在功能节点中。普通确定性流程可脱离平台图数据库和模型服务运行。未选择图调度的目标项目保留已有执行机制。</p>
+<ul>
+<li><strong>P2 静态执行。</strong> 装载固定版本的流程与节点，校验端口和输入，装配依赖，按已声明的顺序、条件和参数绑定执行，返回结果或传播异常。遇到尚不支持的行为，保留原实现并报告缺口，不能省略步骤。</li>
+<li><strong>P3 持久化与治理。</strong> 增加业务实例持久化、检查点、断点恢复、并发管理、事件等待、人工干预与审计。</li>
+<li><strong>P4 动态执行。</strong> 支持运行时计划、动态展开、分支隔离和汇合。</li>
+</ul>
+<p>平台自身的工程任务可从 P2 起保存工作检查点并跨会话恢复。工程任务交接与目标业务实例的持久化调度分别验收。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>运行对象</th>
+<th>持久化内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务实例</td>
+<td>实例 ID、流程和发布版本、图修订、状态、触发来源、父子或分叉关系</td>
+</tr>
+<tr>
+<td>节点执行</td>
+<td>激活 ID、图中引用、分支、轮次、尝试、输入引用、输出、状态、错误与执行者</td>
+</tr>
+<tr>
+<td>受控上下文</td>
+<td>业务关联 ID、追踪信息、允许读取的运行变量、版本和修改记录</td>
+</tr>
+<tr>
+<td>检查点</td>
+<td>固定版本、有效图修订、已提交输出、就绪集合、等待令牌、分支进度、计时器及副作用凭据</td>
+</tr>
+<tr>
+<td>执行计划</td>
+<td>输入快照引用、解析结果、校验后的子图、选定实现版本、展开项标识和预算</td>
+</tr>
+<tr>
+<td>事件与待办</td>
+<td>事件 ID、关联实例、动作及结果、投递状态、待办归属、截止时间和处理记录</td>
+</tr>
+</tbody></table></div>
+<h3>9.2 状态机与调度规则</h3>
+<figure id="fig-5"><figcaption><span><b>图 05</b>单次逻辑激活的主要状态</span><button type="button" class="zoom">放大查看 ↗</button></figcaption><div class="art"><svg role="img" aria-label="单次逻辑激活的主要状态" style="width:561px"  
+ viewBox="0.00 0.00 488.00 425.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="f5-graph0" class="graph" transform="scale(1 1) rotate(0) translate(10.08 415.04)">
+<title>单次逻辑激活的主要状态</title>
+
+<g id="f5-edge1" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M111,-368.58C111,-363.7 111,-358.29 111,-353.02"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="113.38,-353.19 111,-346.39 108.62,-353.19 113.38,-353.19"/>
+</g>
+
+<g id="f5-edge2" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M130.45,-307.58C136.97,-301.75 144.34,-295.15 151.27,-288.96"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="152.52,-291.04 156,-284.73 149.34,-287.49 152.52,-291.04"/>
+</g>
+
+<g id="f5-edge3" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M178.04,-246.62C178.73,-234.95 179.67,-219.36 180.45,-206.22"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="182.82,-206.49 180.85,-199.56 178.07,-206.21 182.82,-206.49"/>
+<text xml:space="preserve" text-anchor="middle" x="208.54" y="-223.26" font-family="Arial" font-size="13.00" fill="#385879"> &#160;提交结果 &#160;</text>
+</g>
+
+<g id="f5-edge4" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M133.08,-246.42C117.78,-240.31 104.38,-234.96 104.38,-234.96 104.38,-234.96 91.63,-218.9 79.96,-204.18"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="82.04,-202.97 75.95,-199.12 78.31,-205.93 82.04,-202.97"/>
+<text xml:space="preserve" text-anchor="middle" x="138.69" y="-223.26" font-family="Arial" font-size="13.00" fill="#385879"> &#160;人工或事件 &#160;</text>
+</g>
+
+<g id="f5-edge6" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M216.92,-246.42C230.81,-240.31 243,-234.96 243,-234.96 243,-234.96 271.26,-217.2 295.57,-201.92"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="296.79,-203.96 301.28,-198.33 294.26,-199.93 296.79,-203.96"/>
+<text xml:space="preserve" text-anchor="middle" x="295.23" y="-223.26" font-family="Arial" font-size="13.00" fill="#385879"> &#160;技术失败 &#160;</text>
+</g>
+
+<g id="f5-edge5" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M60.27,-197.8C59.44,-217.56 58.21,-246.96 58.21,-246.96 58.21,-246.96 58.21,-282.96 58.21,-282.96 58.21,-282.96 69.77,-292.16 82.08,-301.95"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="80.58,-303.8 87.38,-306.17 83.54,-300.07 80.58,-303.8"/>
+<text xml:space="preserve" text-anchor="middle" x="87.11" y="-261.06" font-family="Arial" font-size="13.00" fill="#385879"> &#160;有效回执 &#160;</text>
+</g>
+
+<g id="f5-edge7" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M296.21,-163.7C265.22,-150.34 219,-130.4 184.15,-115.37"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="185.45,-113.34 178.26,-112.83 183.56,-117.71 185.45,-113.34"/>
+<text xml:space="preserve" text-anchor="middle" x="273.13" y="-127.5" font-family="Arial" font-size="13.00" fill="#385879"> &#160;是且有余量 &#160;</text>
+</g>
+
+<g id="f5-edge9" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M340.91,-154.77C347.79,-139.95 355.38,-123.6 355.38,-123.6 355.38,-123.6 356.85,-121.71 359.04,-118.9"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="360.8,-120.52 363.11,-113.69 357.05,-117.59 360.8,-120.52"/>
+<text xml:space="preserve" text-anchor="middle" x="389.69" y="-127.5" font-family="Arial" font-size="13.00" fill="#385879"> &#160;否或已耗尽 &#160;</text>
+</g>
+
+<g id="f5-edge8" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M94.09,-112.04C54.13,-128.67 0,-151.2 0,-151.2 0,-151.2 0,-207.36 0,-207.36 0,-207.36 52,-282.96 52,-282.96 52,-282.96 67,-295.96 67,-295.96 67,-295.96 71.38,-298.85 77.38,-302.8"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="75.76,-304.58 82.75,-306.34 78.38,-300.61 75.76,-304.58"/>
+</g>
+
+<g id="f5-edge10" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M407.03,-112.14C417.14,-118.25 426,-123.6 426,-123.6 426,-123.6 426,-139.2 426,-139.2 426,-139.2 417,-207.36 417,-207.36 417,-207.36 237,-282.96 237,-282.96 237,-282.96 200.66,-295.07 167.01,-306.29"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="166.56,-303.93 160.86,-308.34 168.06,-308.45 166.56,-303.93"/>
+<text xml:space="preserve" text-anchor="middle" x="427.82" y="-223.26" font-family="Arial" font-size="13.00" fill="#385879"> &#160;经核验后继续 &#160;</text>
+</g>
+
+<g id="f5-edge11" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M378,-75.16C378,-66.24 378,-55.2 378,-45.28"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="380.38,-45.34 378,-38.54 375.62,-45.34 380.38,-45.34"/>
+<text xml:space="preserve" text-anchor="middle" x="406.89" y="-51.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;终止决定 &#160;</text>
+</g>
+
+<g id="f5-node1" class="node">
+
+<path fill="#183a56" stroke="#183a56" stroke-width="1.15" d="M152,-404.96C152,-404.96 70,-404.96 70,-404.96 64,-404.96 58,-398.96 58,-392.96 58,-392.96 58,-380.96 58,-380.96 58,-374.96 64,-368.96 70,-368.96 70,-368.96 152,-368.96 152,-368.96 158,-368.96 164,-374.96 164,-380.96 164,-380.96 164,-392.96 164,-392.96 164,-398.96 158,-404.96 152,-404.96"/>
+<text xml:space="preserve" text-anchor="middle" x="111" y="-382.76" font-family="Arial" font-size="14.00" fill="#ffffff">待依赖满足</text>
+</g>
+
+<g id="f5-node2" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M146.5,-343.96C146.5,-343.96 75.5,-343.96 75.5,-343.96 69.5,-343.96 63.5,-337.96 63.5,-331.96 63.5,-331.96 63.5,-319.96 63.5,-319.96 63.5,-313.96 69.5,-307.96 75.5,-307.96 75.5,-307.96 146.5,-307.96 146.5,-307.96 152.5,-307.96 158.5,-313.96 158.5,-319.96 158.5,-319.96 158.5,-331.96 158.5,-331.96 158.5,-337.96 152.5,-343.96 146.5,-343.96"/>
+<text xml:space="preserve" text-anchor="middle" x="111" y="-321.76" font-family="Arial" font-size="14.00" fill="#152e4d">就绪</text>
+</g>
+
+<g id="f5-node3" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M212.5,-282.96C212.5,-282.96 141.5,-282.96 141.5,-282.96 135.5,-282.96 129.5,-276.96 129.5,-270.96 129.5,-270.96 129.5,-258.96 129.5,-258.96 129.5,-252.96 135.5,-246.96 141.5,-246.96 141.5,-246.96 212.5,-246.96 212.5,-246.96 218.5,-246.96 224.5,-252.96 224.5,-258.96 224.5,-258.96 224.5,-270.96 224.5,-270.96 224.5,-276.96 218.5,-282.96 212.5,-282.96"/>
+<text xml:space="preserve" text-anchor="middle" x="177" y="-260.76" font-family="Arial" font-size="14.00" fill="#152e4d">运行中</text>
+</g>
+
+<g id="f5-node4" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M217.5,-197.28C217.5,-197.28 146.5,-197.28 146.5,-197.28 140.5,-197.28 134.5,-191.28 134.5,-185.28 134.5,-185.28 134.5,-173.28 134.5,-173.28 134.5,-167.28 140.5,-161.28 146.5,-161.28 146.5,-161.28 217.5,-161.28 217.5,-161.28 223.5,-161.28 229.5,-167.28 229.5,-173.28 229.5,-173.28 229.5,-185.28 229.5,-185.28 229.5,-191.28 223.5,-197.28 217.5,-197.28"/>
+<text xml:space="preserve" text-anchor="middle" x="182" y="-175.08" font-family="Arial" font-size="14.00" fill="#104f48">成功</text>
+</g>
+
+<g id="f5-node5" class="node">
+
+<path fill="#ffedd4" stroke="#b77639" stroke-width="1.15" d="M96.5,-197.28C96.5,-197.28 25.5,-197.28 25.5,-197.28 19.5,-197.28 13.5,-191.28 13.5,-185.28 13.5,-185.28 13.5,-173.28 13.5,-173.28 13.5,-167.28 19.5,-161.28 25.5,-161.28 25.5,-161.28 96.5,-161.28 96.5,-161.28 102.5,-161.28 108.5,-167.28 108.5,-173.28 108.5,-173.28 108.5,-185.28 108.5,-185.28 108.5,-191.28 102.5,-197.28 96.5,-197.28"/>
+<text xml:space="preserve" text-anchor="middle" x="61" y="-175.08" font-family="Arial" font-size="14.00" fill="#82441d">持久等待</text>
+</g>
+
+<g id="f5-node6" class="node">
+
+<polygon fill="#fff3d8" stroke="#ce9535" stroke-width="1.15" points="330,-207.36 255.8,-179.28 330,-151.2 404.2,-179.28 330,-207.36"/>
+<text xml:space="preserve" text-anchor="middle" x="330" y="-175.08" font-family="Arial" font-size="14.00" fill="#805111">可安全重试</text>
+</g>
+
+<g id="f5-node7" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M171.5,-111.6C171.5,-111.6 100.5,-111.6 100.5,-111.6 94.5,-111.6 88.5,-105.6 88.5,-99.6 88.5,-99.6 88.5,-87.6 88.5,-87.6 88.5,-81.6 94.5,-75.6 100.5,-75.6 100.5,-75.6 171.5,-75.6 171.5,-75.6 177.5,-75.6 183.5,-81.6 183.5,-87.6 183.5,-87.6 183.5,-99.6 183.5,-99.6 183.5,-105.6 177.5,-111.6 171.5,-111.6"/>
+<text xml:space="preserve" text-anchor="middle" x="136" y="-89.4" font-family="Arial" font-size="14.00" fill="#152e4d">退避等待</text>
+</g>
+
+<g id="f5-node8" class="node">
+
+<path fill="#ffedd4" stroke="#b77639" stroke-width="1.15" d="M419,-111.6C419,-111.6 337,-111.6 337,-111.6 331,-111.6 325,-105.6 325,-99.6 325,-99.6 325,-87.6 325,-87.6 325,-81.6 331,-75.6 337,-75.6 337,-75.6 419,-75.6 419,-75.6 425,-75.6 431,-81.6 431,-87.6 431,-87.6 431,-99.6 431,-99.6 431,-105.6 425,-111.6 419,-111.6"/>
+<text xml:space="preserve" text-anchor="middle" x="378" y="-89.4" font-family="Arial" font-size="14.00" fill="#82441d">暂停待处理</text>
+</g>
+
+<g id="f5-node9" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M419,-36C419,-36 337,-36 337,-36 331,-36 325,-30 325,-24 325,-24 325,-12 325,-12 325,-6 331,0 337,0 337,0 419,0 419,0 425,0 431,-6 431,-12 431,-12 431,-24 431,-24 431,-30 425,-36 419,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="378" y="-13.8" font-family="Arial" font-size="14.00" fill="#104f48">失败或取消</text>
+</g>
+</g>
+</svg>
+</div></figure>
+
+
+
+<p>调度器按已提交的依赖结果派发，执行前获取有期限的任务占用权。图修订号用于串行化结构变更，每个激活另有执行代次和占用标识。改图时只撤销受影响激活的执行资格。提交结果时校验当前激活的代次、占用标识、状态与输入绑定。独立分支只要依赖不变，仍可在图修订更新后正常提交。过期执行者的迟到结果不能推进新路径，涉及外部副作用时保留凭据并核对实际结果。</p>
+<p>等待人工、外部回调或定时器时持久化状态并释放工作线程。回执需要核对等待令牌、权限和是否重复。恢复人工结果时消费已有答复，避免再次创建同一待办。</p>
+<h3>9.3 检查点与副作用</h3>
+<p>检查点覆盖功能节点和显式提升为可调度单元的函数。普通函数内部某行崩溃时，从最近可恢复边界继续。需要更细粒度时先拆分并明确提交边界。为保留原事务语义，一组必须共同提交的操作可保留在一个执行单元。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>故障位置</th>
+<th>恢复策略</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>节点开始前崩溃</td>
+<td>从最新检查点重建就绪队列及等待项</td>
+</tr>
+<tr>
+<td>无外部副作用，输入可重放</td>
+<td>按错误类型、退避和尝试上限重试同一逻辑激活</td>
+</tr>
+<tr>
+<td>同一数据库内修改业务与状态</td>
+<td>条件允许时把业务结果、节点完成及待发事件放进同一事务</td>
+</tr>
+<tr>
+<td>外部调用已发出，尚未确认结果</td>
+<td>记为结果未知，按原业务幂等键查证；无法判断则暂停人工核对</td>
+</tr>
+<tr>
+<td>节点已成功，下游尚未派发</td>
+<td>读取已提交输出补派下游，对逻辑激活去重</td>
+</tr>
+<tr>
+<td>恢复时出现重复事件</td>
+<td>按事件 ID、激活和等待版本去重，保留处理记录</td>
+</tr>
+</tbody></table></div>
+<p>重试使用同一逻辑操作的幂等键，不随尝试次数变化。新业务轮次或新副作用需要独立身份。可采用事务发件箱与消费去重降低丢失和重复风险。检查点本身无法保证外部操作只生效一次。</p>
+<h3>9.4 分支与人工环节</h3>
+<p>失败默认限制在相关分支。可重试的技术失败自动退避重试，耗尽后暂停该分支并转人工。不可安全重试的结果直接进入核对。无依赖的其他分支继续，依赖失败结果的步骤等待汇合策略处理。若业务要求整体暂停或允许带失败结果结束，可在模板中显式配置。</p>
+<p>人工任务需要声明处理人或角色、输入表单、允许的决定、输出端口、截止时间、超时行为、升级路线与审计策略。长期等待期间重启仍能恢复同一待办。普通日志、指标和追踪可通过执行前、成功后、失败后、完成时的事件挂接。强制审计的持久记录不能由普通旁路日志替代。</p>
+</section>
+<section id="dynamic"><h2><small>10</small>动态模板节点与整张子图的生成</h2><p>本章描述显式采用动态编排的流程。模板、人工兜底、路由和发布机制用于定义新增能力。接入已有业务 Agent 时按其现有机制解析和验证，不能把示例配置套用到原流程。</p>
+<h3>10.1 模板、子类和解析器</h3>
+<p><strong>模板定义允许出现的能力与规则，解析器提出本次任务计划，调度器校验并实例化。</strong> 开发者可以只编写符合模板契约的子类或子流程，声明它能处理的任务、输入输出和执行约束，再加入候选注册表并测试发布。只要模板的既有路由协议兼容，新增实现无需逐处修改主流程。</p>
+<p>模板子类表达“符合某个契约的一种实现”，可采用语言继承、接口实现或声明式注册。注册表固定可用版本与适用条件。解析器既可以是普通函数、数据库查询、规则引擎、人工输入，也可以是 LLM。不同来源都输出同一类可校验计划。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>模式</th>
+<th>运行时确定的内容</th>
+<th>工单示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="模式"><span>A 动态选路</span></td>
+<td data-label="运行时确定的内容"><span>从候选集合中选择一条路径</span></td>
+<td data-label="工单示例"><span>网络故障进入网络修复子流程</span></td>
+</tr>
+<tr>
+<td data-label="模式"><span>B 动态扇出</span></td>
+<td data-label="运行时确定的内容"><span>决定同类或异类任务的数量、参数与分组</span></td>
+<td data-label="工单示例"><span>四台设备分别检查，同时创建账号恢复任务</span></td>
+</tr>
+<tr>
+<td data-label="模式"><span>C 动态编排子图</span></td>
+<td data-label="运行时确定的内容"><span>选择节点，决定先后、依赖、条件、并行、端口映射与汇合</span></td>
+<td data-label="工单示例"><span>先诊断网络，同时核验身份，满足条件后申请权限，最终汇总</span></td>
+</tr>
+</tbody></table></div>
+<h3>10.2 模板定义示例</h3>
+<p>以下限额仅用于演示配置位置。允许递归嵌套，实际限制按项目、模板及实例预算逐层约束。</p>
+<pre><code class="language-yaml">node_id: ticket.task.dispatch
+type: dynamic_template
+template:
+  contract: TicketTask
+  registry: ticket.tasks
+  capabilities:
+    - verify_identity
+    - diagnose_network
+    - repair_network
+    - request_permission
+    - record_permission_denial
+    - record_diagnostic_result
+    - summarize_ticket
+resolver:
+  source: steps.analyze_ticket.output.plan
+  format: TaskGraph
+expansion:
+  allowed_modes: [route, map, graph]
+  allow_nested: true
+  max_depth: 5
+  max_total_nodes: 1000
+  max_concurrency: 10
+  max_duration_seconds: 3600
+  model_budget_ref: ticket.model.budget
+join:
+  strategy: all_success
+  on_empty: human_review
+failure:
+  unknown_type: human_review
+  invalid_plan: human_review
+  retry: inherit_safe_policy
+  on_exhausted: suspend_failed_branch
+checkpoint:
+  persist_plan_before_dispatch: true
+  persist_branch_state: true
+</code></pre>
+<p>子模板继续消耗父实例剩余的节点、并发、时间与模型调用预算。禁止通过层层嵌套重置额度。对极大集合分批生成任务，保留稳定的源数据快照、业务键与分页进度。遇到重复项要区分数据重复与确实需要多次执行的独立任务。</p>
+<h3>10.3 模式 C 的实际运行例子</h3>
+<p>一张工单同时报告网络异常和权限问题。LLM 选择已发布的能力并提出以下子图。为便于核验，示例只画主路径，运行计划还需列明异常、等待和超时策略。</p>
+<figure id="fig-6"><figcaption><span><b>图 06</b>运行时生成的异构任务子图</span><button type="button" class="zoom">放大查看 ↗</button></figcaption><div class="art"><svg role="img" aria-label="运行时生成的异构任务子图" style="width:745px"  
+ viewBox="0.00 0.00 648.00 315.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="f6-graph0" class="graph" transform="scale(1 1) rotate(0) translate(10.08 304.68)">
+<title>运行时生成的异构任务子图</title>
+
+<g id="f6-edge1" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M317.72,-258.22C309.76,-252.27 300.73,-245.52 292.29,-239.22"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="293.83,-237.4 286.96,-235.24 290.98,-241.22 293.83,-237.4"/>
+</g>
+
+<g id="f6-edge2" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M364.86,-258.22C373.03,-252.27 382.29,-245.52 390.94,-239.22"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="392.34,-241.15 396.44,-235.22 389.54,-237.3 392.34,-241.15"/>
+</g>
+
+<g id="f6-edge3" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M219.11,-197.16C193.04,-186.56 159.6,-172.96 132.15,-161.8"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="133.23,-159.67 126.04,-159.31 131.44,-164.08 133.23,-159.67"/>
+<text xml:space="preserve" text-anchor="middle" x="205.77" y="-173.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;通过 &#160;</text>
+</g>
+
+<g id="f6-edge4" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M262,-197.16C262,-188.24 262,-177.2 262,-167.28"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="264.38,-167.34 262,-160.54 259.62,-167.34 264.38,-167.34"/>
+<text xml:space="preserve" text-anchor="middle" x="285.48" y="-173.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;未通过 &#160;</text>
+</g>
+
+<g id="f6-edge5" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M422,-197.16C422,-188.24 422,-177.2 422,-167.28"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="424.38,-167.34 422,-160.54 419.62,-167.34 424.38,-167.34"/>
+<text xml:space="preserve" text-anchor="middle" x="450.89" y="-173.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;需要修复 &#160;</text>
+</g>
+
+<g id="f6-edge6" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M460.71,-197.06C474.18,-190.95 486,-185.6 486,-185.6 486,-185.6 507.45,-173.94 528.4,-162.54"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="529.5,-164.65 534.33,-159.31 527.22,-160.47 529.5,-164.65"/>
+<text xml:space="preserve" text-anchor="middle" x="541.42" y="-173.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;无需修复 &#160;</text>
+</g>
+
+<g id="f6-edge7" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M158.6,-121.46C190.33,-114.29 227.07,-105.98 259.31,-98.69"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="259.81,-101.02 265.91,-97.2 258.76,-96.38 259.81,-101.02"/>
+</g>
+
+<g id="f6-edge8" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M285.57,-121.62C293.64,-115.67 302.78,-108.92 311.32,-102.62"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="312.68,-104.58 316.74,-98.63 309.85,-100.75 312.68,-104.58"/>
+</g>
+
+<g id="f6-edge9" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M398.43,-121.62C390.36,-115.67 381.22,-108.92 372.68,-102.62"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="374.15,-100.75 367.26,-98.63 371.32,-104.58 374.15,-100.75"/>
+</g>
+
+<g id="f6-edge10" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M507.44,-123.19C479.71,-115.95 446.57,-107.3 417.26,-99.65"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="418.18,-97.43 411,-98.01 416.98,-102.03 418.18,-97.43"/>
+</g>
+
+<g id="f6-edge11" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M342,-60.62C342,-55.74 342,-50.33 342,-45.06"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="344.38,-45.23 342,-38.43 339.62,-45.23 344.38,-45.23"/>
+</g>
+
+<g id="f6-node1" class="node">
+
+<path fill="#183a56" stroke="#183a56" stroke-width="1.15" d="M403,-294.6C403,-294.6 279,-294.6 279,-294.6 273,-294.6 267,-288.6 267,-282.6 267,-282.6 267,-270.6 267,-270.6 267,-264.6 273,-258.6 279,-258.6 279,-258.6 403,-258.6 403,-258.6 409,-258.6 415,-264.6 415,-270.6 415,-270.6 415,-282.6 415,-282.6 415,-288.6 409,-294.6 403,-294.6"/>
+<text xml:space="preserve" text-anchor="middle" x="341" y="-272.4" font-family="Arial" font-size="14.00" fill="#ffffff">持久化已校验计划</text>
+</g>
+
+<g id="f6-node2" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M297.5,-233.6C297.5,-233.6 226.5,-233.6 226.5,-233.6 220.5,-233.6 214.5,-227.6 214.5,-221.6 214.5,-221.6 214.5,-209.6 214.5,-209.6 214.5,-203.6 220.5,-197.6 226.5,-197.6 226.5,-197.6 297.5,-197.6 297.5,-197.6 303.5,-197.6 309.5,-203.6 309.5,-209.6 309.5,-209.6 309.5,-221.6 309.5,-221.6 309.5,-227.6 303.5,-233.6 297.5,-233.6"/>
+<text xml:space="preserve" text-anchor="middle" x="262" y="-211.4" font-family="Arial" font-size="14.00" fill="#152e4d">身份核验</text>
+</g>
+
+<g id="f6-node3" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M457.5,-233.6C457.5,-233.6 386.5,-233.6 386.5,-233.6 380.5,-233.6 374.5,-227.6 374.5,-221.6 374.5,-221.6 374.5,-209.6 374.5,-209.6 374.5,-203.6 380.5,-197.6 386.5,-197.6 386.5,-197.6 457.5,-197.6 457.5,-197.6 463.5,-197.6 469.5,-203.6 469.5,-209.6 469.5,-209.6 469.5,-221.6 469.5,-221.6 469.5,-227.6 463.5,-233.6 457.5,-233.6"/>
+<text xml:space="preserve" text-anchor="middle" x="422" y="-211.4" font-family="Arial" font-size="14.00" fill="#152e4d">网络诊断</text>
+</g>
+
+<g id="f6-node4" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M150,-158C150,-158 12,-158 12,-158 6,-158 0,-152 0,-146 0,-146 0,-134 0,-134 0,-128 6,-122 12,-122 12,-122 150,-122 150,-122 156,-122 162,-128 162,-134 162,-134 162,-146 162,-146 162,-152 156,-158 150,-158"/>
+<text xml:space="preserve" text-anchor="middle" x="81" y="-135.8" font-family="Arial" font-size="14.00" fill="#152e4d">权限申请与人工批准</text>
+</g>
+
+<g id="f6-node5" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M324,-158C324,-158 200,-158 200,-158 194,-158 188,-152 188,-146 188,-146 188,-134 188,-134 188,-128 194,-122 200,-122 200,-122 324,-122 324,-122 330,-122 336,-128 336,-134 336,-134 336,-146 336,-146 336,-152 330,-158 324,-158"/>
+<text xml:space="preserve" text-anchor="middle" x="262" y="-135.8" font-family="Arial" font-size="14.00" fill="#152e4d">记录权限分支拒绝</text>
+</g>
+
+<g id="f6-node6" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M470,-158C470,-158 374,-158 374,-158 368,-158 362,-152 362,-146 362,-146 362,-134 362,-134 362,-128 368,-122 374,-122 374,-122 470,-122 470,-122 476,-122 482,-128 482,-134 482,-134 482,-146 482,-146 482,-152 476,-158 470,-158"/>
+<text xml:space="preserve" text-anchor="middle" x="422" y="-135.8" font-family="Arial" font-size="14.00" fill="#152e4d">执行网络修复</text>
+</g>
+
+<g id="f6-node7" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M616,-158C616,-158 520,-158 520,-158 514,-158 508,-152 508,-146 508,-146 508,-134 508,-134 508,-128 514,-122 520,-122 520,-122 616,-122 616,-122 622,-122 628,-128 628,-134 628,-134 628,-146 628,-146 628,-152 622,-158 616,-158"/>
+<text xml:space="preserve" text-anchor="middle" x="568" y="-135.8" font-family="Arial" font-size="14.00" fill="#152e4d">记录诊断结果</text>
+</g>
+
+<g id="f6-node8" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M404,-97C404,-97 280,-97 280,-97 274,-97 268,-91 268,-85 268,-85 268,-73 268,-73 268,-67 274,-61 280,-61 280,-61 404,-61 404,-61 410,-61 416,-67 416,-73 416,-73 416,-85 416,-85 416,-91 410,-97 404,-97"/>
+<text xml:space="preserve" text-anchor="middle" x="342" y="-74.8" font-family="Arial" font-size="14.00" fill="#152e4d">汇合已激活的分支</text>
+</g>
+
+<g id="f6-node9" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M390,-36C390,-36 294,-36 294,-36 288,-36 282,-30 282,-24 282,-24 282,-12 282,-12 282,-6 288,0 294,0 294,0 390,0 390,0 396,0 402,-6 402,-12 402,-12 402,-24 402,-24 402,-30 396,-36 390,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="342" y="-13.8" font-family="Arial" font-size="14.00" fill="#104f48">生成处理报告</text>
+</g>
+</g>
+</svg>
+</div></figure>
+
+
+
+<p>任务计划须携带局部步骤 ID、候选能力引用、输入来源、条件、控制与数据边、分支分组、结果出口和汇合策略。例如身份核验的结果绑定给权限申请，诊断输出中的设备 ID 绑定给网络修复。汇合按身份与网络两个分支组的实际结果计算，不能等待所有互斥出口同时完成。</p>
+<h3>10.4 动态计划的校验与恢复</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>阶段</th>
+<th>调度器动作</th>
+<th>未通过时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="阶段"><span>解析</span></td>
+<td data-label="调度器动作"><span>将上游结果解析为结构化任务描述或图计划，校验字段和引用</span></td>
+<td data-label="未通过时"><span>给出具体错误并转人工或受控重新规划</span></td>
+</tr>
+<tr>
+<td data-label="阶段"><span>授权</span></td>
+<td data-label="调度器动作"><span>取已发布注册表、模板声明和当前执行主体授权的交集</span></td>
+<td data-label="未通过时"><span>拒绝越权能力，不能借生成子图扩大权限</span></td>
+</tr>
+<tr>
+<td data-label="阶段"><span>结构</span></td>
+<td data-label="调度器动作"><span>检查入口、出口、条件覆盖、可达性、环的退出、等待关系和汇合可满足性</span></td>
+<td data-label="未通过时"><span>展示冲突路径，阻止无效图派发</span></td>
+</tr>
+<tr>
+<td data-label="阶段"><span>契约</span></td>
+<td data-label="调度器动作"><span>绑定端口与数据类型，校验副作用、参数范围、敏感数据和重试约束</span></td>
+<td data-label="未通过时"><span>明确待适配或待审批的步骤</span></td>
+</tr>
+<tr>
+<td data-label="阶段"><span>预算</span></td>
+<td data-label="调度器动作"><span>估算展开数量、并发、深度、执行时长和模型成本</span></td>
+<td data-label="未通过时"><span>按配置降并发、分批或暂停，不能无界展开</span></td>
+</tr>
+<tr>
+<td data-label="阶段"><span>批准</span></td>
+<td data-label="调度器动作"><span>按业务风险要求展示拟执行子图、外部动作和人工审批点</span></td>
+<td data-label="未通过时"><span>审批前不得执行受限动作</span></td>
+</tr>
+<tr>
+<td data-label="阶段"><span>固定</span></td>
+<td data-label="调度器动作"><span>记录输入版本、解析器或模型版本、原始输出的受控引用、规范化计划、实际实现版本和分支键</span></td>
+<td data-label="未通过时"><span>计划未持久化不得分派首个任务</span></td>
+</tr>
+<tr>
+<td data-label="阶段"><span>恢复</span></td>
+<td data-label="调度器动作"><span>加载原计划与进度，重建未完成分支，已成功的分支复用结果</span></td>
+<td data-label="未通过时"><span>重新规划需单独授权，保留旧计划、新计划和影响对照</span></td>
+</tr>
+</tbody></table></div>
+<p>模型输出仅是提案。运行时只接受经过校验的结构化能力引用和受限表达式。默认不加载模型生成的任意代码。模型服务暂不可用时，已固定计划中无需再次调用模型的步骤仍可继续。</p>
+<h3>10.5 汇合语义</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>触发条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ALL_SUCCESS</code></td>
+<td>所有已激活的必需分支均成功</td>
+</tr>
+<tr>
+<td><code>ALL_COMPLETED</code></td>
+<td>所有已激活分支进入终态，输出中保留失败信息</td>
+</tr>
+<tr>
+<td><code>ANY_SUCCESS</code></td>
+<td>至少一个成功</td>
+</tr>
+<tr>
+<td><code>FIRST_COMPLETED</code></td>
+<td>第一个分支进入终态，后续逻辑判断结果</td>
+</tr>
+<tr>
+<td><code>QUORUM</code></td>
+<td>达到声明的数量或比例，预先定义分母与取整方式</td>
+</tr>
+<tr>
+<td><code>MANUAL</code></td>
+<td>有权限的人确认继续</td>
+</tr>
+<tr>
+<td><code>CUSTOM</code></td>
+<td>已注册、可核验的规则满足</td>
+</tr>
+</tbody></table></div>
+<p>每处汇合还应明确零任务、阈值不可达、超时、剩余任务继续或取消、迟到结果和部分失败的处理方式。暂停待人工的分支并未结束。汇合触发采用一次性提交，迟到分支不得再次触发同一轮下游。取消已开始的外部动作前要检查其可取消性与补偿要求。</p>
+<h3>10.6 缺少所需能力</h3>
+<ol>
+<li>未注册类型或无法确认的需求保留原始描述，暂停受影响范围并转人工。不能将模型返回的未知名称直接作为可执行入口。</li>
+<li>人工可选择已有替代方案，也可以让平台 Agent 创建开发方案与代码变更，在隔离环境验证后由有权限者审批、发布。</li>
+<li>返回原实例时，由操作者明确选择受控迁移或获准的实例调整，重新检查模板候选、输入、契约和版本兼容性。不得擅自改变锁定版本。</li>
+<li>未来可以评估在受限环境临时装载新能力。该路径不纳入当前默认能力或验收承诺。</li>
+</ol>
+</section>
+<section id="intervention"><h2><small>11</small>实例级干预与模板沉淀</h2><h3>11.1 默认作用域</h3>
+<p>人工对正在运行的任务进行调整，默认只影响选中的实例。建议通过“固定版本引用 + 已持久化展开计划 + 有序实例差异”构建有效执行图，按需保存压缩快照。大量实例共享静态定义，独立保留各自进度与差异。</p>
+<figure id="fig-7"><figcaption><span><b>图 07</b>临时插入专家复核的作用范围</span><button type="button" class="zoom">放大查看 ↗</button></figcaption><div class="art"><svg role="img" aria-label="临时插入专家复核的作用范围" style="width:529px"  
+ viewBox="0.00 0.00 460.00 254.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="f7-graph0" class="graph" transform="scale(1 1) rotate(0) translate(10.08 243.68)">
+<title>临时插入专家复核的作用范围</title>
+
+<g id="f7-edge1" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M177.19,-197.06C161.23,-190.52 142.96,-183.04 126.39,-176.24"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="127.42,-174.09 120.22,-173.72 125.61,-178.5 127.42,-174.09"/>
+</g>
+
+<g id="f7-edge2" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M220,-197.22C220,-192.34 220,-186.93 220,-181.66"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="222.38,-181.83 220,-175.03 217.62,-181.83 222.38,-181.83"/>
+</g>
+
+<g id="f7-edge3" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M263.11,-197.06C279.11,-190.55 297.41,-183.1 314.04,-176.34"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="314.83,-178.58 320.23,-173.82 313.04,-174.17 314.83,-178.58"/>
+</g>
+
+<g id="f7-edge4" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M69.22,-136.22C67.23,-131.1 65.01,-125.4 62.86,-119.89"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="65.21,-119.37 60.52,-113.9 60.77,-121.1 65.21,-119.37"/>
+</g>
+
+<g id="f7-edge5" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M220,-136.22C220,-131.34 220,-125.93 220,-120.66"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="222.38,-120.83 220,-114.03 217.62,-120.83 222.38,-120.83"/>
+</g>
+
+<g id="f7-edge8" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M371.48,-136.22C373.34,-131.22 375.42,-125.66 377.43,-120.28"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="379.66,-121.11 379.8,-113.91 375.2,-119.45 379.66,-121.11"/>
+</g>
+
+<g id="f7-edge6" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M202.7,-75.16C193.04,-65.42 180.88,-53.16 170.38,-42.58"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="172.29,-41.12 165.81,-37.97 168.91,-44.47 172.29,-41.12"/>
+<text xml:space="preserve" text-anchor="middle" x="208.1" y="-51.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;同意 &#160;</text>
+</g>
+
+<g id="f7-edge7" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M237.3,-75.16C246.96,-65.42 259.12,-53.16 269.62,-42.58"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="271.09,-44.47 274.19,-37.97 267.71,-41.12 271.09,-44.47"/>
+<text xml:space="preserve" text-anchor="middle" x="281.1" y="-51.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;拒绝 &#160;</text>
+</g>
+
+<g id="f7-node1" class="node">
+
+<path fill="#183a56" stroke="#183a56" stroke-width="1.15" d="M281,-233.6C281,-233.6 159,-233.6 159,-233.6 153,-233.6 147,-227.6 147,-221.6 147,-221.6 147,-209.6 147,-209.6 147,-203.6 153,-197.6 159,-197.6 159,-197.6 281,-197.6 281,-197.6 287,-197.6 293,-203.6 293,-209.6 293,-209.6 293,-221.6 293,-221.6 293,-227.6 287,-233.6 281,-233.6"/>
+<text xml:space="preserve" text-anchor="middle" x="220" y="-211.4" font-family="Arial" font-size="14.00" fill="#ffffff">已发布流程 V1.0</text>
+</g>
+
+<g id="f7-node2" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M112,-172.6C112,-172.6 40,-172.6 40,-172.6 34,-172.6 28,-166.6 28,-160.6 28,-160.6 28,-148.6 28,-148.6 28,-142.6 34,-136.6 40,-136.6 40,-136.6 112,-136.6 112,-136.6 118,-136.6 124,-142.6 124,-148.6 124,-148.6 124,-160.6 124,-160.6 124,-166.6 118,-172.6 112,-172.6"/>
+<text xml:space="preserve" text-anchor="middle" x="76" y="-150.4" font-family="Arial" font-size="14.00" fill="#152e4d">工单 001</text>
+</g>
+
+<g id="f7-node3" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M256,-172.6C256,-172.6 184,-172.6 184,-172.6 178,-172.6 172,-166.6 172,-160.6 172,-160.6 172,-148.6 172,-148.6 172,-142.6 178,-136.6 184,-136.6 184,-136.6 256,-136.6 256,-136.6 262,-136.6 268,-142.6 268,-148.6 268,-148.6 268,-160.6 268,-160.6 268,-166.6 262,-172.6 256,-172.6"/>
+<text xml:space="preserve" text-anchor="middle" x="220" y="-150.4" font-family="Arial" font-size="14.00" fill="#152e4d">工单 002</text>
+</g>
+
+<g id="f7-node4" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M401,-172.6C401,-172.6 329,-172.6 329,-172.6 323,-172.6 317,-166.6 317,-160.6 317,-160.6 317,-148.6 317,-148.6 317,-142.6 323,-136.6 329,-136.6 329,-136.6 401,-136.6 401,-136.6 407,-136.6 413,-142.6 413,-148.6 413,-148.6 413,-160.6 413,-160.6 413,-166.6 407,-172.6 401,-172.6"/>
+<text xml:space="preserve" text-anchor="middle" x="365" y="-150.4" font-family="Arial" font-size="14.00" fill="#152e4d">工单 003</text>
+</g>
+
+<g id="f7-node5" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M94,-111.6C94,-111.6 12,-111.6 12,-111.6 6,-111.6 0,-105.6 0,-99.6 0,-99.6 0,-87.6 0,-87.6 0,-81.6 6,-75.6 12,-75.6 12,-75.6 94,-75.6 94,-75.6 100,-75.6 106,-81.6 106,-87.6 106,-87.6 106,-99.6 106,-99.6 106,-105.6 100,-111.6 94,-111.6"/>
+<text xml:space="preserve" text-anchor="middle" x="53" y="-89.4" font-family="Arial" font-size="14.00" fill="#104f48">原路径保存</text>
+</g>
+
+<g id="f7-node6" class="node">
+
+<path fill="#ffedd4" stroke="#b77639" stroke-width="1.15" d="M296,-111.6C296,-111.6 144,-111.6 144,-111.6 138,-111.6 132,-105.6 132,-99.6 132,-99.6 132,-87.6 132,-87.6 132,-81.6 138,-75.6 144,-75.6 144,-75.6 296,-75.6 296,-75.6 302,-75.6 308,-81.6 308,-87.6 308,-87.6 308,-99.6 308,-99.6 308,-105.6 302,-111.6 296,-111.6"/>
+<text xml:space="preserve" text-anchor="middle" x="220" y="-89.4" font-family="Arial" font-size="14.00" fill="#82441d">仅本实例增加专家复核</text>
+</g>
+
+<g id="f7-node7" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M188,-36C188,-36 106,-36 106,-36 100,-36 94,-30 94,-24 94,-24 94,-12 94,-12 94,-6 100,0 106,0 106,0 188,0 188,0 194,0 200,-6 200,-12 200,-12 200,-24 200,-24 200,-30 194,-36 188,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="147" y="-13.8" font-family="Arial" font-size="14.00" fill="#104f48">复核后保存</text>
+</g>
+
+<g id="f7-node8" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M348,-36C348,-36 238,-36 238,-36 232,-36 226,-30 226,-24 226,-24 226,-12 226,-12 226,-6 232,0 238,0 238,0 348,0 348,0 354,0 360,-6 360,-12 360,-12 360,-24 360,-24 360,-30 354,-36 348,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="293" y="-13.8" font-family="Arial" font-size="14.00" fill="#104f48">驳回并给出原因</text>
+</g>
+
+<g id="f7-node9" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M428,-111.6C428,-111.6 346,-111.6 346,-111.6 340,-111.6 334,-105.6 334,-99.6 334,-99.6 334,-87.6 334,-87.6 334,-81.6 340,-75.6 346,-75.6 346,-75.6 428,-75.6 428,-75.6 434,-75.6 440,-81.6 440,-87.6 440,-87.6 440,-99.6 440,-99.6 440,-105.6 434,-111.6 428,-111.6"/>
+<text xml:space="preserve" text-anchor="middle" x="387" y="-89.4" font-family="Arial" font-size="14.00" fill="#104f48">原路径保存</text>
+</g>
+</g>
+</svg>
+</div></figure>
+
+
+
+<p>如工单 002 的保存操作已被执行者领取，不能把新节点插到它前面后假设旧操作没有发生。调度器先暂停受影响的派发，核对在途结果；可安全取消时取消，已生效时切换到历史处理方案。</p>
+<h3>11.2 操作协议</h3>
+<ol>
+<li><strong>选择对象并预授权。</strong> 指定实例、子图或分支、待改边、预期图修订及操作原因。界面显示“仅当前实例”。先核对对象访问权、变更权限和暂停权限，未通过的请求只记录拒绝事件，不影响调度。</li>
+<li><strong>生成差异。</strong> 显示插入、替换、删除、上下文修改、跳过、指定恢复位置或路由变化，列出已发生和可能新增的副作用。暂停前核准变更集实际涉及的资源、影响范围及所需审批。</li>
+<li><strong>获取一致状态。</strong> 暂停受影响区域，协调在途任务、迟到回执和未消费待办。无依赖分支可继续运行。</li>
+<li><strong>核验。</strong> 检查操作者权限、契约、必要审批、下游所需数据、幂等与补偿能力。若运行进度或图修订已改变，重算差异并再次确认。</li>
+<li><strong>提交与恢复。</strong> 提交时重新核验权限和修订，原子保存实例差异、新修订、审计记录和必要的调度事件。只有修订提交成功后才按新图派发。失败时保留原图并记录原因，解除本次调整引入的临时暂停，结果不明的外部动作仍需核对。</li>
+<li><strong>观察结果。</strong> 对比原路径和实际路径，允许撤销尚未产生效果的调整。已经发生的外部动作按实际结果处理。</li>
+</ol>
+<h3>11.3 已执行部分的四种处理方式</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>方式</th>
+<th>适用条件</th>
+<th>关键限制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="方式"><span>A 只改未执行区域</span></td>
+<td data-label="适用条件"><span>前序结果可沿用且后续未产生动作</span></td>
+<td data-label="关键限制"><span>保留既有成功记录，确认在途工作不会绕过新步骤</span></td>
+</tr>
+<tr>
+<td data-label="方式"><span>B 从检查点重规划</span></td>
+<td data-label="适用条件"><span>输入和必要结果可恢复，后续副作用已处理</span></td>
+<td data-label="关键限制"><span>新建执行修订，记录被取代路径，不抹去历史</span></td>
+</tr>
+<tr>
+<td data-label="方式"><span>C 补偿后重执行</span></td>
+<td data-label="适用条件"><span>节点具备相应补偿契约，结果可确认</span></td>
+<td data-label="关键限制"><span>按业务依赖安排补偿，补偿本身也需去重、审计和失败处理</span></td>
+</tr>
+<tr>
+<td data-label="方式"><span>D 分叉副本验证</span></td>
+<td data-label="适用条件"><span>需要试验替代路径或复盘</span></td>
+<td data-label="关键限制"><span>关联父实例与分叉点，默认隔离外部写入，验证结果需另行批准才能影响原实例</span></td>
+</tr>
+</tbody></table></div>
+<p>跳过节点时要明确缺失输出如何填补，保留原有强制审批和业务不变量。允许修正运行上下文时，记录字段级前后差异、依据、影响范围及需重新核验的下游。指定恢复节点前重算该位置的必需输入与已生效操作。回到历史检查点不会撤销已提交的数据库或第三方操作。</p>
+<h3>11.4 干预模板与通用版本</h3>
+<p>同一实例的处理经验可以有三种去向。仅保存本次处置记录、提取为可复用干预模板，或生成通用流程改动草案。三者分别授权。</p>
+<p>干预模板示例为“暂停异常分支 → 专家核验 → 修正指定字段 → 重评风险 → 从指定步骤继续”。模板声明适用流程版本、插入点、前置条件、参数、允许变更项、所需审批、失败处置和审计要求。复用时重新绑定实例参数并检查当前权限。模板不得复制上次处理人的身份、凭据或审批结论。</p>
+<p>通用版本发布时抽取与实例无关的结构，移除个人数据及一次性值，补齐异常路线和测试，按第 08 章发布。新版本发布与旧实例迁移是两项独立操作。</p>
+</section>
+<section id="audit"><h2><small>12</small>权限、人工审计与治理</h2><h3>12.1 授权模型</h3>
+<p>综合人员角色、资源范围、操作类型、环境、当前实例状态和节点契约判断。权限范围从系统、模块、功能、函数细化到代码、端口、边、实例和敏感字段。下表定义可分别授予的操作，具体角色矩阵由项目配置。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>权限组</th>
+<th>可拆分的动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>理解与核验</td>
+<td>查看业务图、查看源码、查看敏感数据、导出、提交核验结论</td>
+</tr>
+<tr>
+<td>工程修改</td>
+<td>编辑代码、改契约、调整依赖、插拔功能、跨模块编排</td>
+</tr>
+<tr>
+<td>运行控制</td>
+<td>创建、暂停、恢复、重试、取消、处理人工待办</td>
+</tr>
+<tr>
+<td>实例结构</td>
+<td>改边、插拔、动态重规划、切换下游、分叉、回退检查点</td>
+</tr>
+<tr>
+<td>高影响操作</td>
+<td>修正上下文、跳过、补偿、重放外部动作、迁移指定实例</td>
+</tr>
+<tr>
+<td>发布与审计</td>
+<td>提取模板、审核变更、发布版本、查阅或导出审计记录</td>
+</tr>
+<tr>
+<td>平台认知与任务</td>
+<td>查看交接包、确认与更正记忆、跨项目授权、切换模型、评估或批准 Skill、发布平台补丁</td>
+</tr>
+</tbody></table></div>
+<p>本章规定平台及经明确接入的运行时操作边界。平台审核工程改动不会在原有目标 Agent 的业务请求中新增审批节点。拥有图查看权不自动获得源码或字段读取权。编辑功能内部代码与修改公共契约分开授权。Agent 代理操作必须受发起者、项目策略、节点契约和执行身份共同限制。模型建议不能授予权限。预览、提交、恢复和发布时均按实际目标重新检查。</p>
+<p>人工可直接编辑有访问权限的本地工程。平台的强制治理边界覆盖平台操作、受控仓库合并、发布入口和运行时接口。若项目允许绕过这些入口直接改文件，需配合版本库与部署侧控制，平台只能在重新接入时核对其可观测差异。</p>
+<h3>12.2 审计事件</h3>
+<p>预设的人工审批、临时结构变更、执行干预、数据修改、Agent 代理操作、发布和迁移都要可追溯。记录请求、批准或拒绝、实际执行及结果。对一个变更使用同一关联 ID 串联各阶段。失败和拒绝也保留可核查的原因。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>建议字段</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>身份</td>
+<td>事件 ID、时间、操作者、代理 Agent、审批者、作用域与授权依据</td>
+</tr>
+<tr>
+<td>对象</td>
+<td>工程、流程与版本、实例、分支、激活、尝试、目标节点或边</td>
+</tr>
+<tr>
+<td>意图</td>
+<td>操作类型、原因、原始指令的受控引用、Agent 方案、相关模型版本</td>
+</tr>
+<tr>
+<td>差异</td>
+<td>图修订、变更前后结构、字段差异、检查点和副作用凭据引用</td>
+</tr>
+<tr>
+<td>结果</td>
+<td>校验结论、实际动作、执行结果、错误、补偿情况、后续关联事件</td>
+</tr>
+</tbody></table></div>
+<p>应把人工干预的持久审计与业务变更一并提交，无法保存关键记录时不让相应干预生效。历史更正通过追加事件表达。普通运行日志可以按策略采样，人工干预记录必须保留。机密参数、凭据和敏感业务数据使用受控引用或脱敏展示，审计导出也需授权。</p>
+<h3>12.3 历史时间线与复盘</h3>
+<p>客户端可按实例修订、时间点或干预事件查看当时有效图，比较前后节点、参数和结果。展示计划路径、实际执行、等待原因和人工动作的时间线。历史回看只读取记录。真正重试、重执行或对外发送消息必须进入新的授权操作。</p>
+</section>
+<section id="storage"><h2><small>13</small>存储、检索性能与工程规模</h2><h3>13.1 按职责选择存储</h3>
+<p>产品采用图关系、非结构化工程资产、检索索引和事务状态分开建模。物理部署可合并，避免小项目承担不必要的服务成本。源码及依赖文件保留普通工程形态，知识图谱以版本引用定位内容。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>逻辑职责</th>
+<th>首版与小规模方案</th>
+<th>大规模候选及决策依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="逻辑职责"><span>图关系</span></td>
+<td data-label="首版与小规模方案"><span>SQLite 节点表、边表、双向索引及有界遍历</span></td>
+<td data-label="大规模候选及决策依据"><span>以 Neo4j 等属性图数据库验证深度遍历、热点节点、多关系过滤与更新成本</span></td>
+</tr>
+<tr>
+<td data-label="逻辑职责"><span>源码与依赖资产</span></td>
+<td data-label="首版与小规模方案"><span>本地工程、Git 修订、内容指纹</span></td>
+<td data-label="大规模候选及决策依据"><span>Git 与对象存储组合，按内容复用快照，依赖清单、锁文件及必要制品可定位</span></td>
+</tr>
+<tr>
+<td data-label="逻辑职责"><span>关键词检索</span></td>
+<td data-label="首版与小规模方案"><span>拆词索引与可用的 SQLite FTS5</span></td>
+<td data-label="大规模候选及决策依据"><span>比较专用全文检索服务的中文切词、代码符号、权限过滤和索引延迟</span></td>
+</tr>
+<tr>
+<td data-label="逻辑职责"><span>语义检索</span></td>
+<td data-label="首版与小规模方案"><span>本地领域概念词表和向量接口</span></td>
+<td data-label="大规模候选及决策依据"><span>用真实查询评估本地嵌入、pgvector 或 Qdrant 等候选的召回、延迟与资源</span></td>
+</tr>
+<tr>
+<td data-label="逻辑职责"><span>版本与运行状态</span></td>
+<td data-label="首版与小规模方案"><span>分阶段引入本地事务库</span></td>
+<td data-label="大规模候选及决策依据"><span>并发调度阶段评估 PostgreSQL 等事务库的状态一致性、任务领取、恢复和写入吞吐</span></td>
+</tr>
+<tr>
+<td data-label="逻辑职责"><span>审计与历史</span></td>
+<td data-label="首版与小规模方案"><span>核验记录与版本化差异</span></td>
+<td data-label="大规模候选及决策依据"><span>按实例和时间分区的追加事件、归档快照及受控对象引用</span></td>
+</tr>
+<tr>
+<td data-label="逻辑职责"><span>平台记忆与任务</span></td>
+<td data-label="首版与小规模方案"><span>本地结构化记录、源码引用、可恢复任务检查点</span></td>
+<td data-label="大规模候选及决策依据"><span>将证据关系与检索索引关联到持久记录，按组织、项目和访问域隔离</span></td>
+</tr>
+<tr>
+<td data-label="逻辑职责"><span>Skill 与派生缓存</span></td>
+<td data-label="首版与小规模方案"><span>版本化 Skill 清单、验证工件及本地可淘汰缓存</span></td>
+<td data-label="大规模候选及决策依据"><span>分开保存已发布资产与可重建结果，结合授权修订、依赖索引和热度管理</span></td>
+</tr>
+</tbody></table></div>
+<p>这些候选不构成最终数据库选型。图的规模、读写比例、多跳模式、并行实例量及部署条件共同决定采用哪些组件。首版只需要支撑只读分析和草案，后续引入运行状态与审计设施。</p>
+<h3>13.2 关键索引与规模控制</h3>
+<ul>
+<li><strong>图遍历。</strong> 按工程、修订、源节点、关系类型建索引，补齐反向查询索引。每条调用边带调用点 ID，保留同一函数多处调用。按层返回，限制最大跳数、扇出、结果量和超时。</li>
+<li><strong>索引增量。</strong> 维护文件到符号、引用到定义、类型到使用者和节点到嵌入文本的依赖。内容无变化时复用解析与向量，版本切换时禁止混读不同快照。</li>
+<li><strong>实例共享。</strong> 多实例引用相同发布清单，只保存实例差异与运行状态。动态计划按实际分支生成，超大批次分块调度，定期快照加快恢复。</li>
+<li><strong>调度查询。</strong> 索引实例状态、下一次可执行时间、待办人、等待令牌、幂等键与关联事件。将运行事务与图分析查询隔离，索引滞后时明确展示水位。</li>
+<li><strong>数据生命周期。</strong> 可重建的检索索引与不可丢失的发布清单、业务状态、人工记录分开备份。发布版本清理前检查在途实例、历史证据和恢复需要。</li>
+</ul>
+<h3>13.3 量级验证方法</h3>
+<p>下表是选型压测建议，数字是测试输入示例。产品尚无实测性能结论或固定服务指标。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>负载</th>
+<th>建议实验</th>
+<th>观察指标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="负载"><span>大型工程索引</span></td>
+<td data-label="建议实验"><span>按 1 万、10 万、100 万函数分档，构造普通和高扇出关系，混入重名、循环及解析错误</span></td>
+<td data-label="观察指标"><span>首次构建耗时、峰值内存、索引空间、证据准确率</span></td>
+</tr>
+<tr>
+<td data-label="负载"><span>增量更新</span></td>
+<td data-label="建议实验"><span>无变化、变更 1% 文件、移动公共模块、修改高依赖接口</span></td>
+<td data-label="观察指标"><span>重解析比例、受影响引用数、更新延迟、残留失效边</span></td>
+</tr>
+<tr>
+<td data-label="负载"><span>多跳查询</span></td>
+<td data-label="建议实验"><span>比较 1、3、5 跳上下游、环、热点与受限访问</span></td>
+<td data-label="观察指标"><span>中位和 P95 延迟、访问边数、截断率、内存</span></td>
+</tr>
+<tr>
+<td data-label="负载"><span>混合检索</span></td>
+<td data-label="建议实验"><span>维护已核验的中英文、业务别名、精确符号及无关问题集合</span></td>
+<td data-label="观察指标"><span>前 K 项命中率、第一正确结果排名、无关问题误答率</span></td>
+</tr>
+<tr>
+<td data-label="负载"><span>Agent 认知</span></td>
+<td data-label="建议实验"><span>大仓库多次切换上下文、多人并行修改、复用经验后撤销授权</span></td>
+<td data-label="观察指标"><span>交接完整性、失效证据识别、重复写入、权限隔离、每任务成本与缓存收益</span></td>
+</tr>
+<tr>
+<td data-label="负载"><span>运行时</span></td>
+<td data-label="建议实验"><span>多实例共享版本，批量扇出、并发干预、故障注入和大批量恢复</span></td>
+<td data-label="观察指标"><span>状态写入吞吐、恢复时间、重复副作用、分支隔离和审计完整性</span></td>
+</tr>
+</tbody></table></div>
+<p>先在同一硬件、数据、查询集和权限条件下复测候选。对目标仓库和实际部署环境建立可重复的基线，再确定延迟、并发、可用性、保留时间和成本目标。对比结果同时报告环境、数据分布、冷热缓存和失败案例。</p>
+</section>
+<section id="agents"><h2><small>14</small>两个 Agent 的职责与工程任务图</h2><h3>14.1 谁负责什么</h3>
+<p><strong>平台 Agent 负责重构工作，目标项目 Agent 保留原有职责。</strong> 平台提出的改进意见和修改交人审核。目标项目运行中的人工环节完全沿用项目原设计。两个过程的审批对象、决定人和生效时机分别记录。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>维度</th>
+<th>平台 Agent</th>
+<th>目标项目原有 Agent</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="维度"><span>任务来源</span></td>
+<td data-label="平台 Agent"><span>开发者的工程目标、已授权的任务图和项目约束</span></td>
+<td data-label="目标项目原有 Agent"><span>原项目的入口、事件、模型调用和业务规则</span></td>
+</tr>
+<tr>
+<td data-label="维度"><span>工作内容</span></td>
+<td data-label="平台 Agent"><span>解析、检索、重构、验证、任务交接、总结 Skill 和改进平台</span></td>
+<td data-label="目标项目原有 Agent"><span>继续履行原有功能，包括原设计已有的工具调用、人工交互或其他职责</span></td>
+</tr>
+<tr>
+<td data-label="维度"><span>记忆</span></td>
+<td data-label="平台 Agent"><span>平台工程知识、各项目隔离的设计决策、进度与可复用经验</span></td>
+<td data-label="目标项目原有 Agent"><span>保留原有会话、用户或业务记忆的读写、作用域、保留和删除语义</span></td>
+</tr>
+<tr>
+<td data-label="维度"><span>执行权限</span></td>
+<td data-label="平台 Agent"><span>发起者权限、工程策略及任务授权的交集</span></td>
+<td data-label="目标项目原有 Agent"><span>沿用原有身份、工具权限和业务约束。平台接入不扩大其权限</span></td>
+</tr>
+<tr>
+<td data-label="维度"><span>人工审核</span></td>
+<td data-label="平台 Agent"><span>将针对目标 Agent 的意见、改动差异及验证结果提交人工，批准后才应用或发布</span></td>
+<td data-label="目标项目原有 Agent"><span>原来自动处理的继续自动处理，原来需人工批准的保留相同触发条件、审批位置及后续分支</span></td>
+</tr>
+<tr>
+<td data-label="维度"><span>演进与部署</span></td>
+<td data-label="平台 Agent"><span>平台按第 17 章改进自身，使用独立版本和发布流程</span></td>
+<td data-label="目标项目原有 Agent"><span>平台升级不改变其模型、提示词、Skill、缓存或运行依赖。原工程可独立运行</span></td>
+</tr>
+</tbody></table></div>
+<p>例如，某个目标 Agent 原来自动对全部工单分类，平台发现分类提示词可以优化。平台可以提交带样例和风险说明的修改建议。审核人决定是否采纳这份改动，工单分类流程本身继续自动执行。若原设计只在低置信度时转人工，重构需保留原判定、阈值、人工回执与后续路径。若目标项目没有 Agent，交付物也不新增 Agent、记忆服务或审批步骤。</p>
+<h3>14.2 重构目标 Agent 时如何核验</h3>
+<ol>
+<li><strong>盘点原始行为。</strong> 定位调用入口、提示模板、模型与参数、上下文装配、工具与授权、路由、已有记忆与缓存、状态写入、人工等待条件、失败降级和外部影响。无法静态确认的部分列明证据缺口。</li>
+<li><strong>隔离工程资料与业务数据。</strong> 平台记录实现位置、契约、行为样例引用和验证结论。检查现有记忆实现不等于有权复制历史业务会话、向量内容或凭据。使用获准的最小样本，目标侧不自动读取平台的用户偏好、跨项目经验或工程任务状态。</li>
+<li><strong>对照相同输入与状态。</strong> 在隔离环境使用固定模型响应和工具替身比较分支、工具参数、记忆读写、人工介入次数、异常和提交顺序。对依赖真实模型的部分，用获准样本复测并报告波动、覆盖率和未证实项。仅凭一次自然语言输出相似不能判定行为等价。</li>
+<li><strong>人工审查工程差异。</strong> 分开列出保行为重构、已知问题和可选改进。修改提示词语义、改用其他模型、新增跨会话记忆、调整自动决策或审批规则均需另列需求和影响。未获批准的建议不进入目标工程。</li>
+<li><strong>保留独立性。</strong> 断开平台后检查原有入口、会话恢复、外部依赖和审批分支。目标项目已有的多个 Agent 之间的交接与权限也要纳入基线。</li>
+</ol>
+<h3>14.3 平台自己也以图执行任务</h3>
+<p>平台复用节点、端口、边、契约、版本、检查点、动态模板和审计机制。工程任务图的节点处理代码与证据，业务实例图的节点处理业务数据。二者拥有独立的任务标识、可见范围、状态存储与权限。复用模型不会使两张图互相触发。</p>
+<figure id="fig-8"><figcaption><span><b>图 08</b>平台 Agent 的工程任务图</span><button type="button" class="zoom">放大查看 ↗</button></figcaption><div class="art"><svg role="img" aria-label="平台 Agent 的工程任务图" style="width:399px"  
+ viewBox="0.00 0.00 347.00 498.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="f8-graph0" class="graph" transform="scale(1 1) rotate(0) translate(10.08 487.68)">
+<title>平台 Agent 的工程任务图</title>
+
+<g id="f8-edge1" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M174,-441.22C174,-436.34 174,-430.93 174,-425.66"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="176.38,-425.83 174,-419.03 171.62,-425.83 176.38,-425.83"/>
+</g>
+
+<g id="f8-edge2" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M174,-380.22C174,-375.34 174,-369.93 174,-364.66"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="176.38,-364.83 174,-358.03 171.62,-364.83 176.38,-364.83"/>
+</g>
+
+<g id="f8-edge3" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M150.72,-319.22C142.76,-313.27 133.73,-306.52 125.29,-300.22"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="126.83,-298.4 119.96,-296.24 123.98,-302.22 126.83,-298.4"/>
+</g>
+
+<g id="f8-edge4" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M197.28,-319.22C205.24,-313.27 214.27,-306.52 222.71,-300.22"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="224.02,-302.22 228.04,-296.24 221.17,-298.4 224.02,-302.22"/>
+</g>
+
+<g id="f8-edge5" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M117.98,-258.22C125.84,-252.27 134.76,-245.52 143.09,-239.22"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="144.36,-241.25 148.34,-235.25 141.49,-237.45 144.36,-241.25"/>
+</g>
+
+<g id="f8-edge6" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M229.43,-258.22C221.36,-252.27 212.22,-245.52 203.68,-239.22"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="205.15,-237.35 198.26,-235.23 202.32,-241.18 205.15,-237.35"/>
+</g>
+
+<g id="f8-edge7" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M153.55,-197.22C147.03,-191.39 139.66,-184.79 132.73,-178.6"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="134.66,-177.13 128,-174.37 131.48,-180.68 134.66,-177.13"/>
+</g>
+
+<g id="f8-edge8" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M100.84,-136.16C97.62,-127.06 93.63,-115.75 90.07,-105.67"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="92.37,-105.05 87.86,-99.43 87.88,-106.63 92.37,-105.05"/>
+<text xml:space="preserve" text-anchor="middle" x="114.39" y="-112.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;批准 &#160;</text>
+</g>
+
+<g id="f8-edge9" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M136.94,-136.23C158.53,-123.71 183.88,-109 183.88,-109 183.88,-109 190.09,-105.73 198.35,-101.39"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="199.02,-103.73 203.92,-98.45 196.8,-99.51 199.02,-103.73"/>
+<text xml:space="preserve" text-anchor="middle" x="201.94" y="-112.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;退回 &#160;</text>
+</g>
+
+<g id="f8-edge11" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M81,-60.62C81,-55.74 81,-50.33 81,-45.06"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="83.38,-45.23 81,-38.43 78.62,-45.23 83.38,-45.23"/>
+</g>
+
+<g id="f8-edge10" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M234.3,-97.42C227.06,-124.24 214,-172.6 214,-172.6 214,-172.6 205.51,-181.3 196.26,-190.77"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="194.57,-189.1 191.52,-195.62 197.98,-192.42 194.57,-189.1"/>
+</g>
+
+<g id="f8-node1" class="node">
+
+<path fill="#183a56" stroke="#183a56" stroke-width="1.15" d="M278,-477.6C278,-477.6 70,-477.6 70,-477.6 64,-477.6 58,-471.6 58,-465.6 58,-465.6 58,-453.6 58,-453.6 58,-447.6 64,-441.6 70,-441.6 70,-441.6 278,-441.6 278,-441.6 284,-441.6 290,-447.6 290,-453.6 290,-453.6 290,-465.6 290,-465.6 290,-471.6 284,-477.6 278,-477.6"/>
+<text xml:space="preserve" text-anchor="middle" x="174" y="-455.4" font-family="Arial" font-size="14.00" fill="#ffffff">确定目标、禁改范围和验收条件</text>
+</g>
+
+<g id="f8-node2" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M243,-416.6C243,-416.6 105,-416.6 105,-416.6 99,-416.6 93,-410.6 93,-404.6 93,-404.6 93,-392.6 93,-392.6 93,-386.6 99,-380.6 105,-380.6 105,-380.6 243,-380.6 243,-380.6 249,-380.6 255,-386.6 255,-392.6 255,-392.6 255,-404.6 255,-404.6 255,-410.6 249,-416.6 243,-416.6"/>
+<text xml:space="preserve" text-anchor="middle" x="174" y="-394.4" font-family="Arial" font-size="14.00" fill="#152e4d">读取基线与关联记忆</text>
+</g>
+
+<g id="f8-node3" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M257,-355.6C257,-355.6 91,-355.6 91,-355.6 85,-355.6 79,-349.6 79,-343.6 79,-343.6 79,-331.6 79,-331.6 79,-325.6 85,-319.6 91,-319.6 91,-319.6 257,-319.6 257,-319.6 263,-319.6 269,-325.6 269,-331.6 269,-331.6 269,-343.6 269,-343.6 269,-349.6 263,-355.6 257,-355.6"/>
+<text xml:space="preserve" text-anchor="middle" x="174" y="-333.4" font-family="Arial" font-size="14.00" fill="#152e4d">分析任务依赖与写入范围</text>
+</g>
+
+<g id="f8-node4" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M143,-294.6C143,-294.6 47,-294.6 47,-294.6 41,-294.6 35,-288.6 35,-282.6 35,-282.6 35,-270.6 35,-270.6 35,-264.6 41,-258.6 47,-258.6 47,-258.6 143,-258.6 143,-258.6 149,-258.6 155,-264.6 155,-270.6 155,-270.6 155,-282.6 155,-282.6 155,-288.6 149,-294.6 143,-294.6"/>
+<text xml:space="preserve" text-anchor="middle" x="95" y="-272.4" font-family="Arial" font-size="14.00" fill="#152e4d">权限模块分析</text>
+</g>
+
+<g id="f8-node5" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M315,-294.6C315,-294.6 191,-294.6 191,-294.6 185,-294.6 179,-288.6 179,-282.6 179,-282.6 179,-270.6 179,-270.6 179,-264.6 185,-258.6 191,-258.6 191,-258.6 315,-258.6 315,-258.6 321,-258.6 327,-264.6 327,-270.6 327,-270.6 327,-282.6 327,-282.6 327,-288.6 321,-294.6 315,-294.6"/>
+<text xml:space="preserve" text-anchor="middle" x="253" y="-272.4" font-family="Arial" font-size="14.00" fill="#152e4d">审核模块重构草案</text>
+</g>
+
+<g id="f8-node6" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M242,-233.6C242,-233.6 104,-233.6 104,-233.6 98,-233.6 92,-227.6 92,-221.6 92,-221.6 92,-209.6 92,-209.6 92,-203.6 98,-197.6 104,-197.6 104,-197.6 242,-197.6 242,-197.6 248,-197.6 254,-203.6 254,-209.6 254,-209.6 254,-221.6 254,-221.6 254,-227.6 248,-233.6 242,-233.6"/>
+<text xml:space="preserve" text-anchor="middle" x="173" y="-211.4" font-family="Arial" font-size="14.00" fill="#152e4d">汇合证据并核对契约</text>
+</g>
+
+<g id="f8-node7" class="node">
+
+<path fill="#ffedd4" stroke="#b77639" stroke-width="1.15" d="M190,-172.6C190,-172.6 24,-172.6 24,-172.6 18,-172.6 12,-166.6 12,-160.6 12,-160.6 12,-148.6 12,-148.6 12,-142.6 18,-136.6 24,-136.6 24,-136.6 190,-136.6 190,-136.6 196,-136.6 202,-142.6 202,-148.6 202,-148.6 202,-160.6 202,-160.6 202,-166.6 196,-172.6 190,-172.6"/>
+<text xml:space="preserve" text-anchor="middle" x="107" y="-150.4" font-family="Arial" font-size="14.00" fill="#82441d">隔离验证与人工审查变更</text>
+</g>
+
+<g id="f8-node8" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M143,-97C143,-97 19,-97 19,-97 13,-97 7,-91 7,-85 7,-85 7,-73 7,-73 7,-67 13,-61 19,-61 19,-61 143,-61 143,-61 149,-61 155,-67 155,-73 155,-73 155,-85 155,-85 155,-91 149,-97 143,-97"/>
+<text xml:space="preserve" text-anchor="middle" x="81" y="-74.8" font-family="Arial" font-size="14.00" fill="#152e4d">按授权应用并复验</text>
+</g>
+
+<g id="f8-node9" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M287,-97C287,-97 191,-97 191,-97 185,-97 179,-91 179,-85 179,-85 179,-73 179,-73 179,-67 185,-61 191,-61 191,-61 287,-61 287,-61 293,-61 299,-67 299,-73 299,-73 299,-85 299,-85 299,-91 293,-97 287,-97"/>
+<text xml:space="preserve" text-anchor="middle" x="239" y="-74.8" font-family="Arial" font-size="14.00" fill="#152e4d">修订相关步骤</text>
+</g>
+
+<g id="f8-node10" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M150,-36C150,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 150,0 150,0 156,0 162,-6 162,-12 162,-12 162,-24 162,-24 162,-30 156,-36 150,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="81" y="-13.8" font-family="Arial" font-size="14.00" fill="#104f48">归档结果与候选经验</text>
+</g>
+</g>
+</svg>
+</div></figure>
+
+
+
+<p>例如“先别动数据库模块，每完成一个模块让我核验”应生成不可写范围和逐模块审核节点。平台可以在授权范围内对独立任务扇出。发现未确认业务规则时暂停对应步骤，其他无依赖任务继续。人工可检查证据、调节预算、替换符合约束的模型、暂停或重试步骤，也可以把经过验证的操作过程提取为 Skill 草案。</p>
+<h3>14.4 工作台如何展示</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>入口</th>
+<th>应看到和能处理的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>工程任务图</td>
+<td>已完成、执行中、待核验和阻塞步骤，子 Agent、写入范围、补丁及验证状态</td>
+</tr>
+<tr>
+<td>上下文检查器</td>
+<td>当前窗口预算、载入的节点和证据、选择理由、精度、截断范围、实际 Token 及费用</td>
+</tr>
+<tr>
+<td>记忆中心</td>
+<td>作用域、来源、与源码的关联、过期或冲突项、确认、更正、归档与共享授权</td>
+</tr>
+<tr>
+<td>Skill 中心</td>
+<td>可用版本、候选方法、依赖权限、反例、评估、审批及回退</td>
+</tr>
+<tr>
+<td>目标项目视图</td>
+<td>目标原有 Agent 的可核对行为与证据。仅在原有授权下展示实际实例和操作入口</td>
+</tr>
+</tbody></table></div>
+<p>以下第 15 至 18 章描述平台 Agent 的认知能力。对目标项目使用这些方法提出优化建议时，仍按本章核验与审核，不能自动部署到目标项目。</p>
+</section>
+<section id="memory"><h2><small>15</small>长期记忆、知识关联与跨项目复用</h2><h3>15.1 哪些信息需要长期保留</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>对象</th>
+<th>记录内容</th>
+<th>权威依据与生命周期</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="对象"><span>工程事实</span></td>
+<td data-label="记录内容"><span>符号、调用、接口、数据读写与执行观测</span></td>
+<td data-label="权威依据与生命周期"><span>关联源码、测试或运行快照。变更后按证据范围重算</span></td>
+</tr>
+<tr>
+<td data-label="对象"><span>业务规则与决策</span></td>
+<td data-label="记录内容"><span>规则的原因、替代方案、适用范围、批准人及约束</span></td>
+<td data-label="权威依据与生命周期"><span>以有权限者确认的版本为准，后续决策显式取代旧版</span></td>
+</tr>
+<tr>
+<td data-label="对象"><span>任务与过程</span></td>
+<td data-label="记录内容"><span>任务目标、当前进度、产物、未决问题、交接记录</span></td>
+<td data-label="权威依据与生命周期"><span>随任务图推进，结束后按保留策略归档</span></td>
+</tr>
+<tr>
+<td data-label="对象"><span>经验、错误与反例</span></td>
+<td data-label="记录内容"><span>问题症状、原因、解决方法、失败条件、适用版本</span></td>
+<td data-label="权威依据与生命周期"><span>自动生成候选，标注验证范围。形成可执行方法时转为 Skill 草案</span></td>
+</tr>
+<tr>
+<td data-label="对象"><span>用户偏好</span></td>
+<td data-label="记录内容"><span>沟通偏好、展示精度、常用工作方式</span></td>
+<td data-label="权威依据与生命周期"><span>用户独立维护，可更正或删除。不能改变团队规则和执行权限</span></td>
+</tr>
+<tr>
+<td data-label="对象"><span>工作上下文</span></td>
+<td data-label="记录内容"><span>当前步骤所选证据、工具结果与摘要</span></td>
+<td data-label="权威依据与生命周期"><span>可重建、会过期，窗口中的临时判断不会自动变成项目规则</span></td>
+</tr>
+</tbody></table></div>
+<p>建议在每个 Agent 的记忆域内再按组织、项目、模块、功能、任务和实例定位。用户偏好单独存放。通用经验库只接纳经过筛选、去除项目专属内容且允许共享的条目。作用域描述适用范围，读取资格还要按当前主体判断。</p>
+<h3>15.2 记忆如何挂到代码图上</h3>
+<p>每条记忆至少关联标识与修订、所属域、类型、内容、来源与证据版本、可见范围、适用版本、确认状态、责任人、创建与复核时间、保留策略和取代关系。内容可全文和向量检索，关联边用于找到约束、反例和保护性测试。</p>
+<figure id="fig-9"><figcaption><span><b>图 09</b>设计决策与功能、反例及测试的关联</span><button type="button" class="zoom">放大查看 ↗</button></figcaption><div class="art"><svg role="img" aria-label="设计决策与功能、反例及测试的关联" style="width:605px"  
+ viewBox="0.00 0.00 526.00 207.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="f9-graph0" class="graph" transform="scale(1 1) rotate(0) translate(10.08 197.28)">
+<title>设计决策与功能、反例及测试的关联</title>
+
+<g id="f9-edge1" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M125.08,-150.76C151.98,-140.11 186.53,-126.44 214.8,-115.26"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="215.32,-117.61 220.76,-112.9 213.56,-113.19 215.32,-117.61"/>
+<text xml:space="preserve" text-anchor="middle" x="208.72" y="-127.5" font-family="Arial" font-size="13.00" fill="#385879"> &#160;支持 &#160;</text>
+</g>
+
+<g id="f9-edge2" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M249.23,-75.16C239.3,-65.42 226.81,-53.16 216.02,-42.58"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="217.83,-41.01 211.31,-37.95 214.5,-44.41 217.83,-41.01"/>
+<text xml:space="preserve" text-anchor="middle" x="254.28" y="-51.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;约束 &#160;</text>
+</g>
+
+<g id="f9-edge3" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M285.01,-75.16C295.06,-65.42 307.73,-53.16 318.66,-42.58"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="320.21,-44.38 323.44,-37.94 316.9,-40.96 320.21,-44.38"/>
+<text xml:space="preserve" text-anchor="middle" x="329.87" y="-51.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;约束 &#160;</text>
+</g>
+
+<g id="f9-edge4" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M267,-150.76C267,-141.84 267,-130.8 267,-120.88"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="269.38,-120.94 267,-114.14 264.62,-120.94 269.38,-120.94"/>
+<text xml:space="preserve" text-anchor="middle" x="295.89" y="-127.5" font-family="Arial" font-size="13.00" fill="#385879"> &#160;反例关联 &#160;</text>
+</g>
+
+<g id="f9-edge5" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M398.24,-150.76C373.57,-140.2 341.96,-126.68 315.95,-115.54"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="317.06,-113.43 309.87,-112.95 315.19,-117.81 317.06,-113.43"/>
+<text xml:space="preserve" text-anchor="middle" x="386.46" y="-127.5" font-family="Arial" font-size="13.00" fill="#385879"> &#160;验证 &#160;</text>
+</g>
+
+<g id="f9-node1" class="node">
+
+<path fill="#183a56" stroke="#183a56" stroke-width="1.15" d="M150,-187.2C150,-187.2 12,-187.2 12,-187.2 6,-187.2 0,-181.2 0,-175.2 0,-175.2 0,-163.2 0,-163.2 0,-157.2 6,-151.2 12,-151.2 12,-151.2 150,-151.2 150,-151.2 156,-151.2 162,-157.2 162,-163.2 162,-163.2 162,-175.2 162,-175.2 162,-181.2 156,-187.2 150,-187.2"/>
+<text xml:space="preserve" text-anchor="middle" x="81" y="-165" font-family="Arial" font-size="14.00" fill="#ffffff">确认记录与原始证据</text>
+</g>
+
+<g id="f9-node2" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M371,-111.6C371,-111.6 163,-111.6 163,-111.6 157,-111.6 151,-105.6 151,-99.6 151,-99.6 151,-87.6 151,-87.6 151,-81.6 157,-75.6 163,-75.6 163,-75.6 371,-75.6 371,-75.6 377,-75.6 383,-81.6 383,-87.6 383,-87.6 383,-99.6 383,-99.6 383,-105.6 377,-111.6 371,-111.6"/>
+<text xml:space="preserve" text-anchor="middle" x="267" y="-89.4" font-family="Arial" font-size="14.00" fill="#104f48">决策：临时插拔仅影响当前实例</text>
+</g>
+
+<g id="f9-node3" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M247,-36C247,-36 137,-36 137,-36 131,-36 125,-30 125,-24 125,-24 125,-12 125,-12 125,-6 131,0 137,0 137,0 247,0 247,0 253,0 259,-6 259,-12 259,-12 259,-24 259,-24 259,-30 253,-36 247,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="192" y="-13.8" font-family="Arial" font-size="14.00" fill="#104f48">修改实例执行图</text>
+</g>
+
+<g id="f9-node4" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M391,-36C391,-36 295,-36 295,-36 289,-36 283,-30 283,-24 283,-24 283,-12 283,-12 283,-6 289,0 295,0 295,0 391,0 391,0 397,0 403,-6 403,-12 403,-12 403,-24 403,-24 403,-30 397,-36 391,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="343" y="-13.8" font-family="Arial" font-size="14.00" fill="#104f48">发布流程版本</text>
+</g>
+
+<g id="f9-node5" class="node">
+
+<path fill="#ffedd4" stroke="#b77639" stroke-width="1.15" d="M336,-187.2C336,-187.2 198,-187.2 198,-187.2 192,-187.2 186,-181.2 186,-175.2 186,-175.2 186,-163.2 186,-163.2 186,-157.2 192,-151.2 198,-151.2 198,-151.2 336,-151.2 336,-151.2 342,-151.2 348,-157.2 348,-163.2 348,-163.2 348,-175.2 348,-175.2 348,-181.2 342,-187.2 336,-187.2"/>
+<text xml:space="preserve" text-anchor="middle" x="267" y="-165" font-family="Arial" font-size="14.00" fill="#82441d">其他实例曾被误修改</text>
+</g>
+
+<g id="f9-node6" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M494,-187.2C494,-187.2 384,-187.2 384,-187.2 378,-187.2 372,-181.2 372,-175.2 372,-175.2 372,-163.2 372,-163.2 372,-157.2 378,-151.2 384,-151.2 384,-151.2 494,-151.2 494,-151.2 500,-151.2 506,-157.2 506,-163.2 506,-163.2 506,-175.2 506,-175.2 506,-181.2 500,-187.2 494,-187.2"/>
+<text xml:space="preserve" text-anchor="middle" x="439" y="-165" font-family="Arial" font-size="14.00" fill="#152e4d">隔离性回归测试</text>
+</g>
+</g>
+</svg>
+</div></figure>
+
+
+
+<p>例如修改实例插拔功能时，反查该功能受哪些决策约束、为什么这样做、以前出现过哪些错误、哪些测试必须重跑。回答时同时给出适用修订和原始证据。来自注释、日志或历史对话的文字只作资料，不能授予工具权限或覆盖当前任务约束。</p>
+<h3>15.3 自动记录与人工确认</h3>
+<ul>
+<li><strong>自动写入。</strong> 有来源的客观事实、任务状态与已观测的验证结果可以自动登记。用户已经明确确认且有权决定的事项直接记录确认依据，避免重复询问。</li>
+<li><strong>候选与核验。</strong> AI 总结的经验、推断的业务规则和架构建议先放入候选区。重要决策由有权者确认后才作为约束生效。被拒记录保留原因，避免相同结论反复出现。</li>
+<li><strong>冲突处理。</strong> 当前源码说明实现现状，已确认决策说明预期行为。两者不一致时同时展示证据，标记受影响范围，不能用相似度或时间先后自动裁决。新决定必须带范围和取代关系。旧决定仍可用于解释对应历史版本。</li>
+<li><strong>复核与遗忘。</strong> 证据、访问权或适用版本发生变化时更新依赖项。需复核、已取代、过期和已撤销的条目退出默认召回。允许按策略归档、更正、删除，并同步处理派生摘要、索引与缓存。需保留的审计事件独立管理。</li>
+</ul>
+<h3>15.4 跨项目共享路径</h3>
+<p>默认隔离不同项目的源码、业务规则、会话、运行数据与缓存。允许两条受控复用途径。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>路径</th>
+<th>如何共享</th>
+<th>接收方如何使用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="路径"><span>通用经验与 Skill</span></td>
+<td data-label="如何共享"><span>抽取通用方法，移除专有名称、原始样本、凭据与项目依赖，检查适用性和发布权限</span></td>
+<td data-label="接收方如何使用"><span>以带版本的经验或 Skill 引入，针对当前项目重新验证</span></td>
+</tr>
+<tr>
+<td data-label="路径"><span>明确授权的项目协作</span></td>
+<td data-label="如何共享"><span>指定来源、接收项目、可共享的业务知识或代码节点、版本、用途、期限和是否可再分发</span></td>
+<td data-label="接收方如何使用"><span>先核验双方权限，引用或导入获准版本，记录来源、依赖、许可证与影响范围</span></td>
+</tr>
+</tbody></table></div>
+<p>撤销授权后停止新读取和后续派发，失效相关检索结果、上下文和缓存。对已经导入工程的副本，按授权条件追踪依赖、通知责任人并处理后续使用。授权撤销无法自动收回此前已经交付的实体副本。跨项目经验即使已获准共享，也不能自动取代接收项目的业务规则。</p>
+</section>
+<section id="context"><h2><small>16</small>大型重构的上下文管理与跨会话恢复</h2><h3>16.1 一个任务跨越多个上下文</h3>
+<p>工程任务的身份由工程、任务 ID 和任务图修订确定。一次会话可以推进多个步骤，一个步骤也可以跨越多次模型调用或多个会话。完整的源码、图、设计决策、任务进度和验证结果保存在模型窗口之外。当前窗口只装配执行这一步所需的材料。</p>
+<p>以“提取工单审核决策，保留原事务边界”为例，先定位审核入口及关联设计决策，再追到权限校验、状态写入、异常和通知。对准备修改的函数读取当前源码和测试，对未改变的通知模块先读取调用契约。发现共享事务或回调时，沿相关边继续展开。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>精度</th>
+<th>载入内容</th>
+<th>使用时机</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="精度"><span>L0 标识</span></td>
+<td data-label="载入内容"><span>节点及版本、限定名、所属模块</span></td>
+<td data-label="使用时机"><span>全局候选筛选与去重</span></td>
+</tr>
+<tr>
+<td data-label="精度"><span>L1 职责</span></td>
+<td data-label="载入内容"><span>一句话概括功能</span></td>
+<td data-label="使用时机"><span>定位相关模块和入口</span></td>
+</tr>
+<tr>
+<td data-label="精度"><span>L2 业务摘要</span></td>
+<td data-label="载入内容"><span>业务规则、关键依赖、可见副作用与不确定项</span></td>
+<td data-label="使用时机"><span>比较候选、估算影响范围</span></td>
+</tr>
+<tr>
+<td data-label="精度"><span>L3 契约</span></td>
+<td data-label="载入内容"><span>端口、类型、异常、事务和依赖约束</span></td>
+<td data-label="使用时机"><span>判断能否拆分、插拔或替换</span></td>
+</tr>
+<tr>
+<td data-label="精度"><span>L4 逻辑</span></td>
+<td data-label="载入内容"><span>局部分支、调用点、数据流、控制子图</span></td>
+<td data-label="使用时机"><span>核实路径和执行顺序</span></td>
+</tr>
+<tr>
+<td data-label="精度"><span>L5 原始证据</span></td>
+<td data-label="载入内容"><span>当前源码、配置、测试、必要的运行记录</span></td>
+<td data-label="使用时机"><span>改动前核对，改动后验证</span></td>
+</tr>
+</tbody></table></div>
+<p>这里的精度与第 03 章的工程层级相互独立。一个模块或一个函数都可以有多种精度的描述。每份摘要保存它覆盖的源码版本、依赖和未覆盖内容。</p>
+<h3>16.2 分配窗口和处理超限</h3>
+<p>对每次调用按所选模型的实际窗口和分词方式估算。可用于检索的预算等于窗口容量减去固定指令、工具定义、必要输入、输出预留、工具结果预留与安全余量。预留值依据任务类型和实测用量调整。</p>
+<ol>
+<li><strong>保留硬约束。</strong> 当前目标、禁止修改的范围、有效权限、已确认的业务规则、验收标准与未解决冲突优先保留。它们同时由工具执行层检查。</li>
+<li><strong>按证据相关性补充。</strong> 结合图距离、符号命中、语义得分、来源可信度、覆盖范围和版本新鲜度，优先装入当前节点所需证据。重复片段只保留一份，记录选择依据和来源。</li>
+<li><strong>控制长输出。</strong> 工具日志、全量差异和长文件存为有权限的工件。窗口内保留失败摘要、行号、关键片段和可重新读取的引用。</li>
+<li><strong>预算不足时主动缩小任务。</strong> 降低外围节点摘要精度，分批取证，或按依赖边界拆分子任务。若必要约束与待改代码仍不能同时容纳，停止该步写入并说明缺口。</li>
+<li><strong>在耗尽前交接。</strong> 根据下一步预计开销提前提交任务检查点，自动开启新的工作上下文。突然中断时使用最近已提交检查点，先核对在途操作。</li>
+</ol>
+<h3>16.3 工程任务检查点</h3>
+<pre><code class="language-yaml">task_id: refactor-ticket-008
+graph_revision: 6
+project_id: ticket-system
+base_revision: source-r42
+working_diff_ref: artifacts/diff-09
+current_step: extract_review_decision
+completed_steps: [extract_permission, extract_status]
+constraints: [preserve_transaction, preserve_rejection_response]
+evidence_refs: [review-source-r42, decision-017]
+tests:
+  passed: [permission-at-diff09, status-at-diff09]
+  pending: [rejection_rollback, notification_count]
+in_flight: []
+open_questions: [notification_transaction_boundary]
+next_action: inspect_rejection_and_notification
+</code></pre>
+<p>交接包还需关联已分配的子任务及写入范围、未提交变更、工作区指纹、测试环境、审批状态、模型与 Skill 版本、剩余预算和最后已提交的操作 ID。保存简短结论及其证据，避免把整段聊天复制进每个窗口。提交失败时不提前标记任务完成。</p>
+<h3>16.4 “继续昨天的重构”如何恢复</h3>
+<figure id="fig-10"><figcaption><span><b>图 10</b>中断后的任务恢复</span><button type="button" class="zoom">放大查看 ↗</button></figcaption><div class="art"><svg role="img" aria-label="中断后的任务恢复" style="width:374px"  
+ viewBox="0.00 0.00 325.00 477.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="f10-graph0" class="graph" transform="scale(1 1) rotate(0) translate(10.08 466.48)">
+<title>中断后的任务恢复</title>
+
+<g id="f10-edge1" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M137.28,-420.02C137.28,-415.14 137.28,-409.73 137.28,-404.46"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="139.66,-404.63 137.28,-397.83 134.9,-404.63 139.66,-404.63"/>
+</g>
+
+<g id="f10-edge2" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M137.28,-359.02C137.28,-354.14 137.28,-348.73 137.28,-343.46"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="139.66,-343.63 137.28,-336.83 134.9,-343.63 139.66,-343.63"/>
+</g>
+
+<g id="f10-edge3" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M137.28,-298.07C137.28,-293.29 137.28,-287.9 137.28,-282.43"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="139.66,-282.6 137.28,-275.8 134.9,-282.6 139.66,-282.6"/>
+</g>
+
+<g id="f10-edge4" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M124.92,-214.45C116.17,-195.11 106,-172.6 106,-172.6 106,-172.6 106,-136.6 106,-136.6 106,-136.6 108.59,-120.76 111.04,-105.84"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="113.37,-106.33 112.13,-99.23 108.68,-105.56 113.37,-106.33"/>
+<text xml:space="preserve" text-anchor="middle" x="118.64" y="-150.7" font-family="Arial" font-size="13.00" fill="#385879"> &#160;无 &#160;</text>
+</g>
+
+<g id="f10-edge5" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M161.98,-217.33C174.13,-205.29 188.7,-190.85 200.7,-178.97"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="202.15,-180.87 205.31,-174.4 198.8,-177.49 202.15,-180.87"/>
+<text xml:space="preserve" text-anchor="middle" x="206.3" y="-188.5" font-family="Arial" font-size="13.00" fill="#385879"> &#160;有 &#160;</text>
+</g>
+
+<g id="f10-edge7" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M115.28,-60.62C115.28,-55.74 115.28,-50.33 115.28,-45.06"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="117.66,-45.23 115.28,-38.43 112.9,-45.23 117.66,-45.23"/>
+</g>
+
+<g id="f10-edge6" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M198.45,-136.16C183.49,-126.06 164.5,-113.24 148.45,-102.4"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="149.9,-100.51 142.93,-98.67 147.24,-104.45 149.9,-100.51"/>
+<text xml:space="preserve" text-anchor="middle" x="203.02" y="-112.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;解决后 &#160;</text>
+</g>
+
+<g id="f10-node1" class="node">
+
+<path fill="#183a56" stroke="#183a56" stroke-width="1.15" d="M206.28,-456.4C206.28,-456.4 68.28,-456.4 68.28,-456.4 62.28,-456.4 56.28,-450.4 56.28,-444.4 56.28,-444.4 56.28,-432.4 56.28,-432.4 56.28,-426.4 62.28,-420.4 68.28,-420.4 68.28,-420.4 206.28,-420.4 206.28,-420.4 212.28,-420.4 218.28,-426.4 218.28,-432.4 218.28,-432.4 218.28,-444.4 218.28,-444.4 218.28,-450.4 212.28,-456.4 206.28,-456.4"/>
+<text xml:space="preserve" text-anchor="middle" x="137.28" y="-434.2" font-family="Arial" font-size="14.00" fill="#ffffff">读取任务图与检查点</text>
+</g>
+
+<g id="f10-node2" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M234.28,-395.4C234.28,-395.4 40.28,-395.4 40.28,-395.4 34.28,-395.4 28.28,-389.4 28.28,-383.4 28.28,-383.4 28.28,-371.4 28.28,-371.4 28.28,-365.4 34.28,-359.4 40.28,-359.4 40.28,-359.4 234.28,-359.4 234.28,-359.4 240.28,-359.4 246.28,-365.4 246.28,-371.4 246.28,-371.4 246.28,-383.4 246.28,-383.4 246.28,-389.4 240.28,-395.4 234.28,-395.4"/>
+<text xml:space="preserve" text-anchor="middle" x="137.28" y="-373.2" font-family="Arial" font-size="14.00" fill="#152e4d">重查身份、授权和当前工作区</text>
+</g>
+
+<g id="f10-node3" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M220.28,-334.4C220.28,-334.4 54.28,-334.4 54.28,-334.4 48.28,-334.4 42.28,-328.4 42.28,-322.4 42.28,-322.4 42.28,-310.4 42.28,-310.4 42.28,-304.4 48.28,-298.4 54.28,-298.4 54.28,-298.4 220.28,-298.4 220.28,-298.4 226.28,-298.4 232.28,-304.4 232.28,-310.4 232.28,-310.4 232.28,-322.4 232.28,-322.4 232.28,-328.4 226.28,-334.4 220.28,-334.4"/>
+<text xml:space="preserve" text-anchor="middle" x="137.28" y="-312.2" font-family="Arial" font-size="14.00" fill="#152e4d">核对在途操作与证据版本</text>
+</g>
+
+<g id="f10-node4" class="node">
+
+<polygon fill="#fff3d8" stroke="#ce9535" stroke-width="1.15" points="137.28,-273.4 0,-242.8 137.28,-212.2 274.56,-242.8 137.28,-273.4"/>
+<text xml:space="preserve" text-anchor="middle" x="137.28" y="-238.6" font-family="Arial" font-size="14.00" fill="#805111">有影响当前步骤的变化</text>
+</g>
+
+<g id="f10-node5" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M184.28,-97C184.28,-97 46.28,-97 46.28,-97 40.28,-97 34.28,-91 34.28,-85 34.28,-85 34.28,-73 34.28,-73 34.28,-67 40.28,-61 46.28,-61 46.28,-61 184.28,-61 184.28,-61 190.28,-61 196.28,-67 196.28,-73 196.28,-73 196.28,-85 196.28,-85 196.28,-91 190.28,-97 184.28,-97"/>
+<text xml:space="preserve" text-anchor="middle" x="115.28" y="-74.8" font-family="Arial" font-size="14.00" fill="#152e4d">重建最小工作上下文</text>
+</g>
+
+<g id="f10-node6" class="node">
+
+<path fill="#ffedd4" stroke="#b77639" stroke-width="1.15" d="M293.28,-172.6C293.28,-172.6 155.28,-172.6 155.28,-172.6 149.28,-172.6 143.28,-166.6 143.28,-160.6 143.28,-160.6 143.28,-148.6 143.28,-148.6 143.28,-142.6 149.28,-136.6 155.28,-136.6 155.28,-136.6 293.28,-136.6 293.28,-136.6 299.28,-136.6 305.28,-142.6 305.28,-148.6 305.28,-148.6 305.28,-160.6 305.28,-160.6 305.28,-166.6 299.28,-172.6 293.28,-172.6"/>
+<text xml:space="preserve" text-anchor="middle" x="224.28" y="-150.4" font-family="Arial" font-size="14.00" fill="#82441d">定位冲突与失效结论</text>
+</g>
+
+<g id="f10-node7" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M191.28,-36C191.28,-36 39.28,-36 39.28,-36 33.28,-36 27.28,-30 27.28,-24 27.28,-24 27.28,-12 27.28,-12 27.28,-6 33.28,0 39.28,0 39.28,0 191.28,0 191.28,0 197.28,0 203.28,-6 203.28,-12 203.28,-12 203.28,-24 203.28,-24 203.28,-30 197.28,-36 191.28,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="115.28" y="-13.8" font-family="Arial" font-size="14.00" fill="#104f48">继续未完成步骤并验证</text>
+</g>
+</g>
+</svg>
+</div></figure>
+
+
+
+<p>在当前项目和操作者可见范围内寻找未结束任务。存在多个同等匹配的任务时展示目标、修订和进度供选择。恢复时先查实际文件、已落盘补丁、工具回执和测试产物。写文件成功但回执丢失时先比较内容，避免重复应用补丁。无法判明结果的操作进入核对状态。</p>
+<p>若有人昨晚修改了通知发送逻辑，保留与其无关的权限提取结果，把受影响的通知和事务结论标为需复核。人工编辑与待合补丁冲突时暂停相关步骤。恢复后展示已完成项、仍有效的验证、失效项及下一步。切换模型、压缩窗口或丢失聊天记录均不改变工程任务身份。</p>
+<h3>16.5 多个子 Agent 并行</h3>
+<p>主 Agent 依据任务依赖和文件、符号、契约的读写集合分工。每个子任务单独分配目标、冻结的输入修订、最小材料、允许的工具、可写范围、验收项与预算。子任务继承的权限和总预算不得因并行而扩大。</p>
+<p>只读分析可以共享同一快照。独立修改在隔离工作区完成，返回补丁、证据、验证结果和未决问题。若两个任务都要改公共类型，先单独确认接口，再让依赖方按新版本继续。合并前重查基线和冲突，合并后执行相关集成验证。某个分支阻塞时，其他独立分支可以继续。主任务不能用各分支的局部通过替代整体回归结果。</p>
+</section>
+<section id="skills"><h2><small>17</small>Skill 复用与平台自我迭代</h2><h3>17.1 从一次成功或失败中提取经验</h3>
+<p>平台 Agent 在任务结束、失败、人工纠正或阶段验收后，比较原目标、实际变更、测试证据、返工和人工处理。先检索相似的已有 Skill，再决定补充反例、改进旧版或建立独立草案。一次成功只证明特定输入上的结果，不能据此推断普遍适用。</p>
+<figure id="fig-11"><figcaption><span><b>图 11</b>Skill 从候选到启用</span><button type="button" class="zoom">放大查看 ↗</button></figcaption><div class="art"><svg role="img" aria-label="Skill 从候选到启用" style="width:506px"  
+ viewBox="0.00 0.00 440.00 573.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="f11-graph0" class="graph" transform="scale(1 1) rotate(0) translate(10.08 562.48)">
+<title>Skill 从候选到启用</title>
+
+<g id="f11-edge1" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M152,-516.02C152,-511.14 152,-505.73 152,-500.46"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="154.38,-500.63 152,-493.83 149.62,-500.63 154.38,-500.63"/>
+</g>
+
+<g id="f11-edge2" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M152,-455.02C152,-450.14 152,-444.73 152,-439.46"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="154.38,-439.63 152,-432.83 149.62,-439.63 154.38,-439.63"/>
+</g>
+
+<g id="f11-edge3" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M152,-394.02C152,-389.14 152,-383.73 152,-378.46"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="154.38,-378.63 152,-371.83 149.62,-378.63 154.38,-378.63"/>
+</g>
+
+<g id="f11-edge4" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M137.63,-332.96C127.05,-320.1 112.52,-302.47 100.83,-288.27"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="102.76,-286.87 96.6,-283.14 99.08,-289.9 102.76,-286.87"/>
+<text xml:space="preserve" text-anchor="middle" x="145.07" y="-309.7" font-family="Arial" font-size="13.00" fill="#385879"> &#160;失败 &#160;</text>
+</g>
+
+<g id="f11-edge5" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M182.15,-332.96C203.96,-320.34 233.74,-303.11 258.04,-289.06"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="258.99,-291.25 263.68,-285.79 256.6,-287.13 258.99,-291.25"/>
+<text xml:space="preserve" text-anchor="middle" x="244.56" y="-309.7" font-family="Arial" font-size="13.00" fill="#385879"> &#160;通过 &#160;</text>
+</g>
+
+<g id="f11-edge6" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M293.13,-234.39C286.42,-210.7 276.85,-176.92 270.31,-153.82"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="272.64,-153.32 268.5,-147.42 268.06,-154.62 272.64,-153.32"/>
+<text xml:space="preserve" text-anchor="middle" x="301.81" y="-208.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;是 &#160;</text>
+</g>
+
+<g id="f11-edge7" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M318.38,-236.8C326.19,-225.4 335.37,-211.99 343.12,-200.67"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="344.98,-202.15 346.86,-195.2 341.06,-199.46 344.98,-202.15"/>
+<text xml:space="preserve" text-anchor="middle" x="373.54" y="-208.9" font-family="Arial" font-size="13.00" fill="#385879"> &#160;否或不确定 &#160;</text>
+</g>
+
+<g id="f11-edge9" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M265.41,-108.81C267.82,-91.6 271.57,-64.89 274.35,-45.07"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="276.69,-45.52 275.27,-38.45 271.97,-44.86 276.69,-45.52"/>
+</g>
+
+<g id="f11-edge8" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M360,-156.76C360,-142.54 360,-122.14 360,-105.95"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="362.38,-106.22 360,-99.42 357.62,-106.22 362.38,-106.22"/>
+<text xml:space="preserve" text-anchor="middle" x="378.06" y="-123.1" font-family="Arial" font-size="13.00" fill="#385879"> &#160;批准 &#160;</text>
+</g>
+
+<g id="f11-edge10" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M335.84,-60.62C327.49,-54.61 318.01,-47.79 309.18,-41.43"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="310.78,-39.65 303.87,-37.61 308,-43.52 310.78,-39.65"/>
+</g>
+
+<g id="f11-node1" class="node">
+
+<path fill="#183a56" stroke="#183a56" stroke-width="1.15" d="M256,-552.4C256,-552.4 48,-552.4 48,-552.4 42,-552.4 36,-546.4 36,-540.4 36,-540.4 36,-528.4 36,-528.4 36,-522.4 42,-516.4 48,-516.4 48,-516.4 256,-516.4 256,-516.4 262,-516.4 268,-522.4 268,-528.4 268,-528.4 268,-540.4 268,-540.4 268,-546.4 262,-552.4 256,-552.4"/>
+<text xml:space="preserve" text-anchor="middle" x="152" y="-530.2" font-family="Arial" font-size="14.00" fill="#ffffff">任务结果、失败案例与人工纠正</text>
+</g>
+
+<g id="f11-node2" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M245,-491.4C245,-491.4 59,-491.4 59,-491.4 53,-491.4 47,-485.4 47,-479.4 47,-479.4 47,-467.4 47,-467.4 47,-461.4 53,-455.4 59,-455.4 59,-455.4 245,-455.4 245,-455.4 251,-455.4 257,-461.4 257,-467.4 257,-467.4 257,-479.4 257,-479.4 257,-485.4 251,-491.4 245,-491.4"/>
+<text xml:space="preserve" text-anchor="middle" x="152" y="-469.2" font-family="Arial" font-size="14.00" fill="#152e4d">提取方法并检查已有 Skill</text>
+</g>
+
+<g id="f11-node3" class="node">
+
+<path fill="#ffedd4" stroke="#b77639" stroke-width="1.15" d="M228,-430.4C228,-430.4 76,-430.4 76,-430.4 70,-430.4 64,-424.4 64,-418.4 64,-418.4 64,-406.4 64,-406.4 64,-400.4 70,-394.4 76,-394.4 76,-394.4 228,-394.4 228,-394.4 234,-394.4 240,-400.4 240,-406.4 240,-406.4 240,-418.4 240,-418.4 240,-424.4 234,-430.4 228,-430.4"/>
+<text xml:space="preserve" text-anchor="middle" x="152" y="-408.2" font-family="Arial" font-size="14.00" fill="#82441d">形成版本化候选与反例</text>
+</g>
+
+<g id="f11-node4" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M221,-369.4C221,-369.4 83,-369.4 83,-369.4 77,-369.4 71,-363.4 71,-357.4 71,-357.4 71,-345.4 71,-345.4 71,-339.4 77,-333.4 83,-333.4 83,-333.4 221,-333.4 221,-333.4 227,-333.4 233,-339.4 233,-345.4 233,-345.4 233,-357.4 233,-357.4 233,-363.4 227,-369.4 221,-369.4"/>
+<text xml:space="preserve" text-anchor="middle" x="152" y="-347.2" font-family="Arial" font-size="14.00" fill="#152e4d">隔离验证与权限核对</text>
+</g>
+
+<g id="f11-node5" class="node">
+
+<path fill="#ffedd4" stroke="#b77639" stroke-width="1.15" d="M150,-281.2C150,-281.2 12,-281.2 12,-281.2 6,-281.2 0,-275.2 0,-269.2 0,-269.2 0,-257.2 0,-257.2 0,-251.2 6,-245.2 12,-245.2 12,-245.2 150,-245.2 150,-245.2 156,-245.2 162,-251.2 162,-257.2 162,-257.2 162,-269.2 162,-269.2 162,-275.2 156,-281.2 150,-281.2"/>
+<text xml:space="preserve" text-anchor="middle" x="81" y="-259" font-family="Arial" font-size="14.00" fill="#82441d">保留失败证据并修订</text>
+</g>
+
+<g id="f11-node6" class="node">
+
+<polygon fill="#fff3d8" stroke="#ce9535" stroke-width="1.15" points="301,-293.8 185.56,-263.2 301,-232.6 416.44,-263.2 301,-293.8"/>
+<text xml:space="preserve" text-anchor="middle" x="301" y="-259" font-family="Arial" font-size="14.00" fill="#805111">低风险且全程只读</text>
+</g>
+
+<g id="f11-node7" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M318,-145C318,-145 208,-145 208,-145 202,-145 196,-139 196,-133 196,-133 196,-121 196,-121 196,-115 202,-109 208,-109 208,-109 318,-109 318,-109 324,-109 330,-115 330,-121 330,-121 330,-133 330,-133 330,-139 324,-145 318,-145"/>
+<text xml:space="preserve" text-anchor="middle" x="263" y="-122.8" font-family="Arial" font-size="14.00" fill="#152e4d">按策略自动启用</text>
+</g>
+
+<g id="f11-node8" class="node">
+
+<path fill="#ffedd4" stroke="#b77639" stroke-width="1.15" d="M408,-193C408,-193 312,-193 312,-193 306,-193 300,-187 300,-181 300,-181 300,-169 300,-169 300,-163 306,-157 312,-157 312,-157 408,-157 408,-157 414,-157 420,-163 420,-169 420,-169 420,-181 420,-181 420,-187 414,-193 408,-193"/>
+<text xml:space="preserve" text-anchor="middle" x="360" y="-170.8" font-family="Arial" font-size="14.00" fill="#82441d">提交人工审批</text>
+</g>
+
+<g id="f11-node9" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M408,-97C408,-97 312,-97 312,-97 306,-97 300,-91 300,-85 300,-85 300,-73 300,-73 300,-67 306,-61 312,-61 312,-61 408,-61 408,-61 414,-61 420,-67 420,-73 420,-73 420,-85 420,-85 420,-91 414,-97 408,-97"/>
+<text xml:space="preserve" text-anchor="middle" x="360" y="-74.8" font-family="Arial" font-size="14.00" fill="#152e4d">发布获批版本</text>
+</g>
+
+<g id="f11-node10" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M361,-36C361,-36 195,-36 195,-36 189,-36 183,-30 183,-24 183,-24 183,-12 183,-12 183,-6 189,0 195,0 195,0 361,0 361,0 367,0 373,-6 373,-12 373,-12 373,-24 373,-24 373,-30 367,-36 361,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-13.8" font-family="Arial" font-size="14.00" fill="#104f48">按版本调用、观察与回退</text>
+</g>
+</g>
+</svg>
+</div></figure>
+
+
+
+<p>Skill 是带契约的工程能力。简单 Skill 可以是一组提问、检查与验证步骤，复合 Skill 可封装为子图，引用固定版本的其他 Skill。一个 Skill 的登记信息至少包含下列内容。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>分组</th>
+<th>要记录什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>身份与范围</td>
+<td>ID、版本、责任人、来源任务、适用项目和语言、必要前提与排除条件</td>
+</tr>
+<tr>
+<td>行为</td>
+<td>输入输出、引用的节点或子图、工具及子 Skill、允许的读写集合、外部影响和失败出口</td>
+</tr>
+<tr>
+<td>治理</td>
+<td>风险等级、模型与预算限制、共享范围、审批记录、可用状态、撤销和回退版本</td>
+</tr>
+<tr>
+<td>质量证据</td>
+<td>正例、反例、回归集、环境、评估结果、已知限制和人工纠正</td>
+</tr>
+</tbody></table></div>
+<p>例如“识别 Python 模块循环依赖”可以输出连通分量、引用证据与合法循环说明。将“分析循环”与“改写导入和装配依赖”分开登记。前者可在低风险且测试通过时自动启用，后者涉及写入，按变更范围送审。</p>
+<h3>17.2 何时可以自动启用</h3>
+<ul>
+<li>自动启用仅适用于平台侧经策略判定为低风险、全程只读且通过自动检查和隔离测试的版本。需核对所有子 Skill 和工具的实际权限、数据去向及副作用。声明只读但能调用写入工具的组合不满足条件。</li>
+<li>能修改代码、业务行为、权限、模型配置或外部状态的 Skill 以及风险不明的版本都需人工审批。Skill 发布许可和针对具体工程的执行授权分别检查。只读分析的启用不意味着建议已经被采纳。</li>
+<li>任务记录实际使用的版本及引用证据。新版默认供后续任务选择，在途任务维持原绑定。已撤销或禁止继续使用的版本应暂停相关调用，重新授权或选取兼容替代版本。</li>
+<li>推广前在同一组历史样本和独立留出用例上比较任务正确性、行为回归、契约违规、权限边界、返工、人工干预、成本和耗时。不得用节省 Token 抵消行为或权限问题。保留历史版本和可核实的退回路径。</li>
+</ul>
+<h3>17.3 平台 Agent 如何改进自身</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>范围</th>
+<th>当前允许的自动化</th>
+<th>生效条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="范围"><span>索引与记忆维护</span></td>
+<td data-label="当前允许的自动化"><span>刷新事实、重建摘要、归纳候选经验</span></td>
+<td data-label="生效条件"><span>来源可追踪，重要结论走第 15 章确认机制</span></td>
+</tr>
+<tr>
+<td data-label="范围"><span>工作方法</span></td>
+<td data-label="当前允许的自动化"><span>生成或修订 Skill 草案，运行隔离验证</span></td>
+<td data-label="生效条件"><span>按第 17.2 节分级启用</span></td>
+</tr>
+<tr>
+<td data-label="范围"><span>平台自身代码</span></td>
+<td data-label="当前允许的自动化"><span>发现缺陷、提出优化、生成隔离补丁、准备测试</span></td>
+<td data-label="生效条件"><span>由独立验证环节复测，有权限的人审核批准后发布，保留版本与回退方案</span></td>
+</tr>
+<tr>
+<td data-label="范围"><span>指定非核心模块自动开发并发布</span></td>
+<td data-label="当前允许的自动化"><span>远期可选，默认关闭</span></td>
+<td data-label="生效条件"><span>另行确定白名单、验证门槛和撤销机制。核心权限、审计及验证规则始终独立控制</span></td>
+</tr>
+</tbody></table></div>
+<p>平台自我修改作为独立的工程任务，以平台自己的仓库和测试基线为对象。提案者不能批准自己的发布，不能通过调整评分、删减失败样本或改变权限绕过审查。目标工程的 Agent 版本有自己的生命周期，不随平台 Skill 或平台代码升级自动变化。</p>
+</section>
+<section id="routing"><h2><small>18</small>多模型协作与分级缓存</h2><h3>18.1 为每一步选择合适的执行方式</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>任务</th>
+<th>优先方式</th>
+<th>选择依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="任务"><span>AST、图遍历、契约检查</span></td>
+<td data-label="优先方式"><span>确定性程序</span></td>
+<td data-label="选择依据"><span>能直接计算且可重复验证的工作优先使用工具</span></td>
+</tr>
+<tr>
+<td data-label="任务"><span>关键词、语义召回</span></td>
+<td data-label="优先方式"><span>全文索引、概念词表或嵌入模型</span></td>
+<td data-label="选择依据"><span>中文业务别名、标识符命中、版本与数据可用范围</span></td>
+</tr>
+<tr>
+<td data-label="任务"><span>摘要和记忆整理</span></td>
+<td data-label="优先方式"><span>轻量模型或规则</span></td>
+<td data-label="选择依据"><span>抽样核对事实与遗漏，重要决策保留原始证据</span></td>
+</tr>
+<tr>
+<td data-label="任务"><span>架构分析与拆分计划</span></td>
+<td data-label="优先方式"><span>具备复杂推理能力的模型</span></td>
+<td data-label="选择依据"><span>跨模块依赖、事务约束、所需窗口、成本与时限</span></td>
+</tr>
+<tr>
+<td data-label="任务"><span>代码生成与测试</span></td>
+<td data-label="优先方式"><span>编程模型结合工程工具</span></td>
+<td data-label="选择依据"><span>语言与工具支持、授权的读写范围、测试结果</span></td>
+</tr>
+<tr>
+<td data-label="任务"><span>审查和效果评估</span></td>
+<td data-label="优先方式"><span>独立模型实例或独立验证任务</span></td>
+<td data-label="选择依据"><span>重新读取需求、变更与证据，关键变更保留人工批准</span></td>
+</tr>
+</tbody></table></div>
+<p>平台支持可替换的模型提供方、项目级路由设置和完全本地运行的配置。先按数据分类、项目授权、部署位置、工具能力和最小窗口筛选，再比较质量、延迟、可用性与剩余费用。候选服务不可用时仅在相同授权边界内切换。仅限本地的项目没有合格模型时，保留本地解析和检索，对需要模型的步骤等待或转人工。</p>
+<p>按任务、子图和步骤记录提供方、模型版本、路由原因、Token 预算与实际消耗、费用、耗时、引用和切换事件。并行派发时先分配额度，结束后核销，防止各分支重复使用同一笔预算。切换模型时重新装配上下文并校验工具兼容性，不自动重做已提交动作。目标项目原有模型绑定不会因平台路由策略变化而被替换。</p>
+<h3>18.2 缓存对象和失效条件</h3>
+<p>缓存可按本次调用、单个项目和经授权的通用内容分层。缓存键须包含实际依赖，尤其是所属 Agent 域、项目、资源可见范围、授权修订、来源版本或内容指纹。跨项目共享经批准的资产时，在接收方权限下重新索引，避免直接复用源项目的私有查询结果。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>缓存</th>
+<th>关键依赖</th>
+<th>何时更新或绕过</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="缓存"><span>文件解析</span></td>
+<td data-label="关键依赖"><span>内容、语言、解析器与解析配置</span></td>
+<td data-label="何时更新或绕过"><span>文件或解析规则变化，引用受影响时重做绑定</span></td>
+</tr>
+<tr>
+<td data-label="缓存"><span>节点摘要</span></td>
+<td data-label="关键依赖"><span>源码、契约、摘要精度、依赖、生成规则</span></td>
+<td data-label="何时更新或绕过"><span>关联证据改变或核验状态变化</span></td>
+</tr>
+<tr>
+<td data-label="缓存"><span>语义向量</span></td>
+<td data-label="关键依赖"><span>规范化文本、模型、分词方式、向量配置</span></td>
+<td data-label="何时更新或绕过"><span>输入或模型版本变化，禁止混用不兼容向量</span></td>
+</tr>
+<tr>
+<td data-label="缓存"><span>图查询</span></td>
+<td data-label="关键依赖"><span>起点、方向、关系、预算、图修订或邻接依赖</span></td>
+<td data-label="何时更新或绕过"><span>增删边、新候选出现、范围或权限变化</span></td>
+</tr>
+<tr>
+<td data-label="缓存"><span>混合检索</span></td>
+<td data-label="关键依赖"><span>问题、筛选、索引修订、融合算法、项目词表</span></td>
+<td data-label="何时更新或绕过"><span>召回集合、排序或访问范围变化</span></td>
+</tr>
+<tr>
+<td data-label="缓存"><span>上下文</span></td>
+<td data-label="关键依赖"><span>任务步骤、工作区与依赖修订、记忆、预算、模型</span></td>
+<td data-label="何时更新或绕过"><span>切换任务、代码变化、授权撤销、旧决策失效</span></td>
+</tr>
+<tr>
+<td data-label="缓存"><span>模型分析</span></td>
+<td data-label="关键依赖"><span>输入、证据、模型参数、工具与提示模板版本</span></td>
+<td data-label="何时更新或绕过"><span>只复用允许缓存的无副作用分析。要求重新评估、时效未知或输入不一致时绕过</span></td>
+</tr>
+<tr>
+<td data-label="缓存"><span>Skill</span></td>
+<td data-label="关键依赖"><span>版本、子图、工具、运行环境、适用范围</span></td>
+<td data-label="何时更新或绕过"><span>依赖改变、禁用、回退或执行权限变化</span></td>
+</tr>
+</tbody></table></div>
+<h3>18.3 如何避免过期和错误复用</h3>
+<p>通过“来源 → 派生结果”维护反向依赖。例如修改权限校验函数后，先失效它的解析结果，再核对依赖该函数的审核摘要、相关问题和工作上下文。若公开契约与可见行为未变，无关模块无需重新生成。新增调用边可能使曾经的空结果变为有结果，需追踪邻接集合或索引修订，不能只记录上一次命中的节点。</p>
+<p>缓存项保存生成依据、有效期与大小。按容量、使用频率和重建成本淘汰，权限变化和证据失效优先于有效期。命中后再核验实际读取权限。依赖不明确时扩大失效范围。过期刷新任务不得把旧结果写回当前版本。</p>
+<p>检查点、已批准的动态计划、审批结果、业务幂等记录、审计事件和已确认决策各有持久化来源，清空缓存不应丢失它们。普通缓存不能代替数据库写入、消息发送、人工决定、实际回归测试或最新状态核验。</p>
+<h3>18.4 观测与验证</h3>
+<p>按项目和模型比较冷启动、热缓存、局部修改、权限撤销、模型切换及缓存清空后的正确性。记录可核对的缓存命中率、过期误用、重算范围、首个可用结果时间、每任务 Token 和费用、恢复耗时及人工纠正。优先检查错误复用、越权命中和遗漏必要证据，再比较成本收益。</p>
+</section>
+<section id="acceptance"><h2><small>19</small>分期交付与验收矩阵</h2><h3>19.1 交付顺序建议</h3>
+<p>P1 与 P2 是首个产品“代码重构工具”的两个可独立验收的里程碑。P1 交付可核验的只读分析和重构方案，P2 再支持受控重构与行为对照。基础设施和规范随场景逐步建立。<a href="#research">第 20 章</a>的科研与开源要求从 P1 开始执行。P3、P4 的运行能力仅用于平台和明确采用这些能力的场景，不对存量目标工程自动加装。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>阶段</th>
+<th>可独立验收的成果</th>
+<th>范围限制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="阶段"><span>P1 代码理解</span></td>
+<td data-label="可独立验收的成果"><span>本地 Python 工作台、工单样例、增量解析、混合检索、多跳图、源码证据、核验记录、默认语言适配的带图草案、首批 ADR 与可复现基准</span></td>
+<td data-label="范围限制"><span>不生成或写回目标工程代码，不执行目标项目，草案不驱动运行</span></td>
+</tr>
+<tr>
+<td data-label="阶段"><span>P2 标准化与重构</span></td>
+<td data-label="可独立验收的成果"><span>三种规范模板、契约、依赖注入、物理拆分、兼容入口、基线对比、图与代码双向同步，为选择图编排的项目提供最小运行时</span></td>
+<td data-label="范围限制"><span>重构与新增需求分开审查，未覆盖行为单列</span></td>
+</tr>
+<tr>
+<td data-label="阶段"><span>P3 独立运行与治理</span></td>
+<td data-label="可独立验收的成果"><span>轻量调度库、版本锁定、检查点、事件、人工待办、实例插拔、权限与审计</span></td>
+<td data-label="范围限制"><span>实例变更默认不影响静态定义，受控迁移单独授权</span></td>
+</tr>
+<tr>
+<td data-label="阶段"><span>P4 动态工程</span></td>
+<td data-label="可独立验收的成果"><span>模板子类、动态选路、递归扇出、完整子图计划、分支恢复、干预模板和版本沉淀</span></td>
+<td data-label="范围限制"><span>未知能力按暂停或开发审批路径处理</span></td>
+</tr>
+<tr>
+<td data-label="阶段"><span>远期可选</span></td>
+<td data-label="可独立验收的成果"><span>受限环境临时装载新能力、平台指定非核心模块经配置自动发布、共享调度服务及更多语言适配</span></td>
+<td data-label="范围限制"><span>单独评估需求、成本和治理边界</span></td>
+</tr>
+</tbody></table></div>
+<p>沿用<a href="2026-12-29-code-atlas-design.md">首版 Python 设计</a>的本地只读范围。首版可优先使用 Python 3.10+、AST、SQLite、仅本机访问的服务和本地静态资源。平台自身的技术栈可以演进，首个被分析的目标语言是 Python。</p>
+<h3>19.2 平台认知能力的交付依赖</h3>
+<p>平台能力按工程需要分步引入。下表是实施顺序建议。平台内的任务记录和图执行能力独立于目标项目的运行时选型，不要求在目标项目部署对应组件。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>阶段</th>
+<th>平台侧交付</th>
+<th>可验证的边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="阶段"><span>P1</span></td>
+<td data-label="平台侧交付"><span>本地事实与核验记录、决策来源、增量索引与只读缓存</span></td>
+<td data-label="可验证的边界"><span>识别已有 Agent 及证据缺口，不写回、不调用目标项目</span></td>
+</tr>
+<tr>
+<td data-label="阶段"><span>P2</span></td>
+<td data-label="平台侧交付"><span>工程任务图、受控工作区、上下文预算、检查点、跨会话恢复、隔离子任务与模型路由</span></td>
+<td data-label="可验证的边界"><span>支持大项目分段重构及目标 Agent 行为对照。仅在获准的隔离环境执行验证</span></td>
+</tr>
+<tr>
+<td data-label="阶段"><span>P3</span></td>
+<td data-label="平台侧交付"><span>细粒度记忆授权、跨项目共享和撤销、Skill 评估发布、任务审计与缓存治理</span></td>
+<td data-label="可验证的边界"><span>自动启用范围限定为通过验证的低风险只读 Skill</span></td>
+</tr>
+<tr>
+<td data-label="阶段"><span>P4</span></td>
+<td data-label="平台侧交付"><span>复合 Skill 与动态任务图、平台自我改进的独立验证与发布</span></td>
+<td data-label="可验证的边界"><span>平台自身修改经人工批准，目标项目保持原业务设计</span></td>
+</tr>
+</tbody></table></div>
+<h3>19.3 场景验收</h3>
+<p>以下为计划中的验收用例，尚未执行产品测试。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>编号</th>
+<th>触发操作</th>
+<th>预期结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="编号"><span>P1-01</span></td>
+<td data-label="触发操作"><span>输入“工单审核流程”，再输入函数全名与无关问题</span></td>
+<td data-label="预期结果"><span>命中可解释的候选，展示通过与驳回路径，提供源码位置，无证据时明确告知</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P1-02</span></td>
+<td data-label="触发操作"><span>从底层权限函数反查上游，遇到同名函数、环、动态调用和语法错误</span></td>
+<td data-label="预期结果"><span>正确区分限定名，遍历可终止，列出未解析处和截断原因</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P1-03</span></td>
+<td data-label="触发操作"><span>核验一个节点后，修改、移动、删除文件并重复索引</span></td>
+<td data-label="预期结果"><span>无变化复用，失效关系更新，受影响核验标为需复核，保留历史</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P1-04</span></td>
+<td data-label="触发操作"><span>调整草案中的模块与边并导出</span></td>
+<td data-label="预期结果"><span>Mermaid 和 Markdown 可读，源码指纹和原始事实图不因草案编辑而变</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P2-01</span></td>
+<td data-label="触发操作"><span>对工单审核进行物理拆分，比较原工程与候选版</span></td>
+<td data-label="预期结果"><span>覆盖输入、返回、分支、异常、事务、写入与通知，列出差异及验证缺口</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P2-02</span></td>
+<td data-label="触发操作"><span>在 IDE 和图上同时修改同一接口，再单独修改内部实现</span></td>
+<td data-label="预期结果"><span>冲突可见并保留两侧差异，兼容内部改动保留节点身份</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P2-03</span></td>
+<td data-label="触发操作"><span>关闭平台 Agent 与客户端，在独立样例工程中手工装配能力并运行静态流程</span></td>
+<td data-label="预期结果"><span>能按目录与契约增删、替换和连接功能。顺序、条件、参数和异常路径符合声明，无需部署平台</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P3-01</span></td>
+<td data-label="触发操作"><span>功能或调度函数完成后崩溃、外部响应丢失、回执重复</span></td>
+<td data-label="预期结果"><span>从可恢复边界继续，未知结果先核对，已提交操作不盲目重放</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P3-02</span></td>
+<td data-label="触发操作"><span>人工等待期间重启，分别测试批准、拒绝、超时和重复提交</span></td>
+<td data-label="预期结果"><span>待办可恢复，只有一次有效决定，分支可追溯</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P3-03</span></td>
+<td data-label="触发操作"><span>三个同版实例中只对第二个插入复核，随后发布新版</span></td>
+<td data-label="预期结果"><span>另两个及原版定义不受影响。新实例使用新版，选中且兼容的旧实例才迁移</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P3-04</span></td>
+<td data-label="触发操作"><span>在途节点与人工编辑并发，尝试越权跳过、改参数和借 Agent 修改</span></td>
+<td data-label="预期结果"><span>不应用过期修订，越权操作被拒，成功、失败和拒绝均可追查</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P3-05</span></td>
+<td data-label="触发操作"><span>分别修改未来路径、回退检查点、执行补偿及创建分叉</span></td>
+<td data-label="预期结果"><span>按权限和契约放行或说明拒绝原因，历史不丢失，分叉默认隔离写入</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P3-06</span></td>
+<td data-label="触发操作"><span>A、B 两分支并行，先尝试越权改 A，再获准调整 A 的在途任务</span></td>
+<td data-label="预期结果"><span>越权请求不能暂停工作，独立 B 的有效结果仍可提交，旧 A 的迟到结果不推进新路径</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P4-01</span></td>
+<td data-label="触发操作"><span>依次输入单类、批量、异类和递归任务</span></td>
+<td data-label="预期结果"><span>正确选路和展开，遵守总预算，未激活的互斥出口不阻塞汇合</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P4-02</span></td>
+<td data-label="触发操作"><span>LLM 生成含并行、条件和汇合的子图，在部分分支完成后重启</span></td>
+<td data-label="预期结果"><span>复用已固定计划和结果，无需为恢复重新请求模型</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P4-03</span></td>
+<td data-label="触发操作"><span>让一个分支发生可重试失败，另一个分支继续运行</span></td>
+<td data-label="预期结果"><span>失败隔离、退避重试、耗尽转人工，按配置处理阈值和迟到结果</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P4-04</span></td>
+<td data-label="触发操作"><span>输入未知能力、无效类型、越权节点和不可退出的计划</span></td>
+<td data-label="预期结果"><span>无效计划不派发。缺少能力可转人工或开发审批，发布后按授权继续</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>P4-05</span></td>
+<td data-label="触发操作"><span>将单次处置提取为干预模板，在另一实例中复用并申请固化</span></td>
+<td data-label="预期结果"><span>参数重新绑定，权限重新判定，原始实例数据和审批结论不被复制</span></td>
+</tr>
+</tbody></table></div>
+<h3>19.4 Agent 认知与隔离验收</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>编号</th>
+<th>触发操作</th>
+<th>预期结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="编号"><span>A-01</span></td>
+<td data-label="触发操作"><span>分别接入无 Agent、全自动分类、仅低置信度转人工的工程</span></td>
+<td data-label="预期结果"><span>不新增 Agent，自动路径保持自动，原有人工条件、等待与回执路径保持一致</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>A-02</span></td>
+<td data-label="触发操作"><span>平台提出修改目标 Agent 的提示词、模型或记忆策略，审核人拒绝</span></td>
+<td data-label="预期结果"><span>留存意见与审核依据，目标源码、已发布版本、业务状态与运行时审批路径均不变</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>A-03</span></td>
+<td data-label="触发操作"><span>关停平台并切换平台模型或 Skill，再运行目标项目已有 Agent</span></td>
+<td data-label="预期结果"><span>目标侧仍使用原有依赖、工具和模型配置，能按原设计恢复会话</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>A-04</span></td>
+<td data-label="触发操作"><span>AI 推断与人工决定冲突，随后确认新决定</span></td>
+<td data-label="预期结果"><span>重要推断不自动生效，当前召回体现新决定，历史版本仍能查到当时的依据</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>A-05</span></td>
+<td data-label="触发操作"><span>两个项目使用相同函数名，先隔离，再授权共享一个节点，随后撤销</span></td>
+<td data-label="预期结果"><span>不能跨项目误召回或借缓存越权。仅获准资产可用，撤销后停止新读取并定位派生副本</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>A-06</span></td>
+<td data-label="触发操作"><span>大仓库反复耗尽模型窗口，在新会话中要求继续</span></td>
+<td data-label="预期结果"><span>自动交接后目标、禁改范围、证据、未决问题和下一步可核对，仍能继续任务</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>A-07</span></td>
+<td data-label="触发操作"><span>写入补丁后回执丢失，交接期间又有人修改同一接口</span></td>
+<td data-label="预期结果"><span>核对工作区，防止重复写入，保留人工修改，仅重核受影响结论</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>A-08</span></td>
+<td data-label="触发操作"><span>两个子 Agent 争用同一契约，另一个执行独立只读任务</span></td>
+<td data-label="预期结果"><span>冲突任务协调或暂停，无关任务继续，权限及预算不扩大，合并后复验</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>A-09</span></td>
+<td data-label="触发操作"><span>从失败案例总结 Skill，对照只读分析、隐藏写入和改码三种版本</span></td>
+<td data-label="预期结果"><span>仅经验证的低风险只读版可自动启用。其余需审批，可追踪版本、反例并回退</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>A-10</span></td>
+<td data-label="触发操作"><span>平台为自身生成修复补丁，独立验证失败或无人批准</span></td>
+<td data-label="预期结果"><span>补丁停留在隔离变更中，现有版本继续运行，不改变权限、审计及验证要求</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>A-11</span></td>
+<td data-label="触发操作"><span>仅限本地的项目出现模型不可用或预算不足</span></td>
+<td data-label="预期结果"><span>不自动向外提供工程材料，保留本地工具能力，受影响步骤可交接或转人工</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>A-12</span></td>
+<td data-label="触发操作"><span>新增调用边后重查原空结果，清空全部缓存后恢复任务</span></td>
+<td data-label="预期结果"><span>更新失效结果。检查点、决策、审计与固定计划仍可读取，业务动作不重复执行</span></td>
+</tr>
+</tbody></table></div>
+<h3>19.5 工程规范、科研与开源验收</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>编号</th>
+<th>触发操作</th>
+<th>预期结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="编号"><span>R-01</span></td>
+<td data-label="触发操作"><span>P1 首次导入未指定模板的 Python 项目，预览带图重构方案</span></td>
+<td data-label="预期结果"><span>默认语言适配。新入口建议遵循语言习惯，原有入口与目标源码不变</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>R-02</span></td>
+<td data-label="触发操作"><span>P2 对同一功能切换语言适配、严格统一和项目兼容三种模式</span></td>
+<td data-label="预期结果"><span>显示三套映射差异。身份、约束与证据不变，切换不触发写入</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>R-03</span></td>
+<td data-label="触发操作"><span>P2 严格模板的命名规则与反射调用或公开接口冲突</span></td>
+<td data-label="预期结果"><span>标明风险与兼容例外，保留必要入口，映射未确认时只给带图建议，不生成补丁</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>R-04</span></td>
+<td data-label="触发操作"><span>从独立环境按快速开始说明运行 P1 工单基准</span></td>
+<td data-label="预期结果"><span>可定位源码、数据集、依赖与评测版本，可根据逐题结果复算确定性指标</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>R-05</span></td>
+<td data-label="触发操作"><span>用同一快照对比三种检索方式，再检查保留评测集</span></td>
+<td data-label="预期结果"><span>预算、评分和失败样本可追溯，参考答案未泄漏到召回、提示或长期记忆</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>R-06</span></td>
+<td data-label="触发操作"><span>P2 比较未改动样本、合格重构和人为改变审批条件的样本</span></td>
+<td data-label="预期结果"><span>未改动不能计作重构完成，原有行为变化被标出，验证缺口独立列出</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>R-07</span></td>
+<td data-label="触发操作"><span>逐步替换解析器、模型或存储实现，验证客户端与工具入口</span></td>
+<td data-label="预期结果"><span>共用契约测试可执行，差异有依据，权限及源码证据边界保持一致</span></td>
+</tr>
+<tr>
+<td data-label="编号"><span>R-08</span></td>
+<td data-label="触发操作"><span>模拟外部贡献者按文档提交新解析样例并准备发布清单</span></td>
+<td data-label="预期结果"><span>能定位规范版本、中英文术语、决策与验证步骤。未授权材料排除在公开产物之外</span></td>
+</tr>
+</tbody></table></div>
+<h3>19.6 评审时应保留的结论</h3>
+<p>本设计已经确定产品行为边界。实际开发时仍需通过原型或目标环境测量来确定文件模式细节、类型兼容规则、语义模型、数据库部署、并发和递归限额、上下文预算、缓存容量、Skill 评估阈值、具体角色矩阵、审计保留周期与性能目标。示例配置不能直接当作生产默认值。</p>
+<p>首个验收重点是让维护人员能沿“业务提问 → 局部图 → 源码证据 → 人工核验 → 重构草案”走完一遍。后续每个阶段沿用同一组工单基线，逐步验证代码可独立维护、执行可恢复、临时调整范围可控、动态计划可解释、人工操作可审计。</p>
+</section>
+<section id="research"><h2><small>20</small>科研与开源工程基线</h2><h3>20.1 从第一个可运行版本开始</h3>
+<p>团队应能在独立环境重现一个结果、解释形成该结果的决策，并在不改动目标项目的前提下比较不同方法。首期用工单案例完成一个小型可复现实验，随后再增加真实工程规模、独立验证任务和研究样本。本章描述建设要求，尚无产品性能数据或论文实验结论。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>建设项</th>
+<th>首期最小成果</th>
+<th>后续扩展</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="建设项"><span>可复现环境</span></td>
+<td data-label="首期最小成果"><span>运行环境说明、依赖锁定、样例快照、数据准备与单一验证入口</span></td>
+<td data-label="后续扩展"><span>增加平台与版本组合，记录硬件、并发和资源限制</span></td>
+</tr>
+<tr>
+<td data-label="建设项"><span>独立基准集（Benchmark）</span></td>
+<td data-label="首期最小成果"><span>将问题、预期证据、评分规则与产品实现分开版本化</span></td>
+<td data-label="后续扩展"><span>增加跨仓库、跨语言、跨会话和行为差异任务</span></td>
+</tr>
+<tr>
+<td data-label="建设项"><span>对照实验</span></td>
+<td data-label="首期最小成果"><span>同一组问题、同一源码快照，比较关键词、混合检索与图扩展</span></td>
+<td data-label="后续扩展"><span>按能力增加摘要、记忆、Skill 和模型对照，逐项移除组件测量收益</span></td>
+</tr>
+<tr>
+<td data-label="建设项"><span>工程规范与决策</span></td>
+<td data-label="首期最小成果"><span>节点与边的字段含义、最小示例、版本和首批架构决策记录（ADR）</span></td>
+<td data-label="后续扩展"><span>新增契约兼容检查、迁移说明与第三方实现验证</span></td>
+</tr>
+<tr>
+<td data-label="建设项"><span>开放协作</span></td>
+<td data-label="首期最小成果"><span>本地快速开始、贡献指南、测试步骤、变更记录、术语表和双语文档结构</span></td>
+<td data-label="后续扩展"><span>补充适配器开发指南、贡献样例及按版本同步的中英文文档</span></td>
+</tr>
+</tbody></table></div>
+<h3>20.2 首个可复现实验</h3>
+<p><strong>研究问题。</strong> 开发者按业务语言搜索时，在相同返回预算下，语义检索与多跳图扩展各自能否提高入口定位和关键分支覆盖，同时减少无关路径？</p>
+<p>以“工单审核流程”为例，在固定的 Python 样例上由维护者独立标注入口、权限拒绝、通过、驳回、保存与通知的源码证据。另设函数全名、业务别名、同名歧义、无关问题及未解析动态调用等用例。保留允许的替代入口、不能断言的路径和已知证据缺口。</p>
+<figure id="fig-12"><figcaption><span><b>图 12</b>同一预算下的局部图检索对照实验</span><button type="button" class="zoom">放大查看 ↗</button></figcaption><div class="art"><svg role="img" aria-label="同一预算下的局部图检索对照实验" style="width:589px"  
+ viewBox="0.00 0.00 512.00 296.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="f12-graph0" class="graph" transform="scale(1 1) rotate(0) translate(10.08 286.08)">
+<title>同一预算下的局部图检索对照实验</title>
+
+<g id="f12-edge1" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M218,-239.6C218,-235.01 218,-229.96 218,-225.02"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="220.38,-225.16 218,-218.36 215.62,-225.16 220.38,-225.16"/>
+</g>
+
+<g id="f12-edge2" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M168.05,-179.44C150.03,-173.11 129.56,-165.91 110.92,-159.36"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="111.84,-157.16 104.64,-157.15 110.27,-161.65 111.84,-157.16"/>
+</g>
+
+<g id="f12-edge3" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M218,-179.6C218,-175.01 218,-169.96 218,-165.02"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="220.38,-165.16 218,-158.36 215.62,-165.16 220.38,-165.16"/>
+</g>
+
+<g id="f12-edge4" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M276.43,-179.44C297.88,-173 322.31,-165.65 344.42,-159.01"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="345.06,-161.3 350.88,-157.07 343.69,-156.74 345.06,-161.3"/>
+</g>
+
+<g id="f12-edge5" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M102.95,-119.44C120.97,-113.11 141.44,-105.91 160.08,-99.36"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="160.73,-101.65 166.36,-97.15 159.16,-97.16 160.73,-101.65"/>
+</g>
+
+<g id="f12-edge6" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M218,-119.6C218,-115.01 218,-109.96 218,-105.02"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="220.38,-105.16 218,-98.36 215.62,-105.16 220.38,-105.16"/>
+</g>
+
+<g id="f12-edge7" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M352.57,-119.44C331.12,-113 306.69,-105.65 284.58,-99.01"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="285.31,-96.74 278.12,-97.07 283.94,-101.3 285.31,-96.74"/>
+</g>
+
+<g id="f12-edge8" class="edge">
+
+<path fill="none" stroke="#7493a9" stroke-width="1.3" d="M218,-59.6C218,-55.01 218,-49.96 218,-45.02"/>
+<polygon fill="#7493a9" stroke="#7493a9" stroke-width="1.3" points="220.38,-45.16 218,-38.36 215.62,-45.16 220.38,-45.16"/>
+</g>
+
+<g id="f12-node1" class="node">
+
+<path fill="#183a56" stroke="#183a56" stroke-width="1.15" d="M308,-276C308,-276 128,-276 128,-276 122,-276 116,-270 116,-264 116,-264 116,-252 116,-252 116,-246 122,-240 128,-240 128,-240 308,-240 308,-240 314,-240 320,-246 320,-252 320,-252 320,-264 320,-264 320,-270 314,-276 308,-276"/>
+<text xml:space="preserve" text-anchor="middle" x="218" y="-253.8" font-family="Arial" font-size="14.00" fill="#ffffff">固定源码、问题与人工标注</text>
+</g>
+
+<g id="f12-node2" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M301,-216C301,-216 135,-216 135,-216 129,-216 123,-210 123,-204 123,-204 123,-192 123,-192 123,-186 129,-180 135,-180 135,-180 301,-180 301,-180 307,-180 313,-186 313,-192 313,-192 313,-204 313,-204 313,-210 307,-216 301,-216"/>
+<text xml:space="preserve" text-anchor="middle" x="218" y="-193.8" font-family="Arial" font-size="14.00" fill="#152e4d">统一检索范围和结果预算</text>
+</g>
+
+<g id="f12-node3" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M94,-156C94,-156 12,-156 12,-156 6,-156 0,-150 0,-144 0,-144 0,-132 0,-132 0,-126 6,-120 12,-120 12,-120 94,-120 94,-120 100,-120 106,-126 106,-132 106,-132 106,-144 106,-144 106,-150 100,-156 94,-156"/>
+<text xml:space="preserve" text-anchor="middle" x="53" y="-133.8" font-family="Arial" font-size="14.00" fill="#152e4d">关键词检索</text>
+</g>
+
+<g id="f12-node4" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M294,-156C294,-156 142,-156 142,-156 136,-156 130,-150 130,-144 130,-144 130,-132 130,-132 130,-126 136,-120 142,-120 142,-120 294,-120 294,-120 300,-120 306,-126 306,-132 306,-132 306,-144 306,-144 306,-150 300,-156 294,-156"/>
+<text xml:space="preserve" text-anchor="middle" x="218" y="-133.8" font-family="Arial" font-size="14.00" fill="#152e4d">关键词与语义混合检索</text>
+</g>
+
+<g id="f12-node5" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M480,-156C480,-156 342,-156 342,-156 336,-156 330,-150 330,-144 330,-144 330,-132 330,-132 330,-126 336,-120 342,-120 342,-120 480,-120 480,-120 486,-120 492,-126 492,-132 492,-132 492,-144 492,-144 492,-150 486,-156 480,-156"/>
+<text xml:space="preserve" text-anchor="middle" x="411" y="-133.8" font-family="Arial" font-size="14.00" fill="#152e4d">混合检索与多跳扩展</text>
+</g>
+
+<g id="f12-node6" class="node">
+
+<path fill="#ffffff" stroke="#9fb8cb" stroke-width="1.15" d="M294,-96C294,-96 142,-96 142,-96 136,-96 130,-90 130,-84 130,-84 130,-72 130,-72 130,-66 136,-60 142,-60 142,-60 294,-60 294,-60 300,-60 306,-66 306,-72 306,-72 306,-84 306,-84 306,-90 300,-96 294,-96"/>
+<text xml:space="preserve" text-anchor="middle" x="218" y="-73.8" font-family="Arial" font-size="14.00" fill="#152e4d">按相同标注和规则评分</text>
+</g>
+
+<g id="f12-node7" class="node">
+
+<path fill="#dff4ec" stroke="#32897f" stroke-width="1.15" d="M336,-36C336,-36 100,-36 100,-36 94,-36 88,-30 88,-24 88,-24 88,-12 88,-12 88,-6 94,0 100,0 100,0 336,0 336,0 342,0 348,-6 348,-12 348,-12 348,-24 348,-24 348,-30 342,-36 336,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="218" y="-13.8" font-family="Arial" font-size="14.00" fill="#104f48">保存逐题结果、失败案例与复现清单</text>
+</g>
+</g>
+</svg>
+</div></figure>
+
+
+
+<ul>
+<li><strong>公平比较。</strong> 固定源码修订、权限范围、问题集、返回数量与上下文预算。对照组共用证据提取和评分逻辑。单独报告索引构建开销、冷启动和热缓存表现。不能把额外读取更多源码带来的收益全部归为算法改进。</li>
+<li><strong>避免泄漏。</strong> 开发调参集和保留评测集分开，扩充到真实工程后按仓库或版本族去重分组。评测标注只供评分，不能作为索引、提示词、长期记忆或 Skill 的输入。样例演示结果不能替代独立评测。</li>
+<li><strong>可重复核对。</strong> 保存每个问题的候选、顺序、证据位置、错误类别和资源消耗。确定性部分应可重算，模型参与时记录模型标识、参数、重复次数和波动。无法固定模型服务版本时说明限制。</li>
+<li><strong>结果边界。</strong> 查询无证据时单独统计误答与正确拒答。以人工标注校正自动评分分歧，保留异常样本和失败运行。任何效果结论都要说明任务范围、样本数和比较条件。</li>
+</ul>
+<h3>20.3 指标口径与证据</h3>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>研究方向</th>
+<th>指标与计算口径</th>
+<th>最早适用阶段</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="研究方向"><span>工程规模和性能</span></td>
+<td data-label="指标与计算口径"><span>文件、函数、节点与边数量，首次与增量解析耗时，峰值内存，查询延迟分布</span></td>
+<td data-label="最早适用阶段"><span>P1</span></td>
+</tr>
+<tr>
+<td data-label="研究方向"><span>检索与定位</span></td>
+<td data-label="指标与计算口径"><span>有标注入口的问题中，前 K 项包含任一正确入口的比例。分别报告函数定位和关键分支召回</span></td>
+<td data-label="最早适用阶段"><span>P1</span></td>
+</tr>
+<tr>
+<td data-label="研究方向"><span>局部图可信度</span></td>
+<td data-label="指标与计算口径"><span>展示关系中有正确证据的比例、误连和漏连数量，核验人员定位原始证据所需时间</span></td>
+<td data-label="最早适用阶段"><span>P1</span></td>
+</tr>
+<tr>
+<td data-label="研究方向"><span>上下文与缓存</span></td>
+<td data-label="指标与计算口径"><span>每任务输入输出 Token、工具读取量、缓存命中率、过期误用、时间与成本。无模型路径标明不适用</span></td>
+<td data-label="最早适用阶段"><span>P1 起按能力记录</span></td>
+</tr>
+<tr>
+<td data-label="研究方向"><span>重构与行为保持</span></td>
+<td data-label="指标与计算口径"><span>同时满足结构目标和已定义回归检查的任务比例。用已标注的行为变化测量差异检出率，用已核验无变化样本测误报率</span></td>
+<td data-label="最早适用阶段"><span>P2</span></td>
+</tr>
+<tr>
+<td data-label="研究方向"><span>会话与人工协作</span></td>
+<td data-label="指标与计算口径"><span>预设中断后正确恢复的任务比例、重复操作次数、人工纠正次数和审查用时</span></td>
+<td data-label="最早适用阶段"><span>P2</span></td>
+</tr>
+<tr>
+<td data-label="研究方向"><span>Skill 复用</span></td>
+<td data-label="指标与计算口径"><span>对同一类保留任务比较启用前后的正确率、契约违规、回归、返工、成本与耗时</span></td>
+<td data-label="最早适用阶段"><span>P3</span></td>
+</tr>
+<tr>
+<td data-label="研究方向"><span>动态任务</span></td>
+<td data-label="指标与计算口径"><span>已固定计划的恢复、分支隔离、阈值汇合、预算遵守及重复副作用次数</span></td>
+<td data-label="最早适用阶段"><span>P4</span></td>
+</tr>
+</tbody></table></div>
+<p>每个分母和排除条件随报告保存。超时、跳过、未验证和无法判定单列。后续重构评测需同时确认实际发生了预期结构变化，防止“完全不改代码”仅凭原测试通过得到高分。优先验证行为，再比较成本和速度。</p>
+<h3>20.4 版本化规范、ADR 与适配器</h3>
+<p><strong>规范管理。</strong> 为图模型、节点和边、证据、工程规范模板及评测结果定义版本、必填字段、兼容范围、示例和反例。新增字段和破坏性变更区分处理。读取不支持的版本时报告能力缺口，避免静默丢弃契约或错误改写工程。</p>
+<p><strong>决策记录。</strong> 每条 ADR 保存问题背景、比较过的方案、决定及理由、适用范围、代价、验证依据、状态和取代关系。首批条目覆盖产品定位、语言适配优先、原有行为保持、平台与目标 Agent 的边界、基准集隔离。将其与第 15 章的决策记忆关联，以同一条获准记录为依据。</p>
+<div class="table"><table class="compact">
+<thead>
+<tr>
+<th>扩展接口</th>
+<th>最小职责</th>
+<th>替换时验证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="扩展接口"><span>语言解析器</span></td>
+<td data-label="最小职责"><span>读取指定快照，输出符号、关系、位置、置信依据及解析缺口</span></td>
+<td data-label="替换时验证"><span>共用样例验证同名、跨文件、动态调用和错误恢复，声明语言特有能力</span></td>
+</tr>
+<tr>
+<td data-label="扩展接口"><span>工程规范模板</span></td>
+<td data-label="最小职责"><span>将统一模型映射为名称、目录、契约引用与差异预览</span></td>
+<td data-label="替换时验证"><span>切换不改变节点身份、业务约束和原始证据，保留兼容例外</span></td>
+</tr>
+<tr>
+<td data-label="扩展接口"><span>模型提供方</span></td>
+<td data-label="最小职责"><span>声明能力、窗口、位置与费用，返回结构化结果和调用统计</span></td>
+<td data-label="替换时验证"><span>检查输出契约、错误语义、预算与数据范围，不要求随机文本逐字相同</span></td>
+</tr>
+<tr>
+<td data-label="扩展接口"><span>存储后端</span></td>
+<td data-label="最小职责"><span>实现按版本查询、双向遍历、增量更新和隔离</span></td>
+<td data-label="替换时验证"><span>在同一测试夹具下检查结果、快照一致性、权限及失效处理</span></td>
+</tr>
+<tr>
+<td data-label="扩展接口"><span>客户端和工具接入</span></td>
+<td data-label="最小职责"><span>复用同一查询、证据定位和受控变更接口</span></td>
+<td data-label="替换时验证"><span>相同快照、权限与请求返回一致的工程对象，任何入口均不得绕开审批</span></td>
+</tr>
+</tbody></table></div>
+<p>从单一 Python 解析器、本地存储和可替换的测试实现开始。按真实接入需求评估 CLI、MCP、Agent Skills 与 IDE 集成，首期无需并行实现全部接口。</p>
+<h3>20.5 开源协作、文档与数据边界</h3>
+<ul>
+<li><strong>可独立贡献。</strong> 在平台仓库说明如何复现问题、添加解析器或 Skill、提交最小样例、运行契约测试和审查差异。变更说明关联问题、测试、规范版本与相关 ADR。持续集成优先运行确定性检查，模型实验单独标明成本和依赖。</li>
+<li><strong>术语与语言。</strong> 从首期建立统一英文标识和中英文术语表，例如工程图谱（Code Knowledge Graph）、行为保持重构（Behavior-Preserving Refactoring）、证据（Evidence）、检查点（Checkpoint）。中英文文档使用稳定章节标识，记录对应版本和翻译状态，先覆盖快速开始、核心概念与扩展接口。</li>
+<li><strong>实验材料。</strong> 每次实验记录代码修订、数据集与标注版本、依赖、配置、模型和提示模板版本、预算、随机种子（适用时）、硬件、原始结果引用和评分脚本。能够从保存的结果重算报告，并说明无法完全复现的外部条件。</li>
+<li><strong>数据边界。</strong> 评测指标在平台侧采集。首期只读，不向目标工程添加埋点、记忆或审批。优先使用合成样例和允许使用的公开材料。真实工程、业务数据、提示内容与日志按授权最小化处理，未经授权不进入公开基准、共享经验或论文附件。</li>
+<li><strong>发布边界。</strong> 按开源要求建设不代表已对外发布。发布代码、数据集或论文前分别确认可公开范围、许可、第三方材料来源、敏感内容检查及发布授权。具体开源许可证、仓库托管位置和论文投稿渠道另行决定。</li>
+</ul>
+</section>
+<div id="end"><span>图驱动代码工程平台　 ·　 产品与工程设计基线 v1.2</span><a href="#top">返回顶部 ↑</a></div></article></main>
+<dialog aria-label="图表预览"><div class="bar"><strong></strong><button id="minus">缩小</button><button id="plus">放大</button><button id="close">关闭</button></div><div class="art"></div></dialog>
+<script>
+const one=x=>document.querySelector(x), all=x=>Array.from(document.querySelectorAll(x));
+const sections=all('section'),links=all('nav a');
+function sync(){let active=sections.findLastIndex(x=>x.getBoundingClientRect().top<110);
+links.forEach((a,i)=>a.classList.toggle('on',i===active));const a=links[active],side=one('aside');if(a&&window.innerWidth>900){if(a.offsetTop<side.scrollTop)side.scrollTop=Math.max(0,a.offsetTop-32);else if(a.offsetTop+a.offsetHeight>side.scrollTop+side.clientHeight)side.scrollTop=a.offsetTop+a.offsetHeight-side.clientHeight+34}one('#progress').style.width=(100*scrollY/(document.documentElement.scrollHeight-innerHeight))+'%'}
+window.addEventListener('scroll',sync,{passive:true});sync();
+one('#menu').onclick=()=>document.body.classList.add('open');
+for(const el of all('#mask,aside a'))el.onclick=()=>document.body.classList.remove('open');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('open')});
+one('#print').onclick=()=>window.print();
+const dialog=one('dialog'); let svg, size;
+function resize(factor){size=Math.min(3200,Math.max(260,size*factor));svg.style.width=Math.round(size)+'px'}
+for(const z of all('.zoom'))z.onclick=()=>{
+const f=z.closest('figure');svg=f.querySelector('svg').cloneNode(true);svg.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+dialog.querySelector('strong').textContent=f.querySelector('span').textContent;dialog.querySelector('.art').replaceChildren(svg);
+size=parseFloat(svg.style.width);resize(1.4);dialog.showModal()};
+one('#close').onclick=()=>dialog.close();one('#plus').onclick=()=>resize(1.2);one('#minus').onclick=()=>resize(1/1.2);
+dialog.addEventListener('close',()=>dialog.querySelector('.art').replaceChildren());
+</script></body></html>
