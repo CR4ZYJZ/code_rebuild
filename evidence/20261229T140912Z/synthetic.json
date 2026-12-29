@@ -1,0 +1,44 @@
+{
+  "cold": {
+    "project": "synthetic",
+    "files": 500,
+    "parsed": 500,
+    "reused": 0,
+    "removed": 0,
+    "warnings": [],
+    "nodes": 5000,
+    "edges": 5000,
+    "snapshot": "043aad908b14d281020b27c84752e3852be015e03cddaebdbf3143b7fa64ca16",
+    "ns": 2077671400
+  },
+  "warm": {
+    "project": "synthetic",
+    "files": 500,
+    "parsed": 0,
+    "reused": 500,
+    "removed": 0,
+    "warnings": [],
+    "nodes": 5000,
+    "edges": 5000,
+    "snapshot": "043aad908b14d281020b27c84752e3852be015e03cddaebdbf3143b7fa64ca16",
+    "ns": 195503400
+  },
+  "changed": {
+    "project": "synthetic",
+    "files": 500,
+    "parsed": 1,
+    "reused": 499,
+    "removed": 0,
+    "warnings": [],
+    "nodes": 5001,
+    "edges": 5000,
+    "snapshot": "f92eb6927402e1d8131c2184ab7ed1d303a48b9b2bd2837518d35a8908d15963",
+    "ns": 316079400
+  },
+  "bounded_ns": 2304600,
+  "returned": 12,
+  "truncated": true,
+  "limits": [
+    "nodes"
+  ]
+}

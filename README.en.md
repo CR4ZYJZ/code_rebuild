@@ -1,0 +1,37 @@
+# Code Atlas
+
+[简体中文](README.md) · P1 · English quick start and interface overview. The full design and pilot notes are in Chinese.
+
+<a id="quickstart"></a>
+## Quick start
+
+Run from a trusted checkout with Python 3.10+ and SQLite support. The application uses the standard library and local assets.
+
+```sh
+git clone https://github.com/CR4ZYJZ/code_rebuild.git
+cd code_rebuild
+python -m atlas
+```
+
+Open the printed loopback URL. The bundled example searches for 工单审核流程 (ticket review). Click edge 2 to inspect the approval call. Use a node as a new entry, switch to callers, or open 重构草案 to propose module moves and call changes. Export the draft before leaving the view. Ctrl+C stops the server.
+
+From the checkout, `python -m atlas "/path/to/source" --port 0` opens a different source tree. Only analyze authorized local projects. The user interface is currently in Chinese. This single-user tool keeps plaintext source excerpts and manual reviews in `~/.cache/code_rebuild`. Use `--cache` for another private directory outside the source tree. Do not expose the server through a proxy.
+
+<a id="concepts"></a>
+## Core concepts
+
+The code knowledge graph is a static approximation. A function has a relative path and a qualified name. Call evidence records a line, syntax order and some guards. Dynamic dispatch, aliases and framework wiring can yield missing or incorrect edges. Inspect the source before relying on an inference. Hybrid search combines lexical matching with a small bilingual concept dictionary.
+
+Analysis does not import, run or rewrite the selected project. Existing agents keep their original behavior. The proposal is an in-memory draft. Behavior-preserving refactoring and runtime checkpoints remain future work.
+
+<a id="extensions"></a>
+## Extension points
+
+`atlas.parser.extract` produces function records. `atlas.index.Index` stores symbols and edges in SQLite. `atlas.search.search` returns ranked results with reasons. `atlas.workbench` serves the local application. Keep benchmark labels separate from retrieval. See the [contributing guide](CONTRIBUTING.md).
+
+```sh
+python -m unittest discover -v
+python -m benchmarks.verify evidence/20261229T140912Z
+```
+
+[Archived measurements](evidence/README.md) are development pilots, including misses. No code or dataset license has been selected.
