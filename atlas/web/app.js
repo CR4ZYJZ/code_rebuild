@@ -2,7 +2,7 @@ import { Draft, mermaid } from './draft.js';
 import { contractView, editor, renderImpact, bindingLines } from './checks.js';
 const $ = id => document.getElementById(id);
 let graph, draft, selected, focus, zoom=1, timer, request=0, detailRequest=0;
-let editingEdge, preview = false;
+let editingEdge, pendingFocus, preview = false;
 
 function el(tag, text='', cls='') {
   const item = document.createElement(tag);
@@ -301,8 +301,14 @@ function discard() {
 async function navigate(key, approved=false) {
   if (!approved && !discard()) return false;
   const seq = ++request;
+  pendingFocus = key;
   const direction = $('direction').value, depth = Number($('depth').value);
-  const next = await api('graph',{key, direction, depth});
+  let next;
+  try {
+    next = await api('graph',{key, direction, depth});
+  } finally {
+    if (seq === request) pendingFocus = null;
+  }
   if (seq !== request) return;
   graph = {...next, direction, depth};
   focus = selected = key;
@@ -318,6 +324,7 @@ async function navigate(key, approved=false) {
 
 async function search(approved=false) {
   if (!approved && !discard()) return;
+  pendingFocus = null;
   const seq = ++request;
   const hits = await api('search',{query:$('query').value,mode:$('mode').value,k:12});
   if (seq !== request) return;
@@ -363,9 +370,9 @@ $('mermaid').onclick = ()=>preview ? download('draft.mmd',mermaid({...graph,edge
   : download('calls.mmd',mermaid(graph));
 for (const name of ['direction','depth']) {
   $(name).onchange = async()=>{
-    if (!graph) return;
-    if (!discard()) { $(name).value = graph[name]; return; }
-    await navigate(focus,true);
+    if (!graph && !pendingFocus) return;
+    if (!pendingFocus && !discard()) { $(name).value = graph[name]; return; }
+    await navigate(pendingFocus || focus,true);
   };
 }
 $('plus').onclick=()=>{zoom=Math.min(3,zoom*1.2);draw();};

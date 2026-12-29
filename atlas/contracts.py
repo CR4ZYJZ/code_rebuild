@@ -51,6 +51,7 @@ class Evidence(ast.NodeVisitor):
     def __init__(self):
         self.raises = set()
         self.writes = set()
+        self.assigned = set()
         self.returns = False
         self.generator = False
 
@@ -58,6 +59,10 @@ class Evidence(ast.NodeVisitor):
         pass
 
     visit_AsyncFunctionDef = visit_ClassDef = visit_Lambda = visit_FunctionDef
+
+    def visit_Name(self, node):
+        if isinstance(node.ctx, (ast.Store, ast.Del)):
+            self.assigned.add(node.id)
 
     def visit_Return(self, node):
         self.returns |= node.value is not None
@@ -100,8 +105,16 @@ def extract_contract(fn, owner):
             output = literal(fn.body[-1].value)
             if output:
                 basis = "literal"
-    return dict(schema=1, profile=None, inputs=list(ports(fn.args)), output=output,
-                output_basis=basis, method=bool(owner), decorated=bool(fn.decorator_list),
+    inputs = list(ports(fn.args))
+    rebound = sorted(facts.assigned.intersection(p["name"] for p in inputs))
+    descriptors = {ast.unparse(d) for d in fn.decorator_list}
+    receiver = "instance" if owner else None
+    if owner and "staticmethod" in descriptors:
+        receiver = None
+    elif owner and "classmethod" in descriptors:
+        receiver = "class"
+    return dict(schema=1, profile=None, inputs=inputs, output=output, rebound=rebound,
+                output_basis=basis, method=bool(owner), receiver=receiver, decorated=bool(fn.decorator_list),
                 mode="async" if isinstance(fn, ast.AsyncFunctionDef) else "sync",
                 generator=facts.generator, raises=sorted(facts.raises), writes=sorted(facts.writes))
 

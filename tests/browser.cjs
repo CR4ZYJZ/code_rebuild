@@ -95,8 +95,21 @@ async function run() {
     await $('#inspect').click();
     await $('.node').filter({hasText:'approve_ticket'}).click();
     await page.waitForFunction(() => document.querySelector('#signature')?.textContent.startsWith('approve_ticket'));
+    const requests = [];
+    await page.route('**/api/graph', async route => {
+      const {key,direction} = route.request().postDataJSON();
+      requests.push([key,direction]);
+      if (requests.length === 1) await new Promise(resolve => setTimeout(resolve,300));
+      await route.continue();
+    });
+    const incoming = page.waitForResponse(r => r.url().endsWith('/api/graph')
+      && r.request().postDataJSON().direction === 'in');
+    const outgoing = page.waitForResponse(r => r.url().endsWith('/api/graph')
+      && r.request().postDataJSON().direction === 'out');
     await $('#refocus').click();
     await $('#direction').selectOption('in');
+    await Promise.all([incoming, outgoing]);
+    assert.deepEqual(requests.slice(-2),[['actions.py::approve_ticket','out'],['actions.py::approve_ticket','in']]);
     await page.waitForFunction(() => document.querySelector('#focus').textContent === 'approve_ticket'
       && document.querySelector('#graph').textContent.includes('review_ticket'));
     await $('#query').fill('海洋气压预测');

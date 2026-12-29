@@ -51,6 +51,10 @@ def evaluate(spec, rows, impacts):
 
 def summarize(spec, data):
     rows = data["matrix"]
+    for trial in rows + data["bindings"] + data["impacts"]:
+        if (type(trial.get("ns")) is not int or trial["ns"] < 0 or
+                trial["result"].get("snapshot") != spec["snapshot"]):
+            raise ValueError("Missing or incompatible measurement")
     for key, expected in [("matrix", list(matrix(spec))), ("bindings", spec["cases"])]:
         if len(data[key]) != len(expected):
             raise ValueError("Incomplete records")

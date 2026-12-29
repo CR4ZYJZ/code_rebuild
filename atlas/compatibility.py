@@ -69,13 +69,16 @@ def assess(index, snapshot, source, target, order=0, via="", bindings=None):
 
     def ports(contract, bound=False):
         inputs = contract["inputs"]
-        if bound and contract["method"] and inputs and inputs[0]["name"] in {"self", "cls"}:
+        implicit = contract["receiver"] == "class" or (bound and contract["receiver"] == "instance")
+        if implicit and inputs and inputs[0]["kind"] in ("normal", "positional_only"):
             return inputs[1:]
         return inputs
 
-    bound = site["expression"].startswith(("self.", "cls."))
+    bound = site["expression"].startswith("self.")
     dest = ports(callee, bound)
     positionals = [p for p in dest if p["kind"] in ("normal", "positional_only")]
+    named = {p["name"] for p in dest if p["kind"] in ("normal", "keyword_only")}
+    kinds = {p["kind"] for p in dest}
     original = {}
     expressions = {}
     dynamic = False
@@ -87,16 +90,30 @@ def assess(index, snapshot, source, target, order=0, via="", bindings=None):
             continue
         key = f"arg.{i}"
         expressions[key] = arg["text"]
-        typ = choices.get("input."+arg["text"], {}).get("type", arg["type"])
+        if arg["text"] in caller["rebound"]:
+            typ = None
+            warn("rebound", "入口变量存在重新赋值，原实参类型需核对。")
+        else:
+            typ = choices.get("input."+arg["text"], {}).get("type", arg["type"])
         choices[key] = dict(label="原实参 · "+arg["text"], type=typ)
         name = arg["keyword"]
-        if name is None and not dynamic and pos < len(positionals):
+        if name is None:
+            if dynamic:
+                continue
+            if pos >= len(positionals):
+                if "varargs" not in kinds:
+                    warn("shape", "原调用包含过多位置参数。")
+                continue
             name = positionals[pos]["name"]
             pos += 1
-        if name:
-            original[name] = key
+        elif name not in named:
+            if "kwargs" not in kinds:
+                warn("shape", "原调用含不支持的关键字或仅限位置的参数 · "+name)
+            continue
+        if name in original:
+            warn("shape", "同一参数被重复传入 · "+name)
         else:
-            warn("extra", "存在数量或归属未确认的实参。")
+            original[name] = key
     if middle:
         choices["result"] = dict(label="插入节点返回值", type=middle["output"])
 
@@ -108,7 +125,7 @@ def assess(index, snapshot, source, target, order=0, via="", bindings=None):
                 warn("variadic", "可变参数需要人工核对，暂不自动展开。")
                 continue
             automatic = original.get(name, "")
-            if (stage == "via" or not order) and "input."+name in choices and (
+            if (stage == "via" or not order) and "input."+name in choices and name not in caller["rebound"] and (
                     not automatic or expressions[automatic] == name):
                 automatic = "input."+name
             selected = bindings.get(port, automatic)
@@ -129,6 +146,8 @@ def assess(index, snapshot, source, target, order=0, via="", bindings=None):
                 warn("unknown", "类型依据不足，需人工核验。")
             if stage == "target" and order and selected != automatic:
                 warn("rebind", "下游参数来源改变，请核对值、单位及业务语义。")
+            if stage == "via" and selected and selected != automatic:
+                warn("mapping", "手动映射需要核对字段含义，类型一致也可能存在语义差异。")
             rows.append(dict(port=port, expected=expected, selected=selected, actual=actual,
                              required=p["required"], default=p["default"], status=status))
         if contract["decorated"] or contract["generator"] or contract["mode"] == "async":
@@ -155,7 +174,7 @@ def assess(index, snapshot, source, target, order=0, via="", bindings=None):
             warn("unused", "插入节点的结果未被下游使用，请核对拒绝分支和控制条件。")
         if not order:
             warn("routing", "新增调用未指定路由条件及执行顺序。")
-    status = "blocked" if {"type", "missing"} & notes.keys() else "review" if notes else "match"
+    status = "blocked" if {"type", "missing", "shape"} & notes.keys() else "review" if notes else "match"
     return dict(schema=1, status=status, codes=list(notes), notes=list(notes.values()), choices=choices,
                 bindings=rows, source=source, target=target, via=via, order=order,
                 line=site["line"], condition=site["condition"], snapshot=snapshot)

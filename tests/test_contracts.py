@@ -145,3 +145,40 @@ class Contracts(unittest.TestCase):
         self.assertTrue(result["truncated"])
         self.assertLessEqual(len(result["downstream"]), 100)
         self.assertNotIn("f.py::run", [n["id"] for n in result["upstream"]])
+
+    def test_positional_only_and_variadic_keywords_are_separate(self):
+        self.fixture("def caller(): sink(1, x='extra')\n"
+                     "def sink(x: int, /, **rest): pass\n")
+        r = self.check("", {}, "f.py::sink", "f.py::caller", 1)
+        self.assertEqual(r["bindings"][0]["selected"], "arg.0")
+        self.assertEqual(r["status"], "review")
+        self.assertIn("variadic", r["codes"])
+
+    def test_invalid_argument_shapes_never_pass(self):
+        self.fixture("def caller():\n    sink(x=1)\n    sink(1, extra=2)\n    normal(1,x=2)\n"
+                     "def sink(x: int, /): pass\ndef normal(x: int): pass\n")
+        for order, fn in enumerate(["sink", "sink", "normal"], 1):
+            with self.subTest(order=order):
+                r = self.check("", {}, "f.py::"+fn, "f.py::caller", order)
+                self.assertEqual(r["status"], "blocked")
+                self.assertIn("shape", r["codes"])
+
+    def test_reassignment_invalidates_type_propagation(self):
+        self.fixture("def caller(x: int):\n    x = str(x)\n    sink(x)\n"
+                     "def step(x: str): pass\ndef sink(x: str): pass\n")
+        r = self.check("f.py::step", {}, "f.py::sink", "f.py::caller", 2)
+        self.assertEqual(r["status"], "review")
+        for binding in r["bindings"]:
+            self.assertEqual(binding["selected"], "arg.0")
+            self.assertIsNone(binding["actual"])
+
+    def test_class_and_static_methods_have_different_receiver_rules(self):
+        self.fixture("class Service:\n"
+                     "    @classmethod\n    def sink(cls, x: int): pass\n"
+                     "    @staticmethod\n    def direct(self: int): pass\n"
+                     "    def run(self, x: int):\n        Service.sink(x)\n        self.direct(x)\n")
+        for order, fn, name in ((1, "sink", "x"), (2, "direct", "self")):
+            with self.subTest(fn=fn):
+                r = self.check("", {}, "f.py::Service."+fn, "f.py::Service.run", order)
+                self.assertEqual([b["port"] for b in r["bindings"]], ["target."+name])
+                self.assertEqual(r["bindings"][0]["status"], "match")

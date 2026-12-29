@@ -53,3 +53,16 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(evaluate(spec, rows, [])["failures"], ["trial"])
         with self.assertRaises(ValueError):
             evaluate(spec, [], [])
+
+    def test_impact_runs_keep_snapshot_and_latency(self):
+        from benchmarks.contract_run import summarize
+        spec = dict(cases=[], impacts=[dict(name="move", codes=[])], nodes={}, calls=[], snapshot="abc")
+        result = dict(snapshot="abc", codes=[], upstream=[], downstream=[])
+        row = dict(name="move", result=result, ns=10)
+        data = dict(matrix=[], bindings=[], impacts=[row])
+        self.assertEqual(summarize(spec, data)["failures"], [])
+        for snapshot, ns in [("other", 10), ("abc", -1), ("abc", None)]:
+            row["ns"] = ns
+            result["snapshot"] = snapshot
+            with self.subTest(snapshot=snapshot, ns=ns), self.assertRaises(ValueError):
+                summarize(spec, data)
