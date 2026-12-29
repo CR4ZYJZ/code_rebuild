@@ -1,0 +1,14 @@
+{
+  "search": 6,
+  "trace": 3,
+  "operations": 10,
+  "failures": [],
+  "lifecycle": {
+    "contracts": true,
+    "readonly": true,
+    "restore": true,
+    "branch": true,
+    "diff": true,
+    "stale": true
+  }
+}

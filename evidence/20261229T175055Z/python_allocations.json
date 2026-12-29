@@ -1,0 +1,22 @@
+{
+  "tickets": {
+    "peak_bytes": 101402,
+    "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+  },
+  "json": {
+    "peak_bytes": 1228368,
+    "snapshot": "a97ee388f7de141952a6e90e282c603d2a0521cc6708ba9eb45ffb94633d7355"
+  },
+  "email": {
+    "peak_bytes": 7992353,
+    "snapshot": "37e8e356c95b1faa34e04d97d0336dd400c4ee280876197a32e62691b4f07afa"
+  },
+  "unittest": {
+    "peak_bytes": 10602712,
+    "snapshot": "4b02e8d5a50f7cf2ad965f3d3bca392be765bafb689d17c2f6d33ee6ba945f1d"
+  },
+  "synthetic": {
+    "peak_bytes": 1604159,
+    "snapshot": "f92eb6927402e1d8131c2184ab7ed1d303a48b9b2bd2837518d35a8908d15963"
+  }
+}

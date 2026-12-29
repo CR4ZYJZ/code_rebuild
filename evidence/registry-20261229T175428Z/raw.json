@@ -1,0 +1,1386 @@
+{
+  "search": [
+    {
+      "request": [
+        "outbox",
+        "keyword"
+      ],
+      "result": [
+        {
+          "id": "actions.py::notify",
+          "name": "notify",
+          "qual": "notify",
+          "line": 21,
+          "score": 1.55,
+          "reasons": [
+            "函数体 outbox L23"
+          ],
+          "evidence": [
+            23
+          ],
+          "trace": null
+        }
+      ],
+      "ns": 3425400
+    },
+    {
+      "request": [
+        "发件箱",
+        "hybrid"
+      ],
+      "result": [
+        {
+          "id": "actions.py::notify",
+          "name": "notify",
+          "qual": "notify",
+          "line": 21,
+          "score": 1.15,
+          "reasons": [
+            "函数体 队列 L23"
+          ],
+          "evidence": [
+            23
+          ],
+          "trace": null
+        }
+      ],
+      "ns": 59400
+    },
+    {
+      "request": [
+        "团队",
+        "hybrid"
+      ],
+      "result": [
+        {
+          "id": "access.py::check_permission",
+          "name": "check_permission",
+          "qual": "check_permission",
+          "line": 1,
+          "score": 1.15,
+          "reasons": [
+            "函数体 团队 L3"
+          ],
+          "evidence": [
+            3
+          ],
+          "trace": null
+        }
+      ],
+      "ns": 51900
+    },
+    {
+      "request": [
+        "history",
+        "keyword"
+      ],
+      "result": [
+        {
+          "id": "actions.py::record_review",
+          "name": "record_review",
+          "qual": "record_review",
+          "line": 16,
+          "score": 1.55,
+          "reasons": [
+            "函数体 history L18"
+          ],
+          "evidence": [
+            18
+          ],
+          "trace": null
+        }
+      ],
+      "ns": 19400
+    },
+    {
+      "request": [
+        "审核人",
+        "hybrid"
+      ],
+      "result": [
+        {
+          "id": "review.py::review_ticket",
+          "name": "review_ticket",
+          "qual": "review_ticket",
+          "line": 6,
+          "score": 2.075,
+          "reasons": [
+            "关键词 审核",
+            "概念 审核",
+            "函数体 审核 · 审核 · 审核人 L8, L9, L16"
+          ],
+          "evidence": [
+            8,
+            9,
+            16
+          ],
+          "trace": null
+        },
+        {
+          "id": "access.py::check_permission",
+          "name": "check_permission",
+          "qual": "check_permission",
+          "line": 1,
+          "score": 1.8915,
+          "reasons": [
+            "关键词 审核",
+            "概念 审核",
+            "函数体 审核人 L3"
+          ],
+          "evidence": [
+            3
+          ],
+          "trace": null
+        },
+        {
+          "id": "actions.py::record_review",
+          "name": "record_review",
+          "qual": "record_review",
+          "line": 16,
+          "score": 1.8915,
+          "reasons": [
+            "关键词 审核",
+            "概念 审核",
+            "函数体 审核人 L18"
+          ],
+          "evidence": [
+            18
+          ],
+          "trace": null
+        },
+        {
+          "id": "actions.py::approve_ticket",
+          "name": "approve_ticket",
+          "qual": "approve_ticket",
+          "line": 1,
+          "score": 1.0,
+          "reasons": [
+            "概念 审核"
+          ],
+          "evidence": [],
+          "trace": null
+        }
+      ],
+      "ns": 88100
+    },
+    {
+      "request": [
+        "海洋气压预测",
+        "graph"
+      ],
+      "result": [],
+      "ns": 49200
+    }
+  ],
+  "trace": [
+    {
+      "request": [
+        "outbox",
+        "graph"
+      ],
+      "result": [
+        {
+          "id": "actions.py::notify",
+          "name": "notify",
+          "qual": "notify",
+          "line": 21,
+          "score": 2.7,
+          "reasons": [
+            "函数体 outbox · 队列 L23"
+          ],
+          "evidence": [
+            23
+          ],
+          "trace": null
+        },
+        {
+          "id": "review.py::review_ticket",
+          "name": "review_ticket",
+          "qual": "review_ticket",
+          "line": 6,
+          "score": 1.296,
+          "reasons": [
+            "notify 上游 1 跳",
+            "review_ticket → notify"
+          ],
+          "evidence": [],
+          "trace": {
+            "direction": "in",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::notify"
+            ],
+            "lines": [
+              14
+            ],
+            "evidence": [
+              23
+            ],
+            "seed": "actions.py::notify",
+            "truncated": false
+          }
+        }
+      ],
+      "ns": 925500
+    },
+    {
+      "request": [
+        "read_roles",
+        "graph"
+      ],
+      "result": [
+        {
+          "id": "access.py::read_roles",
+          "name": "read_roles",
+          "qual": "read_roles",
+          "line": 6,
+          "score": 10.63299,
+          "reasons": [
+            "函数名",
+            "关键词 read roles",
+            "概念 角色 · 读取",
+            "函数体 roles · 角色 L8"
+          ],
+          "evidence": [
+            8
+          ],
+          "trace": null
+        },
+        {
+          "id": "access.py::check_permission",
+          "name": "check_permission",
+          "qual": "check_permission",
+          "line": 1,
+          "score": 6.16713,
+          "reasons": [
+            "read_roles 上游 1 跳",
+            "check_permission → read_roles"
+          ],
+          "evidence": [],
+          "trace": {
+            "direction": "in",
+            "path": [
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "lines": [
+              3
+            ],
+            "evidence": [
+              8
+            ],
+            "seed": "access.py::read_roles",
+            "truncated": false
+          }
+        },
+        {
+          "id": "review.py::review_ticket",
+          "name": "review_ticket",
+          "qual": "review_ticket",
+          "line": 6,
+          "score": 3.57694,
+          "reasons": [
+            "read_roles 上游 2 跳",
+            "review_ticket → check_permission → read_roles"
+          ],
+          "evidence": [],
+          "trace": {
+            "direction": "in",
+            "path": [
+              "review.py::review_ticket",
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "lines": [
+              8,
+              3
+            ],
+            "evidence": [
+              8
+            ],
+            "seed": "access.py::read_roles",
+            "truncated": false
+          }
+        }
+      ],
+      "ns": 1267300
+    },
+    {
+      "request": [
+        "review_ticket",
+        "graph"
+      ],
+      "result": [
+        {
+          "id": "review.py::review_ticket",
+          "name": "review_ticket",
+          "qual": "review_ticket",
+          "line": 6,
+          "score": 11.0,
+          "reasons": [
+            "函数名",
+            "关键词 review ticket",
+            "概念 工单 · 审核",
+            "函数体 review · ticket · 工单 · 审核 L8, L9, L13"
+          ],
+          "evidence": [
+            8,
+            9,
+            13
+          ],
+          "trace": null
+        },
+        {
+          "id": "access.py::check_permission",
+          "name": "check_permission",
+          "qual": "check_permission",
+          "line": 1,
+          "score": 8.58,
+          "reasons": [
+            "review_ticket 下游 1 跳",
+            "review_ticket → check_permission"
+          ],
+          "evidence": [],
+          "trace": {
+            "direction": "out",
+            "path": [
+              "review.py::review_ticket",
+              "access.py::check_permission"
+            ],
+            "lines": [
+              8
+            ],
+            "evidence": [
+              8,
+              9,
+              13
+            ],
+            "seed": "review.py::review_ticket",
+            "truncated": false
+          }
+        },
+        {
+          "id": "actions.py::approve_ticket",
+          "name": "approve_ticket",
+          "qual": "approve_ticket",
+          "line": 1,
+          "score": 8.58,
+          "reasons": [
+            "review_ticket 下游 1 跳",
+            "review_ticket → approve_ticket"
+          ],
+          "evidence": [],
+          "trace": {
+            "direction": "out",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::approve_ticket"
+            ],
+            "lines": [
+              10
+            ],
+            "evidence": [
+              8,
+              9,
+              13
+            ],
+            "seed": "review.py::review_ticket",
+            "truncated": false
+          }
+        },
+        {
+          "id": "actions.py::notify",
+          "name": "notify",
+          "qual": "notify",
+          "line": 21,
+          "score": 8.58,
+          "reasons": [
+            "review_ticket 下游 1 跳",
+            "review_ticket → notify"
+          ],
+          "evidence": [],
+          "trace": {
+            "direction": "out",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::notify"
+            ],
+            "lines": [
+              14
+            ],
+            "evidence": [
+              8,
+              9,
+              13
+            ],
+            "seed": "review.py::review_ticket",
+            "truncated": false
+          }
+        },
+        {
+          "id": "actions.py::record_review",
+          "name": "record_review",
+          "qual": "record_review",
+          "line": 16,
+          "score": 8.58,
+          "reasons": [
+            "review_ticket 下游 1 跳",
+            "review_ticket → record_review"
+          ],
+          "evidence": [],
+          "trace": {
+            "direction": "out",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::record_review"
+            ],
+            "lines": [
+              13
+            ],
+            "evidence": [
+              8,
+              9,
+              13
+            ],
+            "seed": "review.py::review_ticket",
+            "truncated": false
+          }
+        },
+        {
+          "id": "actions.py::reject_ticket",
+          "name": "reject_ticket",
+          "qual": "reject_ticket",
+          "line": 6,
+          "score": 8.58,
+          "reasons": [
+            "review_ticket 下游 1 跳",
+            "review_ticket → reject_ticket"
+          ],
+          "evidence": [],
+          "trace": {
+            "direction": "out",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::reject_ticket"
+            ],
+            "lines": [
+              12
+            ],
+            "evidence": [
+              8,
+              9,
+              13
+            ],
+            "seed": "review.py::review_ticket",
+            "truncated": false
+          }
+        },
+        {
+          "id": "access.py::read_roles",
+          "name": "read_roles",
+          "qual": "read_roles",
+          "line": 6,
+          "score": 6.6924,
+          "reasons": [
+            "review_ticket 下游 2 跳",
+            "review_ticket → check_permission → read_roles"
+          ],
+          "evidence": [],
+          "trace": {
+            "direction": "out",
+            "path": [
+              "review.py::review_ticket",
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "lines": [
+              8,
+              3
+            ],
+            "evidence": [
+              8,
+              9,
+              13
+            ],
+            "seed": "review.py::review_ticket",
+            "truncated": false
+          }
+        },
+        {
+          "id": "actions.py::set_status",
+          "name": "set_status",
+          "qual": "set_status",
+          "line": 11,
+          "score": 6.6924,
+          "reasons": [
+            "review_ticket 下游 2 跳",
+            "review_ticket → approve_ticket → set_status"
+          ],
+          "evidence": [],
+          "trace": {
+            "direction": "out",
+            "path": [
+              "review.py::review_ticket",
+              "actions.py::approve_ticket",
+              "actions.py::set_status"
+            ],
+            "lines": [
+              10,
+              3
+            ],
+            "evidence": [
+              8,
+              9,
+              13
+            ],
+            "seed": "review.py::review_ticket",
+            "truncated": false
+          }
+        }
+      ],
+      "ns": 2480800
+    }
+  ],
+  "operations": [
+    {
+      "request": {
+        "action": "replace",
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "order": 2,
+        "replacement": "actions.py::set_status"
+      },
+      "result": {
+        "action": "replace",
+        "scope": "site",
+        "sites": [
+          {
+            "source": "review.py::review_ticket",
+            "target": "actions.py::approve_ticket",
+            "order": 2,
+            "line": 10,
+            "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+            "usage": "discard",
+            "next": "actions.py::set_status",
+            "check": {
+              "schema": 1,
+              "status": "blocked",
+              "codes": [
+                "missing"
+              ],
+              "notes": [
+                "缺少必填参数。"
+              ],
+              "choices": {
+                "input.ticket": {
+                  "label": "入口 · ticket",
+                  "type": "Ticket"
+                },
+                "input.reviewer": {
+                  "label": "入口 · reviewer",
+                  "type": "User"
+                },
+                "input.decision": {
+                  "label": "入口 · decision",
+                  "type": "str"
+                },
+                "arg.0": {
+                  "label": "原实参 · ticket",
+                  "type": "Ticket"
+                }
+              },
+              "bindings": [
+                {
+                  "port": "target.ticket",
+                  "expected": "Ticket",
+                  "selected": "arg.0",
+                  "actual": "Ticket",
+                  "required": true,
+                  "default": null,
+                  "status": "match"
+                },
+                {
+                  "port": "target.status",
+                  "expected": "str",
+                  "selected": "",
+                  "actual": null,
+                  "required": true,
+                  "default": null,
+                  "status": "missing"
+                }
+              ],
+              "source": "review.py::review_ticket",
+              "target": "actions.py::set_status",
+              "via": "",
+              "order": 2,
+              "line": 10,
+              "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+              "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+            },
+            "adapter": null,
+            "codes": [
+              "semantics",
+              "missing"
+            ],
+            "notes": [
+              "函数职责变化，即使签名相同也要核对业务含义。",
+              "缺少必填参数。"
+            ],
+            "status": "blocked"
+          }
+        ],
+        "status": "blocked",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "epoch": 8
+      },
+      "ns": 908500
+    },
+    {
+      "request": {
+        "action": "replace",
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "order": 2,
+        "replacement": "actions.py::set_status",
+        "adapter": {
+          "template": "ticket.status",
+          "source": "input.ticket",
+          "port": "status"
+        }
+      },
+      "result": {
+        "action": "replace",
+        "scope": "site",
+        "sites": [
+          {
+            "source": "review.py::review_ticket",
+            "target": "actions.py::approve_ticket",
+            "order": 2,
+            "line": 10,
+            "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+            "usage": "discard",
+            "next": "actions.py::set_status",
+            "check": {
+              "schema": 1,
+              "status": "review",
+              "codes": [
+                "adapter",
+                "rebind"
+              ],
+              "notes": [
+                "字段映射仅为草案，请核对取值时点、空值及业务含义。",
+                "下游参数来源改变，请核对值、单位及业务语义。"
+              ],
+              "choices": {
+                "input.ticket": {
+                  "label": "入口 · ticket",
+                  "type": "Ticket"
+                },
+                "input.reviewer": {
+                  "label": "入口 · reviewer",
+                  "type": "User"
+                },
+                "input.decision": {
+                  "label": "入口 · decision",
+                  "type": "str"
+                },
+                "arg.0": {
+                  "label": "原实参 · ticket",
+                  "type": "Ticket"
+                },
+                "adapter": {
+                  "label": "适配器 · ticket.status",
+                  "type": "str"
+                }
+              },
+              "bindings": [
+                {
+                  "port": "target.ticket",
+                  "expected": "Ticket",
+                  "selected": "arg.0",
+                  "actual": "Ticket",
+                  "required": true,
+                  "default": null,
+                  "status": "match"
+                },
+                {
+                  "port": "target.status",
+                  "expected": "str",
+                  "selected": "adapter",
+                  "actual": "str",
+                  "required": true,
+                  "default": null,
+                  "status": "match"
+                }
+              ],
+              "source": "review.py::review_ticket",
+              "target": "actions.py::set_status",
+              "via": "",
+              "order": 2,
+              "line": 10,
+              "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+              "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+            },
+            "adapter": {
+              "template": "ticket.status",
+              "source": "input.ticket",
+              "port": "status",
+              "label": "ticket.status",
+              "input": "Ticket",
+              "output": "str",
+              "version": 1,
+              "origin": "tickets/1"
+            },
+            "codes": [
+              "semantics",
+              "adapter",
+              "rebind"
+            ],
+            "notes": [
+              "函数职责变化，即使签名相同也要核对业务含义。",
+              "字段映射仅为草案，请核对取值时点、空值及业务含义。",
+              "下游参数来源改变，请核对值、单位及业务语义。"
+            ],
+            "status": "review"
+          }
+        ],
+        "status": "review",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "epoch": 8
+      },
+      "ns": 836000
+    },
+    {
+      "request": {
+        "action": "replace",
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "order": 2,
+        "replacement": "actions.py::set_status",
+        "adapter": {
+          "template": "ticket.status",
+          "source": "input.reviewer",
+          "port": "status"
+        }
+      },
+      "result": {
+        "action": "replace",
+        "scope": "site",
+        "sites": [
+          {
+            "source": "review.py::review_ticket",
+            "target": "actions.py::approve_ticket",
+            "order": 2,
+            "line": 10,
+            "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+            "usage": "discard",
+            "next": "actions.py::set_status",
+            "check": {
+              "schema": 1,
+              "status": "blocked",
+              "codes": [
+                "type",
+                "adapter",
+                "rebind"
+              ],
+              "notes": [
+                "适配器输入不存在或类型无法确认。",
+                "字段映射仅为草案，请核对取值时点、空值及业务含义。",
+                "下游参数来源改变，请核对值、单位及业务语义。"
+              ],
+              "choices": {
+                "input.ticket": {
+                  "label": "入口 · ticket",
+                  "type": "Ticket"
+                },
+                "input.reviewer": {
+                  "label": "入口 · reviewer",
+                  "type": "User"
+                },
+                "input.decision": {
+                  "label": "入口 · decision",
+                  "type": "str"
+                },
+                "arg.0": {
+                  "label": "原实参 · ticket",
+                  "type": "Ticket"
+                },
+                "adapter": {
+                  "label": "适配器 · ticket.status",
+                  "type": "str"
+                }
+              },
+              "bindings": [
+                {
+                  "port": "target.ticket",
+                  "expected": "Ticket",
+                  "selected": "arg.0",
+                  "actual": "Ticket",
+                  "required": true,
+                  "default": null,
+                  "status": "match"
+                },
+                {
+                  "port": "target.status",
+                  "expected": "str",
+                  "selected": "adapter",
+                  "actual": "str",
+                  "required": true,
+                  "default": null,
+                  "status": "match"
+                }
+              ],
+              "source": "review.py::review_ticket",
+              "target": "actions.py::set_status",
+              "via": "",
+              "order": 2,
+              "line": 10,
+              "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+              "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+            },
+            "adapter": {
+              "template": "ticket.status",
+              "source": "input.reviewer",
+              "port": "status",
+              "label": "ticket.status",
+              "input": "Ticket",
+              "output": "str",
+              "version": 1,
+              "origin": "tickets/1"
+            },
+            "codes": [
+              "semantics",
+              "type",
+              "adapter",
+              "rebind"
+            ],
+            "notes": [
+              "函数职责变化，即使签名相同也要核对业务含义。",
+              "适配器输入不存在或类型无法确认。",
+              "字段映射仅为草案，请核对取值时点、空值及业务含义。",
+              "下游参数来源改变，请核对值、单位及业务语义。"
+            ],
+            "status": "blocked"
+          }
+        ],
+        "status": "blocked",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "epoch": 8
+      },
+      "ns": 803400
+    },
+    {
+      "request": {
+        "action": "replace",
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "order": 2,
+        "replacement": "actions.py::reject_ticket"
+      },
+      "result": {
+        "action": "replace",
+        "scope": "site",
+        "sites": [
+          {
+            "source": "review.py::review_ticket",
+            "target": "actions.py::approve_ticket",
+            "order": 2,
+            "line": 10,
+            "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+            "usage": "discard",
+            "next": "actions.py::reject_ticket",
+            "check": {
+              "schema": 1,
+              "status": "match",
+              "codes": [],
+              "notes": [],
+              "choices": {
+                "input.ticket": {
+                  "label": "入口 · ticket",
+                  "type": "Ticket"
+                },
+                "input.reviewer": {
+                  "label": "入口 · reviewer",
+                  "type": "User"
+                },
+                "input.decision": {
+                  "label": "入口 · decision",
+                  "type": "str"
+                },
+                "arg.0": {
+                  "label": "原实参 · ticket",
+                  "type": "Ticket"
+                }
+              },
+              "bindings": [
+                {
+                  "port": "target.ticket",
+                  "expected": "Ticket",
+                  "selected": "arg.0",
+                  "actual": "Ticket",
+                  "required": true,
+                  "default": null,
+                  "status": "match"
+                }
+              ],
+              "source": "review.py::review_ticket",
+              "target": "actions.py::reject_ticket",
+              "via": "",
+              "order": 2,
+              "line": 10,
+              "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+              "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+            },
+            "adapter": null,
+            "codes": [
+              "semantics"
+            ],
+            "notes": [
+              "函数职责变化，即使签名相同也要核对业务含义。"
+            ],
+            "status": "review"
+          }
+        ],
+        "status": "review",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "epoch": 8
+      },
+      "ns": 505700
+    },
+    {
+      "request": {
+        "action": "remove",
+        "source": "review.py::review_ticket",
+        "target": "access.py::check_permission",
+        "order": 1
+      },
+      "result": {
+        "action": "remove",
+        "scope": "site",
+        "sites": [
+          {
+            "source": "review.py::review_ticket",
+            "target": "access.py::check_permission",
+            "order": 1,
+            "line": 8,
+            "condition": "",
+            "usage": "predicate",
+            "next": "",
+            "check": null,
+            "adapter": null,
+            "codes": [
+              "required_output",
+              "detach"
+            ],
+            "notes": [
+              "返回值被条件或表达式使用，不能直接拔除。",
+              "删除此处调用，需复核该步骤的职责和异常路径。"
+            ],
+            "status": "blocked"
+          }
+        ],
+        "status": "blocked",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "epoch": 8
+      },
+      "ns": 221600
+    },
+    {
+      "request": {
+        "action": "remove",
+        "source": "review.py::review_ticket",
+        "target": "actions.py::notify",
+        "order": 5
+      },
+      "result": {
+        "action": "remove",
+        "scope": "site",
+        "sites": [
+          {
+            "source": "review.py::review_ticket",
+            "target": "actions.py::notify",
+            "order": 5,
+            "line": 14,
+            "condition": "check_permission(reviewer, ticket)",
+            "usage": "discard",
+            "next": "",
+            "check": null,
+            "adapter": null,
+            "codes": [
+              "detach",
+              "lost_write"
+            ],
+            "notes": [
+              "删除此处调用，需复核该步骤的职责和异常路径。",
+              "缺少原写入 · ticket.outbox"
+            ],
+            "status": "blocked"
+          }
+        ],
+        "status": "blocked",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "epoch": 8
+      },
+      "ns": 314800
+    },
+    {
+      "request": {
+        "action": "remove",
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "order": 2
+      },
+      "result": {
+        "action": "remove",
+        "scope": "site",
+        "sites": [
+          {
+            "source": "review.py::review_ticket",
+            "target": "actions.py::approve_ticket",
+            "order": 2,
+            "line": 10,
+            "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+            "usage": "discard",
+            "next": "actions.py::set_status",
+            "check": {
+              "schema": 1,
+              "status": "match",
+              "codes": [],
+              "notes": [],
+              "choices": {
+                "input.ticket": {
+                  "label": "入口 · ticket",
+                  "type": "Ticket"
+                },
+                "input.reviewer": {
+                  "label": "入口 · reviewer",
+                  "type": "User"
+                },
+                "input.decision": {
+                  "label": "入口 · decision",
+                  "type": "str"
+                },
+                "arg.0": {
+                  "label": "原实参 · ticket",
+                  "type": "Ticket"
+                },
+                "arg.1": {
+                  "label": "原实参 · 'approved'",
+                  "type": "str"
+                }
+              },
+              "bindings": [
+                {
+                  "port": "target.ticket",
+                  "expected": "Ticket",
+                  "selected": "arg.0",
+                  "actual": "Ticket",
+                  "required": true,
+                  "default": null,
+                  "status": "match"
+                },
+                {
+                  "port": "target.status",
+                  "expected": "str",
+                  "selected": "arg.1",
+                  "actual": "str",
+                  "required": true,
+                  "default": null,
+                  "status": "match"
+                }
+              ],
+              "source": "review.py::review_ticket",
+              "target": "actions.py::set_status",
+              "via": "",
+              "order": 2,
+              "line": 10,
+              "condition": "check_permission(reviewer, ticket) ∧ decision == 'approve'",
+              "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+            },
+            "adapter": null,
+            "codes": [
+              "bridge"
+            ],
+            "notes": [
+              "保留原路由条件，透传包装函数的实参和字面量。"
+            ],
+            "status": "review"
+          }
+        ],
+        "status": "review",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "epoch": 8
+      },
+      "ns": 810900
+    },
+    {
+      "request": {
+        "action": "remove",
+        "source": "review.py::review_ticket",
+        "target": "actions.py::reject_ticket",
+        "order": 3
+      },
+      "result": {
+        "action": "remove",
+        "scope": "site",
+        "sites": [
+          {
+            "source": "review.py::review_ticket",
+            "target": "actions.py::reject_ticket",
+            "order": 3,
+            "line": 12,
+            "condition": "check_permission(reviewer, ticket) ∧ not (decision == 'approve')",
+            "usage": "discard",
+            "next": "actions.py::set_status",
+            "check": {
+              "schema": 1,
+              "status": "match",
+              "codes": [],
+              "notes": [],
+              "choices": {
+                "input.ticket": {
+                  "label": "入口 · ticket",
+                  "type": "Ticket"
+                },
+                "input.reviewer": {
+                  "label": "入口 · reviewer",
+                  "type": "User"
+                },
+                "input.decision": {
+                  "label": "入口 · decision",
+                  "type": "str"
+                },
+                "arg.0": {
+                  "label": "原实参 · ticket",
+                  "type": "Ticket"
+                },
+                "arg.1": {
+                  "label": "原实参 · 'rejected'",
+                  "type": "str"
+                }
+              },
+              "bindings": [
+                {
+                  "port": "target.ticket",
+                  "expected": "Ticket",
+                  "selected": "arg.0",
+                  "actual": "Ticket",
+                  "required": true,
+                  "default": null,
+                  "status": "match"
+                },
+                {
+                  "port": "target.status",
+                  "expected": "str",
+                  "selected": "arg.1",
+                  "actual": "str",
+                  "required": true,
+                  "default": null,
+                  "status": "match"
+                }
+              ],
+              "source": "review.py::review_ticket",
+              "target": "actions.py::set_status",
+              "via": "",
+              "order": 3,
+              "line": 12,
+              "condition": "check_permission(reviewer, ticket) ∧ not (decision == 'approve')",
+              "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+            },
+            "adapter": null,
+            "codes": [
+              "bridge"
+            ],
+            "notes": [
+              "保留原路由条件，透传包装函数的实参和字面量。"
+            ],
+            "status": "review"
+          }
+        ],
+        "status": "review",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "epoch": 8
+      },
+      "ns": 816500
+    },
+    {
+      "request": {
+        "action": "remove",
+        "source": "actions.py::approve_ticket",
+        "target": "actions.py::set_status",
+        "order": 1
+      },
+      "result": {
+        "action": "remove",
+        "scope": "site",
+        "sites": [
+          {
+            "source": "actions.py::approve_ticket",
+            "target": "actions.py::set_status",
+            "order": 1,
+            "line": 3,
+            "condition": "",
+            "usage": "discard",
+            "next": "",
+            "check": null,
+            "adapter": null,
+            "codes": [
+              "detach",
+              "lost_write"
+            ],
+            "notes": [
+              "删除此处调用，需复核该步骤的职责和异常路径。",
+              "缺少原写入 · ticket.status"
+            ],
+            "status": "blocked"
+          }
+        ],
+        "status": "blocked",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "epoch": 8
+      },
+      "ns": 224800
+    },
+    {
+      "request": {
+        "action": "remove",
+        "source": "actions.py::approve_ticket",
+        "target": "actions.py::set_status",
+        "order": 1,
+        "scope": "all"
+      },
+      "result": {
+        "action": "remove",
+        "scope": "all",
+        "sites": [
+          {
+            "source": "actions.py::approve_ticket",
+            "target": "actions.py::set_status",
+            "order": 1,
+            "line": 3,
+            "condition": "",
+            "usage": "discard",
+            "next": "",
+            "check": null,
+            "adapter": null,
+            "codes": [
+              "detach",
+              "lost_write"
+            ],
+            "notes": [
+              "删除此处调用，需复核该步骤的职责和异常路径。",
+              "缺少原写入 · ticket.status"
+            ],
+            "status": "blocked"
+          },
+          {
+            "source": "actions.py::reject_ticket",
+            "target": "actions.py::set_status",
+            "order": 1,
+            "line": 8,
+            "condition": "",
+            "usage": "discard",
+            "next": "",
+            "check": null,
+            "adapter": null,
+            "codes": [
+              "detach",
+              "lost_write"
+            ],
+            "notes": [
+              "删除此处调用，需复核该步骤的职责和异常路径。",
+              "缺少原写入 · ticket.status"
+            ],
+            "status": "blocked"
+          }
+        ],
+        "status": "blocked",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "epoch": 8
+      },
+      "ns": 554800
+    }
+  ],
+  "lifecycle": {
+    "first": {
+      "id": 1,
+      "parent": 0,
+      "title": "adapter",
+      "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+      "epoch": 8,
+      "digest": "95256fcb5c0e698e9b932232ba96fb702d46be0519f9ee617413e85e4a28b843",
+      "utc": "2026-12-29 17:54:42"
+    },
+    "second": {
+      "id": 2,
+      "parent": 1,
+      "title": "split",
+      "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+      "epoch": 8,
+      "digest": "10b2b1f715c265a2aa963b0c586f2df5fe7ae4e6a878ee35002f5fd189f33f62",
+      "utc": "2026-12-29 17:54:42"
+    },
+    "branch": {
+      "id": 3,
+      "parent": 1,
+      "title": "fork",
+      "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+      "epoch": 8,
+      "digest": "10b2b1f715c265a2aa963b0c586f2df5fe7ae4e6a878ee35002f5fd189f33f62",
+      "utc": "2026-12-29 17:54:42"
+    },
+    "delta": {
+      "added": [
+        "review.py::review_ticket → audit"
+      ],
+      "removed": []
+    },
+    "history": [
+      {
+        "id": 3,
+        "title": "fork",
+        "parent": 1,
+        "utc": "2026-12-29 17:54:42",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "epoch": 8,
+        "stale": true
+      },
+      {
+        "id": 2,
+        "title": "split",
+        "parent": 1,
+        "utc": "2026-12-29 17:54:42",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "epoch": 8,
+        "stale": true
+      },
+      {
+        "id": 1,
+        "title": "adapter",
+        "parent": 0,
+        "utc": "2026-12-29 17:54:42",
+        "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "epoch": 8,
+        "stale": true
+      }
+    ],
+    "entries": 8,
+    "after": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+    "stale_rejected": true,
+    "restored": [
+      {
+        "kind": "plan",
+        "action": "replace",
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "order": 2,
+        "replacement": "actions.py::set_status",
+        "adapter": {
+          "template": "ticket.status",
+          "source": "input.ticket",
+          "port": "status"
+        }
+      }
+    ]
+  }
+}

@@ -23,12 +23,18 @@ Expand 节点契约 for static parameter and return evidence. In a draft, choose
 
 The sample declarations apply to one exact source snapshot. Other projects use Python annotations and static evidence. Known conflicts block draft insertion. Uncertain mappings retain warnings. See the [ticket pilot](evidence/contracts.md).
 
+## Registry, operations and versions
+
+Open 契约中心 to inspect contract revisions or declare missing field types. Select a call in 重构草案 to replace its target or check removal and reconnection. The default scope is one call site. Selecting all indexed callers checks each site, including those outside the view. Known conflicts block the entire operation. Field adapters describe mappings for review and do not run. Save a named draft in 草案版本, compare revisions or restore and branch from one. Changes to the source snapshot or registry invalidate replay.
+
+Search also indexes code identifiers and short literals. Graph mode follows callers and callees up to two hops from each of three seeds and shows static call paths. See [pilot data](evidence/registry.md) for scope and limitations.
+
 <a id="concepts"></a>
 ## Core concepts
 
 The code knowledge graph is a static approximation. A function has a relative path and a qualified name. Call evidence records a line, syntax order and some guards. Dynamic dispatch, aliases and framework wiring can yield missing or incorrect edges. Inspect the source before relying on an inference. Hybrid search combines lexical matching with a small bilingual concept dictionary.
 
-Analysis does not import, run or rewrite the selected project. Existing agents keep their original behavior. The proposal is an in-memory draft. Behavior-preserving refactoring and runtime checkpoints remain future work.
+Analysis does not import, run or rewrite the selected project. Existing agents keep their original behavior. Saved drafts stay in the local project database. Behavior-preserving refactoring and runtime checkpoints remain future work.
 
 <a id="extensions"></a>
 ## Extension points

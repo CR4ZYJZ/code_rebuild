@@ -1,0 +1,182 @@
+[
+  {
+    "project": "tickets",
+    "source": "review.py::review_ticket",
+    "line": 8,
+    "expected": "access.py::check_permission",
+    "found": [
+      "access.py::check_permission"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "tickets",
+    "source": "review.py::review_ticket",
+    "line": 10,
+    "expected": "actions.py::approve_ticket",
+    "found": [
+      "actions.py::approve_ticket"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "tickets",
+    "source": "review.py::review_ticket",
+    "line": 12,
+    "expected": "actions.py::reject_ticket",
+    "found": [
+      "actions.py::reject_ticket"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "tickets",
+    "source": "review.py::review_ticket",
+    "line": 13,
+    "expected": "actions.py::record_review",
+    "found": [
+      "actions.py::record_review"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "tickets",
+    "source": "review.py::review_ticket",
+    "line": 14,
+    "expected": "actions.py::notify",
+    "found": [
+      "actions.py::notify"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "tickets",
+    "source": "access.py::check_permission",
+    "line": 3,
+    "expected": "access.py::read_roles",
+    "found": [
+      "access.py::read_roles"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "tickets",
+    "source": "actions.py::approve_ticket",
+    "line": 3,
+    "expected": "actions.py::set_status",
+    "found": [
+      "actions.py::set_status"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "tickets",
+    "source": "actions.py::reject_ticket",
+    "line": 8,
+    "expected": "actions.py::set_status",
+    "found": [
+      "actions.py::set_status"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "json",
+    "source": "__init__.py::load",
+    "line": 293,
+    "expected": "__init__.py::loads",
+    "found": [
+      "__init__.py::loads"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "json",
+    "source": "__init__.py::loads",
+    "line": 341,
+    "expected": "__init__.py::detect_encoding",
+    "found": [
+      "__init__.py::detect_encoding"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "json",
+    "source": "decoder.py::JSONDecoder.decode",
+    "line": 337,
+    "expected": "decoder.py::JSONDecoder.raw_decode",
+    "found": [
+      "decoder.py::JSONDecoder.raw_decode"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "json",
+    "source": "encoder.py::JSONEncoder.encode",
+    "line": 199,
+    "expected": "encoder.py::JSONEncoder.iterencode",
+    "found": [
+      "encoder.py::JSONEncoder.iterencode"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "email",
+    "source": "parser.py::Parser.parsestr",
+    "line": 67,
+    "expected": "parser.py::Parser.parse",
+    "found": [
+      "parser.py::Parser.parse"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "unittest",
+    "source": "loader.py::TestLoader.loadTestsFromTestCase",
+    "line": 90,
+    "expected": "loader.py::TestLoader.getTestCaseNames",
+    "found": [
+      "loader.py::TestLoader.getTestCaseNames"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "unittest",
+    "source": "loader.py::TestLoader.discover",
+    "line": 325,
+    "expected": "loader.py::TestLoader._find_tests",
+    "found": [
+      "loader.py::TestLoader._find_tests"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "unittest",
+    "source": "loader.py::TestLoader.discover",
+    "line": 349,
+    "expected": "loader.py::TestLoader._find_tests",
+    "found": [
+      "loader.py::TestLoader._find_tests"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "unittest",
+    "source": "loader.py::TestLoader._find_tests",
+    "line": 393,
+    "expected": "loader.py::TestLoader._find_test_path",
+    "found": [
+      "loader.py::TestLoader._find_test_path"
+    ],
+    "status": "matched"
+  },
+  {
+    "project": "unittest",
+    "source": "loader.py::TestLoader._find_tests",
+    "line": 405,
+    "expected": "loader.py::TestLoader._find_test_path",
+    "found": [
+      "loader.py::TestLoader._find_test_path"
+    ],
+    "status": "matched"
+  }
+]
