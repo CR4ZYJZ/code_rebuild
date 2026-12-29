@@ -26,9 +26,11 @@
   <footer><button id="log">核验历史</button>　● 本机只读分析<br>概念匹配受离线词表覆盖范围限制。</footer>
 </aside>
 <dialog id="history"><button id="close">关闭</button><h3>本项目最近 100 条核验记录</h3><div></div></dialog>
+<dialog id="library"><div class="row"><h2 id="libraryTitle"></h2><button id="libraryClose">关闭</button></div><div id="libraryBody"></div></dialog>
 <main>
   <header><div><small>工作区　/　静态调用图</small><h2 id="focus">选择入口函数</h2></div>
-    <button id="mermaid" disabled>↓ 导出 Mermaid</button></header>
+    <div class="row"><button id="registry">契约中心</button><button id="versions">草案版本</button>
+    <button id="mermaid" disabled>↓ 导出 Mermaid</button></div></header>
   <section class="toolbar">
     <select id="direction" aria-label="查看方向"><option value="out">下游调用</option><option value="in">上游调用</option><option value="both">双向关联</option></select>
     <select id="depth" aria-label="跳数"><option value="1">1 跳</option><option value="2" selected>2 跳</option><option value="3">3 跳</option><option value="4">4 跳</option><option value="8">8 跳</option></select>

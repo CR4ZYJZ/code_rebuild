@@ -27,7 +27,7 @@ export function contractView(contract) {
   }
   box.append(block('返回', (c.output || '未知')+' · '+({
     annotation:'类型注解', literal:'字面量推断', implicit:'无显式返回值',
-    unknown:'需确认', profile:'样例契约'})[c.output_basis]),
+    unknown:'需确认', profile:'样例契约',manual:'人工登记'})[c.output_basis]),
     block('写入',c.writes.join('、') || (c.profile?'样例未声明写入':'未检出，需核验')),
     block('显式异常',c.raises.join('、') || '未检出'));
   return box;
@@ -79,7 +79,7 @@ export function editor(api, box, button, spec, commit) {
   }
   button.onclick = () => {
     if (!current || button.disabled) return;
-    commit(current);
+    commit(current,{...overrides});
   };
   return () => { overrides = {}; check(); };
 }

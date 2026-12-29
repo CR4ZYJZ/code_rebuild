@@ -1,5 +1,6 @@
 import { Draft, mermaid } from './draft.js';
 import { contractView, editor, renderImpact, bindingLines } from './checks.js';
+import { installLibrary, operation } from './library.js';
 const $ = id => document.getElementById(id);
 let graph, draft, selected, focus, zoom=1, timer, request=0, detailRequest=0;
 let editingEdge, pendingFocus, preview = false;
@@ -62,19 +63,27 @@ function drawDraft() {
   pane.replaceChildren();
   if (!draft) return pane.append(el('p','先选择一条链路。'));
   const key = selected;
-  const label = id => graph.nodes.find(n => n.id === id).qual;
+  const label = id => draft.graph.nodes.find(n => n.id === id).qual;
   const input = el('input');
   input.id = 'module';
   input.value = draft.modules.get(key);
   input.maxLength = 80;
   input.setAttribute('aria-label','模块名');
   const redraw = () => { editingEdge = null; drawDraft(); };
+  async function commit(event) {
+    const before=draft, saved=draft.events;
+    const state={...draft.state(),events:[...draft.events,event]};
+    const view=await api('replay',{...draft.context(),state});
+    if (draft!==before || draft.events!==saved) throw Error('草案已发生变化，请重试。');
+    draft.restore(view);
+    redraw();
+  }
   const impact = el('details','','contract');
   pane.append(row(button(preview?'返回原图':'预览草案','preview',()=>{
     preview = !preview;
     redraw();
   },'primary'), el('strong',preview?'草案预览 · 不执行':'当前显示原图')),
-    el('p','点击连线插入已有函数。草案仅保留在当前视图，离开前请导出。','hint'),impact);
+    el('p',(draft.parent?'基于 v'+draft.parent+' · ':'')+draft.events.length+' 项操作。点击连线调整节点，可在「草案版本」中保存。','hint'),impact);
   if (editingEdge && draft.edges.includes(editingEdge)) {
     const edge = editingEdge;
     const via = choices('拟插入的函数',key);
@@ -84,6 +93,9 @@ function drawDraft() {
     via.value = possible?.value || '';
     const heading = label(edge.source)+' → '+label(edge.target)+(edge.added?' · 草案':' · L'+edge.line);
     pane.append(el('h3',heading));
+    if (!edge.added) pane.append(row(
+      button('替换节点','replaceNode',()=>operation(api,draft,edge,'replace',commit)),
+      button('拔除与重连','unplugNode',()=>operation(api,draft,edge,'remove',commit))));
     if (edge.condition) pane.append(el('p','原条件 · '+edge.condition));
     if (possible) {
       const contract = el('p');
@@ -92,14 +104,12 @@ function drawDraft() {
       const insert = button('在此插入','insert',null,'primary');
       pane.append(via,contract,box,insert);
       const update = editor(api,box,insert,()=>({source:edge.source,target:edge.target,
-        order:edge.order || 0,via:via.value,snapshot:graph.snapshot}),check=>{
-        if (draft.insert(edge,via.value,check)) {
-          redraw();
-          toast('已拆分草案中的调用关系，请预览并核对风险');
-        }
+        order:edge.order || 0,via:via.value,snapshot:graph.snapshot}),async(check,bindings)=>{
+        await commit({kind:'insert',index:draft.edges.indexOf(edge),via:via.value,bindings});
+        toast('已拆分草案中的调用关系，请预览并核对风险');
       });
       via.onchange = () => {
-        const fn = graph.nodes.find(n => n.id === via.value);
+        const fn = draft.graph.nodes.find(n => n.id === via.value);
         contract.textContent = fn.signature+' → '+(fn.contract.output || '未知');
         update();
       };
@@ -109,13 +119,12 @@ function drawDraft() {
   pane.append(el('h3', '模块归属 · '+label(key)), row(input, button('移动','move',()=>{
       const value = input.value.trim();
       if (!value) return toast('请填写模块名称');
-      draft.modules.set(key,value);
-      drawDraft();
+      return commit({kind:'move',key,module:value});
     })));
   function choices(name, value) {
     const select = el('select');
     select.setAttribute('aria-label', name);
-    for (const n of graph.nodes) select.add(new Option(n.id,n.id));
+    for (const n of draft.graph.nodes) select.add(new Option(n.id,n.id));
     select.value = value;
     return select;
   }
@@ -128,17 +137,16 @@ function drawDraft() {
   addForm.append(el('summary','新增调用与参数映射'),from,to,box,add);
   pane.append(el('h3','编排调用关系'),addForm);
   from.onchange = to.onchange = editor(api,box,add,()=>({
-    source:from.value,target:to.value,snapshot:graph.snapshot}),check=>{
+    source:from.value,target:to.value,snapshot:graph.snapshot}),(check,bindings)=>{
     if (draft.edges.some(e => e.source === from.value && e.target === to.value)) return toast('已存在此关系');
-    draft.edges.push({source:from.value,target:to.value,added:true,check});
-    drawDraft();
+    return commit({kind:'add',source:from.value,target:to.value,bindings});
   });
   addForm.ontoggle = () => { if (addForm.open) from.onchange(); };
   for (const [i,edge] of draft.edges.entries()) {
     const item = el('code', label(edge.source)+' → '+label(edge.target)+(edge.added ? ' 新增' : ' L'+edge.line));
     item.title = edge.source+' → '+edge.target+' '+(edge.condition || '');
     pane.append(row(item, button('插入','',()=>{editingEdge=edge;drawDraft();pane.scrollTop=0;},'split'),
-      button('移除','',()=>{ draft.edges.splice(i,1); redraw(); },'remove')));
+      button('移除','',()=>edge.added?commit({kind:'drop',index:i}):operation(api,draft,edge,'remove',commit),'remove')));
   }
   const {changes, deps, loops, recursion, groups, repeats} = draft.summary();
   const checked = bindingLines(draft.edges);
@@ -156,7 +164,7 @@ function drawDraft() {
   const report = button('导出 Markdown','report',()=>download('refactor.md', draft.report()),'primary');
   pane.append(el('p','请逐项回归返回值、异常、条件分支及副作用。删除或新增调用可能改变行为。','hint'),
     row(report,
-      button('重置','reset',()=>{draft.reset(); redraw();})));
+      button('重置','reset',()=>{draft.reset(); selected=focus; preview=false; redraw();})));
   renderImpact(api,draft,impact,report);
   draw();
 }
@@ -225,15 +233,15 @@ function clickable(node, fn) {
 function draw() {
   if (!graph) return;
   const canvas = $('graph');
-  const edges = preview ? draft.edges : graph.edges;
+  const {edges,nodes} = preview ? draft.visual() : graph;
   $('guide').textContent = preview ? '草案预览 · 绿色 ＋ 为拟新增调用，节点布局沿用原图。' :
     $('draft').hidden ? '数字为函数内语法次序，点击连线定位调用行。' : '原图 · 点击连线可在草案中插入已有函数。';
   $('focus').textContent = (preview?'草案 · ':'')+graph.nodes[0].qual;
   const limits = graph.limits.map(k=>k==='nodes'?'节点':'调用').join('、');
-  $('bounds').textContent = graph.nodes.length+' 节点　'+edges.length+' 调用'+(limits?' · 已达'+limits+'上限':'');
+  $('bounds').textContent = nodes.length+' 节点　'+edges.length+' 关系'+(limits?' · 已达'+limits+'上限':'');
   $('mermaid').textContent = preview?'↓ 导出草案图':'↓ 导出 Mermaid';
   const sizes = new Map(), coords = new Map(), counts = new Map();
-  for (const n of graph.nodes) sizes.set(n.level,(sizes.get(n.level)||0)+1);
+  for (const n of nodes) sizes.set(n.level,(sizes.get(n.level)||0)+1);
   const width = sizes.size * 238 - 12, height = Math.max(...sizes.values()) * 102 + 74;
   const fit = Math.min($('paper').clientWidth/width,$('paper').clientHeight/height);
   const scale = Math.min(1.25, Math.max(.72,fit)) * zoom;
@@ -244,7 +252,7 @@ function draw() {
   const marker = svg('marker',{id:'arrow',markerWidth:7,markerHeight:7,refX:6,refY:3,orient:'auto'});
   marker.append(svg('path',{d:'M0 0 L6 3 L0 6 Z',fill:'#73869f'}));
   canvas.append(marker);
-  for (const n of graph.nodes) {
+  for (const n of nodes) {
     const pos = counts.get(n.level)||0;
     counts.set(n.level,pos+1);
     const column = $('direction').value === 'in' ? sizes.size-1-n.level : n.level;
@@ -275,28 +283,29 @@ function draw() {
       svg('path',{d:path,class:'target'}),svg('circle',{cx,cy,r:10}),svg('text',{x:cx,y:cy+4},e.added?'+':e.order));
     clickable(group,()=>{
       if ($('draft').hidden) return inspect(e.source,e.line);
-      if (!draft.edges.includes(e)) return toast('这处调用已被移除，可在草案预览中查看新关系');
-      editingEdge=e;
+      if (!draft.edges.includes(e.link||e)) return toast('这处调用已被移除，可在草案预览中查看新关系');
+      editingEdge=e.link||e;
       drawDraft();
       $('draft').scrollTop=0;
     });
     canvas.append(group);
   }
   const clip = (s,max) => s.length > max ? s.slice(0,max-1)+'…' : s;
-  for (const n of graph.nodes) {
+  for (const n of nodes) {
     const {x,y} = coords.get(n.id);
     const node = svg('g', {class:'node'+(n.id===selected?' selected':''),transform:'translate('+x+' '+y+')','data-id':n.id});
     const label = (n.doc.split('\n')[0] || n.path.split('/').pop());
-    node.append(svg('title',{},n.id+' L'+n.line),svg('rect',{x:-83,y:-33,width:166,height:66,rx:10}),
+    if(n.adapter) node.classList.add('adapter');
+    node.append(svg('title',{},n.adapter?n.adapter.label:n.id+' L'+n.line),svg('rect',{x:-83,y:-33,width:166,height:66,rx:10}),
       svg('text',{x:-70,y:-7,class:'business'},clip(label,10)),
       svg('text',{x:-70,y:16,class:'symbol'},clip(n.qual,20)));
-    clickable(node,()=>inspect(n.id));
+    clickable(node,()=>n.adapter?toast(n.adapter.label+' · '+n.adapter.input+' → '+n.adapter.output+' · 仅草案'):inspect(n.id));
     canvas.append(node);
   }
 }
 
 function discard() {
-  return !draft?.summary().changes.length || confirm('更换视图会清除当前草案，是否继续？');
+  return !draft || draft.saved===draft.events.length || confirm('更换视图会清除未保存的草案修改，是否继续？');
 }
 async function navigate(key, approved=false) {
   if (!approved && !discard()) return false;
@@ -331,9 +340,12 @@ async function search(approved=false) {
   $('count').textContent = '匹配候选　'+hits.length;
   $('hits').replaceChildren();
   for (const hit of hits) {
-    const b = button(hit.qual,'',()=>navigate(hit.id),'hit');
+    const b = button(hit.qual,'',async()=>{
+      if (await navigate(hit.id) && hit.evidence.length) await inspect(hit.id,hit.evidence[0]);
+    },'hit');
     b.dataset.id = hit.id;
     b.append(el('small',hit.id.split('::')[0]+' · L'+hit.line),el('small',hit.reasons.join(' / ')));
+    if (hit.trace) b.append(el('small','调用行 '+hit.trace.lines.map(l=>'L'+l).join(' → ')));
     $('hits').append(b);
   }
   if (hits.length) return navigate(hits[0].id,true);
@@ -366,7 +378,7 @@ $('search').onsubmit = e=>{e.preventDefault();search();};
 $('mode').onchange = ()=>search();
 $('inspect').onclick = ()=>showPlan(false);
 $('plan').onclick = ()=>showPlan(true);
-$('mermaid').onclick = ()=>preview ? download('draft.mmd',mermaid({...graph,edges:draft.edges},draft.modules))
+$('mermaid').onclick = ()=>preview ? download('draft.mmd',mermaid(draft.visual(),draft.modules))
   : download('calls.mmd',mermaid(graph));
 for (const name of ['direction','depth']) {
   $(name).onchange = async()=>{
@@ -390,4 +402,18 @@ $('log').onclick = async()=>{
   if (!rows.length) body.append(el('p','还没有核验记录。'));
   $('history').showModal();
 };
+installLibrary(api,{
+  draft:()=>draft,discard,
+  reload:async()=>{if (focus) await navigate(focus,true);toast('已登记新契约修订');},
+  restore:async(view,version)=>{
+    $('direction').value=view.direction;
+    $('depth').value=view.depth;
+    if (!await navigate(view.key,true)) return;
+    draft.restore(view);
+    draft.parent=version;
+    draft.saved=draft.events.length;
+    preview=true;
+    showPlan(true);
+  }
+});
 load();

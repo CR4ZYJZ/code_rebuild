@@ -88,6 +88,29 @@ class Calls(ast.NodeVisitor):
         self.module, self.owner, self.aliases = module, owner, aliases
         self.guards = []
         self.calls = []
+        self.terms = {}
+        self.context = "value"
+
+    def term(self, node, value):
+        if 1 < len(value) <= 96:
+            self.terms.setdefault(value, node.lineno)
+
+    def visit_Name(self, node):
+        self.term(node, node.id)
+
+    def visit_Attribute(self, node):
+        self.term(node, node.attr)
+        self.generic_visit(node)
+
+    def visit_Constant(self, node):
+        if isinstance(node.value, str):
+            self.term(node, node.value)
+
+    def visit_Expr(self, node):
+        if isinstance(node.value, ast.Call):
+            self.context = "discard"
+        self.generic_visit(node)
+        self.context = "value"
 
     def visit_FunctionDef(self, node):
         # A nested body has its own caller identity.
@@ -99,6 +122,8 @@ class Calls(ast.NodeVisitor):
         pass
 
     def visit_Call(self, node):
+        usage = self.context
+        self.context = "value"
         self.generic_visit(node)
         expression = ast.unparse(node.func)
         root, dot, tail = expression.partition(".")
@@ -108,7 +133,7 @@ class Calls(ast.NodeVisitor):
                 target = join(self.module, self.owner, tail)
             elif self.aliases.get(root):
                 target = join(self.aliases[root], tail)
-        self.calls.append(dict(expression=expression, symbol=target, line=node.lineno,
+        self.calls.append(dict(expression=expression, symbol=target, line=node.lineno, usage=usage,
                                arguments=arguments(node),
                                order=len(self.calls) + 1, condition=" ∧ ".join(self.guards)))
 
@@ -119,6 +144,8 @@ class Calls(ast.NodeVisitor):
         self.guards.pop()
 
     def visit_If(self, node):
+        if isinstance(node.test, ast.Call):
+            self.context = "predicate"
         self.visit(node.test)
         test = ast.unparse(node.test)
         self.branch(node.body, test)
@@ -155,15 +182,21 @@ def extract(path, text):
                 args = ast.unparse(item.args)
                 inner = bindings(item.body, local, module, qual + ".<locals>", package, item.args)
                 visitor = Calls(module, owner, inner)
-                for stmt in item.body:
+                skip = 1 if ast.get_docstring(item) is not None else 0
+                for stmt in item.body[skip:]:
                     visitor.visit(stmt)
                 start = min([item.lineno] + [d.lineno for d in item.decorator_list])
+                body = item.body[skip:]
+                simple = (len(body)==1 and isinstance(body[0], ast.Expr)
+                          and isinstance(body[0].value, ast.Call) and not item.decorator_list
+                          and not owner and not isinstance(item, ast.AsyncFunctionDef))
                 found.append(dict(id=f"{path}::{qual}{suffix}", path=path, name=item.name,
                                   qual=qual, symbol=join(module, qual), line=item.lineno,
                                   start=start, end=item.end_lineno, signature=f"{qual}({args})",
                                   doc=(ast.get_docstring(item) or "")[:500],
                                   source="\n".join(lines[start - 1:item.end_lineno]),
-                                  contract=extract_contract(item, owner), calls=visitor.calls))
+                                  contract=extract_contract(item, owner), calls=visitor.calls,
+                                  terms=visitor.terms, forwarder=simple))
                 scan(item.body, qual + ".<locals>", "", visitor.aliases)
 
     scan(tree.body, "", "", bindings(tree.body, {}, module, "", package))

@@ -6,10 +6,12 @@ from pathlib import Path
 from .search import search
 from .compatibility import assess
 from .impact import analyze
+from . import operations, registry, versions
 
 WEB = Path(__file__).with_name("web")
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/checks.js": ("checks.js", "text/javascript"),
+          "/library.js": ("library.js", "text/javascript"),
           "/draft.js": ("draft.js", "text/javascript"), "/style.css": ("style.css", "text/css")}
 
 
@@ -18,8 +20,9 @@ def graph_evidence(index, **params):
     for node in graph["nodes"]:
         fn = index.node(node["id"])
         pending = index.unresolved(fn)
-        node.update(signature=fn["signature"], contract=fn["contract"], unresolved=pending[:30],
+        node.update(signature=fn["signature"], revision=fn["revision"], contract=fn["contract"], unresolved=pending[:30],
                     omitted=len(pending[30:]))
+    graph.update(epoch=index.stats["epoch"], templates=operations.templates(index))
     return graph
 
 
@@ -34,10 +37,26 @@ def dispatch(index, path, args):
         "/api/review": index.review,
         "/api/history": index.history,
         "/api/refresh": index.refresh,
+        "/api/registry": lambda **kw: registry.entries(index,**kw),
+        "/api/revisions": lambda **kw: registry.revisions(index,**kw),
+        "/api/declare": lambda **kw: registry.declare(index,**kw),
+        "/api/plan": lambda **kw: operations.plan(index,**kw),
+        "/api/replay": lambda **kw: versions.replay(index,**kw),
+        "/api/save": lambda **kw: versions.save(index,**kw),
+        "/api/open": lambda **kw: versions.open_version(index,**kw),
+        "/api/versions": lambda: versions.history(index),
+        "/api/compare": lambda **kw: versions.compare_versions(index,**kw),
     }
     if not isinstance(args, dict):
         raise ValueError
-    structures = {"/api/assess": {"bindings": dict, "order": int},
+    structures = {"/api/registry": {"offset":int},
+                  "/api/declare": {"revision":int, "inputs":dict},
+                  "/api/plan": {"order":int, "epoch":int, "adapter":dict, "bindings":dict},
+                  "/api/replay": {"state":dict, "epoch":int},
+                  "/api/save": {"state":dict, "parent":int, "epoch":int},
+                  "/api/open": {"version":int},
+                  "/api/compare": {"first":int,"second":int},
+                  "/api/assess": {"bindings": dict, "order": int},
                   "/api/impact": {"moves": dict, "removed": list, "added": list}}
     for key, value in args.items():
         expected = structures.get(path, {}).get(key, int if key in ("depth", "limit", "k") else str)
@@ -84,7 +103,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {"error": "仅允许本机工作台访问"})
         try:
             length = int(self.headers.get("Content-Length", 0))
-            if not 0 < length <= (262144 if self.path == "/api/impact" else 32768):
+            if not 0 < length <= (262144 if self.path in ("/api/impact","/api/replay","/api/save") else 32768):
                 raise ValueError
             data = dispatch(self.server.index, self.path, json.loads(self.rfile.read(length)))
         except KeyError:

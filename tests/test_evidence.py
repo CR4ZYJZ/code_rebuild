@@ -66,3 +66,13 @@ class MetricsTests(unittest.TestCase):
             result["snapshot"] = snapshot
             with self.subTest(snapshot=snapshot, ns=ns), self.assertRaises(ValueError):
                 summarize(spec, data)
+
+    def test_registry_scoring_detects_a_missing_proof_or_different_query(self):
+        from benchmarks.registry_run import score
+        spec = dict(search=[["find", "keyword", "a", 8]], trace=[], operations=[])
+        data = dict(search=[dict(request=["find","keyword"], ns=8, result=[dict(id="a", evidence=[])])],
+                    trace=[], operations=[])
+        self.assertEqual(score(spec,data)["failures"],["search:find"])
+        data["search"][0]["request"][0] = "changed"
+        with self.assertRaises(ValueError):
+            score(spec,data)

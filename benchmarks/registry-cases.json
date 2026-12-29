@@ -1,0 +1,28 @@
+{
+  "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+  "search": [
+    ["outbox","keyword","actions.py::notify",23],
+    ["发件箱","hybrid","actions.py::notify",23],
+    ["团队","hybrid","access.py::check_permission",3],
+    ["history","keyword","actions.py::record_review",18],
+    ["审核人","hybrid","review.py::review_ticket",8],
+    ["海洋气压预测","graph",null,null]
+  ],
+  "trace": [
+    ["outbox","review.py::review_ticket","in",[14]],
+    ["read_roles","review.py::review_ticket","in",[8,3]],
+    ["review_ticket","access.py::read_roles","out",[8,3]]
+  ],
+  "operations": [
+    ["missing-value",{"action":"replace","source":"review.py::review_ticket","target":"actions.py::approve_ticket","order":2,"replacement":"actions.py::set_status"},"blocked",1,"missing"],
+    ["field-adapter",{"action":"replace","source":"review.py::review_ticket","target":"actions.py::approve_ticket","order":2,"replacement":"actions.py::set_status","adapter":{"template":"ticket.status","source":"input.ticket","port":"status"}},"review",1,"adapter"],
+    ["wrong-field-source",{"action":"replace","source":"review.py::review_ticket","target":"actions.py::approve_ticket","order":2,"replacement":"actions.py::set_status","adapter":{"template":"ticket.status","source":"input.reviewer","port":"status"}},"blocked",1,"type"],
+    ["opposite-decision",{"action":"replace","source":"review.py::review_ticket","target":"actions.py::approve_ticket","order":2,"replacement":"actions.py::reject_ticket"},"review",1,"semantics"],
+    ["permission-gate",{"action":"remove","source":"review.py::review_ticket","target":"access.py::check_permission","order":1},"blocked",1,"required_output"],
+    ["required-write",{"action":"remove","source":"review.py::review_ticket","target":"actions.py::notify","order":5},"blocked",1,"lost_write"],
+    ["forward-approval",{"action":"remove","source":"review.py::review_ticket","target":"actions.py::approve_ticket","order":2},"review",1,"bridge"],
+    ["forward-rejection",{"action":"remove","source":"review.py::review_ticket","target":"actions.py::reject_ticket","order":3},"review",1,"bridge"],
+    ["single-site",{"action":"remove","source":"actions.py::approve_ticket","target":"actions.py::set_status","order":1},"blocked",1,"lost_write"],
+    ["all-callers",{"action":"remove","source":"actions.py::approve_ticket","target":"actions.py::set_status","order":1,"scope":"all"},"blocked",2,"lost_write"]
+  ]
+}

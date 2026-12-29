@@ -11,7 +11,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 from .parser import extract
-from .contracts import apply_profile
+from . import registry
 
 
 SKIP = {"venv", "__pycache__", "build", "dist", "node_modules", "site-packages",
@@ -68,6 +68,7 @@ class Index:
         token = digest(str(self.root).encode())[:24]
         self.db = sqlite3.connect(cache / f"{token}-{SCHEMA}.sqlite")
         self.db.row_factory = sqlite3.Row
+        self.db.executescript(registry.TABLES)
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY, value TEXT);
             CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, hash TEXT, error TEXT);
@@ -124,13 +125,15 @@ class Index:
             if not reusable:
                 self.db.execute("INSERT OR REPLACE INTO metadata VALUES('parser',?)", (PARSER_FINGERPRINT,))
                 self.catalog = None
+            snapshot = digest(json.dumps(hashes, sort_keys=True).encode())
+            epoch = registry.sync(self.db, snapshot, parsed or removed)
         warnings.extend(dict(path=r[0], message=r[1]) for r in
                         self.db.execute("SELECT path,error FROM files WHERE error<>'' ORDER BY path"))
         self.stats = dict(project=self.root.name, files=len(hashes), parsed=parsed,
                           reused=len(hashes) - parsed, removed=len(removed), warnings=warnings,
                           nodes=self.db.execute("SELECT count(*) FROM nodes").fetchone()[0],
                           edges=self.db.execute("SELECT count(*) FROM edges").fetchone()[0],
-                          snapshot=digest(json.dumps(hashes, sort_keys=True).encode()))
+                          snapshot=snapshot, epoch=epoch)
         return self.stats
 
     def _link(self):
@@ -145,10 +148,11 @@ class Index:
                     self.db.execute("INSERT INTO edges VALUES(?,?,?)", (key, targets[0], json.dumps(call)))
 
     def node(self, key):
-        row = self.db.execute("SELECT data FROM nodes WHERE id=?", (key,)).fetchone()
+        row = self.db.execute("""SELECT n.data,c.data,c.rev FROM nodes n JOIN registered r ON n.id=r.node
+                                 JOIN contracts c ON c.serial=r.serial WHERE n.id=?""", (key,)).fetchone()
         if not row:
             raise KeyError(key)
-        return apply_profile(json.loads(row[0]), self.stats["snapshot"])
+        return dict(json.loads(row[0]), contract=json.loads(row[1]), revision=row[2])
 
     def graph(self, key, direction="out", depth=2, limit=45):
         if direction not in ("out", "in", "both") or not 0 <= depth <= 8 or not 1 <= limit <= 100:
@@ -192,8 +196,9 @@ class Index:
         n = self.node(key)
         n["unresolved"] = self.unresolved(n)
         related = [tuple(row) for row in self.db.execute("""
-            SELECT src,dst,site,n.data FROM edges e JOIN nodes n
+            SELECT src,dst,site,n.data,r.serial FROM edges e JOIN nodes n
             ON n.id=CASE WHEN e.src=? THEN e.dst ELSE e.src END
+            JOIN registered r ON n.id=r.node
             WHERE src=? OR dst=? ORDER BY src,dst,site""", (key, key, key))]
         n["stamp"] = digest(json.dumps([n, related], sort_keys=True).encode())
         prev = self.db.execute("SELECT * FROM reviews WHERE id=?", (key,)).fetchone()

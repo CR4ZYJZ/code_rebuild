@@ -86,3 +86,18 @@ class WorkbenchTests(unittest.TestCase):
         self.assertEqual(len(impact["direct"]), 3)
         self.assertEqual(self.api("graph", key=key), graph)
         self.assertEqual(self.request("/api/impact", {"snapshot":snapshot,"moves":{"x": 1}})[0],400)
+
+    def test_registry_and_version_endpoints(self):
+        api = self.api
+        stat = api("status")
+        key = "app.py::run"
+        ctx = dict(snapshot=stat["snapshot"], epoch=stat["epoch"])
+        self.assertEqual(api("registry")["items"][0]["id"],key)
+        state = dict(key=key,direction="out",depth=1,events=[dict(kind="move",key=key,module="new")])
+        saved = api("save",**ctx,state=state,title="v1")
+        self.assertEqual(api("open",version=saved["id"])["moves"][key], "new")
+        self.assertIn("new",str(api("compare",first=0,second=saved["id"])))
+        api("declare",key=key,revision=1,snapshot=ctx["snapshot"],inputs={},meaning="运行")
+        self.assertTrue(api("versions")[0]["stale"])
+        self.assertEqual(self.request("/api/open",{"version":saved["id"]})[0],400)
+        self.assertEqual(len(api("revisions",key=key)),2)

@@ -34,3 +34,9 @@
 分支 branch branches
 缓存 cache caching
 数据库 database db
+队列 发件箱 outbox queue
+团队 组别 team group
+历史 留痕 history
+审核人 审批人 reviewer
+凭证 令牌 token credential
+重定向 跳转 redirect

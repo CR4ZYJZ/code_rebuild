@@ -112,7 +112,7 @@ def run(out):
                     os=platform.system(), release=platform.release(), arch=platform.machine(),
                     logical_cpu_count=os.cpu_count(), clock="perf_counter_ns",
                     k=K, repeats=REPEATS, models=None, prompts=None, seed=None,
-                    graph_budget=dict(seeds=3, depth=2, nodes_per_seed=24),
+                    graph_budget=dict(seeds=3, depth=2, directions=["in","out"], nodes_per_direction=24),
                     inputs={name:sha(ROOT / name) for name in git("ls-files", "atlas", "benchmarks",
                             "examples", "tests").splitlines() if not name.startswith("benchmarks/runs/")})
     save(out / "manifest.json", manifest)

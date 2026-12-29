@@ -47,13 +47,17 @@ def call_site(index, source, target, order):
 
 def assess(index, snapshot, source, target, order=0, via="", bindings=None):
     require_snapshot(index, snapshot)
+    site = call_site(index, source, target, order)
+    return check_arguments(index, snapshot, source, target, order, via, bindings, site)
+
+
+def check_arguments(index, snapshot, source, target, order, via, bindings, site, adapter=None):
     if bindings is None:
         bindings = {}
     if not isinstance(bindings, dict) or not all(isinstance(v, str) for v in bindings.values()):
         raise ValueError("Invalid bindings")
     if via and via in (source, target):
         raise ValueError("Select a third node")
-    site = call_site(index, source, target, order)
     caller, callee = (index.node(k)["contract"] for k in (source, target))
     middle = index.node(via)["contract"] if via else None
     notes, rows = {}, []
@@ -116,6 +120,13 @@ def assess(index, snapshot, source, target, order=0, via="", bindings=None):
             original[name] = key
     if middle:
         choices["result"] = dict(label="插入节点返回值", type=middle["output"])
+    if adapter:
+        src = choices.get(adapter["source"])
+        if not src or compare(src["type"], adapter["input"], True) != "match":
+            warn("type", "适配器输入不存在或类型无法确认。")
+        choices["adapter"] = dict(label="适配器 · "+adapter["label"], type=adapter["output"])
+        bindings = {**bindings, "target."+adapter["port"]: "adapter"}
+        warn("adapter", "字段映射仅为草案，请核对取值时点、空值及业务含义。")
 
     def match(stage, contract, inputs):
         for p in inputs:
