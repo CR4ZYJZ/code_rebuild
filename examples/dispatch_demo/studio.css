@@ -8,6 +8,8 @@ header,header a,.top,.inline,#legend,.controls,.result,#actions{display:flex;ali
 header{height:64px;background:#122338;color:white;padding:0 28px;gap:22px}
 header a{font-size:20px;font-weight:650}header b{font-size:10px;letter-spacing:1px;border:1px solid #4e898e;color:#7ce6d0;border-radius:5px;padding:2px 6px}
 header span{color:#a6bbce;font-size:13px}header select{margin-left:auto;background:#203950;border-color:#3f5870}
+header a.switch{font-size:13px;color:#83e5d5;text-decoration:none;white-space:nowrap}
+@media(max-width:520px){header a{font-size:15px}header b{display:none}header select{padding:5px}}
 main{display:grid;grid-template-columns:244px minmax(0,1fr) 305px;height:calc(100dvh - 64px)}
 section{background:white;padding:20px;min-width:0;overflow:auto}h2{font-size:19px}h3{margin:21px 0 9px;font-size:14px}
 p,small,#template{color:#607691;font-size:12px;overflow-wrap:anywhere}p{margin:5px 0 12px}

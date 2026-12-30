@@ -6,8 +6,11 @@ import json
 from pathlib import Path
 import sqlite3
 from .business import Studio
+from .tree_lab import TreeLab
 
 ASSETS={"/":("studio.html","text/html"),"/studio.js":("studio.js","text/javascript"),
+        "/tree":("tree.html","text/html"),"/tree.js":("tree.js","text/javascript"),
+        "/tree.css":("tree.css","text/css"),
         "/studio.css":("studio.css","text/css")}
 
 
@@ -45,13 +48,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403,{})
         app=self.server.app
         methods={"/list":app.list,"/get":app.get,"/start":app.start,"/change":app.change}
+        tree=self.server.tree
+        methods.update({"/tree/preview":tree.preview,"/tree/launch":tree.launch,
+                        "/tree/list":tree.listing,"/tree/get":tree.state,
+                        "/tree/change":tree.change,"/tree/frame":tree.frame})
         try:
             n=int(self.headers.get("Content-Length",0))
-            if not 0<n<=4096:
+            if not 0<n<=16384:
                 raise ValueError
             args=json.loads(self.rfile.read(n))
             self.reply(200,methods[self.path](**args))
-        except (KeyError,TypeError,ValueError,PermissionError,sqlite3.Error):
+        except (KeyError,TypeError,ValueError,PermissionError,sqlite3.Error,RecursionError):
             self.reply(400,dict(error="请核对节点顺序、权限与实例版本，再刷新重试。"))
 
 
@@ -60,7 +67,9 @@ if __name__=="__main__":
     parser.add_argument("--port",type=int,default=8767)
     parser.add_argument("--database",type=Path,default=Path("quote.sqlite"))
     args=parser.parse_args()
-    with closing(Studio(args.database)) as app, HTTPServer(("127.0.0.1",args.port),Handler) as server:
+    with (closing(Studio(args.database)) as app, closing(TreeLab(args.database)) as tree,
+          HTTPServer(("127.0.0.1",args.port),Handler) as server):
         server.app=app
+        server.tree=tree
         print("http://127.0.0.1:"+str(server.server_port),flush=True)
         server.serve_forever()
