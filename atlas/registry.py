@@ -78,6 +78,14 @@ def revisions(index, key):
 
 
 def declare(index, snapshot, key, revision, inputs, output="", meaning=""):
+    from .snapshot import current
+    with index.db:
+        index.db.execute("BEGIN IMMEDIATE")
+        current(index)
+        return _declare(index,snapshot,key,revision,inputs,output,meaning)
+
+
+def _declare(index, snapshot, key, revision, inputs, output, meaning):
     if (snapshot != index.stats["snapshot"] or not isinstance(inputs, dict)
             or len(meaning.strip()) > 240):
         raise ValueError("Invalid contract")

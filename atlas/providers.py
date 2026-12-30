@@ -75,9 +75,13 @@ class Session:
             if not getattr(self.index, "online", False):
                 return None
             if self.allowance is not None:
-                if self.allowance[0]<=0:
+                if hasattr(self.allowance,"reserve"):
+                    if not self.allowance.reserve():
+                        raise Unavailable("budget")
+                elif self.allowance[0]>0:
+                    self.allowance[0] -= 1
+                else:
                     raise Unavailable("budget")
-                self.allowance[0] -= 1
             response = post(model, payload)
             reported = response.get("model", "")
             if isinstance(reported, str) and reported.startswith(model):

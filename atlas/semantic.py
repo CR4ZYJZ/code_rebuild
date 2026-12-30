@@ -5,7 +5,8 @@ import math
 from .contracts import TICKETS
 from .flow import diagram, title
 from .index import digest
-from .providers import Session
+from .providers import Session, encode
+from .snapshot import consistent
 from .search import search, tokens
 
 
@@ -125,6 +126,7 @@ def offline(flow):
     return dict(source="本地静态分析", text=text, citations=citations)
 
 
+@consistent
 def evidence_slice(index, plan):
     """Only full functions selected under the context budget. No tasks or notes."""
     from .context import current
@@ -136,9 +138,14 @@ def evidence_slice(index, plan):
     code = {key:[f"{i} {s}" for i,s in enumerate(n["source"].split("\n"),n["start"])]
             for key,n in nodes.items()}
     edges = [[key,r[0]] for key in ids for r in index.db.execute(
-        "SELECT dst FROM edges WHERE src=? ORDER BY dst",(key,)) if r[0] in nodes]
+        "SELECT DISTINCT dst FROM edges WHERE src=? ORDER BY dst",(key,)) if r[0] in nodes]
     lines = {key:[s["line"] for s in n["control"]["steps"]] for key,n in nodes.items()}
-    return nodes, dict(code=code,calls=edges,allowed_citation_lines=lines)
+    data = dict(code=code,calls=edges,allowed_citation_lines=lines)
+    while nodes and len(encode(data).decode())>plan["budget"]:
+        key = ids.pop()
+        del nodes[key], code[key], lines[key]
+        data["calls"] = [pair for pair in data["calls"] if key not in pair]
+    return nodes,data
 
 
 def ask(index, query):

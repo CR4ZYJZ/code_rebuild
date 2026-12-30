@@ -4,6 +4,7 @@ import math
 import re
 from collections import defaultdict, deque
 from pathlib import Path
+from .snapshot import consistent
 
 GROUPS = [line.split() for line in Path(__file__).with_name("concepts.txt").read_text(
     encoding="utf8").splitlines() if line.strip()]
@@ -42,9 +43,13 @@ class Catalog:
 
 
 def identifiers(query):
-    return set(re.findall(r"[a-z_][a-z_0-9]*(?:\.[a-z_][a-z_0-9]*)*",query.lower()))
+    # A full qualified name or phrase outranks a single common verb inside it.
+    chunks = re.findall(r"[a-z_][a-z_0-9.]*(?:[ \t]+[a-z0-9_]+)*",query.lower())
+    identifiers = set(re.findall(r"[a-z_][a-z_0-9]*(?:\.[a-z_][a-z_0-9]*)*",query.lower()))
+    return identifiers | {re.sub(r"[ \t]+","_",chunk.strip(".")) for chunk in chunks}
 
 
+@consistent
 def search(index, query, mode="hybrid", k=8):
     if mode not in ("keyword", "hybrid", "graph") or not 1 <= k <= 50:
         raise ValueError("Invalid retrieval settings")
@@ -75,7 +80,8 @@ def search(index, query, mode="hybrid", k=8):
         shared = topics & groups
         cosine = len(shared) / math.sqrt(max(1, len(topics) * len(groups)))
         mentioned = not exact and bool(names.intersection((name.lower(),qual.lower())))
-        score = 6 * exact + 4 * mentioned + lexical + 2 * cosine
+        qualified = qual.lower() in names and ('.' in qual or '_' in qual)
+        score = 6 * exact + 4 * mentioned + 2 * qualified + lexical + 2 * cosine
         literals = words & codes.keys()
         matched = topics & meanings.keys()
         lines = sorted({codes[t] for t in literals} | {meanings[t] for t in matched})[:6]

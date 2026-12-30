@@ -13,6 +13,7 @@ from pathlib import Path
 from .parser import extract
 from . import registry, units
 from .contracts import TICKETS
+from .snapshot import consistent
 
 
 SKIP = {"venv", "__pycache__", "build", "dist", "node_modules", "site-packages",
@@ -92,6 +93,15 @@ class Index:
     def close(self):
         self.db.close()
 
+    def matches_disk(self):
+        hashes, errors = {}, []
+        try:
+            for file in files(self.root,errors):
+                hashes[file.relative_to(self.root).as_posix()] = digest(file.read_bytes())
+        except OSError:
+            return False
+        return not errors and digest(json.dumps(hashes,sort_keys=True).encode())==self.stats["snapshot"]
+
     def refresh(self):
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
@@ -165,6 +175,7 @@ class Index:
             raise KeyError(key)
         return dict(json.loads(row[0]), contract=json.loads(row[1]), revision=row[2])
 
+    @consistent
     def graph(self, key, direction="out", depth=2, limit=45):
         if direction not in ("out", "in", "both") or not 0 <= depth <= 8 or not 1 <= limit <= 100:
             raise ValueError("Invalid graph bounds")
@@ -177,7 +188,8 @@ class Index:
                 continue
             for column in {"out": ("src",), "in": ("dst",), "both": ("src", "dst")}[direction]:
                 # Limit the fan-out of individual adjacency lists as well as the returned graph.
-                rows = self.db.execute(f"SELECT rowid,* FROM edges WHERE {column}=? ORDER BY rowid LIMIT 301",
+                rows = self.db.execute(f"""SELECT rowid,* FROM edges WHERE {column}=?
+                                        ORDER BY src,json_extract(site,'$.order'),dst LIMIT 301""",
                                        (current,))
                 for i, (rowid, src, dst, site) in enumerate(rows):
                     if i >= 300 or len(edges) >= 300:

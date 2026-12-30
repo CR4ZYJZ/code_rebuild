@@ -8,6 +8,35 @@ from atlas.workbench import dispatch
 
 
 class ContextTests(Fixture):
+    def test_dead_calls_removed_and_early_exit_guard_retained(self):
+        idx = self.index("def g(): pass\ndef dead():\n return 0\n g()\ndef live(ok):\n if not ok: return\n g()\n"
+                         "def uncertain(xs):\n for x in xs: g()\n")
+        self.assertFalse(route(idx,"a.py::dead","a.py::g")["found"])
+        guard = route(idx,"a.py::live","a.py::g")["edges"][0]["condition"]
+        self.assertIn("not (not ok)",guard)
+        self.assertTrue(route(idx,"a.py::uncertain","a.py::g")["edges"][0]["uncertain"])
+
+    def test_external_changes_invalidate_recovery_without_manual_refresh(self):
+        idx = self.index("def f(): return 1")
+        key = "a.py::f"
+        old = pack(idx,key)
+        saved = save(idx,key,"baseline",old["stamp"])
+        (idx.root/"a.py").write_bytes(b"def f(): return 42")
+        self.assertTrue(resume(idx,saved["id"])["stale"])
+        with self.assertRaises(ValueError):
+            save(idx,key,"outdated",old["stamp"])
+
+    def test_other_window_refresh_cannot_relabel_new_paths(self):
+        idx = self.index("def f(): return 1")
+        other = Index(idx.root,self.base/"cache")
+        self.addCleanup(other.close)
+        (idx.root/"a.py").write_bytes(b"def f(): raise Exception()")
+        other.refresh()
+        for endpoint,params in [("paths",dict(key="a.py::f")),("browse",{}),
+                                ("graph",dict(key="a.py::f")),("flow",dict(key="a.py::f"))]:
+            with self.subTest(endpoint=endpoint), self.assertRaises(ValueError):
+                dispatch(idx,"/api/"+endpoint,params)
+
     def test_branch_filters_and_trace(self):
         idx = self.index()
         rows = paths(idx, ROOT)

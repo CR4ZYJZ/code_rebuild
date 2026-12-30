@@ -171,6 +171,7 @@ export function installWorkspace({el,button,api,inspect,selection,openFlow,toast
               dialog.close(); inspect(edge.source,edge.line);
             }));
             if(edge.condition) chain.append(el('small','条件　'+edge.condition));
+            if(edge.uncertain) chain.append(el('small','控制块内的可达性待核验'));
           }
         }
         source.textContent=plan.text;

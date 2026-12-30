@@ -28,6 +28,27 @@ CASES = ROOT/"benchmarks/scale_cases.json"
 CASES_HASH = "e1acc8d6baa269603733ff5050d564ab914d97432775318f0b7b8b7600f26367"
 
 
+class Quota:
+    """Conservative reservation before dispatch. Count failures and interrupted runs."""
+    def __init__(self, directory):
+        self.used = 0
+        self.db = directory/"django-quota.sqlite"
+        with closing(sqlite3.connect(self.db)) as conn,conn:
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute("CREATE TABLE IF NOT EXISTS budget(used INTEGER)")
+            if not conn.execute("SELECT 1 FROM budget").fetchone():
+                previous = sum(load(p).get("django_requests",0)
+                               for p in directory.glob("scale-django-*/raw.json"))
+                conn.execute("INSERT INTO budget VALUES(?)",(previous,))
+
+    def reserve(self):
+        with closing(sqlite3.connect(self.db)) as conn,conn:
+            if conn.execute("UPDATE budget SET used=used+1 WHERE used<20").rowcount:
+                self.used += 1
+                return True
+        return False
+
+
 def permitted(snapshot, query):
     return (snapshot==DJANGO_HASH and sha(CASES)==CASES_HASH
             and query in [q for q,_ in load(CASES)["django"]["questions"]])
@@ -113,7 +134,7 @@ def record(raw,output):
 def collect(project,wheel,online,out):
     large = project=="django"
     spec = load(CASES)[project]
-    allowance = [20]
+    allowance = Quota(out.parent) if large else None
     raw = dict(online=online,queries=[],replay=[],routes=[])
     with tempfile.TemporaryDirectory() as tmp:
         temp = Path(tmp)
@@ -141,7 +162,7 @@ def collect(project,wheel,online,out):
             for i,(question,_) in enumerate(spec["questions"]):
                 idx.online = online and (large or i==0)
                 raw["queries"].append(sample(idx,question,allowance,large))
-                raw["django_requests"] = 20-allowance[0]
+                raw["django_requests"] = allowance.used if large else 0
                 record(raw,out)
                 print("query",len(raw["queries"]),"Django requests",raw["django_requests"],flush=True)
         with closing(Index(root,cache)) as idx:

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from .search import GROUPS, tokens, concepts
+from .snapshot import consistent
 
 
 TABLES = """
@@ -119,6 +120,7 @@ def sync(db, full, linked):
     return dict(built=built,reused=total-built,deleted=deleted,linked=linked)
 
 
+@consistent
 def browse(index, module="", feature="", offset=0, limit=40, query=""):
     if offset<0 or not 1<=limit<=100 or (feature and not module) or len(query)>120:
         raise ValueError

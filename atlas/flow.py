@@ -1,6 +1,7 @@
 """Aggregate read-only function evidence. Shared callees and recursion stay references."""
 from collections import defaultdict, deque
 import json
+from .snapshot import consistent
 
 MAX_FUNCTIONS = 40
 
@@ -24,6 +25,7 @@ def group_functions(functions, annotations):
     return [dict(label=label, members=members) for label, members in grouped.items()]
 
 
+@consistent
 def diagram(index, key, *, annotations=None):
     annotations = annotations or {}
     queue = deque([(key, 0)])

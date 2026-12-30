@@ -1,11 +1,12 @@
 """Bounded source evidence for the platform agent. Never execute the indexed code."""
 from collections import defaultdict, deque
 
-from .contracts import TICKETS
-from .registry import fingerprint, generation
+from .registry import fingerprint
+from .snapshot import consistent, current
 from .units import VERSION
 
 
+@consistent
 def paths(index, key, outcome="", choices=None, limit=24):
     """One function at a time. Preserve branch decisions, including missing else."""
     if outcome not in ("","raise","return","end","limit") or not 1 <= limit <= 64:
@@ -45,13 +46,48 @@ def paths(index, key, outcome="", choices=None, limit=24):
                 or control["truncated"]),snapshot=index.stats["snapshot"])
 
 
+def guards(control):
+    """Necessary guards at a join are the intersection of all incoming decisions."""
+    incoming = {0:set()}
+    sites = {}
+    for pos,step in enumerate(control["steps"]):
+        facts = incoming.get(pos,set())
+        for site in step["sites"]:
+            sites[site] = [text for _,text in sorted(facts)]
+        for i,dest in enumerate(step["next"]):
+            if dest is None:
+                continue
+            carried = facts
+            if step["kind"]=="branch":
+                text = step["text"]
+                carried = facts | {(pos,text if i==0 else f"not ({text})")}
+            incoming[dest] = carried if dest not in incoming else incoming[dest]&carried
+    return sites
+
+
+@consistent
 def route(index, key, target):
     """One shortest static call chain, with evidence from every caller."""
     index.node(target)
     graph = index.graph(key,"out",8,100)
     outgoing = defaultdict(list)
+    evidence = {}
     for edge in graph["edges"]:
-        outgoing[edge["source"]].append({k:edge[k] for k in ("source","target","line","order","condition")})
+        source = edge["source"]
+        if source not in evidence:
+            control = index.node(source)["control"]
+            evidence[source] = guards(control),control
+        sites,control = evidence[source]
+        order = edge["order"]
+        uncertain = order not in sites
+        if uncertain and not control["truncated"] and order not in control["opaque_sites"]:
+            continue
+        conditions = sites.get(order,[])
+        text = edge["condition"]
+        if conditions and not all(condition in text for condition in conditions):
+            text = " ∧ ".join(conditions+([text] if text else []))
+        outgoing[source].append(dict(source=source,target=edge["target"],line=edge["line"],order=order,
+                                    condition=text,uncertain=uncertain))
     seen = {key}
     pending = deque([(key,[])])
     while pending:
@@ -67,13 +103,7 @@ def route(index, key, target):
     return dict(found=False,edges=[],truncated=bounded)
 
 
-def current(index):
-    marker = index.db.execute("SELECT value FROM metadata WHERE key='registration'").fetchone()
-    if (not marker or marker[0]!=fingerprint([index.stats["snapshot"],TICKETS])
-            or generation(index.db)!=index.stats["epoch"]):
-        raise ValueError("Stale workspace")
-
-
+@consistent
 def pack(index, key, pin="", budget=3000):
     if not 400<=budget<=16000:
         raise ValueError("Invalid budget")
@@ -124,7 +154,7 @@ def save(index,key,title,stamp,pin="",budget=3000,note=""):
     with index.db:
         index.db.execute("BEGIN IMMEDIATE")
         plan = pack(index,key,pin,budget)
-        if plan["stamp"]!=stamp:
+        if plan["stamp"]!=stamp or not index.matches_disk():
             raise ValueError("Evidence changed")
         row = index.db.execute("""INSERT INTO checkpoints(root,pin,budget,title,note,stamp,snapshot,epoch)
                                 VALUES(?,?,?,?,?,?,?,?)""",
@@ -137,6 +167,7 @@ def history(index):
         "SELECT id,title,root,created FROM checkpoints ORDER BY id DESC LIMIT 60")]
 
 
+@consistent
 def resume(index,version):
     row = index.db.execute("SELECT * FROM checkpoints WHERE id=?",(version,)).fetchone()
     if not row:
@@ -145,6 +176,6 @@ def resume(index,version):
     plan = None
     if (row["snapshot"],row["epoch"])==(index.stats["snapshot"],index.stats["epoch"]):
         rebuilt = pack(index,row["root"],row["pin"],row["budget"])
-        if rebuilt["stamp"]==row["stamp"]:
+        if rebuilt["stamp"]==row["stamp"] and index.matches_disk():
             plan = rebuilt
     return dict(**dict(row),context=plan,stale=plan is None)

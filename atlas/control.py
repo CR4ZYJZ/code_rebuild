@@ -7,6 +7,7 @@ MAX_CALLS = 16
 
 def project(body, ordinals):
     steps = []
+    opaque_sites = []
     truncated = False
 
     def block(items, pending):
@@ -36,6 +37,8 @@ def project(body, ordinals):
             else:
                 kind = "opaque"
             opaque = kind == "opaque"
+            if opaque:
+                opaque_sites.extend(ordinals[n] for n in ast.walk(stmt) if n in ordinals)
             text = type(stmt).__name__ if opaque else ast.unparse(part)
             sites = [] if opaque else sorted(ordinals[n] for n in ast.walk(part) if n in ordinals)
             if len(sites) > MAX_CALLS:
@@ -64,4 +67,4 @@ def project(body, ordinals):
         return pending
 
     block(body, [(None, 0)])
-    return dict(steps=steps, truncated=truncated)
+    return dict(steps=steps, truncated=truncated, opaque_sites=sorted(opaque_sites))

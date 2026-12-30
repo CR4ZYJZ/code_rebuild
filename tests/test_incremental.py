@@ -9,6 +9,44 @@ from atlas.units import browse
 
 
 class Incremental(unittest.TestCase):
+    def test_stale_declaration_rejected_even_if_revision_unchanged(self):
+        self.write("a.py","def f(x): pass\n")
+        snapshot = self.index.refresh()["snapshot"]
+        other = Index(self.root,self.cache)
+        self.addCleanup(other.close)
+        self.write("b.py","def g(): pass\n")
+        other.refresh()
+        with self.assertRaises(ValueError):
+            declare(self.index,snapshot,"a.py::f",1,{"x":"int"})
+
+    def test_bounded_graph_order_after_incremental_relink(self):
+        self.write("c.py","def sink(): pass\n")
+        code = "from c import sink\ndef run(): sink()\n"
+        for file in ["a.py","b.py"]:
+            self.write(file,code)
+        self.index.refresh()
+        def selected():
+            return self.index.graph("c.py::sink","in",1,2)["nodes"][1]["id"]
+        initial = selected()
+        self.write("a.py",code+"# changed\n")
+        self.index.refresh()
+        self.assertEqual(initial,selected())
+
+    def test_phrase_and_qualified_function_disambiguation(self):
+        self.write("a.py","class Delivery:\n def send_order(self): pass\n def fetch(self): pass\n")
+        self.write("z.py","def send_order(): pass\ndef fetch_record_or_500(): pass\n")
+        self.index.refresh()
+        for query,label in [("send_order 的调用条件","send_order"),("Delivery.send_order 的调用条件","Delivery.send_order"),
+                            ("fetch record or 500 用途","fetch_record_or_500")]:
+            with self.subTest(query=query):
+                self.assertEqual(search(self.index,query)[0]["qual"],label)
+
+    def test_identifier_inside_english_sentence_remains_searchable(self):
+        self.write("foo.py","def transfer(): pass\ndef send_order(): pass\n")
+        self.index.refresh()
+        hits = search(self.index,"how does send_order work?")
+        self.assertIn("问题中的标识符",hits[0]["reasons"])
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
