@@ -15,9 +15,19 @@
 <p>临时修改只在当前实例生效。发布新模板后，仅后续实例使用新版本。</p>
 <button id="publish" class="wide">发布为新模板</button></section>
 <section class="center"><div class="top"><div><h2>运行图 <span id="status"></span></h2><p id="stamp">先新建一个实例</p></div>
-<div class="controls"><button id="step">下一步</button><button id="play" class="primary">▶ 运行</button></div></div>
+<div class="controls"><button id="pythonOpen" disabled>图 ↔ Python</button><button id="step">下一步</button><button id="play" class="primary">▶ 运行</button></div></div>
 <div id="graphArea"><div id="graph"></div></div>
 <div id="legend"><span>● 已完成</span><span>● 待执行</span><span>● 人工等待</span><span>● 失败</span><small>点击节点查看详情，点击 ＋ 插入功能</small></div>
 </section>
 <section class="right"><div class="result"><small>当前报价</small><strong id="total">—</strong><span id="counter"></span></div>
-<div id="alert" hidden></div><div id="actions"></div><div id="inspector"></div><h3>执行与审计</h3><div id="events"></div></section></main></body></html>
+<div id="alert" hidden></div><div id="actions"></div><div id="inspector"></div><h3>执行与审计</h3><div id="events"></div></section></main>
+<dialog id="pythonDialog">
+  <div class="top"><h2>报价图 ↔ Python</h2><button id="pythonClose">关闭</button></div>
+  <p>输入为已计算会员价的商品金额，单位分。可修改下列已登记步骤的顺序与实现，代码回读仅做静态解析。</p>
+  <div id="pythonChain"></div>
+  <textarea id="pythonText" aria-label="报价函数" spellcheck="false" maxlength="8000"></textarea>
+  <p>可用金额处理器为 coupon、percent、shipping、express。复核使用 approve，留痕使用 record。已执行部分保持固定。</p>
+  <div id="pythonReview"></div>
+  <div class="controls"><button id="pythonDownload">下载当前图代码</button><button id="pythonRead">从代码预览</button>
+  <button id="pythonApply" class="primary" hidden>仅更新此实例</button></div>
+</dialog></body></html>

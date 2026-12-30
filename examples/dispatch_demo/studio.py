@@ -7,6 +7,7 @@ from pathlib import Path
 import sqlite3
 from .business import Studio
 from .tree_lab import TreeLab
+from . import quote_code
 
 ASSETS={"/":("studio.html","text/html"),"/studio.js":("studio.js","text/javascript"),
         "/tree":("tree.html","text/html"),"/tree.js":("tree.js","text/javascript"),
@@ -48,6 +49,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403,{})
         app=self.server.app
         methods={"/list":app.list,"/get":app.get,"/start":app.start,"/change":app.change}
+        methods.update({"/python":lambda **kw:quote_code.export(app,**kw),
+                        "/python/preview":lambda **kw:quote_code.preview(app,**kw),
+                        "/python/apply":lambda **kw:quote_code.apply(app,**kw)})
         tree=self.server.tree
         methods.update({"/tree/preview":tree.preview,"/tree/launch":tree.launch,
                         "/tree/list":tree.listing,"/tree/get":tree.state,

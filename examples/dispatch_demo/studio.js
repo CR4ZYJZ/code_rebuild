@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const labels={ready:'就绪',waiting:'等待复核',failed:'分支异常',completed:'已完成',rejected:'已驳回',
+const labels={code:'代码回读',ready:'就绪',waiting:'等待复核',failed:'分支异常',completed:'已完成',rejected:'已驳回',
   done:'完成',expand:'展开分支',retry:'重试',insert:'插入',replace:'替换',remove:'移除',started:'新建',
   approve:'通过',reject:'驳回',publish:'发布',input:'商品清单',template:'模板',pending:'待执行',
   operator:'操作员',engine:'调度器',publisher:'发布者',reviewer:'复核员'};
@@ -140,6 +140,7 @@ function render(){
   }
   $('step').disabled=$('play').disabled=busy||!operator||s?.status!=='ready';
   $('role').disabled=busy;$('start').disabled=busy||!operator;
+  $('pythonOpen').disabled=busy||!s;
   $('publish').disabled=busy||role()!=='publisher'||s?.template!==template.version||String(s.route)===String(template.route);
   draw();inspect();
   if(!s)return;
@@ -175,3 +176,49 @@ $('play').onclick=()=>change('step','','',true);
 $('publish').onclick=()=>change('publish');
 $('role').onchange=()=>{chosen=null;render()};
 act(()=>load(localStorage.quote));
+
+let imported,original;
+function chain(box,steps){
+  box.replaceChildren();
+  for(const k of steps){
+    if(box.childElementCount)add(box,'span','→');
+    add(box,'b',name(k));
+  }
+}
+function clearCode(){
+  imported=null;$('pythonApply').hidden=true;$('pythonReview').replaceChildren();
+}
+$('pythonText').oninput=clearCode;
+$('pythonOpen').onclick=()=>act(async()=>{
+  original=await api('python',{key:current.id});
+  if(original.revision!==current.revision)throw Error('请重新读取此实例');
+  clearCode();
+  chain($('pythonChain'),original.route);
+  $('pythonText').value=original.code;
+  $('pythonRead').disabled=$('pythonText').readOnly=current.status!=='ready'||role()!=='operator';
+  $('pythonDialog').showModal();
+});
+$('pythonClose').onclick=()=>$('pythonDialog').close();
+$('pythonDownload').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([original.code],{type:'text/x-python;charset=utf-8'}));
+  a.download='quote.py';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('pythonRead').onclick=()=>act(async()=>{
+  clearCode();
+  const code=$('pythonText').value;
+  try{
+    const args={key:current.id,revision:current.revision,code};
+    const plan=await api('python/preview',args);
+    if(code!==$('pythonText').value)return;
+    chain($('pythonReview'),plan.route);
+    if(String(plan.route)===String(plan.before))add($('pythonReview'),'small','图未变化');
+    else{imported={...args,actor:role(),stamp:plan.stamp};$('pythonApply').hidden=false}
+  }catch{ $('pythonReview').textContent='无法回读，请核对已登记步骤、执行位置和实例版本。' }
+});
+$('pythonApply').onclick=()=>act(async()=>{
+  if(!imported||imported.code!==$('pythonText').value)return;
+  try{
+    current=await api('python/apply',imported);chosen=null;clearCode();$('pythonDialog').close();
+  }catch{clearCode();$('pythonReview').textContent='版本已过期，请刷新后重新预览。'}
+});
