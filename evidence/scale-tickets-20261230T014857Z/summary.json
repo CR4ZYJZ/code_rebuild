@@ -1,0 +1,51 @@
+{
+  "files": 3,
+  "functions": 8,
+  "calls": 8,
+  "warnings": 0,
+  "modules": 3,
+  "features": 6,
+  "incremental": {
+    "built": 8,
+    "reused": 0,
+    "deleted": 1,
+    "linked": 7
+  },
+  "milliseconds": {
+    "cold": 27.58,
+    "warm": 2.12,
+    "reopen": 3.84,
+    "incremental": 22.54,
+    "rebuild": 14.52
+  },
+  "assertions": {
+    "same_graph": true,
+    "same_snapshot": true,
+    "baseline": true,
+    "one_file": true,
+    "clean_reopen": true,
+    "restored": true,
+    "stale": true,
+    "budget": true
+  },
+  "routes_matched": [
+    true,
+    true
+  ],
+  "replay_equal": [
+    true,
+    true,
+    true
+  ],
+  "questions": 3,
+  "answers": 1,
+  "top1": {
+    "local": 3,
+    "ranked": 3
+  },
+  "live": 4,
+  "tokens": {
+    "deepseek-flash": 2140,
+    "text-embedding-v4": 319
+  }
+}

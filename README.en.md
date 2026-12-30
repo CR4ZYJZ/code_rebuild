@@ -19,6 +19,10 @@ Networking is off by default. For the exact bundled ticket snapshot only, set th
 
 From the checkout, `python -m atlas "/path/to/source" --port 0` opens a different source tree. Only analyze authorized local projects. The user interface is currently in Chinese. This single-user tool keeps plaintext source excerpts and manual reviews in `~/.cache/code_rebuild`. Use `--cache` for another private directory outside the source tree. Do not expose the server through a proxy.
 
+## Explore paths and resume work
+
+Open 项目结构 to browse modules, functional groups and functions. Expand 路径推理 to filter branch outcomes. 任务上下文 shows a bounded evidence bundle, a static call chain and local handoff notes. Save a checkpoint to resume after reopening the same project and cache. Changed evidence requires a fresh review. [Django pilot results](evidence/scale.md) include offline rechecks, limited model calls and known misses.
+
 ## Contract checks
 
 Expand 节点契约 for static parameter and return evidence. In a draft, choose the approval edge at line 10 and select `notify`. Mapping its result to the downstream ticket blocks insertion because `None` cannot provide a `Ticket`. Keep the original argument to review the duplicate notification risk. Expand 影响分析 after editing for bounded upstream and downstream paths, affected modules, writes and possible cycles.

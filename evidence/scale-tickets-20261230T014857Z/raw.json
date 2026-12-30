@@ -1,0 +1,677 @@
+{
+  "online": true,
+  "queries": [
+    {
+      "query": "工单审核流程",
+      "local": [
+        "review.py::review_ticket",
+        "actions.py::approve_ticket",
+        "access.py::check_permission",
+        "actions.py::record_review",
+        "actions.py::notify"
+      ],
+      "search_ns": 3854000,
+      "ranked": [
+        "review.py::review_ticket",
+        "actions.py::approve_ticket",
+        "actions.py::record_review",
+        "actions.py::notify",
+        "actions.py::reject_ticket"
+      ],
+      "models": [
+        {
+          "stage": "profiles",
+          "model": "deepseek-flash",
+          "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+          "state": "live",
+          "reported": "deepseek-flash",
+          "tokens": {
+            "prompt_tokens": 799,
+            "completion_tokens": 315,
+            "total_tokens": 1114
+          },
+          "elapsed_ns": 1443908600
+        },
+        {
+          "stage": "documents",
+          "model": "text-embedding-v4",
+          "digest": "dc2d8ddda1842e13195d26a5886766ba40481d3493a36390e79fbbecc1ab75e5",
+          "state": "live",
+          "reported": "text-embedding-v4",
+          "tokens": {
+            "prompt_tokens": 314,
+            "total_tokens": 314
+          },
+          "elapsed_ns": 540957200,
+          "reused": 0,
+          "requested": 8
+        },
+        {
+          "stage": "query",
+          "model": "text-embedding-v4",
+          "digest": "2d7f8eb562a52460cdf756676e350e6167205278f40359092d2b7cf580e61f87",
+          "state": "live",
+          "reported": "text-embedding-v4",
+          "tokens": {
+            "prompt_tokens": 5,
+            "total_tokens": 5
+          },
+          "elapsed_ns": 316667500
+        },
+        {
+          "stage": "answer",
+          "model": "deepseek-flash",
+          "digest": "e11382586db5cab14ec8582811f4b73468daf4bfaff53d6ea8f3ad659b549923",
+          "state": "live",
+          "reported": "deepseek-flash",
+          "tokens": {
+            "prompt_tokens": 880,
+            "completion_tokens": 146,
+            "total_tokens": 1026
+          },
+          "elapsed_ns": 1063189400
+        }
+      ],
+      "answer": {
+        "text": "先校验审核权限，无权限则抛出 PermissionError；有权限时按 decision 为 approve 通过、否则驳回，随后记录审核并通知，返回工单状态。",
+        "citations": [
+          {
+            "id": "review.py::review_ticket",
+            "line": 8
+          },
+          {
+            "id": "review.py::review_ticket",
+            "line": 9
+          },
+          {
+            "id": "review.py::review_ticket",
+            "line": 12
+          },
+          {
+            "id": "review.py::review_ticket",
+            "line": 13
+          },
+          {
+            "id": "review.py::review_ticket",
+            "line": 14
+          },
+          {
+            "id": "review.py::review_ticket",
+            "line": 16
+          },
+          {
+            "id": "review.py::review_ticket",
+            "line": 17
+          }
+        ],
+        "source": "DeepSeek"
+      },
+      "elapsed_ns": 3394896400
+    },
+    {
+      "query": "读取用户角色",
+      "local": [
+        "access.py::read_roles",
+        "access.py::check_permission",
+        "review.py::review_ticket"
+      ],
+      "search_ns": 2275700,
+      "ranked": [
+        "access.py::read_roles",
+        "access.py::check_permission",
+        "review.py::review_ticket"
+      ],
+      "models": [
+        {
+          "stage": "profiles",
+          "model": "deepseek-flash",
+          "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+          "state": "cache",
+          "elapsed_ns": 127400
+        },
+        {
+          "stage": "documents",
+          "model": "text-embedding-v4",
+          "state": "cache",
+          "requested": 0,
+          "reused": 8,
+          "digest": "3ef1126eedef07b933160dde76bda59b1ccfbd0176008cabf46e399a2a82fa08",
+          "elapsed_ns": 5633100
+        },
+        {
+          "stage": "query",
+          "model": "text-embedding-v4",
+          "digest": "e8c5d655ae57ae4f7c4c57d275a1c4db7150015907281f9c0383309dd2310d59",
+          "state": "offline",
+          "elapsed_ns": 59500
+        },
+        {
+          "stage": "answer",
+          "model": "deepseek-flash",
+          "digest": "27a405655064930cad7a2f4575e974f5c3f729154133997ac5b7ae9aee33e8fe",
+          "state": "offline",
+          "elapsed_ns": 63100
+        }
+      ],
+      "answer": null,
+      "elapsed_ns": 11116500
+    },
+    {
+      "query": "发件箱",
+      "local": [
+        "actions.py::notify",
+        "review.py::review_ticket"
+      ],
+      "search_ns": 1033200,
+      "ranked": [
+        "actions.py::notify",
+        "review.py::review_ticket"
+      ],
+      "models": [
+        {
+          "stage": "profiles",
+          "model": "deepseek-flash",
+          "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+          "state": "cache",
+          "elapsed_ns": 112000
+        },
+        {
+          "stage": "documents",
+          "model": "text-embedding-v4",
+          "state": "cache",
+          "requested": 0,
+          "reused": 8,
+          "digest": "3ef1126eedef07b933160dde76bda59b1ccfbd0176008cabf46e399a2a82fa08",
+          "elapsed_ns": 5804200
+        },
+        {
+          "stage": "query",
+          "model": "text-embedding-v4",
+          "digest": "64f8f5b02b957b0153ff703c678cd4dc700bbc642f8f7ea3713d6c02dbbabbd0",
+          "state": "offline",
+          "elapsed_ns": 67200
+        },
+        {
+          "stage": "answer",
+          "model": "deepseek-flash",
+          "digest": "a3fa1e0a225e40257722d6fad9338835ae59fe2dd604cf563f20c1bec8abaa6a",
+          "state": "offline",
+          "elapsed_ns": 68300
+        }
+      ],
+      "answer": null,
+      "elapsed_ns": 9233800
+    }
+  ],
+  "replay": [
+    {
+      "query": "工单审核流程",
+      "local": [
+        "review.py::review_ticket",
+        "actions.py::approve_ticket",
+        "access.py::check_permission",
+        "actions.py::record_review",
+        "actions.py::notify"
+      ],
+      "search_ns": 3124000,
+      "ranked": [
+        "review.py::review_ticket",
+        "actions.py::approve_ticket",
+        "actions.py::record_review",
+        "actions.py::notify",
+        "actions.py::reject_ticket"
+      ],
+      "models": [
+        {
+          "stage": "profiles",
+          "model": "deepseek-flash",
+          "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+          "state": "cache",
+          "elapsed_ns": 148800
+        },
+        {
+          "stage": "documents",
+          "model": "text-embedding-v4",
+          "state": "cache",
+          "requested": 0,
+          "reused": 8,
+          "digest": "3ef1126eedef07b933160dde76bda59b1ccfbd0176008cabf46e399a2a82fa08",
+          "elapsed_ns": 6009100
+        },
+        {
+          "stage": "query",
+          "model": "text-embedding-v4",
+          "digest": "2d7f8eb562a52460cdf756676e350e6167205278f40359092d2b7cf580e61f87",
+          "state": "cache",
+          "elapsed_ns": 721500
+        },
+        {
+          "stage": "answer",
+          "model": "deepseek-flash",
+          "digest": "e11382586db5cab14ec8582811f4b73468daf4bfaff53d6ea8f3ad659b549923",
+          "state": "cache",
+          "elapsed_ns": 115400
+        }
+      ],
+      "answer": {
+        "text": "先校验审核权限，无权限则抛出 PermissionError；有权限时按 decision 为 approve 通过、否则驳回，随后记录审核并通知，返回工单状态。",
+        "citations": [
+          {
+            "id": "review.py::review_ticket",
+            "line": 8
+          },
+          {
+            "id": "review.py::review_ticket",
+            "line": 9
+          },
+          {
+            "id": "review.py::review_ticket",
+            "line": 12
+          },
+          {
+            "id": "review.py::review_ticket",
+            "line": 13
+          },
+          {
+            "id": "review.py::review_ticket",
+            "line": 14
+          },
+          {
+            "id": "review.py::review_ticket",
+            "line": 16
+          },
+          {
+            "id": "review.py::review_ticket",
+            "line": 17
+          }
+        ],
+        "source": "DeepSeek"
+      },
+      "elapsed_ns": 16245700
+    },
+    {
+      "query": "读取用户角色",
+      "local": [
+        "access.py::read_roles",
+        "access.py::check_permission",
+        "review.py::review_ticket"
+      ],
+      "search_ns": 1526200,
+      "ranked": [
+        "access.py::read_roles",
+        "access.py::check_permission",
+        "review.py::review_ticket"
+      ],
+      "models": [
+        {
+          "stage": "profiles",
+          "model": "deepseek-flash",
+          "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+          "state": "cache",
+          "elapsed_ns": 153500
+        },
+        {
+          "stage": "documents",
+          "model": "text-embedding-v4",
+          "state": "cache",
+          "requested": 0,
+          "reused": 8,
+          "digest": "3ef1126eedef07b933160dde76bda59b1ccfbd0176008cabf46e399a2a82fa08",
+          "elapsed_ns": 7280300
+        },
+        {
+          "stage": "query",
+          "model": "text-embedding-v4",
+          "digest": "e8c5d655ae57ae4f7c4c57d275a1c4db7150015907281f9c0383309dd2310d59",
+          "state": "offline",
+          "elapsed_ns": 80100
+        },
+        {
+          "stage": "answer",
+          "model": "deepseek-flash",
+          "digest": "27a405655064930cad7a2f4575e974f5c3f729154133997ac5b7ae9aee33e8fe",
+          "state": "offline",
+          "elapsed_ns": 64300
+        }
+      ],
+      "answer": null,
+      "elapsed_ns": 11909200
+    },
+    {
+      "query": "发件箱",
+      "local": [
+        "actions.py::notify",
+        "review.py::review_ticket"
+      ],
+      "search_ns": 809900,
+      "ranked": [
+        "actions.py::notify",
+        "review.py::review_ticket"
+      ],
+      "models": [
+        {
+          "stage": "profiles",
+          "model": "deepseek-flash",
+          "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+          "state": "cache",
+          "elapsed_ns": 108900
+        },
+        {
+          "stage": "documents",
+          "model": "text-embedding-v4",
+          "state": "cache",
+          "requested": 0,
+          "reused": 8,
+          "digest": "3ef1126eedef07b933160dde76bda59b1ccfbd0176008cabf46e399a2a82fa08",
+          "elapsed_ns": 6236600
+        },
+        {
+          "stage": "query",
+          "model": "text-embedding-v4",
+          "digest": "64f8f5b02b957b0153ff703c678cd4dc700bbc642f8f7ea3713d6c02dbbabbd0",
+          "state": "offline",
+          "elapsed_ns": 282300
+        },
+        {
+          "stage": "answer",
+          "model": "deepseek-flash",
+          "digest": "a3fa1e0a225e40257722d6fad9338835ae59fe2dd604cf563f20c1bec8abaa6a",
+          "state": "offline",
+          "elapsed_ns": 69400
+        }
+      ],
+      "answer": null,
+      "elapsed_ns": 9736800
+    }
+  ],
+  "routes": [
+    {
+      "source": "review.py::review_ticket",
+      "target": "access.py::read_roles",
+      "found": true,
+      "truncated": false,
+      "lines": [
+        8,
+        3
+      ]
+    },
+    {
+      "source": "review.py::review_ticket",
+      "target": "actions.py::reject_ticket",
+      "found": true,
+      "truncated": false,
+      "lines": [
+        12
+      ]
+    }
+  ],
+  "cold": {
+    "stats": {
+      "project": "tickets",
+      "files": 3,
+      "parsed": 3,
+      "reused": 0,
+      "removed": 0,
+      "warnings": [],
+      "nodes": 8,
+      "edges": 8,
+      "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+      "epoch": 8,
+      "semantic": {
+        "built": 8,
+        "reused": 0,
+        "deleted": 0,
+        "linked": 8
+      }
+    },
+    "ns": 27583600
+  },
+  "modules": 3,
+  "features": 6,
+  "warm": {
+    "stats": {
+      "project": "tickets",
+      "files": 3,
+      "parsed": 0,
+      "reused": 3,
+      "removed": 0,
+      "warnings": [],
+      "nodes": 8,
+      "edges": 8,
+      "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+      "epoch": 8,
+      "semantic": {
+        "built": 0,
+        "reused": 8,
+        "deleted": 0,
+        "linked": 0
+      }
+    },
+    "ns": 2124200
+  },
+  "pack": {
+    "used": 1281,
+    "budget": 1500,
+    "items": [
+      {
+        "id": "review.py::review_ticket",
+        "reason": "入口",
+        "line": 6,
+        "precision": "source"
+      },
+      {
+        "id": "access.py::check_permission",
+        "reason": "路径 L8",
+        "line": 1,
+        "precision": "source"
+      },
+      {
+        "id": "access.py::read_roles",
+        "reason": "指定函数",
+        "line": 6,
+        "precision": "source"
+      },
+      {
+        "id": "actions.py::approve_ticket",
+        "reason": "1 跳关联",
+        "line": 1,
+        "precision": "source"
+      },
+      {
+        "id": "actions.py::reject_ticket",
+        "reason": "1 跳关联",
+        "line": 6,
+        "precision": "source"
+      },
+      {
+        "id": "actions.py::record_review",
+        "reason": "1 跳关联",
+        "line": 16,
+        "precision": "source"
+      },
+      {
+        "id": "actions.py::notify",
+        "reason": "1 跳关联",
+        "line": 21,
+        "precision": "source"
+      },
+      {
+        "id": "actions.py::set_status",
+        "reason": "2 跳关联",
+        "line": 11,
+        "precision": "source"
+      }
+    ],
+    "omitted": 0,
+    "stamp": "832d1913494d4965638002d35bc8cae8a0b329a8e4e97b08f38182fc78bb607e",
+    "truncated": false
+  },
+  "paths": [
+    {
+      "indices": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        7
+      ],
+      "lines": [
+        8,
+        9,
+        10,
+        13,
+        14,
+        17
+      ],
+      "decisions": {
+        "8": true,
+        "9": true
+      },
+      "outcome": "return",
+      "uncertain": false
+    },
+    {
+      "indices": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        7
+      ],
+      "lines": [
+        8,
+        9,
+        12,
+        13,
+        14,
+        17
+      ],
+      "decisions": {
+        "8": true,
+        "9": false
+      },
+      "outcome": "return",
+      "uncertain": false
+    },
+    {
+      "indices": [
+        0,
+        6
+      ],
+      "lines": [
+        8,
+        16
+      ],
+      "decisions": {
+        "8": false
+      },
+      "outcome": "raise",
+      "uncertain": false
+    }
+  ],
+  "django_requests": 0,
+  "reopen": {
+    "stats": {
+      "project": "tickets",
+      "files": 3,
+      "parsed": 0,
+      "reused": 3,
+      "removed": 0,
+      "warnings": [],
+      "nodes": 8,
+      "edges": 8,
+      "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+      "epoch": 8,
+      "semantic": {
+        "built": 0,
+        "reused": 8,
+        "deleted": 0,
+        "linked": 0
+      }
+    },
+    "ns": 3839200
+  },
+  "restored": true,
+  "changed_id": "actions.py::notify",
+  "incremental": {
+    "stats": {
+      "project": "tickets",
+      "files": 3,
+      "parsed": 1,
+      "reused": 2,
+      "removed": 0,
+      "warnings": [],
+      "nodes": 8,
+      "edges": 7,
+      "snapshot": "43a33cecbca0ba7cd42b80b66fe38aebb8eca09ff3b5c351a4deee660c9fba28",
+      "epoch": 16,
+      "semantic": {
+        "built": 8,
+        "reused": 0,
+        "deleted": 1,
+        "linked": 7
+      }
+    },
+    "ns": 22542300
+  },
+  "stale": true,
+  "derived": {
+    "edges": {
+      "count": 7,
+      "digest": "667920822a5dd6462f7bbfd0aecba7174a820569d70e5c807240a5be95d76712"
+    },
+    "units": {
+      "count": 8,
+      "digest": "378abee17fd2fad30bd231fee69176e3ed119d78be778e8cb0af0566919c2376"
+    },
+    "postings": {
+      "count": 137,
+      "digest": "36ece80374895479aa953eee93b9ea93ab2b847a0d06870223fc8ea4892dec6e"
+    },
+    "refs": {
+      "count": 8,
+      "digest": "a7668f85b2d661210a759875363281ec5a1d24b974d30a5f8e63797fcf5972d8"
+    }
+  },
+  "rebuild": {
+    "stats": {
+      "project": "tickets",
+      "files": 3,
+      "parsed": 3,
+      "reused": 0,
+      "removed": 0,
+      "warnings": [],
+      "nodes": 8,
+      "edges": 7,
+      "snapshot": "43a33cecbca0ba7cd42b80b66fe38aebb8eca09ff3b5c351a4deee660c9fba28",
+      "epoch": 8,
+      "semantic": {
+        "built": 8,
+        "reused": 0,
+        "deleted": 0,
+        "linked": 8
+      }
+    },
+    "ns": 14515600
+  },
+  "reference": {
+    "edges": {
+      "count": 7,
+      "digest": "667920822a5dd6462f7bbfd0aecba7174a820569d70e5c807240a5be95d76712"
+    },
+    "units": {
+      "count": 8,
+      "digest": "378abee17fd2fad30bd231fee69176e3ed119d78be778e8cb0af0566919c2376"
+    },
+    "postings": {
+      "count": 137,
+      "digest": "36ece80374895479aa953eee93b9ea93ab2b847a0d06870223fc8ea4892dec6e"
+    },
+    "refs": {
+      "count": 8,
+      "digest": "a7668f85b2d661210a759875363281ec5a1d24b974d30a5f8e63797fcf5972d8"
+    }
+  }
+}

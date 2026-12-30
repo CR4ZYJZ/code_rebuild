@@ -38,6 +38,23 @@ python -m atlas "/path/to/python-source" --port 0
 
 可试问“谁有资格审批这张票据？”或“审核结果存到了哪个发件箱？”。模型状态显示在线、缓存或异常。无模型时按静态证据分组并展示源码摘要。复杂控制块和模型理解仍需人工核验。[实现与范围](docs/adr/0004-semantic-flows.md) · [工单实测和未命中记录](evidence/flows.md)
 
+### 分层浏览、路径推理与跨会话任务
+
+- **项目结构**　从左栏展开模块、功能组和函数，按名称过滤。点击函数进入流程图，再点源码行。更新索引后可看到本地投影的重建、复用和删除数量。
+- **路径推理**　在工单流程图上展开“路径推理”，选择“抛出异常”，点击结果可高亮无权限分支。按第 8 行成立、第 9 行不成立可查看驳回后的记录与通知。
+- **任务上下文**　将 `access.py::read_roles` 设为优先关联函数，选 500 字符预算，检查调用位置、证据和省略数。填写交接备注并保存检查点。重开同一项目并使用相同缓存可以恢复。源码或契约变化后需重新取证。
+
+![无权限路径与对应源码](docs/images/conditional-path.png)
+
+<details>
+<summary>查看任务上下文与两跳调用链</summary>
+
+![角色读取与上下文预算](docs/images/task-context.png)
+
+</details>
+
+[增量与检查点机制](docs/adr/0005-incremental-context.md) · [Django 5.2.9 实测、错误案例与复算](evidence/scale.md)
+
 ### 调用图与重构草案
 
 - **查入口**　试试“发件箱”“团队”和 `review_ticket`。图扩展会把前三个候选的两跳上下游纳入排序，显示代表路径和调用行。
@@ -86,20 +103,21 @@ python -m atlas "/path/to/python-source" --port 0
 | 证据 Evidence | 支持常见导入、别名、同模块、闭包及部分方法调用。静态边是推断。多态、反射、条件定义、框架注入、装饰器或名称重绑定可能漏连或误连。 |
 | 混合检索 Hybrid Search | 函数名、文档、人工职责、函数体标识符和短字面量，结合[中英词表](atlas/concepts.txt)的稀疏概念余弦相似度。公开工单可选择 DeepSeek 语义提取与问答、百炼 1024 维向量召回。 |
 | 行为保持重构 Behavior-Preserving Refactoring | 本阶段产出待核验草案。需另行验证返回值、异常、分支及副作用。 |
-| 检查点 Checkpoint | 未来用于恢复运行实例，当前索引缓存只用于复用解析结果。 |
+| 检查点 Checkpoint | 支持平台只读工程任务的保存、复核和恢复。业务运行实例的断点恢复仍在规划中。 |
 
 只分析本机可信目录，默认跳过隐藏路径、链接、常见构建与依赖目录。选定目录内的其他 `.py` 文件即使被 Git 忽略也可能进入索引。源码片段和核验记录明文保存在 `~/.cache/code_rebuild` 下的本机 SQLite 文件。可通过 `--cache` 指定源码树以外的私有位置。仅绑定 IPv4 回环地址，适用于可信的单人环境。请勿通过代理对外开放，分享导出前请自行审查内容。启动后一次连接一个项目，源文件改变后需要手动更新索引。
 
 <a id="extensions"></a>
 ## 实现与验证
 
-`atlas/parser.py` 提取符号和调用点，`atlas/index.py` 按文件指纹复用语法结果，有改变时全量重连边。`atlas/search.py` 提供三种检索模式。`atlas/workbench.py` 和 `atlas/web/` 实现本机查询、核验和草案。扩展入口与测试方法见[贡献说明](CONTRIBUTING.md)和[技术决策](docs/adr/0001-read-only.md)。
+`atlas/parser.py` 提取符号和调用点。`atlas/index.py` 与 `atlas/units.py` 按文件指纹、定义名及反向引用增量更新函数投影和边。`atlas/search.py` 查询倒排表，`atlas/context.py` 负责路径与任务证据。`atlas/workbench.py` 和 `atlas/web/` 实现本机查询、核验和草案。扩展入口与测试方法见[贡献说明](CONTRIBUTING.md)和[技术决策](docs/adr/0001-read-only.md)。
 
 ```sh
 python -m unittest discover -v
 python -m benchmarks.verify evidence/20261229T140912Z
 python -m benchmarks.contract_run --verify evidence/contracts-20261229T172725Z
 python -m benchmarks.flow_run --verify evidence/flow-20261230T013333Z
+python -m benchmarks.scale_run --verify evidence/scale-django-20261230T015341Z
 ```
 
 [试验档案](evidence/README.md)包含真实标准库、工单样例及合成负载，记录了漏检和已知局限。仓库已公开，代码和实验数据的许可条款尚未选定。

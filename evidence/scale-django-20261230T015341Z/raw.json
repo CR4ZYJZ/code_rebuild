@@ -1,0 +1,671 @@
+{
+  "online": false,
+  "queries": [
+    {
+      "query": "send_mail 通过什么方式获取连接？",
+      "local": [
+        "django/core/mail/__init__.py::send_mail",
+        "django/contrib/auth/forms.py::PasswordResetForm.send_mail",
+        "django/utils/log.py::AdminEmailHandler.send_mail",
+        "django/contrib/auth/models.py::AbstractUser.email_user",
+        "django/core/mail/__init__.py::get_connection"
+      ],
+      "search_ns": 98427400,
+      "functions": [
+        "django/core/mail/__init__.py::send_mail",
+        "django/core/mail/__init__.py::get_connection",
+        "django/contrib/auth/models.py::AbstractUser.email_user",
+        "django/core/management/commands/sendtestemail.py::Command.handle"
+      ],
+      "used": 4796,
+      "ranked": [
+        "django/core/mail/__init__.py::send_mail",
+        "django/contrib/auth/forms.py::PasswordResetForm.send_mail",
+        "django/utils/log.py::AdminEmailHandler.send_mail",
+        "django/contrib/auth/models.py::AbstractUser.email_user",
+        "django/core/mail/__init__.py::get_connection"
+      ],
+      "models": [
+        {
+          "stage": "profiles",
+          "model": "deepseek-flash",
+          "digest": "4a0dcbcf33888ed4428e45b4bf1ec5e3458ac0edc432a5d4769d97716c9ecc02",
+          "state": "offline",
+          "elapsed_ns": 278500
+        },
+        {
+          "stage": "documents",
+          "model": "text-embedding-v4",
+          "digest": "0fe918618e0f866053407a00d5dbc7186491848b53c18f5ce5204854c819deaf",
+          "state": "offline",
+          "elapsed_ns": 71700,
+          "reused": 0,
+          "requested": 4
+        },
+        {
+          "stage": "answer",
+          "model": "deepseek-flash",
+          "digest": "4212df3a6d4d894f13de32028718f12ebc522fbafb8875b71143936c73c20b7f",
+          "state": "offline",
+          "elapsed_ns": 187600
+        }
+      ],
+      "answer": null,
+      "elapsed_ns": 228651000
+    },
+    {
+      "query": "Paginator.get_page 遇到超出范围的页码怎么办？",
+      "local": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/contrib/admin/options.py::ModelAdmin.get_paginator",
+        "django/views/generic/list.py::MultipleObjectMixin.get_paginator"
+      ],
+      "search_ns": 96521900,
+      "functions": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator.page",
+        "django/core/paginator.py::Paginator.get_elided_page_range",
+        "django/core/paginator.py::Paginator._get_page"
+      ],
+      "used": 3269,
+      "ranked": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/contrib/admin/options.py::ModelAdmin.get_paginator",
+        "django/views/generic/list.py::MultipleObjectMixin.get_paginator"
+      ],
+      "models": [
+        {
+          "stage": "profiles",
+          "model": "deepseek-flash",
+          "digest": "9ad0f7da35e42cdcc4cd366a4b2f5f6a08f2210bbae262c73c815006661e78ec",
+          "state": "offline",
+          "elapsed_ns": 58100
+        },
+        {
+          "stage": "documents",
+          "model": "text-embedding-v4",
+          "digest": "308b4c00961c01b01e3d85b57f0f5b24d8cb7dc808cec3b6a8a03d4e94546c2b",
+          "state": "offline",
+          "elapsed_ns": 48300,
+          "reused": 0,
+          "requested": 5
+        },
+        {
+          "stage": "answer",
+          "model": "deepseek-flash",
+          "digest": "0c896a43863f540e15cc0d6567a8dff67d8deb3f55e2006d2f50616e507de5ff",
+          "state": "offline",
+          "elapsed_ns": 200300
+        }
+      ],
+      "answer": null,
+      "elapsed_ns": 201443900
+    },
+    {
+      "query": "Django redirect 如何决定跳转地址？",
+      "local": [
+        "django/shortcuts.py::redirect",
+        "django/contrib/gis/gdal/geomtype.py::OGRGeomType.django",
+        "django/shortcuts.py::resolve_url",
+        "django/middleware/common.py::CommonMiddleware.should_redirect_with_slash",
+        "django/contrib/contenttypes/views.py::shortcut"
+      ],
+      "search_ns": 16404900,
+      "functions": [
+        "django/shortcuts.py::redirect",
+        "django/shortcuts.py::resolve_url",
+        "django/contrib/auth/decorators.py::user_passes_test.<locals>.decorator.<locals>._redirect_to_login",
+        "django/contrib/auth/views.py::LoginView.get_default_redirect_url"
+      ],
+      "used": 4781,
+      "ranked": [
+        "django/shortcuts.py::redirect",
+        "django/contrib/gis/gdal/geomtype.py::OGRGeomType.django",
+        "django/shortcuts.py::resolve_url",
+        "django/middleware/common.py::CommonMiddleware.should_redirect_with_slash",
+        "django/contrib/contenttypes/views.py::shortcut"
+      ],
+      "models": [
+        {
+          "stage": "profiles",
+          "model": "deepseek-flash",
+          "digest": "96374ca96fcf8e7c4778750d1867308b1b3d634d8cd52268435a8432f833ead1",
+          "state": "offline",
+          "elapsed_ns": 97500
+        },
+        {
+          "stage": "documents",
+          "model": "text-embedding-v4",
+          "digest": "9d88a3ffabd859c59554d0c4647153a5f0ae866f10c420698df96d87c2de688d",
+          "state": "offline",
+          "elapsed_ns": 63600,
+          "reused": 0,
+          "requested": 4
+        },
+        {
+          "stage": "answer",
+          "model": "deepseek-flash",
+          "digest": "6a7da8b8e5183fb131569976f334a33af0c8f94a4bf7f14aba87453ed91cc6cb",
+          "state": "offline",
+          "elapsed_ns": 160700
+        }
+      ],
+      "answer": null,
+      "elapsed_ns": 38676500
+    },
+    {
+      "query": "get object or 404 在查不到对象时做什么？",
+      "local": [
+        "django/shortcuts.py::get_object_or_404",
+        "django/utils/translation/trans_real.py::TranslationCatalog.get",
+        "django/views/generic/dates.py::BaseDateListView.get",
+        "django/views/generic/detail.py::BaseDetailView.get",
+        "django/views/generic/list.py::BaseListView.get"
+      ],
+      "search_ns": 123700000,
+      "functions": [
+        "django/shortcuts.py::get_object_or_404",
+        "django/shortcuts.py::_get_queryset",
+        "django/contrib/flatpages/views.py::flatpage",
+        "django/shortcuts.py::aget_list_or_404"
+      ],
+      "used": 4797,
+      "ranked": [
+        "django/shortcuts.py::get_object_or_404",
+        "django/utils/translation/trans_real.py::TranslationCatalog.get",
+        "django/views/generic/dates.py::BaseDateListView.get",
+        "django/views/generic/detail.py::BaseDetailView.get",
+        "django/views/generic/list.py::BaseListView.get"
+      ],
+      "models": [
+        {
+          "stage": "profiles",
+          "model": "deepseek-flash",
+          "digest": "ed07b4fbad6f2295757763985fd7d3c5cdb0c4e56231ba9576f3741bdc555ad5",
+          "state": "offline",
+          "elapsed_ns": 57300
+        },
+        {
+          "stage": "documents",
+          "model": "text-embedding-v4",
+          "digest": "1c7c9c7e0066ca2ecb7d72c1085ee543e92b6bcb5fb0e490d08366327a693c51",
+          "state": "offline",
+          "elapsed_ns": 49400,
+          "reused": 0,
+          "requested": 4
+        },
+        {
+          "stage": "answer",
+          "model": "deepseek-flash",
+          "digest": "6f7756d374ea058f4a91e9b49a7f87b9c134784da843917a4410c2ecbb64b951",
+          "state": "offline",
+          "elapsed_ns": 184100
+        }
+      ],
+      "answer": null,
+      "elapsed_ns": 249841400
+    }
+  ],
+  "replay": [
+    {
+      "query": "send_mail 通过什么方式获取连接？",
+      "local": [
+        "django/core/mail/__init__.py::send_mail",
+        "django/contrib/auth/forms.py::PasswordResetForm.send_mail",
+        "django/utils/log.py::AdminEmailHandler.send_mail",
+        "django/contrib/auth/models.py::AbstractUser.email_user",
+        "django/core/mail/__init__.py::get_connection"
+      ],
+      "search_ns": 96620100,
+      "functions": [
+        "django/core/mail/__init__.py::send_mail",
+        "django/core/mail/__init__.py::get_connection",
+        "django/contrib/auth/models.py::AbstractUser.email_user",
+        "django/core/management/commands/sendtestemail.py::Command.handle"
+      ],
+      "used": 4796,
+      "ranked": [
+        "django/core/mail/__init__.py::send_mail",
+        "django/contrib/auth/forms.py::PasswordResetForm.send_mail",
+        "django/utils/log.py::AdminEmailHandler.send_mail",
+        "django/contrib/auth/models.py::AbstractUser.email_user",
+        "django/core/mail/__init__.py::get_connection"
+      ],
+      "models": [
+        {
+          "stage": "profiles",
+          "model": "deepseek-flash",
+          "digest": "4a0dcbcf33888ed4428e45b4bf1ec5e3458ac0edc432a5d4769d97716c9ecc02",
+          "state": "offline",
+          "elapsed_ns": 73200
+        },
+        {
+          "stage": "documents",
+          "model": "text-embedding-v4",
+          "digest": "0fe918618e0f866053407a00d5dbc7186491848b53c18f5ce5204854c819deaf",
+          "state": "offline",
+          "elapsed_ns": 49100,
+          "reused": 0,
+          "requested": 4
+        },
+        {
+          "stage": "answer",
+          "model": "deepseek-flash",
+          "digest": "4212df3a6d4d894f13de32028718f12ebc522fbafb8875b71143936c73c20b7f",
+          "state": "offline",
+          "elapsed_ns": 194400
+        }
+      ],
+      "answer": null,
+      "elapsed_ns": 214384500
+    },
+    {
+      "query": "Paginator.get_page 遇到超出范围的页码怎么办？",
+      "local": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/contrib/admin/options.py::ModelAdmin.get_paginator",
+        "django/views/generic/list.py::MultipleObjectMixin.get_paginator"
+      ],
+      "search_ns": 97236900,
+      "functions": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator.page",
+        "django/core/paginator.py::Paginator.get_elided_page_range",
+        "django/core/paginator.py::Paginator._get_page"
+      ],
+      "used": 3269,
+      "ranked": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/contrib/admin/options.py::ModelAdmin.get_paginator",
+        "django/views/generic/list.py::MultipleObjectMixin.get_paginator"
+      ],
+      "models": [
+        {
+          "stage": "profiles",
+          "model": "deepseek-flash",
+          "digest": "9ad0f7da35e42cdcc4cd366a4b2f5f6a08f2210bbae262c73c815006661e78ec",
+          "state": "offline",
+          "elapsed_ns": 59200
+        },
+        {
+          "stage": "documents",
+          "model": "text-embedding-v4",
+          "digest": "308b4c00961c01b01e3d85b57f0f5b24d8cb7dc808cec3b6a8a03d4e94546c2b",
+          "state": "offline",
+          "elapsed_ns": 80700,
+          "reused": 0,
+          "requested": 5
+        },
+        {
+          "stage": "answer",
+          "model": "deepseek-flash",
+          "digest": "0c896a43863f540e15cc0d6567a8dff67d8deb3f55e2006d2f50616e507de5ff",
+          "state": "offline",
+          "elapsed_ns": 212800
+        }
+      ],
+      "answer": null,
+      "elapsed_ns": 196325700
+    },
+    {
+      "query": "Django redirect 如何决定跳转地址？",
+      "local": [
+        "django/shortcuts.py::redirect",
+        "django/contrib/gis/gdal/geomtype.py::OGRGeomType.django",
+        "django/shortcuts.py::resolve_url",
+        "django/middleware/common.py::CommonMiddleware.should_redirect_with_slash",
+        "django/contrib/contenttypes/views.py::shortcut"
+      ],
+      "search_ns": 13430100,
+      "functions": [
+        "django/shortcuts.py::redirect",
+        "django/shortcuts.py::resolve_url",
+        "django/contrib/auth/decorators.py::user_passes_test.<locals>.decorator.<locals>._redirect_to_login",
+        "django/contrib/auth/views.py::LoginView.get_default_redirect_url"
+      ],
+      "used": 4781,
+      "ranked": [
+        "django/shortcuts.py::redirect",
+        "django/contrib/gis/gdal/geomtype.py::OGRGeomType.django",
+        "django/shortcuts.py::resolve_url",
+        "django/middleware/common.py::CommonMiddleware.should_redirect_with_slash",
+        "django/contrib/contenttypes/views.py::shortcut"
+      ],
+      "models": [
+        {
+          "stage": "profiles",
+          "model": "deepseek-flash",
+          "digest": "96374ca96fcf8e7c4778750d1867308b1b3d634d8cd52268435a8432f833ead1",
+          "state": "offline",
+          "elapsed_ns": 70900
+        },
+        {
+          "stage": "documents",
+          "model": "text-embedding-v4",
+          "digest": "9d88a3ffabd859c59554d0c4647153a5f0ae866f10c420698df96d87c2de688d",
+          "state": "offline",
+          "elapsed_ns": 51300,
+          "reused": 0,
+          "requested": 4
+        },
+        {
+          "stage": "answer",
+          "model": "deepseek-flash",
+          "digest": "6a7da8b8e5183fb131569976f334a33af0c8f94a4bf7f14aba87453ed91cc6cb",
+          "state": "offline",
+          "elapsed_ns": 136200
+        }
+      ],
+      "answer": null,
+      "elapsed_ns": 32273200
+    },
+    {
+      "query": "get object or 404 在查不到对象时做什么？",
+      "local": [
+        "django/shortcuts.py::get_object_or_404",
+        "django/utils/translation/trans_real.py::TranslationCatalog.get",
+        "django/views/generic/dates.py::BaseDateListView.get",
+        "django/views/generic/detail.py::BaseDetailView.get",
+        "django/views/generic/list.py::BaseListView.get"
+      ],
+      "search_ns": 114009900,
+      "functions": [
+        "django/shortcuts.py::get_object_or_404",
+        "django/shortcuts.py::_get_queryset",
+        "django/contrib/flatpages/views.py::flatpage",
+        "django/shortcuts.py::aget_list_or_404"
+      ],
+      "used": 4797,
+      "ranked": [
+        "django/shortcuts.py::get_object_or_404",
+        "django/utils/translation/trans_real.py::TranslationCatalog.get",
+        "django/views/generic/dates.py::BaseDateListView.get",
+        "django/views/generic/detail.py::BaseDetailView.get",
+        "django/views/generic/list.py::BaseListView.get"
+      ],
+      "models": [
+        {
+          "stage": "profiles",
+          "model": "deepseek-flash",
+          "digest": "ed07b4fbad6f2295757763985fd7d3c5cdb0c4e56231ba9576f3741bdc555ad5",
+          "state": "offline",
+          "elapsed_ns": 60700
+        },
+        {
+          "stage": "documents",
+          "model": "text-embedding-v4",
+          "digest": "1c7c9c7e0066ca2ecb7d72c1085ee543e92b6bcb5fb0e490d08366327a693c51",
+          "state": "offline",
+          "elapsed_ns": 49500,
+          "reused": 0,
+          "requested": 4
+        },
+        {
+          "stage": "answer",
+          "model": "deepseek-flash",
+          "digest": "6f7756d374ea058f4a91e9b49a7f87b9c134784da843917a4410c2ecbb64b951",
+          "state": "offline",
+          "elapsed_ns": 202900
+        }
+      ],
+      "answer": null,
+      "elapsed_ns": 247607700
+    }
+  ],
+  "routes": [
+    {
+      "source": "django/core/mail/__init__.py::send_mail",
+      "target": "django/core/mail/__init__.py::get_connection",
+      "found": true,
+      "truncated": false,
+      "lines": [
+        81
+      ]
+    },
+    {
+      "source": "django/core/paginator.py::Paginator.get_page",
+      "target": "django/core/paginator.py::Paginator._get_page",
+      "found": true,
+      "truncated": false,
+      "lines": [
+        85,
+        94
+      ]
+    },
+    {
+      "source": "django/shortcuts.py::redirect",
+      "target": "django/shortcuts.py::resolve_url",
+      "found": true,
+      "truncated": false,
+      "lines": [
+        51
+      ]
+    },
+    {
+      "source": "django/shortcuts.py::get_object_or_404",
+      "target": "django/shortcuts.py::_get_queryset",
+      "found": true,
+      "truncated": false,
+      "lines": [
+        80
+      ]
+    }
+  ],
+  "cold": {
+    "stats": {
+      "project": "django",
+      "files": 883,
+      "parsed": 883,
+      "reused": 0,
+      "removed": 0,
+      "warnings": [],
+      "nodes": 9122,
+      "edges": 6067,
+      "snapshot": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+      "epoch": 9122,
+      "semantic": {
+        "built": 9122,
+        "reused": 0,
+        "deleted": 0,
+        "linked": 9122
+      }
+    },
+    "ns": 21137740800
+  },
+  "modules": 547,
+  "features": 2359,
+  "warm": {
+    "stats": {
+      "project": "django",
+      "files": 883,
+      "parsed": 0,
+      "reused": 883,
+      "removed": 0,
+      "warnings": [],
+      "nodes": 9122,
+      "edges": 6067,
+      "snapshot": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+      "epoch": 9122,
+      "semantic": {
+        "built": 0,
+        "reused": 9122,
+        "deleted": 0,
+        "linked": 0
+      }
+    },
+    "ns": 427290100
+  },
+  "pack": {
+    "used": 1427,
+    "budget": 1500,
+    "items": [
+      {
+        "id": "django/core/paginator.py::Paginator.get_page",
+        "reason": "入口",
+        "line": 74,
+        "precision": "source"
+      },
+      {
+        "id": "django/core/paginator.py::Paginator.page",
+        "reason": "路径 L85",
+        "line": 87,
+        "precision": "source"
+      },
+      {
+        "id": "django/core/paginator.py::Paginator._get_page",
+        "reason": "指定函数",
+        "line": 96,
+        "precision": "source"
+      },
+      {
+        "id": "django/core/paginator.py::Paginator.validate_number",
+        "reason": "1 跳关联",
+        "line": 60,
+        "precision": "summary"
+      },
+      {
+        "id": "django/core/paginator.py::Paginator.get_elided_page_range",
+        "reason": "2 跳关联",
+        "line": 149,
+        "precision": "reference"
+      },
+      {
+        "id": "django/core/paginator.py::Paginator.__iter__",
+        "reason": "2 跳关联",
+        "line": 56,
+        "precision": "summary"
+      }
+    ],
+    "omitted": 0,
+    "stamp": "4aa502777771c55c7d536d247d65a13b0bffd67c37fa08aaf947d3e68741e2e5",
+    "truncated": false
+  },
+  "paths": [
+    {
+      "indices": [
+        0,
+        1
+      ],
+      "lines": [
+        79,
+        85
+      ],
+      "decisions": {},
+      "outcome": "return",
+      "uncertain": true
+    }
+  ],
+  "django_requests": 0,
+  "reopen": {
+    "stats": {
+      "project": "django",
+      "files": 883,
+      "parsed": 0,
+      "reused": 883,
+      "removed": 0,
+      "warnings": [],
+      "nodes": 9122,
+      "edges": 6067,
+      "snapshot": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+      "epoch": 9122,
+      "semantic": {
+        "built": 0,
+        "reused": 9122,
+        "deleted": 0,
+        "linked": 0
+      }
+    },
+    "ns": 428486300
+  },
+  "restored": true,
+  "changed_id": "django/core/paginator.py::Page.end_index",
+  "incremental": {
+    "stats": {
+      "project": "django",
+      "files": 883,
+      "parsed": 1,
+      "reused": 882,
+      "removed": 0,
+      "warnings": [],
+      "nodes": 9122,
+      "edges": 6067,
+      "snapshot": "0f9d0358d8ef4516804e57499261ffea74921a3b8eb92124af6577328450ad95",
+      "epoch": 9123,
+      "semantic": {
+        "built": 1,
+        "reused": 9121,
+        "deleted": 1,
+        "linked": 23
+      }
+    },
+    "ns": 444120200
+  },
+  "stale": true,
+  "derived": {
+    "edges": {
+      "count": 6067,
+      "digest": "289e56403110bc548432e4ab9419d27870d87d9bd57ae234617171ca0bf9b882"
+    },
+    "units": {
+      "count": 9122,
+      "digest": "3a012a9484c9110d1d57f4f929aa13d42fa294bbf821dd4de85dbd6601a9f706"
+    },
+    "postings": {
+      "count": 199930,
+      "digest": "631f438f0e3a12981bc1a54f0d287ea116e6a41066a98e30998fdf54e8d9d289"
+    },
+    "refs": {
+      "count": 12314,
+      "digest": "f228317a84d662d6e29a696d92fef74a71ab585fd077b9380006640e1f5c0ea4"
+    }
+  },
+  "rebuild": {
+    "stats": {
+      "project": "django",
+      "files": 883,
+      "parsed": 883,
+      "reused": 0,
+      "removed": 0,
+      "warnings": [],
+      "nodes": 9122,
+      "edges": 6067,
+      "snapshot": "0f9d0358d8ef4516804e57499261ffea74921a3b8eb92124af6577328450ad95",
+      "epoch": 9122,
+      "semantic": {
+        "built": 9122,
+        "reused": 0,
+        "deleted": 0,
+        "linked": 9122
+      }
+    },
+    "ns": 17259761500
+  },
+  "reference": {
+    "edges": {
+      "count": 6067,
+      "digest": "289e56403110bc548432e4ab9419d27870d87d9bd57ae234617171ca0bf9b882"
+    },
+    "units": {
+      "count": 9122,
+      "digest": "3a012a9484c9110d1d57f4f929aa13d42fa294bbf821dd4de85dbd6601a9f706"
+    },
+    "postings": {
+      "count": 199930,
+      "digest": "631f438f0e3a12981bc1a54f0d287ea116e6a41066a98e30998fdf54e8d9d289"
+    },
+    "refs": {
+      "count": 12314,
+      "digest": "f228317a84d662d6e29a696d92fef74a71ab585fd077b9380006640e1f5c0ea4"
+    }
+  }
+}
