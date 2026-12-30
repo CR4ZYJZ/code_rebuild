@@ -5,6 +5,8 @@ from pathlib import Path
 
 from .search import search
 from .flow import diagram
+from .regions import inspect_flow
+from . import domains, memory, sandbox
 from .semantic import ask
 from .contracts import TICKETS
 from .compatibility import assess
@@ -16,6 +18,8 @@ ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascri
           "/checks.js": ("checks.js", "text/javascript"),
           "/flow.js": ("flow.js", "text/javascript"),
           "/workspace.js": ("workspace.js", "text/javascript"),
+          "/engineering.js": ("engineering.js", "text/javascript"),
+          "/engineering.css": ("engineering.css", "text/css"),
           "/flow.css": ("flow.css", "text/css"),
           "/library.js": ("library.js", "text/javascript"),
           "/draft.js": ("draft.js", "text/javascript"), "/style.css": ("style.css", "text/css")}
@@ -46,6 +50,15 @@ def dispatch(index, path, args):
         "/api/ask": lambda query: ask(index, query),
         "/api/search": lambda **kw: search(index, **kw),
         "/api/flow": lambda key: diagram(index, key),
+        "/api/structured": lambda **kw: inspect_flow(index,**kw),
+        "/api/domain": lambda **kw: domains.aggregate(index,**kw),
+        "/api/memories": lambda **kw: memory.find(index,**kw),
+        "/api/propose": lambda **kw: memory.propose(index,**kw),
+        "/api/decide": lambda **kw: memory.decide(index,**kw),
+        "/api/timeline": lambda **kw: memory.timeline(index,**kw),
+        "/api/sandbox_preview": lambda **kw: sandbox.preview(index,**kw),
+        "/api/sandbox_create": lambda **kw: sandbox.create(index,**kw),
+        "/api/sandbox_draft": lambda **kw: sandbox.from_draft(index,**kw),
         "/api/browse": lambda **kw: units.browse(index,**kw),
         "/api/paths": lambda **kw: context.paths(index,**kw),
         "/api/route": lambda **kw: context.route(index,**kw),
@@ -75,6 +88,13 @@ def dispatch(index, path, args):
     if not isinstance(args, dict):
         raise ValueError
     structures = {"/api/registry": {"offset":int},
+                  "/api/memories": {"offset":int},
+                  "/api/propose": {"parent":int},
+                  "/api/decide": {"version":int},
+                  "/api/timeline": {"version":int},
+                  "/api/sandbox_preview": {"keys":list},
+                  "/api/sandbox_create": {"keys":list},
+                  "/api/sandbox_draft": {"epoch":int,"state":dict},
                   "/api/browse": {"offset":int},
                   "/api/paths": {"choices":dict},
                   "/api/context": {"budget":int},

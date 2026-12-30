@@ -1,0 +1,41 @@
+{
+  "tickets": {
+    "key":"review.py::review_ticket",
+    "module":"ticket_review",
+    "domain":"review.py::review_ticket",
+    "keys":["review.py::review_ticket","access.py::check_permission","access.py::read_roles","actions.py::approve_ticket","actions.py::reject_ticket","actions.py::set_status","actions.py::record_review","actions.py::notify"],
+    "cases":[
+      ["approve", "approve", "normal", "approved"],
+      ["reject", "reject", "normal", "rejected"],
+      ["other-decision", "later", "normal", "rejected"],
+      ["no-role", "approve", "role", "PermissionError"],
+      ["other-team", "approve", "team", "PermissionError"],
+      ["missing-role-field", "approve", "missing_roles", "KeyError"],
+      ["missing-history", "approve", "missing_history", "KeyError"],
+      ["missing-outbox", "reject", "missing_outbox", "KeyError"],
+      ["existing-audit", "approve", "prior", "approved"]
+    ]
+  },
+  "django": {
+    "key":"django/core/paginator.py::Paginator.get_page",
+    "module":"pagination",
+    "domain":"django/core/paginator.py::Paginator.count",
+    "keys":["django/core/paginator.py::Paginator.get_page","django/core/paginator.py::Paginator.validate_number","django/core/paginator.py::Paginator.page","django/core/paginator.py::Paginator._get_page"],
+    "cases":[
+      ["first","get_page",1,9,0,true,1],
+      ["last","get_page",3,9,0,true,3],
+      ["over","get_page",40,9,0,true,3],
+      ["zero","get_page",0,9,0,true,3],
+      ["negative","get_page",-2,9,0,true,3],
+      ["not-int","get_page","bad",9,0,true,1],
+      ["numeric-string","get_page","2",9,0,true,2],
+      ["fraction","get_page",1.25,9,0,true,1],
+      ["empty","get_page",1,0,0,true,1],
+      ["empty-disallowed","get_page",1,0,0,false,"EmptyPage"],
+      ["orphans","get_page",3,10,2,true,2],
+      ["strict-invalid","page","bad",9,0,true,"PageNotAnInteger"],
+      ["strict-high","page",4,9,0,true,"EmptyPage"],
+      ["strict-negative","page",-1,9,0,true,"EmptyPage"]
+    ]
+  }
+}

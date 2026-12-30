@@ -162,6 +162,7 @@ export function installWorkspace({el,button,api,inspect,selection,openFlow,toast
         const plan=restored||await api('context',args);
         if(id!==request || seq!==generation) return;
         count.textContent=plan.used+' / '+plan.budget+' 字符　载入 '+plan.items.length+' 个函数　省略 '+plan.omitted+
+          '　工程记忆 '+plan.memory.length+' 条'+(plan.memory_omitted?'，预算未容纳 '+plan.memory_omitted+' 条':'')+
           (plan.truncated?' · 仅统计局部图':'');
         chain.replaceChildren();
         if(plan.route) {

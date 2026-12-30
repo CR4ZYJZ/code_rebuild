@@ -15,9 +15,10 @@ def main():
     parser.add_argument("--online-tickets", action="store_true",
                         help="Send public ticket example and questions to DeepSeek and DashScope (billable)")
     parser.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "code_rebuild")
+    parser.add_argument("--memory-root",type=Path,help="Private durable directory for engineering records")
     args = parser.parse_args()
     try:
-        with closing(Index(args.target, args.cache)) as index:
+        with closing(Index(args.target, args.cache,args.memory_root)) as index:
             index.refresh()
             if args.online_tickets and index.stats["snapshot"] != TICKETS["snapshot"]:
                 parser.error("Online mode only supports the unmodified public ticket example.")

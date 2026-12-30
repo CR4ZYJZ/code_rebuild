@@ -11,7 +11,7 @@ from collections import deque
 from pathlib import Path
 
 from .parser import extract
-from . import registry, units
+from . import registry, units, memory
 from .contracts import TICKETS
 from .snapshot import consistent
 
@@ -60,7 +60,7 @@ def files(root, errors):
 
 
 class Index:
-    def __init__(self, root, cache):
+    def __init__(self, root, cache, memory_root=None):
         self.root = Path(root).resolve(strict=True)
         if not self.root.is_dir():
             raise ValueError("Expected a Python source directory")
@@ -68,9 +68,16 @@ class Index:
         if cache.is_relative_to(self.root):
             raise ValueError("Cache must be outside the source directory")
         cache.mkdir(exist_ok=True, parents=True)
+        self.cache = cache
+        records = (Path(memory_root) if memory_root else cache/"engineering").resolve()
+        if records.is_relative_to(self.root):
+            raise ValueError("Memory must be outside the source directory")
+        records.mkdir(exist_ok=True,parents=True)
         token = digest(str(self.root).encode())[:24]
         self.db = sqlite3.connect(cache / f"{token}-{SCHEMA}.sqlite")
         self.db.row_factory = sqlite3.Row
+        self.db.execute("ATTACH DATABASE ? AS engineering",(str(records/f"{token}.sqlite"),))
+        self.db.executescript(memory.TABLES)
         self.db.executescript(registry.TABLES)
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY, value TEXT);
@@ -240,6 +247,9 @@ class Index:
             self.db.execute("INSERT INTO history(id,stamp,state,note,snapshot) VALUES(?,?,?,?,?)",
                             (key, stamp, state, note, self.stats["snapshot"]))
             self.db.execute("INSERT OR REPLACE INTO reviews VALUES(?,?,?,?)", (key, stamp, state, note))
+            if note.strip() and state in ("verified","question"):
+                memory._write(self,key,"lesson" if state=="verified" else "risk",note.strip(),
+                              "pending",stamp,"review")
         return self.detail(key)["review"]
 
     def history(self):

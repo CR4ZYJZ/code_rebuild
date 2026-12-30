@@ -6,6 +6,7 @@
   <title>Code Atlas · 代码图谱</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/flow.css">
+  <link rel="stylesheet" href="/engineering.css">
   <link rel="icon" href="data:,">
   <script type="module" src="/app.js"></script>
 </head>
@@ -14,7 +15,8 @@
   <h1><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 16 16 6 26 16 16 26ZM6 16H26" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="16" r="4"/><circle cx="16" cy="6" r="4"/><circle cx="26" cy="16" r="4"/><circle cx="16" cy="26" r="4"/></svg> Code Atlas</h1>
   <div class="project"><strong id="project"></strong><button id="refresh" title="重新扫描源目录">↻ 更新索引</button></div>
   <p id="stats"></p>
-  <div id="tools"><button id="projectTree">项目结构</button><button id="taskContext">任务上下文</button></div>
+  <div id="tools"><button id="projectTree">项目结构</button><button id="taskContext">任务上下文</button>
+    <button id="memoryCenter">工程记忆</button><button id="domainLab">跨模块与沙箱</button></div>
   <small id="delta"></small>
   <details id="warnings" hidden><summary>解析提示</summary><div></div></details>
   <form id="search">
@@ -33,11 +35,13 @@
 <dialog id="history"><button id="close">关闭</button><h3>本项目最近 100 条核验记录</h3><div></div></dialog>
 <dialog id="library"><div class="row"><h2 id="libraryTitle"></h2><button id="libraryClose">关闭</button></div><div id="libraryBody"></div></dialog>
 <dialog id="desk"><div class="row"><h2 id="deskTitle"></h2><button id="deskClose">关闭</button></div><div id="deskBody"></div></dialog>
+<dialog id="lab"><div class="row"><h2 id="labTitle"></h2><button id="labClose">关闭</button></div>
+  <p id="labAlert" role="status" hidden></p><div id="labBody"></div></dialog>
 <main>
   <header><div><small id="viewName">工作区　/　代码图谱</small><h2 id="focus">选择入口函数</h2></div>
     <div class="row"><button id="registry">契约中心</button><button id="versions">草案版本</button>
     <button id="mermaid" disabled>↓ 导出 Mermaid</button></div></header>
-  <div id="views" hidden><button id="flowTab">业务流程</button><button id="callTab">调用图</button><small id="modelState"></small></div>
+  <div id="views" hidden><button id="flowTab">业务流程</button><button id="callTab">调用图</button><button id="deepFlow">控制流细图</button><small id="modelState"></small></div>
   <section id="workflow" hidden>
     <div id="answer"></div>
     <div id="groups"></div><div id="members" hidden></div>

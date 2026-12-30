@@ -1,0 +1,40 @@
+#tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#tools button {padding:6px 2px}
+#views {flex-wrap:wrap}
+#lab {width:min(1080px,96vw);max-height:92dvh;padding:20px 25px}
+#lab>.row {justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:12px}
+#labBody {overflow-wrap:anywhere}
+#lab h2 {font-size:18px}
+#lab h3 {margin:10px 0;font-size:15px}
+#lab button {white-space:normal;overflow-wrap:anywhere}
+#lab small {color:#56718b}
+#lab p {font-size:13px;white-space:pre-wrap;margin:8px 0}
+#lab summary {font-size:13px;font-weight:600;color:var(--brand)}
+#lab details {border:1px solid #dae5ea;margin:7px 0;padding:8px 11px;border-radius:9px}
+#lab details[open]>summary {margin-bottom:7px}
+#lab details>button {margin:4px}
+.labGrid {display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.labGrid>div {min-width:0}
+#lab textarea,#lab input:not([type=checkbox]),#lab select {width:100%;margin:8px 0}
+#lab textarea {min-height:142px}
+#lab #traceSelect {width:auto}
+#lab #sandboxName {width:120px;flex:1}
+#domainNodes,#traceGraph,#traceSteps,#memoryRows {overflow:auto;max-height:53dvh;padding-right:6px}
+#domainNodes {max-height:42dvh}
+#domainNodes label {display:grid;grid-template-columns:22px 1fr;align-items:center;gap:2px 4px;padding:7px 4px;border-top:1px solid #edf2f6;cursor:pointer}
+#domainNodes label:has(input:checked) {background:#edf9f5}
+#domainNodes label small {grid-column:2}
+#domainNodes input {accent-color:var(--brand)}
+#domainNodes strong {font-size:13px}
+#sandboxPatch {padding:12px 14px;max-height:35dvh;white-space:pre-wrap;font-size:12px}
+#sandboxFolder {display:block;user-select:all;background:#ecf7f3;color:#12695e;padding:14px}
+#lab .problem,#labAlert {color:#a33329}
+#labAlert {background:#fff4e9;padding:9px}
+.record,.traceNode {padding:11px 12px;border:1px solid var(--rule);border-radius:9px;margin:5px 0}
+.traceNode button {border:none;text-align:left;background:transparent;padding:3px}
+.traceNode.inTrace {background:#eff9f6;border-color:#abdad0}
+.traceNode .linkStep {background:#fff;color:#16675d;padding:3px 7px;border:1px solid #d4e5e2;margin:2px}
+.traceStep {width:100%;margin:3px 0;text-align:left;white-space:pre-wrap}
+.traceStep small {color:var(--brand);margin:4px 0 0}
+.pill {font-size:12px;color:#116556;background:#e9f6ef;padding:1px 7px;border-radius:7px}
+@media(max-width:760px){.labGrid{display:block} #lab{padding:14px} #tools{margin:0} #domainNodes{max-height:32dvh}}
