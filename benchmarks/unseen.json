@@ -1,0 +1,19 @@
+{
+  "protocol":"system-map/1",
+  "package":"rich-13.9.4-py3-none-any.whl",
+  "sha256":"6049d5e6ec054bf2779ab3358186963bac2ea89175919d699e378b99738c2a90",
+  "questions":[
+    ["向终端打印内容","rich/console.py::Console.print"],
+    ["捕获控制台输出","rich/console.py::Console.capture"],
+    ["显示正在进行的状态提示","rich/console.py::Console.status"],
+    ["给表格添加一列","rich/table.py::Table.add_column"],
+    ["给表格添加一行","rich/table.py::Table.add_row"],
+    ["创建新的进度任务","rich/progress.py::Progress.add_task"],
+    ["更新任务进度","rich/progress.py::Progress.update"],
+    ["给文本的一段应用样式","rich/text.py::Text.stylize"],
+    ["把标记字符串解析成文本对象","rich/text.py::Text.from_markup"],
+    ["从文件路径加载语法高亮","rich/syntax.py::Syntax.from_path"],
+    ["更新实时显示内容","rich/live.py::Live.update"],
+    ["根据内容宽度自适应面板大小","rich/panel.py::Panel.fit"]
+  ]
+}
