@@ -1,0 +1,35 @@
+{
+  "format":"transfer/1",
+  "tickets":[
+    ["工单审核流程","review.py::review_ticket"],
+    ["读取用户角色","access.py::read_roles"],
+    ["工单通知","actions.py::notify"],
+    ["approve ticket","actions.py::approve_ticket"]
+  ],
+  "django":[
+    ["Paginator.get_page 遇到超出范围的页码怎么办？","django/core/paginator.py::Paginator.get_page"],
+    ["Django redirect 如何决定跳转地址？","django/shortcuts.py::redirect"],
+    ["send_mail 通过什么方式获取连接？","django/core/mail/__init__.py::send_mail"],
+    ["get object or 404 在查不到对象时做什么？","django/shortcuts.py::get_object_or_404"]
+  ],
+  "holdout":[
+    ["wrap a long paragraph into lines","textwrap.py::wrap"],
+    ["remove common leading whitespace","textwrap.py::dedent"],
+    ["shorten text to fit a width","textwrap.py::shorten"],
+    ["is this year a leap year","calendar.py::isleap"],
+    ["weekday of first day and number of days in month","calendar.py::monthrange"],
+    ["find close matches for a word","difflib.py::get_close_matches"],
+    ["SequenceMatcher longest matching block","difflib.py::SequenceMatcher.find_longest_match"],
+    ["compare sequences in unified format","difflib.py::unified_diff"],
+    ["median of numeric data","statistics.py::median"],
+    ["calculate population variance","statistics.py::pvariance"],
+    ["求一组数字的算术平均值","statistics.py::mean"],
+    ["按星期排列一个月的日期","calendar.py::Calendar.monthdayscalendar"]
+  ],
+  "files":{
+    "textwrap.py":"288d890d5440f4536ea74e75284c89931ecef9d74d9033e8e9fa772c78789623",
+    "calendar.py":"36e622cac77f97c83e44eef3ff39b02daf63b831e057679e1387f45b48c9bfbf",
+    "difflib.py":"880a89f1e3cafe2c0cc0b017774447ca04104fb262b3c12a10cd142b8c50b151",
+    "statistics.py":"707793cf359d2aef2e8e22cc64dc7a3091f7266cc7578f5974854f556fd27439"
+  }
+}
