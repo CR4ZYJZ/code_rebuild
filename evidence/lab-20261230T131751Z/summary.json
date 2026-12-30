@@ -1,0 +1,112 @@
+{
+  "status": "matched",
+  "checks": {
+    "transfer": true,
+    "projects": true,
+    "budget": true,
+    "holdout": true,
+    "quote": true
+  },
+  "projects": {
+    "tickets": {
+      "checks": {
+        "source": true,
+        "plan": true,
+        "graph": true,
+        "behavior": true,
+        "suites": true
+      },
+      "mode": "live",
+      "selected": 8,
+      "matched": 33,
+      "total": 33,
+      "suite": {
+        "total": 6,
+        "successful": 6,
+        "skipped": 0,
+        "passed": true
+      }
+    },
+    "django": {
+      "checks": {
+        "source": true,
+        "plan": true,
+        "graph": true,
+        "behavior": true,
+        "suites": true
+      },
+      "mode": "live",
+      "selected": 4,
+      "matched": 88,
+      "total": 88,
+      "suite": {
+        "total": 62,
+        "successful": 61,
+        "skipped": 1,
+        "passed": true
+      }
+    }
+  },
+  "retrieval": {
+    "tickets": {
+      "keyword": {
+        "n": 4,
+        "top1": 3,
+        "top5": 4,
+        "mrr5": 0.875
+      },
+      "hybrid": {
+        "n": 4,
+        "top1": 4,
+        "top5": 4,
+        "mrr5": 1.0
+      },
+      "graph": {
+        "n": 4,
+        "top1": 4,
+        "top5": 4,
+        "mrr5": 1.0
+      }
+    },
+    "django": {
+      "keyword": {
+        "n": 4,
+        "top1": 3,
+        "top5": 4,
+        "mrr5": 0.875
+      },
+      "hybrid": {
+        "n": 4,
+        "top1": 4,
+        "top5": 4,
+        "mrr5": 1.0
+      },
+      "graph": {
+        "n": 4,
+        "top1": 4,
+        "top5": 4,
+        "mrr5": 1.0
+      }
+    },
+    "holdout": {
+      "keyword": {
+        "n": 12,
+        "top1": 5,
+        "top5": 9,
+        "mrr5": 0.5347222222222222
+      },
+      "hybrid": {
+        "n": 12,
+        "top1": 5,
+        "top5": 9,
+        "mrr5": 0.5347222222222222
+      },
+      "graph": {
+        "n": 12,
+        "top1": 5,
+        "top5": 8,
+        "mrr5": 0.5277777777777778
+      }
+    }
+  }
+}

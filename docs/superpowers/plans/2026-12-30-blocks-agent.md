@@ -24,3 +24,5 @@
 - 配额恢复合并两种实验。`test_quota_recovers_both_families`。
 - 固定提取任务须完整覆盖选区。`test_partial_selection_is_not_a_complete_extraction`。
 - 新报告按工单与 Django 分组，行为核验客户端增加项目切换。先复现无法载入报告，再通过真实浏览器核验。
+
+最终复测见[实验档案](../../../evidence/lab.md)。`bb2658a` 对应 160/160 项单测、两组浏览器测试，以及工单和 Django 的完整离线复测。模型轮保留实际提交号，未为复测再次消耗额度。

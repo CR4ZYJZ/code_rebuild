@@ -58,11 +58,19 @@ Open 契约中心 to inspect contract revisions or declare missing field types. 
 Search also indexes code identifiers and short literals. Graph mode follows callers and callees up to two hops from each of three seeds and shows static call paths. See [pilot data](evidence/registry.md) for scope and limitations.
 
 <a id="concepts"></a>
+## Extraction proposals and local rule sharing
+
+Select a function and open **重构 Agent**. Local mode extracts the selected entry. With `--online-tickets` and explicit DeepSeek selection, the public ticket example can send a short request and bounded call evidence for a structured proposal. Read the proposed scope, dependency edges and local diff before creating an isolated copy. Use **行为核验** to open the [paired observations](evidence/lab-20261230T131751Z/raw.json) and switch between tickets and Django. The Django workbench stays offline.
+
+**共享核验** publishes a fixed set of review rules from an enabled skill. Another project using the same local engineering directory can adopt these rules for a selected function. Approval, publication and adoption are separate. Source code and free-form notes stay in their original project.
+
+Run `python -m examples.dispatch_demo.studio` and open the [standalone quote demo](http://127.0.0.1:8767/). Try inserting a discount, switching delivery methods, resuming a failed item and reviewing the total. The role selector simulates local users. The demo does not modify target projects. See [measurements and limitations](evidence/lab.md).
+
 ## Core concepts
 
 The code knowledge graph is a static approximation. A function has a relative path and a qualified name. Call evidence records a line, syntax order and some guards. Dynamic dispatch, aliases and framework wiring can yield missing or incorrect edges. Inspect the source before relying on an inference. Hybrid search combines lexical matching with a small bilingual concept dictionary.
 
-The workbench keeps the selected project read-only, leaves its agents alone and never executes the generated copies. Platform engineering records and drafts stay local. Runtime checkpoints remain future work.
+The workbench keeps the selected project read-only, leaves its agents alone and never executes the generated copies. Platform engineering records and drafts stay local. Runtime checkpoints are confined to the standalone demos.
 
 <a id="extensions"></a>
 ## Extension points
