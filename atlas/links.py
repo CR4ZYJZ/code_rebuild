@@ -36,7 +36,7 @@ def _locate(fn,edge,deps):
 def render(text,edges,nodes,dependencies):
     tree=ast.parse(text)
     funcs={fn.name:fn for fn in tree.body if isinstance(fn,ast.FunctionDef)}
-    lines=text.encode("utf8").split(b"\n")
+    lines=[line.encode("utf8") for line in sandbox.physical_lines(text)]
     edits=[]
     targets=[]
     for edge in edges:
@@ -59,7 +59,7 @@ def render(text,edges,nodes,dependencies):
         c.func=ast.Name(name,ast.Load())
     for line,at,skip,data in sorted(edits,reverse=True):
         lines[line]=lines[line][:at]+data+lines[line][at+skip:]
-    output=b"\n".join(lines).decode("utf8")
+    output=b"".join(lines).decode("utf8")
     for edge in edges:
         bridge = ("\n\ndef "+edge["name"]+"(_target, /, *args, **kwargs):\n"
                   "    return _target(*args, **kwargs)\n")

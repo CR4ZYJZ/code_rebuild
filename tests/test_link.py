@@ -105,3 +105,37 @@ class Link(Fixture):
         result=dispatch(self.idx,"/api/compare_observations",dict(raw=raw,side="removed"))
         self.assertEqual(result["status"],"different")
         self.assertIn('"result": 4',result["display"]["removed"][0])
+
+    def test_never_inherit_rejected_or_withdrawn_checks(self):
+        from atlas import learning
+        self.operate(self.params)
+        previous,=learning.history(self.idx)
+        learning.decide(self.idx,previous["id"],previous["stamp"],"reject")
+        self.operate(dict(self.params,order=3))
+        new=learning.history(self.idx)[0]
+        self.assertEqual([x["order"] for x in new["checks"]],[3])
+        learning.decide(self.idx,new["id"],new["stamp"],"enable")
+        enabled=learning.history(self.idx)[0]
+        learning.decide(self.idx,enabled["id"],enabled["stamp"],"withdraw")
+        self.operate(self.params)
+        self.assertEqual([x["order"] for x in learning.history(self.idx)[0]["checks"]],[2])
+
+    def test_enabled_playbooks_remain_withdrawable(self):
+        from atlas import learning
+        self.operate(self.params)
+        item,=learning.history(self.idx)
+        learning.decide(self.idx,item["id"],item["stamp"],"enable")
+        with self.idx.db:
+            self.idx.db.executemany("""INSERT INTO engineering.recipes(node,revision,snapshot,epoch,body,status)
+                SELECT node,?,snapshot,epoch,body,'pending' FROM engineering.recipes WHERE id=?""",
+                ((i,item["id"]) for i in range(2,103)))
+        enabled,=[s for s in learning.history(self.idx) if s["state"]=="enabled"]
+        learning.decide(self.idx,enabled["id"],enabled["stamp"],"withdraw")
+
+    def test_manual_cr_only_line_endings(self):
+        path=Path(self.job["directory"])/"candidate/_atlas_tickets/handler.py"
+        path.write_bytes(path.read_bytes().replace(b"\n",b"\r"))
+        state=sync.scan(self.idx,self.job["job"])
+        accepted=sync.accept(self.idx,self.job["job"],state["stamp"])
+        job=self.operate(dict(self.params,stamp=accepted["stamp"]))
+        self.assertEqual(len(job["links"]),1)

@@ -149,6 +149,43 @@ def measure(project,storage,raw):
         raw.pop("stage")
 
 
+def expected_suite(project,rows):
+    # Pinned case IDs from the fixed upstream and in-repo suites. One Python-version skip is allowed.
+    ids={"tickets":"b0eb7a004cd9585b872121758e8a59be524c874810af70780de005aebd00a8f7",
+         "django":"850c779037f8562d7dc30dfcdd7e17a6f155e286bcd1a8c7c70bb51b47be9eb9"}
+    allowed="utils_tests.test_inspect.TestInspectMethods.test_func_accepts_kwargs_deferred_annotations"
+    return (fingerprint(sorted(name for name,_ in rows))==ids[project] and
+            all(status=="ok" or (status=="skipped" and name==allowed) for name,status in rows))
+
+
+def recovered(run):
+    from examples.dispatch_demo.fanout import digest
+    paused,done=run["paused"],run["final"]
+    branch="0.1.0"
+    siblings={"0.0","0.1.1","0.2"}
+    expected=siblings|{branch,"0.1","0"}
+    if not (paused["status"]=="paused" and done["status"]=="completed"
+            and paused["id"]==done["id"] and paused["version"]==done["version"]
+            and paused["plan"]==done["plan"] and done["fingerprint"]==paused["fingerprint"]==digest(done["plan"])
+            and expected==set(done["plan"]["steps"])==set(paused["steps"])==set(done["steps"])):
+        return False
+    before,after=paused["steps"],done["steps"]
+    prefix=paused["events"]
+    events=done["events"]
+    attempts=[(e["event"],e["node"],e.get("attempt")) for e in events]
+    return (before[branch]["status"]=="failed" and before[branch].get("error")=="TimeoutError"
+            and all(before[k]["status"]=="done" and before[k]==after[k] for k in siblings)
+            and all(before[k]["status"]=="pending" for k in ("0","0.1"))
+            and all(s["status"]=="done" and s["attempt"]==(2 if k==branch else 1) for k,s in after.items())
+            and done["output"]==after["0"]["result"]==18 and after["0"]["inputs"]==[2,8,8]
+            and after["0.1"]["inputs"]==[4,4] and after[branch]["result"]==4
+            and len(prefix)==4 and events[:4]==prefix
+            and attempts==[("done","0.0",1),("failed",branch,1),("done","0.1.1",1),("done","0.2",1),
+                           ("retry",branch,None),("done",branch,2),("done","0.1",1),("done","0",1)]
+            and events[4].get("actor")=="operator"
+            and all(e.get("key")==done["id"]+"/"+e["node"] for e in events if e["event"]!="retry"))
+
+
 def summarize(project,raw):
     if "error" in raw:
         return dict(status="failed",error=raw["error"])
@@ -176,14 +213,10 @@ def summarize(project,raw):
                 forwarding=edge["source"]==specification(project)["key"] and edge["target"]==target
                     and edge["order"]==2 and any(expected_hits) and expected_hits==raw["candidate"]["forwarding"]
                     and original["forwarding"]==raw["removed"]["forwarding"]==[[] for _ in cases],
-                suites=compare_suites([s["rows"] for s in suites]) and
+                suites=expected_suite(project,suites[0]["rows"]) and compare_suites([s["rows"] for s in suites]) and
                        all(s["ok"] and s["unchanged"] and not s["exit"] and s["ran"]==len(s["rows"]) for s in suites))
     if project=="tickets":
-        paused,done=raw["dynamic"]["paused"],raw["dynamic"]["final"]
-        checks["fanout"]=(paused["status"]=="paused" and paused["fingerprint"]==done["fingerprint"]
-                          and done["status"]=="completed" and done["output"]==18
-                          and done["steps"]["0"]["inputs"]==[2,8,8]
-                          and all(step["attempt"]==(2 if k=="0.1.0" else 1) for k,step in done["steps"].items()))
+        checks["fanout"]=recovered(raw["dynamic"])
     return dict(status="matched" if all(checks.values()) else "failed",checks=checks,total=len(cases),
                 inserted=added["matched"],removed=removed["matched"],forwarded=sum(map(len,raw["candidate"]["forwarding"])),
                 suites=[suite_result(s["rows"]) for s in suites])

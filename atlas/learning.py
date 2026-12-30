@@ -27,12 +27,11 @@ def check(index,edge):
 def capture(index,job,edge):
     key=edge["source"]
     snap,epoch=index.stats["snapshot"],index.stats["epoch"]
-    prev=index.db.execute("""SELECT revision,body,snapshot,epoch FROM engineering.recipes
-        WHERE node=? ORDER BY revision DESC LIMIT 1""",(key,)).fetchone()
-    revision=prev[0]+1 if prev else 1
-    checks=[]
-    if prev and prev[2]==snap and prev[3]==epoch:
-        checks=json.loads(prev[1])["checks"]
+    revision=index.db.execute("SELECT coalesce(max(revision),0)+1 FROM engineering.recipes WHERE node=?",
+                              (key,)).fetchone()[0]
+    prev=index.db.execute("""SELECT body FROM engineering.recipes
+        WHERE node=? AND snapshot=? AND epoch=? AND status='enabled'""",(key,snap,epoch)).fetchone()
+    checks=json.loads(prev[0])["checks"] if prev else []
     checks=[c for c in checks if c["order"]!=edge["order"]][-7:]
     checks.append(dict(order=edge["order"],job=job,target=edge["target"],guarded=bool(edge["condition"]),
                        **check(index,edge)))
@@ -66,7 +65,8 @@ def _view(index,row):
 @consistent
 def history(index):
     return [_view(index,r) for r in index.db.execute(
-        "SELECT * FROM engineering.recipes ORDER BY id DESC LIMIT 100")]
+        """SELECT * FROM engineering.recipes WHERE status='enabled' OR
+           id IN (SELECT id FROM engineering.recipes ORDER BY id DESC LIMIT 100) ORDER BY id DESC""")]
 
 
 def decide(index,version,stamp,action):

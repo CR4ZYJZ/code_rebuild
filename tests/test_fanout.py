@@ -55,3 +55,7 @@ class FanoutTests(unittest.TestCase):
             final=new.run(key)
             self.assertEqual(final["output"],18)
             self.assertTrue(all(n["attempt"]==1 for n in final["steps"].values()))
+
+    def test_single_pass_fault_list(self):
+        key=self.flow.start([2,4],fail_once=iter(["0.1"]))
+        self.assertEqual(self.flow.run(key)["status"],"paused")

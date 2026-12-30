@@ -76,6 +76,7 @@ class Fanout:
 
     def start(self,data,limits=None,fail_once=()):
         plan=resolve(data,{} if limits is None else limits)
+        fail_once=list(fail_once)
         if not set(fail_once)<=plan["steps"].keys():
             raise ValueError("Invalid fault location")
         key=uuid.uuid4().hex
