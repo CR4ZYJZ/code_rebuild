@@ -11,7 +11,7 @@ from collections import deque
 from pathlib import Path
 
 from .parser import extract
-from . import registry, units, memory, learning
+from . import registry, units, memory, learning, exchange
 from .contracts import TICKETS
 from .snapshot import consistent
 
@@ -74,9 +74,12 @@ class Index:
             raise ValueError("Memory must be outside the source directory")
         records.mkdir(exist_ok=True,parents=True)
         token = digest(str(self.root).encode())[:24]
+        self.project_token = token
         self.db = sqlite3.connect(cache / f"{token}-{SCHEMA}.sqlite")
         self.db.row_factory = sqlite3.Row
         self.db.execute("ATTACH DATABASE ? AS engineering",(str(records/f"{token}.sqlite"),))
+        self.db.execute("ATTACH DATABASE ? AS exchange",(str(records/"exchange.sqlite"),))
+        self.db.executescript(exchange.TABLES)
         self.db.executescript(memory.TABLES)
         self.db.executescript(learning.TABLES)
         self.db.executescript(registry.TABLES)
@@ -167,6 +170,7 @@ class Index:
             if (previous == TICKETS["snapshot"]) != (snapshot == TICKETS["snapshot"]):
                 self.db.execute("INSERT OR IGNORE INTO touched SELECT id FROM nodes")
             epoch = registry.sync(self.db, snapshot, parsed or removed, previous)
+            exchange.invalidate(self,snapshot,epoch)
             semantic = units.sync(self.db,full,linked)
         warnings.extend(dict(path=r[0], message=r[1]) for r in
                         self.db.execute("SELECT path,error FROM files WHERE error<>'' ORDER BY path"))

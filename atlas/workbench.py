@@ -8,6 +8,7 @@ from .flow import diagram
 from .regions import inspect_flow
 from .equivalence import evaluate
 from . import domains, memory, sandbox, sync, links, learning
+from . import agent, exchange
 from .semantic import ask
 from .contracts import TICKETS
 from .compatibility import assess
@@ -73,6 +74,10 @@ def dispatch(index, path, args):
         "/api/sandbox_create": lambda **kw: sandbox.create(index,**kw),
         "/api/sync_jobs": lambda: sync.jobs(index),
         "/api/skills": lambda: learning.history(index),
+        "/api/refactor": lambda key,goal,provider="local": agent.suggest(index,key,goal,provider),
+        "/api/exchange": lambda key: exchange.catalog(index,key),
+        "/api/share": lambda version,stamp: exchange.publish(index,version,stamp),
+        "/api/adoption": lambda **kw: exchange.decide(index,**kw),
         "/api/skill_decide": lambda **kw: learning.decide(index,**kw),
         "/api/link_preview": lambda **kw: links.propose(index,**kw),
         "/api/link_apply": lambda **kw: links.apply(index,**kw),
@@ -120,6 +125,8 @@ def dispatch(index, path, args):
                   "/api/link_preview": {"order":int},
                   "/api/link_apply": {"order":int},
                   "/api/skill_decide": {"version":int},
+                  "/api/share": {"version":int},
+                  "/api/adoption": {"version":int},
                   "/api/sandbox_draft": {"epoch":int,"state":dict},
                   "/api/browse": {"offset":int},
                   "/api/paths": {"choices":dict},

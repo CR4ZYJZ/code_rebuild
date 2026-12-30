@@ -50,6 +50,9 @@ def capture(index,job,edge):
 
 
 def _audit(index,version,action,actor="local-reviewer"):
+    if action in ("superseded","withdraw"):
+        from .exchange import invalidate
+        invalidate(index,None,None,version)
     index.db.execute("INSERT INTO engineering.recipe_history(recipe,action,actor) VALUES(?,?,?)",
                      (version,action,actor))
 

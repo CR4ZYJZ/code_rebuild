@@ -298,6 +298,90 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
   }
   $('skillCenter').onclick=skills;
 
+  async function exchange(){
+    const key=selection().selected||selection().focus;
+    if(!key)return toast('请先选择接收核验规则的函数。');
+    const id=open('共享核验 · 本机项目间复用');
+    const items=await api('skills'),entries=await api('exchange',{key});
+    if(id!==token)return;
+    const left=el('div'),right=el('div');
+    body.append(el('p','仅发布固定核验规则。源码、函数名、记忆和对话留在原项目。采纳后仅在所选函数的任务上下文中显示。来源撤回或版本变化后需重新确认。'),cols(left,right));
+    left.append(el('h3','当前项目已启用的经验'));
+    right.append(el('h3','可采纳至 '+key));
+    const reload=async(route,params)=>{
+      await api(route,params);
+      if(id===token)await exchange();
+    };
+    for(const skill of items.filter(s=>s.state==='enabled'&&s.tested&&!s.stale)){
+      const live=entries.find(e=>e.local===skill.id),card=el('div','','record');
+      card.append(el('b',skill.node+' · v'+skill.revision),el('p',live?live.steps.join('。'):
+        '实参绑定、调用与副作用、回滚指纹'+(skill.checks.some(c=>c.guarded)?'、条件分支':'')));
+      if(!live)card.append(action('发布通用规则',left.querySelector('button')?'':'publishRule',
+        ()=>reload('share',{version:skill.id,stamp:skill.stamp})));
+      left.append(card);
+    }
+    for(const entry of entries){
+      const target=entry.mine?left:right,card=el('div','','record');
+      const op=entry.mine?'revoke':entry.adopted?'drop':'adopt';
+      card.append(el('b','共享版本 #'+entry.id),el('p',entry.steps.join('。')),
+        action({revoke:'撤回共享',drop:'取消采纳',adopt:'采纳到此函数'}[op],
+          entry.mine&&!$('revokeRule')?'revokeRule':'',
+          ()=>reload('adoption',{key,version:entry.id,stamp:entry.stamp,action:op})));
+      target.append(card);
+    }
+    if(left.childElementCount===1)left.append(el('p','请先在工程 Skill 中审核启用。'));
+    if(right.childElementCount===1)right.append(el('p','同一工程记忆目录中暂无其他项目发布的规则。'));
+  }
+  $('exchangeCenter').onclick=exchange;
+
+  $('agentCenter').onclick=async()=>{
+    const key=selection().selected||selection().focus;
+    if(!key)return toast('请先选择要重构的函数。');
+    const id=open('重构 Agent · 功能提取');
+    const status=await api('status');
+    if(id!==token)return;
+    const goal=ui('textarea','agentGoal'),result=el('div'),model=ui('select','agentModel');
+    model.add(new Option('本地 · 仅所选入口','local'));
+    if(status.online)model.add(new Option('DeepSeek · 公开工单','tickets'));
+    goal.value='按功能提取入口与相关调用，保持接口、控制流和原有行为。请列出需要验证的分支。';
+    goal.maxLength=400;
+    const update=()=>{goal.disabled=model.value==='local';result.replaceChildren()};
+    model.onchange=update;goal.oninput=()=>result.replaceChildren();update();
+    const propose=action('生成方案','agentPlan',async()=>{
+      const provider=model.value,question=goal.value;
+      result.replaceChildren(el('p','正在核对调用图和源文件…'));
+      const view=await api('refactor',{key,goal:question,provider});
+      if(id!==token||provider!==model.value||question!==goal.value)return;
+      const plan=view.plan;
+      if(!plan)return result.replaceChildren(el('p','未生成方案 · '+view.mode+'。可改用本地模式。','problem'));
+      const left=el('div'),right=el('div'),links=ui('div','agentLinks');
+      result.replaceChildren(el('h3',({live:'模型实测',cache:'本地缓存',local:'本地规则'})[view.mode]+' · '+plan.module),
+        el('p',view.reason),cols(left,right));
+      left.append(el('h3','调用图 · '+plan.keys.length+' 个选中函数'),links);
+      for(const k of plan.keys){
+        const item=button(k,'',()=>visit(k),'traceNode inTrace');
+        for(const edge of view.edges.filter(e=>e.source===k)){
+          item.append(el('small','L'+edge.line+' → '+edge.target+(plan.keys.includes(edge.target)?'':' · 保留外部依赖')));
+        }
+        links.append(item);
+      }
+      left.append(el('h3','待核验'));
+      view.checks.forEach(c=>left.append(el('p','• '+c)));
+      for(const b of plan.blocked)right.append(el('p',b.id+' · '+b.reason,'problem'));
+      if(plan.blocked.length)return;
+      const patch=ui('pre','agentPatch');patch.textContent=plan.diff;
+      right.append(el('h3','变更预览 · '+plan.changed.length+' 个文件'),patch,
+        el('p','静态检查通过。行为尚未验证，原项目保持只读。'),
+        action('确认生成隔离副本','agentCreate',async()=>{
+          const {keys,module,stamp}=plan;
+          const created=await api('sandbox_create',{key,keys,module,stamp});
+          if(id===token)await showSync(created.job);
+        },'primary'));
+    },'primary');
+    body.append(el('b',key),el('p',status.online?'选择 DeepSeek 会发送本次目标与至多 12 个公开工单函数，请勿填写私密数据。':'本地模式只提取所选函数，未启用外部模型。'),
+      goal,row(model,propose),result);
+  };
+
   $('proofCenter').onclick=()=>{
     const id=open('行为核验');
     const file=ui('input','proofFile'),result=ui('div','proofResult'),side=ui('select','proofSide');

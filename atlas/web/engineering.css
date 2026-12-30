@@ -46,7 +46,13 @@
 #proofList,#proofDetail {max-height:49dvh;overflow:auto}
 #proofList button {display:block;margin:4px 0;text-align:left;width:95%}
 #proofDetail pre {white-space:pre-wrap;padding:10px;font-size:12px}
-#skillCenter {grid-column:1/-1}
+#tools a {color:#b6f7e6;text-align:center;font-size:13px;text-decoration:none}
+#tools #agentCenter {background:#0b6c62;color:white}
+#agentGoal {width:100%;min-height:60px;margin:10px 0}
+#agentPatch {white-space:pre-wrap;padding:12px;font-size:12px;max-height:40dvh;overflow:auto}
+#agentLinks {max-height:38dvh;overflow:auto}
+#agentLinks button {display:block;margin:6px 0;width:98%;text-align:left}
+#agentLinks small {display:block;margin-top:6px;line-height:1.5}
 .linkRow {display:flex;gap:5px;align-items:center}
 .linkRow .syncEdge {flex:1}
 .linkRow button:last-child:not(.syncEdge) {font-size:12px;white-space:nowrap!important}

@@ -111,6 +111,8 @@ def _declare(index, snapshot, key, revision, inputs, output, meaning):
         record(index.db, key, row[0], c, "manual")
         units.upsert(index.db,index.node(key),c)
         serial = generation(index.db)
+        from .exchange import invalidate
+        invalidate(index,snapshot,serial)
     index.stats["epoch"] = serial
     index.catalog = None
     return dict(revision=revision+1, epoch=serial)
@@ -135,5 +137,7 @@ def register_adapter(index, snapshot, epoch, kind, field, output):
     with index.db:
         index.db.execute("INSERT INTO field_adapters(snapshot,kind,field,output) VALUES(?,?,?,?)",
                          (snapshot,kind,field,output))
+        from .exchange import invalidate
+        invalidate(index,snapshot,generation(index.db))
     index.stats["epoch"] = generation(index.db)
     return dict(template=key, epoch=index.stats["epoch"])
