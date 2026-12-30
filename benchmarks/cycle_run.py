@@ -8,7 +8,7 @@ import sys
 import sysconfig
 from time import perf_counter_ns
 
-from atlas import boundary,cycle,memory
+from atlas import boundary,cycle,memory,team
 from atlas.index import Index
 from atlas.providers import Session,CHAT
 from atlas.registry import fingerprint
@@ -77,7 +77,7 @@ def tree_trial(path):
                     stable=app.state(start["id"])==done)
 
 
-def measure(project,index,storage,item,online,quota):
+def measure(project,index,storage,item,online,quota,*,collaborate=False):
     stats=index.refresh()
     if stats["snapshot"]!=PROJECTS[project] or any(sha(p)!=h for p,h in INPUTS.items()):
         raise ValueError("Input drift")
@@ -91,8 +91,9 @@ def measure(project,index,storage,item,online,quota):
         raise ValueError("Review detected scope")
     session=Session(index,quota if project=="django" else [1]) if online else None
     index.online=online
+    controller=team if collaborate else cycle
     try:
-        proposal=cycle.propose(index,found,session)
+        proposal=controller.propose(index,found,session)
     finally:
         index.online=False
         item["model"]=session.records if session else []
@@ -122,7 +123,8 @@ def measure(project,index,storage,item,online,quota):
         del report["stage"]
         return report
 
-    cycle.run(index,found,proposal,inspect,journal=journal)
+    policy=dict(cases=spec["cases"],expected=lambda rows:expected_suite(project,rows)) if collaborate else {}
+    controller.run(index,found,proposal,inspect,journal=journal,**policy)
     final=item["cycle"]["attempts"][-1]
     item.update(final.pop("observations",{}))
     if project=="tickets":
@@ -132,7 +134,7 @@ def measure(project,index,storage,item,online,quota):
         memory.decide(index,record["id"],"confirm")
         item["freeze"]=leaf
         journal=item["rehearsal"]={}
-        cycle.run(index,found,cycle.propose(index,found),inspect,journal=journal)
+        controller.run(index,found,controller.propose(index,found),inspect,journal=journal,**policy)
         item["tree"]=tree_trial(storage/"tree.sqlite")
     item["after"]=index.refresh()["snapshot"]
     print(project,item["mode"],found["key"],item["cycle"]["status"],flush=True)

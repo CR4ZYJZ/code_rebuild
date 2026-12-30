@@ -63,6 +63,7 @@ async function run() {
     assert.equal(await $('#boundaryGraph .boundaryNode').count(),8);
     await $('#boundaryPreview').click();
     await $('#boundaryCreate').waitFor();
+    assert.match(await $('#boundaryTeam').textContent(),/3 个模块/);
     assert.match(await $('#boundaryDiff').textContent(),/reviewTicket_review/);
     if(process.env.BOUNDARY_SCREEN)await page.screenshot({path:process.env.BOUNDARY_SCREEN});
     await $('#boundaryQuestion').fill('其他问题');

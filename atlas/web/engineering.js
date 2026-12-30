@@ -390,6 +390,12 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
         const plan=view.plan;
         if(!plan)return details.replaceChildren(el('p','请求未产生有效方案 · '+view.mode,'problem'));
         details.replaceChildren(el('p',view.reason));
+        const scope=view.team[0].data,team=ui('div','boundaryTeam','record');
+        team.append(el('b','架构分析 → 隔离提取'),
+          el('p',scope.modules+' 个模块 · '+scope.groups.length+' 个业务分组 · '+scope.shared.length+' 个共享函数'),
+          el('small','快照 '+scope.snapshot.slice(0,10)+'　交接 '+view.team[1].digest.slice(0,10)+'　行为核验与复审待完成'));
+        if(scope.external.length)team.append(el('p','仍有外部调用方　'+scope.external.join('、')));
+        details.append(team);
         if(plan.blocked.length){
           for(const issue of plan.blocked)details.append(el('p',issue.id+' · '+issue.reason,'problem'));
           return;
@@ -509,6 +515,19 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
             if(step.retained?.length)steps.append(el('small','留在原位　'+step.retained.join('、')));
           }
           result.append(steps);
+          if(flow.handoffs){
+            const team=ui('div','proofTeam','record');
+            const names={architecture:'架构分析',extraction:'隔离提取',verification:'行为核验',review:'独立复审'};
+            team.append(el('b','本地角色交接 · 档案记录'));
+            for(const r of flow.handoffs){
+              const d=r.data;
+              const detail=r.role==='architecture'?d.modules+' 个模块':r.role==='extraction'?d.keys.length+' 个函数':
+                r.role==='verification'?'观测 '+d.observations.slice(0,10):status[d.status];
+              team.append(el('p',names[r.role]+'　'+detail+'　'+r.digest.slice(0,10)));
+            }
+            team.append(el('small','此处展示文件中的交接信息。完整性及范围请用离线复核命令检查。'));
+            result.append(team);
+          }
         }
         const labels={matched:'观测一致',different:'存在差异',unverified:'证据不完整'};
         result.append(row(el('h3',labels[report.status]),el('span','逐例一致 '+report.matched+' / '+report.total,'pill')));

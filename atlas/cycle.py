@@ -14,7 +14,8 @@ def prepare(index,query,stamp,provider="local",limit=12):
         raise ValueError
     if provider=="tickets" and (not getattr(index,"online",False) or index.stats["snapshot"]!=TICKETS["snapshot"]):
         raise ValueError("Only the public ticket sample is enabled")
-    return propose(index,view,Session(index) if provider=="tickets" else None)
+    from . import team
+    return team.propose(index,view,Session(index) if provider=="tickets" else None)
 
 
 def propose(index,view,session=None):
