@@ -1,0 +1,161 @@
+{
+  "offline": {
+    "questions": 4,
+    "top1": 1,
+    "model_answers": 0,
+    "model_citations": 0,
+    "states": {
+      "profiles/offline": 4,
+      "documents/offline": 4,
+      "answer/offline": 4
+    },
+    "total_tokens": {},
+    "elapsed_ns": [
+      14529200,
+      5727400,
+      4897300,
+      5224900
+    ],
+    "replay_equal": [],
+    "primary": {
+      "paths": [
+        [
+          8,
+          9,
+          10,
+          13,
+          14,
+          17
+        ],
+        [
+          8,
+          9,
+          12,
+          13,
+          14,
+          17
+        ],
+        [
+          8,
+          16
+        ]
+      ],
+      "paths_match": true,
+      "guards_match": true,
+      "calls_match": true,
+      "functions": 8,
+      "groups": 5,
+      "entities": 0
+    }
+  },
+  "assisted": {
+    "questions": 4,
+    "top1": 3,
+    "model_answers": 4,
+    "model_citations": 18,
+    "states": {
+      "profiles/live": 1,
+      "documents/live": 1,
+      "query/live": 4,
+      "answer/live": 4,
+      "profiles/cache": 3,
+      "documents/cache": 3
+    },
+    "total_tokens": {
+      "deepseek-flash": 5076,
+      "text-embedding-v4": 340
+    },
+    "elapsed_ns": [
+      2798261200,
+      1042775700,
+      1155332000,
+      1054790100
+    ],
+    "replay_equal": [],
+    "primary": {
+      "paths": [
+        [
+          8,
+          9,
+          10,
+          13,
+          14,
+          17
+        ],
+        [
+          8,
+          9,
+          12,
+          13,
+          14,
+          17
+        ],
+        [
+          8,
+          16
+        ]
+      ],
+      "paths_match": true,
+      "guards_match": true,
+      "calls_match": true,
+      "functions": 8,
+      "groups": 4,
+      "entities": 9
+    }
+  },
+  "replay": {
+    "questions": 4,
+    "top1": 3,
+    "model_answers": 4,
+    "model_citations": 18,
+    "states": {
+      "profiles/cache": 4,
+      "documents/cache": 4,
+      "query/cache": 4,
+      "answer/cache": 4
+    },
+    "total_tokens": {},
+    "elapsed_ns": [
+      16274900,
+      11725600,
+      13050000,
+      11304100
+    ],
+    "replay_equal": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "primary": {
+      "paths": [
+        [
+          8,
+          9,
+          10,
+          13,
+          14,
+          17
+        ],
+        [
+          8,
+          9,
+          12,
+          13,
+          14,
+          17
+        ],
+        [
+          8,
+          16
+        ]
+      ],
+      "paths_match": true,
+      "guards_match": true,
+      "calls_match": true,
+      "functions": 8,
+      "groups": 4,
+      "entities": 9
+    }
+  }
+}

@@ -13,7 +13,9 @@ cd code_rebuild
 python -m atlas
 ```
 
-Open the printed loopback URL. The bundled example searches for 工单审核流程 (ticket review). Click edge 2 to inspect the approval call. Use a node as a new entry, switch to callers, or open 重构草案 to propose module moves and call changes. Select an edge and a third visible function, then click 在此插入 and 预览草案 to inspect the two proposed links. Verify argument bindings, conditions and side effects manually. Export the draft before leaving the view. Ctrl+C stops the server.
+Open the printed loopback URL. The bundled example searches for 工单审核流程 (ticket review). In the business flow, press ＋ to drill into a function or a line number to inspect its source. The breadcrumb returns to the parent. Switch to 调用图 and click edge 2 to inspect the approval call. Use a node as a new entry, switch to callers, or open 重构草案 to propose module moves and call changes. Select an edge and a third visible function, then click 在此插入 and 预览草案 to inspect the two proposed links. Verify argument bindings, conditions and side effects manually. Export the draft before leaving the view. Ctrl+C stops the server.
+
+Networking is off by default. For the exact bundled ticket snapshot only, set the process environment variables `DEEPSEEK_API_KEY` and `DASHSCOPE_API_KEY` (Beijing), then run `python -m atlas --online-tickets`. Uncached questions and sample material go to DeepSeek and DashScope, including an automatic example query at startup. Charges may apply. Keep private data out of questions. SQLite retains model results across restarts. [Pilot results](evidence/flows.md) cover the small example only.
 
 From the checkout, `python -m atlas "/path/to/source" --port 0` opens a different source tree. Only analyze authorized local projects. The user interface is currently in Chinese. This single-user tool keeps plaintext source excerpts and manual reviews in `~/.cache/code_rebuild`. Use `--cache` for another private directory outside the source tree. Do not expose the server through a proxy.
 

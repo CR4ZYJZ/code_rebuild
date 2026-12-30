@@ -2,9 +2,9 @@
 
 [English](README.en.md) · [总体设计 v1.2](docs/superpowers/specs/2026-12-29-graph-engineering-design.md) · [研究记录](evidence/README.md) · [参与开发](CONTRIBUTING.md)
 
-从“工单审核流程”找到入口函数，沿调用图定位到源码行，再把准备调整的模块与调用关系导出为一份供人审查的方案。
+提问“工单审核流程”，沿权限判断、通过或驳回、记录与通知逐层展开，点行号核对源码。切换到调用图后，可以把准备调整的模块与调用关系导出为一份供人审查的方案。
 
-![随仓库提供的工单样例，本机真实界面](docs/images/tickets.png)
+![本机工作台展示工单流程，复用了 DeepSeek 与百炼缓存](docs/images/business-flow.png)
 
 <a id="quickstart"></a>
 ## 本地运行
@@ -23,8 +23,25 @@ python -m atlas
 python -m atlas "/path/to/python-source" --port 0
 ```
 
-- **查入口**　样例会自动查询“工单审核流程”。试试“发件箱”“团队”和 `review_ticket`。图扩展会把前三个候选的两跳上下游纳入排序，显示代表路径和调用行。
-- **看证据**　点击编号 2 的连线核对 `review.py` 第 10 行。第 12 行是驳回分支。选择 `read_roles`，点“以此为入口”，切换上游可回查权限链路。图最多显示 45 个节点和 300 处调用。
+### 从业务问题到源码
+
+默认离线。样例会自动查询“工单审核流程”。点击权限校验旁的 **＋**，再展开 `read_roles`，可沿页内路径返回。点图上的行号可检查调用语句，点回答中的引用可定位不同文件的证据。功能组可展开查看成员，联网结果还支持按实体反查关联函数。业务图可导出当前层的 Mermaid。
+
+<details>
+<summary>查看从审核入口进入角色读取函数的界面</summary>
+
+![逐层展开到 read_roles](docs/images/role-flow.png)
+
+</details>
+
+要使用模型，在运行进程中设置 `DEEPSEEK_API_KEY` 和百炼北京的 `DASHSCOPE_API_KEY`，执行 `python -m atlas --online-tickets`。只接受内置工单的原始源码快照。未缓存的业务问答会将公开样例材料和提交的问题发送给 DeepSeek 与百炼，可能计费，请勿输入敏感信息。不要将密钥保存在仓库中。启动后会自动查询一次示例问题。
+
+可试问“谁有资格审批这张票据？”或“审核结果存到了哪个发件箱？”。模型状态显示在线、缓存或异常。无模型时按静态证据分组并展示源码摘要。复杂控制块和模型理解仍需人工核验。[实现与范围](docs/adr/0004-semantic-flows.md) · [工单实测和未命中记录](evidence/flows.md)
+
+### 调用图与重构草案
+
+- **查入口**　试试“发件箱”“团队”和 `review_ticket`。图扩展会把前三个候选的两跳上下游纳入排序，显示代表路径和调用行。
+- **看证据**　切换到“调用图”，点击编号 2 的连线核对 `review.py` 第 10 行。第 12 行是驳回分支。选择 `read_roles`，点“以此为入口”，切换上游可回查权限链路。调用图最多显示 45 个节点和 300 处调用。
 - **做核验**　写备注后点击“确认核验”或“标记疑问”。修改源码后点击“更新索引”。本函数或直接相邻的证据变化时提示复核。函数搬移按新身份处理，原记录可在核验历史中查阅。
 - **拟方案**　在“重构草案”中点函数调整模块归属，或点连线选择本图内的第三个函数，点击“在此插入”。切换“预览草案”查看带绿色加号的拟新增关系。若原图已有相同调用，注意核对重复副作用。参数绑定、条件和业务等价性仍需人工判断。
 - **带走证据**　工具栏导出当前显示的 Mermaid。草案面板导出的 Markdown 同时记录原图、拟议图、签名、条件、各函数前 30 处未解析调用、范围与回归清单。关闭或切换前可在“草案版本”保存。
@@ -67,7 +84,7 @@ python -m atlas "/path/to/python-source" --port 0
 | --- | --- |
 | 工程图谱 Code Knowledge Graph | 函数以相对路径和限定名区分。调用边带位置、语法次序及部分条件，允许有环。 |
 | 证据 Evidence | 支持常见导入、别名、同模块、闭包及部分方法调用。静态边是推断。多态、反射、条件定义、框架注入、装饰器或名称重绑定可能漏连或误连。 |
-| 混合检索 Hybrid Search | 函数名、文档、人工职责、函数体标识符和短字面量，结合[中英词表](atlas/concepts.txt)的稀疏概念余弦相似度。没有接入通用嵌入模型或对话模型。 |
+| 混合检索 Hybrid Search | 函数名、文档、人工职责、函数体标识符和短字面量，结合[中英词表](atlas/concepts.txt)的稀疏概念余弦相似度。公开工单可选择 DeepSeek 语义提取与问答、百炼 1024 维向量召回。 |
 | 行为保持重构 Behavior-Preserving Refactoring | 本阶段产出待核验草案。需另行验证返回值、异常、分支及副作用。 |
 | 检查点 Checkpoint | 未来用于恢复运行实例，当前索引缓存只用于复用解析结果。 |
 
@@ -82,6 +99,7 @@ python -m atlas "/path/to/python-source" --port 0
 python -m unittest discover -v
 python -m benchmarks.verify evidence/20261229T140912Z
 python -m benchmarks.contract_run --verify evidence/contracts-20261229T172725Z
+python -m benchmarks.flow_run --verify evidence/flow-20261230T013333Z
 ```
 
 [试验档案](evidence/README.md)包含真实标准库、工单样例及合成负载，记录了漏检和已知局限。仓库已公开，代码和实验数据的许可条款尚未选定。

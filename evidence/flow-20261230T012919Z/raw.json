@@ -1,0 +1,5773 @@
+{
+  "offline": [
+    {
+      "query": "工单审核流程",
+      "result": {
+        "hits": [
+          {
+            "id": "review.py::review_ticket",
+            "name": "review_ticket",
+            "qual": "review_ticket",
+            "line": 6,
+            "score": 3.0,
+            "reasons": [
+              "关键词 单审 审核 工单 核流",
+              "概念 工单 · 审核",
+              "函数体 审核 · 工单 · 审核 L8, L9, L16"
+            ],
+            "evidence": [
+              8,
+              9,
+              16
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::approve_ticket",
+            "name": "approve_ticket",
+            "qual": "approve_ticket",
+            "line": 1,
+            "score": 2.25,
+            "reasons": [
+              "关键词 工单",
+              "概念 工单 · 审核",
+              "函数体 工单 L3"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "access.py::check_permission",
+            "name": "check_permission",
+            "qual": "check_permission",
+            "line": 1,
+            "score": 1.6415,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 工单 L3"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::record_review",
+            "name": "record_review",
+            "qual": "record_review",
+            "line": 16,
+            "score": 1.6415,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 工单 L18"
+            ],
+            "evidence": [
+              18
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::notify",
+            "name": "notify",
+            "qual": "notify",
+            "line": 21,
+            "score": 1.44,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → notify"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::notify"
+              ],
+              "lines": [
+                14
+              ],
+              "evidence": [
+                8,
+                9,
+                16
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "name": "reject_ticket",
+            "qual": "reject_ticket",
+            "line": 6,
+            "score": 1.44,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → reject_ticket"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::reject_ticket"
+              ],
+              "lines": [
+                12
+              ],
+              "evidence": [
+                8,
+                9,
+                16
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::set_status",
+            "name": "set_status",
+            "qual": "set_status",
+            "line": 11,
+            "score": 1.08,
+            "reasons": [
+              "approve_ticket 下游 1 跳",
+              "approve_ticket → set_status"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "actions.py::approve_ticket",
+                "actions.py::set_status"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "actions.py::approve_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "access.py::read_roles",
+            "name": "read_roles",
+            "qual": "read_roles",
+            "line": 6,
+            "score": 0.78792,
+            "reasons": [
+              "check_permission 下游 1 跳",
+              "check_permission → read_roles"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "access.py::check_permission",
+              "truncated": false
+            }
+          }
+        ],
+        "flow": {
+          "root": "review.py::review_ticket",
+          "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+          "functions": {
+            "review.py::review_ticket": {
+              "title": "工单审核流程",
+              "name": "review_ticket",
+              "path": "review.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "branch",
+                  "text": "check_permission(reviewer, ticket)",
+                  "line": 8,
+                  "next": [
+                    1,
+                    6
+                  ],
+                  "calls": [
+                    {
+                      "target": "access.py::check_permission",
+                      "line": 8,
+                      "order": 1,
+                      "expression": "check_permission"
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "text": "decision == 'approve'",
+                  "line": 9,
+                  "next": [
+                    2,
+                    3
+                  ],
+                  "calls": []
+                },
+                {
+                  "kind": "call",
+                  "text": "approve_ticket(ticket)",
+                  "line": 10,
+                  "next": [
+                    4
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::approve_ticket",
+                      "line": 10,
+                      "order": 2,
+                      "expression": "approve_ticket"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "reject_ticket(ticket)",
+                  "line": 12,
+                  "next": [
+                    4
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::reject_ticket",
+                      "line": 12,
+                      "order": 3,
+                      "expression": "reject_ticket"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "record_review(ticket, reviewer)",
+                  "line": 13,
+                  "next": [
+                    5
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::record_review",
+                      "line": 13,
+                      "order": 4,
+                      "expression": "record_review"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "notify(ticket)",
+                  "line": 14,
+                  "next": [
+                    7
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::notify",
+                      "line": 14,
+                      "order": 5,
+                      "expression": "notify"
+                    }
+                  ]
+                },
+                {
+                  "kind": "raise",
+                  "text": "raise PermissionError('无审核权限')",
+                  "line": 16,
+                  "next": [],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 16,
+                      "order": 6,
+                      "expression": "PermissionError"
+                    }
+                  ]
+                },
+                {
+                  "kind": "return",
+                  "text": "return ticket['status']",
+                  "line": 17,
+                  "next": [],
+                  "calls": []
+                }
+              ],
+              "level": 0,
+              "writes": [
+                "ticket.status",
+                "ticket.history",
+                "ticket.outbox"
+              ],
+              "semantics": null
+            },
+            "access.py::check_permission": {
+              "title": "校验审核权限",
+              "name": "check_permission",
+              "path": "access.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return 'reviewer' in read_roles(user) and user['team'] == ticket['team']",
+                  "line": 3,
+                  "next": [],
+                  "calls": [
+                    {
+                      "target": "access.py::read_roles",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "read_roles"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [],
+              "semantics": null
+            },
+            "actions.py::approve_ticket": {
+              "title": "通过工单",
+              "name": "approve_ticket",
+              "path": "actions.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "set_status(ticket, 'approved')",
+                  "line": 3,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::set_status",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "set_status"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": null
+            },
+            "actions.py::reject_ticket": {
+              "title": "驳回工单",
+              "name": "reject_ticket",
+              "path": "actions.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "set_status(ticket, 'rejected')",
+                  "line": 8,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::set_status",
+                      "line": 8,
+                      "order": 1,
+                      "expression": "set_status"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": null
+            },
+            "actions.py::record_review": {
+              "title": "保存审核记录",
+              "name": "record_review",
+              "path": "actions.py",
+              "line": 16,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "ticket['history'].append((reviewer['id'], ticket['status']))",
+                  "line": 18,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 18,
+                      "order": 1,
+                      "expression": "ticket['history'].append"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.history"
+              ],
+              "semantics": null
+            },
+            "actions.py::notify": {
+              "title": "发送通知",
+              "name": "notify",
+              "path": "actions.py",
+              "line": 21,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "ticket['outbox'].append(ticket['status'])",
+                  "line": 23,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 23,
+                      "order": 1,
+                      "expression": "ticket['outbox'].append"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.outbox"
+              ],
+              "semantics": null
+            },
+            "access.py::read_roles": {
+              "title": "读取用户角色",
+              "name": "read_roles",
+              "path": "access.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return user['roles']",
+                  "line": 8,
+                  "next": [],
+                  "calls": []
+                }
+              ],
+              "level": 2,
+              "writes": [],
+              "semantics": null
+            },
+            "actions.py::set_status": {
+              "title": "更新工单状态",
+              "name": "set_status",
+              "path": "actions.py",
+              "line": 11,
+              "steps": [
+                {
+                  "kind": "action",
+                  "text": "ticket['status'] = status",
+                  "line": 13,
+                  "next": [
+                    null
+                  ],
+                  "calls": []
+                }
+              ],
+              "level": 2,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": null
+            }
+          },
+          "groups": [
+            {
+              "label": "review",
+              "members": [
+                "review.py::review_ticket"
+              ]
+            },
+            {
+              "label": "access",
+              "members": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ]
+            },
+            {
+              "label": "写入 ticket.status",
+              "members": [
+                "actions.py::approve_ticket",
+                "actions.py::reject_ticket",
+                "actions.py::set_status"
+              ]
+            },
+            {
+              "label": "写入 ticket.history",
+              "members": [
+                "actions.py::record_review"
+              ]
+            },
+            {
+              "label": "写入 ticket.outbox",
+              "members": [
+                "actions.py::notify"
+              ]
+            }
+          ],
+          "entities": {},
+          "truncated": false
+        },
+        "answer": {
+          "source": "本地静态分析",
+          "text": "校验审核权限、decision == 'approve'、通过工单、驳回工单、保存审核记录、发送通知、raise PermissionError('无审核权限')、return ticket['status']",
+          "citations": [
+            {
+              "id": "review.py::review_ticket",
+              "line": 8
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 9
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 10
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 12
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 13
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 14
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 16
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 17
+            }
+          ]
+        },
+        "models": [
+          {
+            "stage": "profiles",
+            "model": "deepseek-flash",
+            "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+            "state": "offline",
+            "elapsed_ns": 290600
+          },
+          {
+            "stage": "documents",
+            "model": "text-embedding-v4",
+            "digest": "ccda1547a62cb150d3f7dcd078dbe8f3e8b39a96657a9b7e86d918e2c7949701",
+            "state": "offline",
+            "elapsed_ns": 131900
+          },
+          {
+            "stage": "answer",
+            "model": "deepseek-flash",
+            "digest": "2d69026cef83265a245b5f18104253bc000b4e217b65b8946439e2f2bfdd4a12",
+            "state": "offline",
+            "elapsed_ns": 80100
+          }
+        ]
+      },
+      "ns": 16917000
+    },
+    {
+      "query": "谁有资格审批这张票据？",
+      "result": {
+        "hits": [
+          {
+            "id": "actions.py::approve_ticket",
+            "name": "approve_ticket",
+            "qual": "approve_ticket",
+            "line": 1,
+            "score": 2.0,
+            "reasons": [
+              "概念 工单 · 审核",
+              "函数体 工单 L3"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "review.py::review_ticket",
+            "name": "review_ticket",
+            "qual": "review_ticket",
+            "line": 6,
+            "score": 2.0,
+            "reasons": [
+              "概念 工单 · 审核",
+              "函数体 工单 · 审核 L8, L9"
+            ],
+            "evidence": [
+              8,
+              9
+            ],
+            "trace": null
+          },
+          {
+            "id": "access.py::check_permission",
+            "name": "check_permission",
+            "qual": "check_permission",
+            "line": 1,
+            "score": 1.3915,
+            "reasons": [
+              "概念 审核",
+              "函数体 工单 L3"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::record_review",
+            "name": "record_review",
+            "qual": "record_review",
+            "line": 16,
+            "score": 1.3915,
+            "reasons": [
+              "概念 审核",
+              "函数体 工单 L18"
+            ],
+            "evidence": [
+              18
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "name": "reject_ticket",
+            "qual": "reject_ticket",
+            "line": 6,
+            "score": 1.0,
+            "reasons": [
+              "概念 工单",
+              "函数体 工单 L8"
+            ],
+            "evidence": [
+              8
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::notify",
+            "name": "notify",
+            "qual": "notify",
+            "line": 21,
+            "score": 0.96,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → notify"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::notify"
+              ],
+              "lines": [
+                14
+              ],
+              "evidence": [
+                8,
+                9
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::set_status",
+            "name": "set_status",
+            "qual": "set_status",
+            "line": 11,
+            "score": 0.96,
+            "reasons": [
+              "approve_ticket 下游 1 跳",
+              "approve_ticket → set_status"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "actions.py::approve_ticket",
+                "actions.py::set_status"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "actions.py::approve_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "access.py::read_roles",
+            "name": "read_roles",
+            "qual": "read_roles",
+            "line": 6,
+            "score": 0.66792,
+            "reasons": [
+              "check_permission 下游 1 跳",
+              "check_permission → read_roles"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "access.py::check_permission",
+              "truncated": false
+            }
+          }
+        ],
+        "flow": {
+          "root": "actions.py::approve_ticket",
+          "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+          "functions": {
+            "actions.py::approve_ticket": {
+              "title": "通过工单",
+              "name": "approve_ticket",
+              "path": "actions.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "set_status(ticket, 'approved')",
+                  "line": 3,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::set_status",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "set_status"
+                    }
+                  ]
+                }
+              ],
+              "level": 0,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": null
+            },
+            "actions.py::set_status": {
+              "title": "更新工单状态",
+              "name": "set_status",
+              "path": "actions.py",
+              "line": 11,
+              "steps": [
+                {
+                  "kind": "action",
+                  "text": "ticket['status'] = status",
+                  "line": 13,
+                  "next": [
+                    null
+                  ],
+                  "calls": []
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": null
+            }
+          },
+          "groups": [
+            {
+              "label": "写入 ticket.status",
+              "members": [
+                "actions.py::approve_ticket",
+                "actions.py::set_status"
+              ]
+            }
+          ],
+          "entities": {},
+          "truncated": false
+        },
+        "answer": {
+          "source": "本地静态分析",
+          "text": "更新工单状态",
+          "citations": [
+            {
+              "id": "actions.py::approve_ticket",
+              "line": 3
+            }
+          ]
+        },
+        "models": [
+          {
+            "stage": "profiles",
+            "model": "deepseek-flash",
+            "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+            "state": "offline",
+            "elapsed_ns": 67500
+          },
+          {
+            "stage": "documents",
+            "model": "text-embedding-v4",
+            "digest": "ccda1547a62cb150d3f7dcd078dbe8f3e8b39a96657a9b7e86d918e2c7949701",
+            "state": "offline",
+            "elapsed_ns": 68000
+          },
+          {
+            "stage": "answer",
+            "model": "deepseek-flash",
+            "digest": "97b03d57a3306116a3f4d502d1168b9dc3889fef7a74ab0697d20e7d7e42fee7",
+            "state": "offline",
+            "elapsed_ns": 78600
+          }
+        ]
+      },
+      "ns": 5911700
+    },
+    {
+      "query": "如果审核未通过，工单会怎样？",
+      "result": {
+        "hits": [
+          {
+            "id": "actions.py::approve_ticket",
+            "name": "approve_ticket",
+            "qual": "approve_ticket",
+            "line": 1,
+            "score": 2.2,
+            "reasons": [
+              "关键词 工单 通过",
+              "概念 工单 · 审核",
+              "函数体 工单 L3"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "review.py::review_ticket",
+            "name": "review_ticket",
+            "qual": "review_ticket",
+            "line": 6,
+            "score": 2.2,
+            "reasons": [
+              "关键词 审核 工单",
+              "概念 工单 · 审核",
+              "函数体 审核 · 工单 · 审核 L8, L9, L16"
+            ],
+            "evidence": [
+              8,
+              9,
+              16
+            ],
+            "trace": null
+          },
+          {
+            "id": "access.py::check_permission",
+            "name": "check_permission",
+            "qual": "check_permission",
+            "line": 1,
+            "score": 1.4915,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 工单 L3"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::record_review",
+            "name": "record_review",
+            "qual": "record_review",
+            "line": 16,
+            "score": 1.4915,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 工单 L18"
+            ],
+            "evidence": [
+              18
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "name": "reject_ticket",
+            "qual": "reject_ticket",
+            "line": 6,
+            "score": 1.1,
+            "reasons": [
+              "关键词 工单",
+              "概念 工单",
+              "函数体 工单 L8"
+            ],
+            "evidence": [
+              8
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::notify",
+            "name": "notify",
+            "qual": "notify",
+            "line": 21,
+            "score": 1.056,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → notify"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::notify"
+              ],
+              "lines": [
+                14
+              ],
+              "evidence": [
+                8,
+                9,
+                16
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::set_status",
+            "name": "set_status",
+            "qual": "set_status",
+            "line": 11,
+            "score": 1.056,
+            "reasons": [
+              "approve_ticket 下游 1 跳",
+              "approve_ticket → set_status"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "actions.py::approve_ticket",
+                "actions.py::set_status"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "actions.py::approve_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "access.py::read_roles",
+            "name": "read_roles",
+            "qual": "read_roles",
+            "line": 6,
+            "score": 0.71592,
+            "reasons": [
+              "check_permission 下游 1 跳",
+              "check_permission → read_roles"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "access.py::check_permission",
+              "truncated": false
+            }
+          }
+        ],
+        "flow": {
+          "root": "actions.py::approve_ticket",
+          "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+          "functions": {
+            "actions.py::approve_ticket": {
+              "title": "通过工单",
+              "name": "approve_ticket",
+              "path": "actions.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "set_status(ticket, 'approved')",
+                  "line": 3,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::set_status",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "set_status"
+                    }
+                  ]
+                }
+              ],
+              "level": 0,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": null
+            },
+            "actions.py::set_status": {
+              "title": "更新工单状态",
+              "name": "set_status",
+              "path": "actions.py",
+              "line": 11,
+              "steps": [
+                {
+                  "kind": "action",
+                  "text": "ticket['status'] = status",
+                  "line": 13,
+                  "next": [
+                    null
+                  ],
+                  "calls": []
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": null
+            }
+          },
+          "groups": [
+            {
+              "label": "写入 ticket.status",
+              "members": [
+                "actions.py::approve_ticket",
+                "actions.py::set_status"
+              ]
+            }
+          ],
+          "entities": {},
+          "truncated": false
+        },
+        "answer": {
+          "source": "本地静态分析",
+          "text": "更新工单状态",
+          "citations": [
+            {
+              "id": "actions.py::approve_ticket",
+              "line": 3
+            }
+          ]
+        },
+        "models": [
+          {
+            "stage": "profiles",
+            "model": "deepseek-flash",
+            "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+            "state": "offline",
+            "elapsed_ns": 98600
+          },
+          {
+            "stage": "documents",
+            "model": "text-embedding-v4",
+            "digest": "ccda1547a62cb150d3f7dcd078dbe8f3e8b39a96657a9b7e86d918e2c7949701",
+            "state": "offline",
+            "elapsed_ns": 64100
+          },
+          {
+            "stage": "answer",
+            "model": "deepseek-flash",
+            "digest": "df082dd67b7e4dc629c939d0a200799ba87de31566f0bd0b26cc9f3ed2814010",
+            "state": "offline",
+            "elapsed_ns": 115200
+          }
+        ]
+      },
+      "ns": 7626000
+    },
+    {
+      "query": "审核结果存到了哪个发件箱？",
+      "result": {
+        "hits": [
+          {
+            "id": "review.py::review_ticket",
+            "name": "review_ticket",
+            "qual": "review_ticket",
+            "line": 6,
+            "score": 1.09091,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 审核 · 审核 L9, L16"
+            ],
+            "evidence": [
+              9,
+              16
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::approve_ticket",
+            "name": "approve_ticket",
+            "qual": "approve_ticket",
+            "line": 1,
+            "score": 1.0,
+            "reasons": [
+              "概念 审核"
+            ],
+            "evidence": [],
+            "trace": null
+          },
+          {
+            "id": "access.py::check_permission",
+            "name": "check_permission",
+            "qual": "check_permission",
+            "line": 1,
+            "score": 0.90741,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核"
+            ],
+            "evidence": [],
+            "trace": null
+          },
+          {
+            "id": "actions.py::record_review",
+            "name": "record_review",
+            "qual": "record_review",
+            "line": 16,
+            "score": 0.90741,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核"
+            ],
+            "evidence": [],
+            "trace": null
+          },
+          {
+            "id": "actions.py::notify",
+            "name": "notify",
+            "qual": "notify",
+            "line": 21,
+            "score": 0.575,
+            "reasons": [
+              "函数体 队列 L23"
+            ],
+            "evidence": [
+              23
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "name": "reject_ticket",
+            "qual": "reject_ticket",
+            "line": 6,
+            "score": 0.52364,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → reject_ticket"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::reject_ticket"
+              ],
+              "lines": [
+                12
+              ],
+              "evidence": [
+                9,
+                16
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::set_status",
+            "name": "set_status",
+            "qual": "set_status",
+            "line": 11,
+            "score": 0.48,
+            "reasons": [
+              "approve_ticket 下游 1 跳",
+              "approve_ticket → set_status"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "actions.py::approve_ticket",
+                "actions.py::set_status"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [],
+              "seed": "actions.py::approve_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "access.py::read_roles",
+            "name": "read_roles",
+            "qual": "read_roles",
+            "line": 6,
+            "score": 0.43556,
+            "reasons": [
+              "check_permission 下游 1 跳",
+              "check_permission → read_roles"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [],
+              "seed": "access.py::check_permission",
+              "truncated": false
+            }
+          }
+        ],
+        "flow": {
+          "root": "review.py::review_ticket",
+          "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+          "functions": {
+            "review.py::review_ticket": {
+              "title": "工单审核流程",
+              "name": "review_ticket",
+              "path": "review.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "branch",
+                  "text": "check_permission(reviewer, ticket)",
+                  "line": 8,
+                  "next": [
+                    1,
+                    6
+                  ],
+                  "calls": [
+                    {
+                      "target": "access.py::check_permission",
+                      "line": 8,
+                      "order": 1,
+                      "expression": "check_permission"
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "text": "decision == 'approve'",
+                  "line": 9,
+                  "next": [
+                    2,
+                    3
+                  ],
+                  "calls": []
+                },
+                {
+                  "kind": "call",
+                  "text": "approve_ticket(ticket)",
+                  "line": 10,
+                  "next": [
+                    4
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::approve_ticket",
+                      "line": 10,
+                      "order": 2,
+                      "expression": "approve_ticket"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "reject_ticket(ticket)",
+                  "line": 12,
+                  "next": [
+                    4
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::reject_ticket",
+                      "line": 12,
+                      "order": 3,
+                      "expression": "reject_ticket"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "record_review(ticket, reviewer)",
+                  "line": 13,
+                  "next": [
+                    5
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::record_review",
+                      "line": 13,
+                      "order": 4,
+                      "expression": "record_review"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "notify(ticket)",
+                  "line": 14,
+                  "next": [
+                    7
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::notify",
+                      "line": 14,
+                      "order": 5,
+                      "expression": "notify"
+                    }
+                  ]
+                },
+                {
+                  "kind": "raise",
+                  "text": "raise PermissionError('无审核权限')",
+                  "line": 16,
+                  "next": [],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 16,
+                      "order": 6,
+                      "expression": "PermissionError"
+                    }
+                  ]
+                },
+                {
+                  "kind": "return",
+                  "text": "return ticket['status']",
+                  "line": 17,
+                  "next": [],
+                  "calls": []
+                }
+              ],
+              "level": 0,
+              "writes": [
+                "ticket.status",
+                "ticket.history",
+                "ticket.outbox"
+              ],
+              "semantics": null
+            },
+            "access.py::check_permission": {
+              "title": "校验审核权限",
+              "name": "check_permission",
+              "path": "access.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return 'reviewer' in read_roles(user) and user['team'] == ticket['team']",
+                  "line": 3,
+                  "next": [],
+                  "calls": [
+                    {
+                      "target": "access.py::read_roles",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "read_roles"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [],
+              "semantics": null
+            },
+            "actions.py::approve_ticket": {
+              "title": "通过工单",
+              "name": "approve_ticket",
+              "path": "actions.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "set_status(ticket, 'approved')",
+                  "line": 3,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::set_status",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "set_status"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": null
+            },
+            "actions.py::reject_ticket": {
+              "title": "驳回工单",
+              "name": "reject_ticket",
+              "path": "actions.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "set_status(ticket, 'rejected')",
+                  "line": 8,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::set_status",
+                      "line": 8,
+                      "order": 1,
+                      "expression": "set_status"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": null
+            },
+            "actions.py::record_review": {
+              "title": "保存审核记录",
+              "name": "record_review",
+              "path": "actions.py",
+              "line": 16,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "ticket['history'].append((reviewer['id'], ticket['status']))",
+                  "line": 18,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 18,
+                      "order": 1,
+                      "expression": "ticket['history'].append"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.history"
+              ],
+              "semantics": null
+            },
+            "actions.py::notify": {
+              "title": "发送通知",
+              "name": "notify",
+              "path": "actions.py",
+              "line": 21,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "ticket['outbox'].append(ticket['status'])",
+                  "line": 23,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 23,
+                      "order": 1,
+                      "expression": "ticket['outbox'].append"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.outbox"
+              ],
+              "semantics": null
+            },
+            "access.py::read_roles": {
+              "title": "读取用户角色",
+              "name": "read_roles",
+              "path": "access.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return user['roles']",
+                  "line": 8,
+                  "next": [],
+                  "calls": []
+                }
+              ],
+              "level": 2,
+              "writes": [],
+              "semantics": null
+            },
+            "actions.py::set_status": {
+              "title": "更新工单状态",
+              "name": "set_status",
+              "path": "actions.py",
+              "line": 11,
+              "steps": [
+                {
+                  "kind": "action",
+                  "text": "ticket['status'] = status",
+                  "line": 13,
+                  "next": [
+                    null
+                  ],
+                  "calls": []
+                }
+              ],
+              "level": 2,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": null
+            }
+          },
+          "groups": [
+            {
+              "label": "review",
+              "members": [
+                "review.py::review_ticket"
+              ]
+            },
+            {
+              "label": "access",
+              "members": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ]
+            },
+            {
+              "label": "写入 ticket.status",
+              "members": [
+                "actions.py::approve_ticket",
+                "actions.py::reject_ticket",
+                "actions.py::set_status"
+              ]
+            },
+            {
+              "label": "写入 ticket.history",
+              "members": [
+                "actions.py::record_review"
+              ]
+            },
+            {
+              "label": "写入 ticket.outbox",
+              "members": [
+                "actions.py::notify"
+              ]
+            }
+          ],
+          "entities": {},
+          "truncated": false
+        },
+        "answer": {
+          "source": "本地静态分析",
+          "text": "校验审核权限、decision == 'approve'、通过工单、驳回工单、保存审核记录、发送通知、raise PermissionError('无审核权限')、return ticket['status']",
+          "citations": [
+            {
+              "id": "review.py::review_ticket",
+              "line": 8
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 9
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 10
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 12
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 13
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 14
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 16
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 17
+            }
+          ]
+        },
+        "models": [
+          {
+            "stage": "profiles",
+            "model": "deepseek-flash",
+            "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+            "state": "offline",
+            "elapsed_ns": 68000
+          },
+          {
+            "stage": "documents",
+            "model": "text-embedding-v4",
+            "digest": "ccda1547a62cb150d3f7dcd078dbe8f3e8b39a96657a9b7e86d918e2c7949701",
+            "state": "offline",
+            "elapsed_ns": 65800
+          },
+          {
+            "stage": "answer",
+            "model": "deepseek-flash",
+            "digest": "fa868c782fa51347dd2b205e0c861766c9b5aa62fefc7955626af5ec13db837e",
+            "state": "offline",
+            "elapsed_ns": 124600
+          }
+        ]
+      },
+      "ns": 7625300
+    }
+  ],
+  "assisted": [
+    {
+      "query": "工单审核流程",
+      "result": {
+        "hits": [
+          {
+            "id": "review.py::review_ticket",
+            "name": "review_ticket",
+            "qual": "review_ticket",
+            "line": 6,
+            "score": 6.20766,
+            "reasons": [
+              "问答入口",
+              "关键词 单审 审核 工单 核流",
+              "概念 工单 · 审核",
+              "函数体 审核 · 工单 · 审核 L8, L9, L16",
+              "职责 单审 审核 工单",
+              "向量 0.736"
+            ],
+            "evidence": [
+              8,
+              9,
+              16
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::approve_ticket",
+            "name": "approve_ticket",
+            "qual": "approve_ticket",
+            "line": 1,
+            "score": 4.33143,
+            "reasons": [
+              "关键词 工单",
+              "概念 工单 · 审核",
+              "函数体 工单 L3",
+              "职责 工单",
+              "向量 0.610"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::record_review",
+            "name": "record_review",
+            "qual": "record_review",
+            "line": 16,
+            "score": 4.24695,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 工单 L18",
+              "职责 审核 工单",
+              "向量 0.702"
+            ],
+            "evidence": [
+              18
+            ],
+            "trace": null
+          },
+          {
+            "id": "access.py::check_permission",
+            "name": "check_permission",
+            "qual": "check_permission",
+            "line": 1,
+            "score": 3.7472,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 工单 L3",
+              "职责 审核 工单",
+              "向量 0.535"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::notify",
+            "name": "notify",
+            "qual": "notify",
+            "line": 21,
+            "score": 3.74017,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → notify",
+              "职责 审核 工单",
+              "向量 0.600"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::notify"
+              ],
+              "lines": [
+                14
+              ],
+              "evidence": [
+                8,
+                9,
+                16
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "name": "reject_ticket",
+            "qual": "reject_ticket",
+            "line": 6,
+            "score": 3.43469,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → reject_ticket",
+              "职责 工单",
+              "向量 0.582"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::reject_ticket"
+              ],
+              "lines": [
+                12
+              ],
+              "evidence": [
+                8,
+                9,
+                16
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::set_status",
+            "name": "set_status",
+            "qual": "set_status",
+            "line": 11,
+            "score": 2.91385,
+            "reasons": [
+              "approve_ticket 下游 1 跳",
+              "approve_ticket → set_status",
+              "职责 工单",
+              "向量 0.528"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "actions.py::approve_ticket",
+                "actions.py::set_status"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "actions.py::approve_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "access.py::read_roles",
+            "name": "read_roles",
+            "qual": "read_roles",
+            "line": 6,
+            "score": 1.55639,
+            "reasons": [
+              "check_permission 下游 1 跳",
+              "check_permission → read_roles",
+              "向量 0.256"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "access.py::check_permission",
+              "truncated": false
+            }
+          }
+        ],
+        "flow": {
+          "root": "review.py::review_ticket",
+          "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+          "functions": {
+            "review.py::review_ticket": {
+              "title": "工单审核流程",
+              "name": "review_ticket",
+              "path": "review.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "branch",
+                  "text": "check_permission(reviewer, ticket)",
+                  "line": 8,
+                  "next": [
+                    1,
+                    6
+                  ],
+                  "calls": [
+                    {
+                      "target": "access.py::check_permission",
+                      "line": 8,
+                      "order": 1,
+                      "expression": "check_permission"
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "text": "decision == 'approve'",
+                  "line": 9,
+                  "next": [
+                    2,
+                    3
+                  ],
+                  "calls": []
+                },
+                {
+                  "kind": "call",
+                  "text": "approve_ticket(ticket)",
+                  "line": 10,
+                  "next": [
+                    4
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::approve_ticket",
+                      "line": 10,
+                      "order": 2,
+                      "expression": "approve_ticket"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "reject_ticket(ticket)",
+                  "line": 12,
+                  "next": [
+                    4
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::reject_ticket",
+                      "line": 12,
+                      "order": 3,
+                      "expression": "reject_ticket"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "record_review(ticket, reviewer)",
+                  "line": 13,
+                  "next": [
+                    5
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::record_review",
+                      "line": 13,
+                      "order": 4,
+                      "expression": "record_review"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "notify(ticket)",
+                  "line": 14,
+                  "next": [
+                    7
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::notify",
+                      "line": 14,
+                      "order": 5,
+                      "expression": "notify"
+                    }
+                  ]
+                },
+                {
+                  "kind": "raise",
+                  "text": "raise PermissionError('无审核权限')",
+                  "line": 16,
+                  "next": [],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 16,
+                      "order": 6,
+                      "expression": "PermissionError"
+                    }
+                  ]
+                },
+                {
+                  "kind": "return",
+                  "text": "return ticket['status']",
+                  "line": 17,
+                  "next": [],
+                  "calls": []
+                }
+              ],
+              "level": 0,
+              "writes": [
+                "ticket.status",
+                "ticket.history",
+                "ticket.outbox"
+              ],
+              "semantics": {
+                "group": "工单审核流程",
+                "summary": "校验权限后按决定通过或驳回，记录审核并通知，返回状态",
+                "entities": [
+                  "工单",
+                  "审核人",
+                  "审核决定",
+                  "状态"
+                ]
+              }
+            },
+            "access.py::check_permission": {
+              "title": "校验审核权限",
+              "name": "check_permission",
+              "path": "access.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return 'reviewer' in read_roles(user) and user['team'] == ticket['team']",
+                  "line": 3,
+                  "next": [],
+                  "calls": [
+                    {
+                      "target": "access.py::read_roles",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "read_roles"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [],
+              "semantics": {
+                "group": "权限校验",
+                "summary": "读取用户角色并核对团队，确认是否具备审核权限",
+                "entities": [
+                  "用户",
+                  "角色",
+                  "工单",
+                  "团队"
+                ]
+              }
+            },
+            "actions.py::approve_ticket": {
+              "title": "通过工单",
+              "name": "approve_ticket",
+              "path": "actions.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "set_status(ticket, 'approved')",
+                  "line": 3,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::set_status",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "set_status"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": {
+                "group": "工单状态处理",
+                "summary": "将工单状态更新为已通过",
+                "entities": [
+                  "工单",
+                  "状态"
+                ]
+              }
+            },
+            "actions.py::reject_ticket": {
+              "title": "驳回工单",
+              "name": "reject_ticket",
+              "path": "actions.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "set_status(ticket, 'rejected')",
+                  "line": 8,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::set_status",
+                      "line": 8,
+                      "order": 1,
+                      "expression": "set_status"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": {
+                "group": "工单状态处理",
+                "summary": "将工单状态更新为已驳回",
+                "entities": [
+                  "工单",
+                  "状态"
+                ]
+              }
+            },
+            "actions.py::record_review": {
+              "title": "保存审核记录",
+              "name": "record_review",
+              "path": "actions.py",
+              "line": 16,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "ticket['history'].append((reviewer['id'], ticket['status']))",
+                  "line": 18,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 18,
+                      "order": 1,
+                      "expression": "ticket['history'].append"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.history"
+              ],
+              "semantics": {
+                "group": "审核记录通知",
+                "summary": "把审核人编号与工单状态追加到历史记录",
+                "entities": [
+                  "工单",
+                  "审核人",
+                  "审核记录"
+                ]
+              }
+            },
+            "actions.py::notify": {
+              "title": "发送通知",
+              "name": "notify",
+              "path": "actions.py",
+              "line": 21,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "ticket['outbox'].append(ticket['status'])",
+                  "line": 23,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 23,
+                      "order": 1,
+                      "expression": "ticket['outbox'].append"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.outbox"
+              ],
+              "semantics": {
+                "group": "审核记录通知",
+                "summary": "将工单当前状态追加到通知队列",
+                "entities": [
+                  "工单",
+                  "状态",
+                  "通知队列"
+                ]
+              }
+            },
+            "access.py::read_roles": {
+              "title": "读取用户角色",
+              "name": "read_roles",
+              "path": "access.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return user['roles']",
+                  "line": 8,
+                  "next": [],
+                  "calls": []
+                }
+              ],
+              "level": 2,
+              "writes": [],
+              "semantics": {
+                "group": "权限校验",
+                "summary": "读取并返回用户的角色列表",
+                "entities": [
+                  "用户",
+                  "角色"
+                ]
+              }
+            },
+            "actions.py::set_status": {
+              "title": "更新工单状态",
+              "name": "set_status",
+              "path": "actions.py",
+              "line": 11,
+              "steps": [
+                {
+                  "kind": "action",
+                  "text": "ticket['status'] = status",
+                  "line": 13,
+                  "next": [
+                    null
+                  ],
+                  "calls": []
+                }
+              ],
+              "level": 2,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": {
+                "group": "工单状态处理",
+                "summary": "把工单的状态字段设为指定值",
+                "entities": [
+                  "工单",
+                  "状态"
+                ]
+              }
+            }
+          },
+          "groups": [
+            {
+              "label": "工单审核流程",
+              "members": [
+                "review.py::review_ticket"
+              ]
+            },
+            {
+              "label": "权限校验",
+              "members": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ]
+            },
+            {
+              "label": "工单状态处理",
+              "members": [
+                "actions.py::approve_ticket",
+                "actions.py::reject_ticket",
+                "actions.py::set_status"
+              ]
+            },
+            {
+              "label": "审核记录通知",
+              "members": [
+                "actions.py::record_review",
+                "actions.py::notify"
+              ]
+            }
+          ],
+          "entities": {
+            "工单": [
+              "review.py::review_ticket",
+              "access.py::check_permission",
+              "actions.py::approve_ticket",
+              "actions.py::reject_ticket",
+              "actions.py::record_review",
+              "actions.py::notify",
+              "actions.py::set_status"
+            ],
+            "审核人": [
+              "review.py::review_ticket",
+              "actions.py::record_review"
+            ],
+            "审核决定": [
+              "review.py::review_ticket"
+            ],
+            "状态": [
+              "review.py::review_ticket",
+              "actions.py::approve_ticket",
+              "actions.py::reject_ticket",
+              "actions.py::notify",
+              "actions.py::set_status"
+            ],
+            "用户": [
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "角色": [
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "团队": [
+              "access.py::check_permission"
+            ],
+            "审核记录": [
+              "actions.py::record_review"
+            ],
+            "通知队列": [
+              "actions.py::notify"
+            ]
+          },
+          "truncated": false
+        },
+        "answer": {
+          "text": "先校验审核权限，无权限则抛出 PermissionError；有权限时按 decision 为 approve 则通过、否则驳回，随后记录审核并通知，返回工单状态。",
+          "citations": [
+            {
+              "id": "review.py::review_ticket",
+              "line": 8
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 9
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 12
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 13
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 14
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 16
+            },
+            {
+              "id": "access.py::check_permission",
+              "line": 3
+            }
+          ],
+          "source": "DeepSeek"
+        },
+        "models": [
+          {
+            "stage": "profiles",
+            "model": "deepseek-flash",
+            "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+            "state": "live",
+            "reported": "deepseek-flash",
+            "tokens": {
+              "prompt_tokens": 799,
+              "completion_tokens": 305,
+              "total_tokens": 1104
+            },
+            "elapsed_ns": 1582321900
+          },
+          {
+            "stage": "documents",
+            "model": "text-embedding-v4",
+            "digest": "3fcdc878261227f36e8f1ab4bb5662cd98cd59026cef517d421f7428c73eb553",
+            "state": "live",
+            "reported": "text-embedding-v4",
+            "tokens": {
+              "prompt_tokens": 307,
+              "total_tokens": 307
+            },
+            "elapsed_ns": 728728300
+          },
+          {
+            "stage": "query",
+            "model": "text-embedding-v4",
+            "digest": "2d7f8eb562a52460cdf756676e350e6167205278f40359092d2b7cf580e61f87",
+            "state": "live",
+            "reported": "text-embedding-v4",
+            "tokens": {
+              "prompt_tokens": 5,
+              "total_tokens": 5
+            },
+            "elapsed_ns": 602720300
+          },
+          {
+            "stage": "answer",
+            "model": "deepseek-flash",
+            "digest": "dd211d8dc813c24050d474208823457db09bb72a27d5cb49d15cc3e6b7b04c98",
+            "state": "live",
+            "reported": "deepseek-flash",
+            "tokens": {
+              "prompt_tokens": 879,
+              "completion_tokens": 147,
+              "total_tokens": 1026
+            },
+            "elapsed_ns": 888026400
+          }
+        ]
+      },
+      "ns": 3819143200
+    },
+    {
+      "query": "谁有资格审批这张票据？",
+      "result": {
+        "hits": [
+          {
+            "id": "access.py::check_permission",
+            "name": "check_permission",
+            "qual": "check_permission",
+            "line": 1,
+            "score": 2.9482,
+            "reasons": [
+              "问答入口",
+              "概念 审核",
+              "函数体 工单 L3",
+              "向量 0.519"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::approve_ticket",
+            "name": "approve_ticket",
+            "qual": "approve_ticket",
+            "line": 1,
+            "score": 3.74775,
+            "reasons": [
+              "概念 工单 · 审核",
+              "函数体 工单 L3",
+              "向量 0.583"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "review.py::review_ticket",
+            "name": "review_ticket",
+            "qual": "review_ticket",
+            "line": 6,
+            "score": 3.69203,
+            "reasons": [
+              "概念 工单 · 审核",
+              "函数体 工单 · 审核 L8, L9",
+              "向量 0.564"
+            ],
+            "evidence": [
+              8,
+              9
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::record_review",
+            "name": "record_review",
+            "qual": "record_review",
+            "line": 16,
+            "score": 2.95003,
+            "reasons": [
+              "概念 审核",
+              "函数体 工单 L18",
+              "向量 0.520"
+            ],
+            "evidence": [
+              18
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "name": "reject_ticket",
+            "qual": "reject_ticket",
+            "line": 6,
+            "score": 2.54221,
+            "reasons": [
+              "概念 工单",
+              "函数体 工单 L8",
+              "向量 0.514"
+            ],
+            "evidence": [
+              8
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::notify",
+            "name": "notify",
+            "qual": "notify",
+            "line": 21,
+            "score": 2.42127,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → notify",
+              "向量 0.487"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::notify"
+              ],
+              "lines": [
+                14
+              ],
+              "evidence": [
+                8,
+                9
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::set_status",
+            "name": "set_status",
+            "qual": "set_status",
+            "line": 11,
+            "score": 2.27351,
+            "reasons": [
+              "approve_ticket 下游 1 跳",
+              "approve_ticket → set_status",
+              "向量 0.438"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "actions.py::approve_ticket",
+                "actions.py::set_status"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "actions.py::approve_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "access.py::read_roles",
+            "name": "read_roles",
+            "qual": "read_roles",
+            "line": 6,
+            "score": 1.54556,
+            "reasons": [
+              "check_permission 下游 1 跳",
+              "check_permission → read_roles",
+              "向量 0.293"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "access.py::check_permission",
+              "truncated": false
+            }
+          }
+        ],
+        "flow": {
+          "root": "access.py::check_permission",
+          "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+          "functions": {
+            "access.py::check_permission": {
+              "title": "校验审核权限",
+              "name": "check_permission",
+              "path": "access.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return 'reviewer' in read_roles(user) and user['team'] == ticket['team']",
+                  "line": 3,
+                  "next": [],
+                  "calls": [
+                    {
+                      "target": "access.py::read_roles",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "read_roles"
+                    }
+                  ]
+                }
+              ],
+              "level": 0,
+              "writes": [],
+              "semantics": {
+                "group": "权限校验",
+                "summary": "读取用户角色并核对团队，确认是否具备审核权限",
+                "entities": [
+                  "用户",
+                  "角色",
+                  "工单",
+                  "团队"
+                ]
+              }
+            },
+            "access.py::read_roles": {
+              "title": "读取用户角色",
+              "name": "read_roles",
+              "path": "access.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return user['roles']",
+                  "line": 8,
+                  "next": [],
+                  "calls": []
+                }
+              ],
+              "level": 1,
+              "writes": [],
+              "semantics": {
+                "group": "权限校验",
+                "summary": "读取并返回用户的角色列表",
+                "entities": [
+                  "用户",
+                  "角色"
+                ]
+              }
+            }
+          },
+          "groups": [
+            {
+              "label": "权限校验",
+              "members": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ]
+            }
+          ],
+          "entities": {
+            "用户": [
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "角色": [
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "工单": [
+              "access.py::check_permission"
+            ],
+            "团队": [
+              "access.py::check_permission"
+            ]
+          },
+          "truncated": false
+        },
+        "answer": {
+          "text": "需同时满足：用户角色包含 reviewer，且用户所属团队与工单团队一致；否则 review_ticket 会抛出 PermissionError。",
+          "citations": [
+            {
+              "id": "access.py::check_permission",
+              "line": 3
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 8
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 16
+            }
+          ],
+          "source": "DeepSeek"
+        },
+        "models": [
+          {
+            "stage": "profiles",
+            "model": "deepseek-flash",
+            "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+            "state": "cache",
+            "elapsed_ns": 250300
+          },
+          {
+            "stage": "documents",
+            "model": "text-embedding-v4",
+            "digest": "3fcdc878261227f36e8f1ab4bb5662cd98cd59026cef517d421f7428c73eb553",
+            "state": "cache",
+            "elapsed_ns": 8808700
+          },
+          {
+            "stage": "query",
+            "model": "text-embedding-v4",
+            "digest": "c97b1835256b2156bc7d4ba8c6daa6a206ec684ef7a92a51a78084363032ad11",
+            "state": "live",
+            "reported": "text-embedding-v4",
+            "tokens": {
+              "prompt_tokens": 8,
+              "total_tokens": 8
+            },
+            "elapsed_ns": 297786100
+          },
+          {
+            "stage": "answer",
+            "model": "deepseek-flash",
+            "digest": "0a78fde8e82a03db905c7ce34891fdd80c697dfb3c2433d683b267077c3e8d77",
+            "state": "live",
+            "reported": "deepseek-flash",
+            "tokens": {
+              "prompt_tokens": 884,
+              "completion_tokens": 86,
+              "total_tokens": 970
+            },
+            "elapsed_ns": 626543000
+          }
+        ]
+      },
+      "ns": 941455000
+    },
+    {
+      "query": "如果审核未通过，工单会怎样？",
+      "result": {
+        "hits": [
+          {
+            "id": "review.py::review_ticket",
+            "name": "review_ticket",
+            "qual": "review_ticket",
+            "line": 6,
+            "score": 4.5796,
+            "reasons": [
+              "问答入口",
+              "关键词 审核 工单",
+              "概念 工单 · 审核",
+              "函数体 审核 · 工单 · 审核 L8, L9, L16",
+              "职责 审核 工单 通过",
+              "向量 0.693"
+            ],
+            "evidence": [
+              8,
+              9,
+              16
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::approve_ticket",
+            "name": "approve_ticket",
+            "qual": "approve_ticket",
+            "line": 1,
+            "score": 4.38147,
+            "reasons": [
+              "关键词 工单 通过",
+              "概念 工单 · 审核",
+              "函数体 工单 L3",
+              "职责 工单 通过",
+              "向量 0.660"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::record_review",
+            "name": "record_review",
+            "qual": "record_review",
+            "line": 16,
+            "score": 3.65626,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 工单 L18",
+              "职责 审核 工单",
+              "向量 0.655"
+            ],
+            "evidence": [
+              18
+            ],
+            "trace": null
+          },
+          {
+            "id": "access.py::check_permission",
+            "name": "check_permission",
+            "qual": "check_permission",
+            "line": 1,
+            "score": 3.23238,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 工单 L3",
+              "职责 审核 工单",
+              "向量 0.514"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::notify",
+            "name": "notify",
+            "qual": "notify",
+            "line": 21,
+            "score": 3.10975,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → notify",
+              "职责 审核 工单",
+              "向量 0.618"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::notify"
+              ],
+              "lines": [
+                14
+              ],
+              "evidence": [
+                8,
+                9,
+                16
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "name": "reject_ticket",
+            "qual": "reject_ticket",
+            "line": 6,
+            "score": 3.09224,
+            "reasons": [
+              "关键词 工单",
+              "概念 工单",
+              "函数体 工单 L8",
+              "职责 工单",
+              "向量 0.631"
+            ],
+            "evidence": [
+              8
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::set_status",
+            "name": "set_status",
+            "qual": "set_status",
+            "line": 11,
+            "score": 2.78424,
+            "reasons": [
+              "approve_ticket 下游 1 跳",
+              "approve_ticket → set_status",
+              "职责 工单",
+              "向量 0.543"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "actions.py::approve_ticket",
+                "actions.py::set_status"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "actions.py::approve_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "access.py::read_roles",
+            "name": "read_roles",
+            "qual": "read_roles",
+            "line": 6,
+            "score": 1.60318,
+            "reasons": [
+              "check_permission 下游 1 跳",
+              "check_permission → read_roles",
+              "向量 0.296"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "access.py::check_permission",
+              "truncated": false
+            }
+          }
+        ],
+        "flow": {
+          "root": "review.py::review_ticket",
+          "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+          "functions": {
+            "review.py::review_ticket": {
+              "title": "工单审核流程",
+              "name": "review_ticket",
+              "path": "review.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "branch",
+                  "text": "check_permission(reviewer, ticket)",
+                  "line": 8,
+                  "next": [
+                    1,
+                    6
+                  ],
+                  "calls": [
+                    {
+                      "target": "access.py::check_permission",
+                      "line": 8,
+                      "order": 1,
+                      "expression": "check_permission"
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "text": "decision == 'approve'",
+                  "line": 9,
+                  "next": [
+                    2,
+                    3
+                  ],
+                  "calls": []
+                },
+                {
+                  "kind": "call",
+                  "text": "approve_ticket(ticket)",
+                  "line": 10,
+                  "next": [
+                    4
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::approve_ticket",
+                      "line": 10,
+                      "order": 2,
+                      "expression": "approve_ticket"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "reject_ticket(ticket)",
+                  "line": 12,
+                  "next": [
+                    4
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::reject_ticket",
+                      "line": 12,
+                      "order": 3,
+                      "expression": "reject_ticket"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "record_review(ticket, reviewer)",
+                  "line": 13,
+                  "next": [
+                    5
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::record_review",
+                      "line": 13,
+                      "order": 4,
+                      "expression": "record_review"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "notify(ticket)",
+                  "line": 14,
+                  "next": [
+                    7
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::notify",
+                      "line": 14,
+                      "order": 5,
+                      "expression": "notify"
+                    }
+                  ]
+                },
+                {
+                  "kind": "raise",
+                  "text": "raise PermissionError('无审核权限')",
+                  "line": 16,
+                  "next": [],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 16,
+                      "order": 6,
+                      "expression": "PermissionError"
+                    }
+                  ]
+                },
+                {
+                  "kind": "return",
+                  "text": "return ticket['status']",
+                  "line": 17,
+                  "next": [],
+                  "calls": []
+                }
+              ],
+              "level": 0,
+              "writes": [
+                "ticket.status",
+                "ticket.history",
+                "ticket.outbox"
+              ],
+              "semantics": {
+                "group": "工单审核流程",
+                "summary": "校验权限后按决定通过或驳回，记录审核并通知，返回状态",
+                "entities": [
+                  "工单",
+                  "审核人",
+                  "审核决定",
+                  "状态"
+                ]
+              }
+            },
+            "access.py::check_permission": {
+              "title": "校验审核权限",
+              "name": "check_permission",
+              "path": "access.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return 'reviewer' in read_roles(user) and user['team'] == ticket['team']",
+                  "line": 3,
+                  "next": [],
+                  "calls": [
+                    {
+                      "target": "access.py::read_roles",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "read_roles"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [],
+              "semantics": {
+                "group": "权限校验",
+                "summary": "读取用户角色并核对团队，确认是否具备审核权限",
+                "entities": [
+                  "用户",
+                  "角色",
+                  "工单",
+                  "团队"
+                ]
+              }
+            },
+            "actions.py::approve_ticket": {
+              "title": "通过工单",
+              "name": "approve_ticket",
+              "path": "actions.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "set_status(ticket, 'approved')",
+                  "line": 3,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::set_status",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "set_status"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": {
+                "group": "工单状态处理",
+                "summary": "将工单状态更新为已通过",
+                "entities": [
+                  "工单",
+                  "状态"
+                ]
+              }
+            },
+            "actions.py::reject_ticket": {
+              "title": "驳回工单",
+              "name": "reject_ticket",
+              "path": "actions.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "set_status(ticket, 'rejected')",
+                  "line": 8,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::set_status",
+                      "line": 8,
+                      "order": 1,
+                      "expression": "set_status"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": {
+                "group": "工单状态处理",
+                "summary": "将工单状态更新为已驳回",
+                "entities": [
+                  "工单",
+                  "状态"
+                ]
+              }
+            },
+            "actions.py::record_review": {
+              "title": "保存审核记录",
+              "name": "record_review",
+              "path": "actions.py",
+              "line": 16,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "ticket['history'].append((reviewer['id'], ticket['status']))",
+                  "line": 18,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 18,
+                      "order": 1,
+                      "expression": "ticket['history'].append"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.history"
+              ],
+              "semantics": {
+                "group": "审核记录通知",
+                "summary": "把审核人编号与工单状态追加到历史记录",
+                "entities": [
+                  "工单",
+                  "审核人",
+                  "审核记录"
+                ]
+              }
+            },
+            "actions.py::notify": {
+              "title": "发送通知",
+              "name": "notify",
+              "path": "actions.py",
+              "line": 21,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "ticket['outbox'].append(ticket['status'])",
+                  "line": 23,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 23,
+                      "order": 1,
+                      "expression": "ticket['outbox'].append"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.outbox"
+              ],
+              "semantics": {
+                "group": "审核记录通知",
+                "summary": "将工单当前状态追加到通知队列",
+                "entities": [
+                  "工单",
+                  "状态",
+                  "通知队列"
+                ]
+              }
+            },
+            "access.py::read_roles": {
+              "title": "读取用户角色",
+              "name": "read_roles",
+              "path": "access.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return user['roles']",
+                  "line": 8,
+                  "next": [],
+                  "calls": []
+                }
+              ],
+              "level": 2,
+              "writes": [],
+              "semantics": {
+                "group": "权限校验",
+                "summary": "读取并返回用户的角色列表",
+                "entities": [
+                  "用户",
+                  "角色"
+                ]
+              }
+            },
+            "actions.py::set_status": {
+              "title": "更新工单状态",
+              "name": "set_status",
+              "path": "actions.py",
+              "line": 11,
+              "steps": [
+                {
+                  "kind": "action",
+                  "text": "ticket['status'] = status",
+                  "line": 13,
+                  "next": [
+                    null
+                  ],
+                  "calls": []
+                }
+              ],
+              "level": 2,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": {
+                "group": "工单状态处理",
+                "summary": "把工单的状态字段设为指定值",
+                "entities": [
+                  "工单",
+                  "状态"
+                ]
+              }
+            }
+          },
+          "groups": [
+            {
+              "label": "工单审核流程",
+              "members": [
+                "review.py::review_ticket"
+              ]
+            },
+            {
+              "label": "权限校验",
+              "members": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ]
+            },
+            {
+              "label": "工单状态处理",
+              "members": [
+                "actions.py::approve_ticket",
+                "actions.py::reject_ticket",
+                "actions.py::set_status"
+              ]
+            },
+            {
+              "label": "审核记录通知",
+              "members": [
+                "actions.py::record_review",
+                "actions.py::notify"
+              ]
+            }
+          ],
+          "entities": {
+            "工单": [
+              "review.py::review_ticket",
+              "access.py::check_permission",
+              "actions.py::approve_ticket",
+              "actions.py::reject_ticket",
+              "actions.py::record_review",
+              "actions.py::notify",
+              "actions.py::set_status"
+            ],
+            "审核人": [
+              "review.py::review_ticket",
+              "actions.py::record_review"
+            ],
+            "审核决定": [
+              "review.py::review_ticket"
+            ],
+            "状态": [
+              "review.py::review_ticket",
+              "actions.py::approve_ticket",
+              "actions.py::reject_ticket",
+              "actions.py::notify",
+              "actions.py::set_status"
+            ],
+            "用户": [
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "角色": [
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "团队": [
+              "access.py::check_permission"
+            ],
+            "审核记录": [
+              "actions.py::record_review"
+            ],
+            "通知队列": [
+              "actions.py::notify"
+            ]
+          },
+          "truncated": false
+        },
+        "answer": {
+          "text": "审核未通过（decision 非 approve）时调用 reject_ticket 将状态设为 rejected，随后记录审核历史并写入 outbox 通知，最后返回该状态。",
+          "citations": [
+            {
+              "id": "review.py::review_ticket",
+              "line": 12
+            },
+            {
+              "id": "actions.py::reject_ticket",
+              "line": 8
+            },
+            {
+              "id": "actions.py::set_status",
+              "line": 13
+            },
+            {
+              "id": "actions.py::record_review",
+              "line": 18
+            },
+            {
+              "id": "actions.py::notify",
+              "line": 23
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 17
+            }
+          ],
+          "source": "DeepSeek"
+        },
+        "models": [
+          {
+            "stage": "profiles",
+            "model": "deepseek-flash",
+            "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+            "state": "cache",
+            "elapsed_ns": 123300
+          },
+          {
+            "stage": "documents",
+            "model": "text-embedding-v4",
+            "digest": "3fcdc878261227f36e8f1ab4bb5662cd98cd59026cef517d421f7428c73eb553",
+            "state": "cache",
+            "elapsed_ns": 5386200
+          },
+          {
+            "stage": "query",
+            "model": "text-embedding-v4",
+            "digest": "3d596ab2c0358f64743605e3434fb657cea835a01dd4259209acb7e8fa07b0bd",
+            "state": "live",
+            "reported": "text-embedding-v4",
+            "tokens": {
+              "prompt_tokens": 11,
+              "total_tokens": 11
+            },
+            "elapsed_ns": 300826500
+          },
+          {
+            "stage": "answer",
+            "model": "deepseek-flash",
+            "digest": "cfec55eb6610b3295ff9b50a7b84d12e6390c74293076ed24148f73f32897a35",
+            "state": "live",
+            "reported": "deepseek-flash",
+            "tokens": {
+              "prompt_tokens": 885,
+              "completion_tokens": 131,
+              "total_tokens": 1016
+            },
+            "elapsed_ns": 798369500
+          }
+        ]
+      },
+      "ns": 1113757600
+    },
+    {
+      "query": "审核结果存到了哪个发件箱？",
+      "result": {
+        "hits": [
+          {
+            "id": "actions.py::notify",
+            "name": "notify",
+            "qual": "notify",
+            "line": 21,
+            "score": 2.54447,
+            "reasons": [
+              "问答入口",
+              "函数体 队列 L23",
+              "职责 审核",
+              "向量 0.626"
+            ],
+            "evidence": [
+              23
+            ],
+            "trace": null
+          },
+          {
+            "id": "review.py::review_ticket",
+            "name": "review_ticket",
+            "qual": "review_ticket",
+            "line": 6,
+            "score": 2.77316,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 审核 · 审核 L9, L16",
+              "职责 审核",
+              "向量 0.530"
+            ],
+            "evidence": [
+              9,
+              16
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::record_review",
+            "name": "record_review",
+            "qual": "record_review",
+            "line": 16,
+            "score": 2.75963,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "职责 审核",
+              "向量 0.587"
+            ],
+            "evidence": [],
+            "trace": null
+          },
+          {
+            "id": "actions.py::approve_ticket",
+            "name": "approve_ticket",
+            "qual": "approve_ticket",
+            "line": 1,
+            "score": 2.43752,
+            "reasons": [
+              "概念 审核",
+              "向量 0.479"
+            ],
+            "evidence": [],
+            "trace": null
+          },
+          {
+            "id": "access.py::check_permission",
+            "name": "check_permission",
+            "qual": "check_permission",
+            "line": 1,
+            "score": 2.41413,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "职责 审核",
+              "向量 0.472"
+            ],
+            "evidence": [],
+            "trace": null
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "name": "reject_ticket",
+            "qual": "reject_ticket",
+            "line": 6,
+            "score": 2.03681,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → reject_ticket",
+              "向量 0.504"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::reject_ticket"
+              ],
+              "lines": [
+                12
+              ],
+              "evidence": [
+                9,
+                16
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::set_status",
+            "name": "set_status",
+            "qual": "set_status",
+            "line": 11,
+            "score": 1.69868,
+            "reasons": [
+              "approve_ticket 下游 1 跳",
+              "approve_ticket → set_status",
+              "向量 0.406"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "actions.py::approve_ticket",
+                "actions.py::set_status"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [],
+              "seed": "actions.py::approve_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "access.py::read_roles",
+            "name": "read_roles",
+            "qual": "read_roles",
+            "line": 6,
+            "score": 1.44371,
+            "reasons": [
+              "check_permission 下游 1 跳",
+              "check_permission → read_roles",
+              "向量 0.336"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [],
+              "seed": "access.py::check_permission",
+              "truncated": false
+            }
+          }
+        ],
+        "flow": {
+          "root": "actions.py::notify",
+          "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+          "functions": {
+            "actions.py::notify": {
+              "title": "发送通知",
+              "name": "notify",
+              "path": "actions.py",
+              "line": 21,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "ticket['outbox'].append(ticket['status'])",
+                  "line": 23,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 23,
+                      "order": 1,
+                      "expression": "ticket['outbox'].append"
+                    }
+                  ]
+                }
+              ],
+              "level": 0,
+              "writes": [
+                "ticket.outbox"
+              ],
+              "semantics": {
+                "group": "审核记录通知",
+                "summary": "将工单当前状态追加到通知队列",
+                "entities": [
+                  "工单",
+                  "状态",
+                  "通知队列"
+                ]
+              }
+            }
+          },
+          "groups": [
+            {
+              "label": "审核记录通知",
+              "members": [
+                "actions.py::notify"
+              ]
+            }
+          ],
+          "entities": {
+            "工单": [
+              "actions.py::notify"
+            ],
+            "状态": [
+              "actions.py::notify"
+            ],
+            "通知队列": [
+              "actions.py::notify"
+            ]
+          },
+          "truncated": false
+        },
+        "answer": {
+          "text": "审核结果写入工单的 outbox 列表，notify 将当前 status 追加到 ticket[\"outbox\"]；这只是内存写入，未实际发送外部通知。",
+          "citations": [
+            {
+              "id": "actions.py::notify",
+              "line": 23
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 14
+            }
+          ],
+          "source": "DeepSeek"
+        },
+        "models": [
+          {
+            "stage": "profiles",
+            "model": "deepseek-flash",
+            "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+            "state": "cache",
+            "elapsed_ns": 133200
+          },
+          {
+            "stage": "documents",
+            "model": "text-embedding-v4",
+            "digest": "3fcdc878261227f36e8f1ab4bb5662cd98cd59026cef517d421f7428c73eb553",
+            "state": "cache",
+            "elapsed_ns": 5916400
+          },
+          {
+            "stage": "query",
+            "model": "text-embedding-v4",
+            "digest": "02028e39a117a34505640074ae8ccc628ec2b93cb9f380d9c99946fa9f7fc5ba",
+            "state": "live",
+            "reported": "text-embedding-v4",
+            "tokens": {
+              "prompt_tokens": 10,
+              "total_tokens": 10
+            },
+            "elapsed_ns": 320821000
+          },
+          {
+            "stage": "answer",
+            "model": "deepseek-flash",
+            "digest": "beccadc06b06bf399dfce28b59ce8e4f5f28d04e630f17e2ac5ae4e106cf301a",
+            "state": "live",
+            "reported": "deepseek-flash",
+            "tokens": {
+              "prompt_tokens": 884,
+              "completion_tokens": 80,
+              "total_tokens": 964
+            },
+            "elapsed_ns": 674935100
+          }
+        ]
+      },
+      "ns": 1008262000
+    }
+  ],
+  "replay": [
+    {
+      "query": "工单审核流程",
+      "result": {
+        "hits": [
+          {
+            "id": "review.py::review_ticket",
+            "name": "review_ticket",
+            "qual": "review_ticket",
+            "line": 6,
+            "score": 6.20766,
+            "reasons": [
+              "问答入口",
+              "关键词 单审 审核 工单 核流",
+              "概念 工单 · 审核",
+              "函数体 审核 · 工单 · 审核 L8, L9, L16",
+              "职责 单审 审核 工单",
+              "向量 0.736"
+            ],
+            "evidence": [
+              8,
+              9,
+              16
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::approve_ticket",
+            "name": "approve_ticket",
+            "qual": "approve_ticket",
+            "line": 1,
+            "score": 4.33143,
+            "reasons": [
+              "关键词 工单",
+              "概念 工单 · 审核",
+              "函数体 工单 L3",
+              "职责 工单",
+              "向量 0.610"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::record_review",
+            "name": "record_review",
+            "qual": "record_review",
+            "line": 16,
+            "score": 4.24695,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 工单 L18",
+              "职责 审核 工单",
+              "向量 0.702"
+            ],
+            "evidence": [
+              18
+            ],
+            "trace": null
+          },
+          {
+            "id": "access.py::check_permission",
+            "name": "check_permission",
+            "qual": "check_permission",
+            "line": 1,
+            "score": 3.7472,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 工单 L3",
+              "职责 审核 工单",
+              "向量 0.535"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::notify",
+            "name": "notify",
+            "qual": "notify",
+            "line": 21,
+            "score": 3.74017,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → notify",
+              "职责 审核 工单",
+              "向量 0.600"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::notify"
+              ],
+              "lines": [
+                14
+              ],
+              "evidence": [
+                8,
+                9,
+                16
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "name": "reject_ticket",
+            "qual": "reject_ticket",
+            "line": 6,
+            "score": 3.43469,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → reject_ticket",
+              "职责 工单",
+              "向量 0.582"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::reject_ticket"
+              ],
+              "lines": [
+                12
+              ],
+              "evidence": [
+                8,
+                9,
+                16
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::set_status",
+            "name": "set_status",
+            "qual": "set_status",
+            "line": 11,
+            "score": 2.91385,
+            "reasons": [
+              "approve_ticket 下游 1 跳",
+              "approve_ticket → set_status",
+              "职责 工单",
+              "向量 0.528"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "actions.py::approve_ticket",
+                "actions.py::set_status"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "actions.py::approve_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "access.py::read_roles",
+            "name": "read_roles",
+            "qual": "read_roles",
+            "line": 6,
+            "score": 1.55639,
+            "reasons": [
+              "check_permission 下游 1 跳",
+              "check_permission → read_roles",
+              "向量 0.256"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "access.py::check_permission",
+              "truncated": false
+            }
+          }
+        ],
+        "flow": {
+          "root": "review.py::review_ticket",
+          "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+          "functions": {
+            "review.py::review_ticket": {
+              "title": "工单审核流程",
+              "name": "review_ticket",
+              "path": "review.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "branch",
+                  "text": "check_permission(reviewer, ticket)",
+                  "line": 8,
+                  "next": [
+                    1,
+                    6
+                  ],
+                  "calls": [
+                    {
+                      "target": "access.py::check_permission",
+                      "line": 8,
+                      "order": 1,
+                      "expression": "check_permission"
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "text": "decision == 'approve'",
+                  "line": 9,
+                  "next": [
+                    2,
+                    3
+                  ],
+                  "calls": []
+                },
+                {
+                  "kind": "call",
+                  "text": "approve_ticket(ticket)",
+                  "line": 10,
+                  "next": [
+                    4
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::approve_ticket",
+                      "line": 10,
+                      "order": 2,
+                      "expression": "approve_ticket"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "reject_ticket(ticket)",
+                  "line": 12,
+                  "next": [
+                    4
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::reject_ticket",
+                      "line": 12,
+                      "order": 3,
+                      "expression": "reject_ticket"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "record_review(ticket, reviewer)",
+                  "line": 13,
+                  "next": [
+                    5
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::record_review",
+                      "line": 13,
+                      "order": 4,
+                      "expression": "record_review"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "notify(ticket)",
+                  "line": 14,
+                  "next": [
+                    7
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::notify",
+                      "line": 14,
+                      "order": 5,
+                      "expression": "notify"
+                    }
+                  ]
+                },
+                {
+                  "kind": "raise",
+                  "text": "raise PermissionError('无审核权限')",
+                  "line": 16,
+                  "next": [],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 16,
+                      "order": 6,
+                      "expression": "PermissionError"
+                    }
+                  ]
+                },
+                {
+                  "kind": "return",
+                  "text": "return ticket['status']",
+                  "line": 17,
+                  "next": [],
+                  "calls": []
+                }
+              ],
+              "level": 0,
+              "writes": [
+                "ticket.status",
+                "ticket.history",
+                "ticket.outbox"
+              ],
+              "semantics": {
+                "group": "工单审核流程",
+                "summary": "校验权限后按决定通过或驳回，记录审核并通知，返回状态",
+                "entities": [
+                  "工单",
+                  "审核人",
+                  "审核决定",
+                  "状态"
+                ]
+              }
+            },
+            "access.py::check_permission": {
+              "title": "校验审核权限",
+              "name": "check_permission",
+              "path": "access.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return 'reviewer' in read_roles(user) and user['team'] == ticket['team']",
+                  "line": 3,
+                  "next": [],
+                  "calls": [
+                    {
+                      "target": "access.py::read_roles",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "read_roles"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [],
+              "semantics": {
+                "group": "权限校验",
+                "summary": "读取用户角色并核对团队，确认是否具备审核权限",
+                "entities": [
+                  "用户",
+                  "角色",
+                  "工单",
+                  "团队"
+                ]
+              }
+            },
+            "actions.py::approve_ticket": {
+              "title": "通过工单",
+              "name": "approve_ticket",
+              "path": "actions.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "set_status(ticket, 'approved')",
+                  "line": 3,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::set_status",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "set_status"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": {
+                "group": "工单状态处理",
+                "summary": "将工单状态更新为已通过",
+                "entities": [
+                  "工单",
+                  "状态"
+                ]
+              }
+            },
+            "actions.py::reject_ticket": {
+              "title": "驳回工单",
+              "name": "reject_ticket",
+              "path": "actions.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "set_status(ticket, 'rejected')",
+                  "line": 8,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::set_status",
+                      "line": 8,
+                      "order": 1,
+                      "expression": "set_status"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": {
+                "group": "工单状态处理",
+                "summary": "将工单状态更新为已驳回",
+                "entities": [
+                  "工单",
+                  "状态"
+                ]
+              }
+            },
+            "actions.py::record_review": {
+              "title": "保存审核记录",
+              "name": "record_review",
+              "path": "actions.py",
+              "line": 16,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "ticket['history'].append((reviewer['id'], ticket['status']))",
+                  "line": 18,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 18,
+                      "order": 1,
+                      "expression": "ticket['history'].append"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.history"
+              ],
+              "semantics": {
+                "group": "审核记录通知",
+                "summary": "把审核人编号与工单状态追加到历史记录",
+                "entities": [
+                  "工单",
+                  "审核人",
+                  "审核记录"
+                ]
+              }
+            },
+            "actions.py::notify": {
+              "title": "发送通知",
+              "name": "notify",
+              "path": "actions.py",
+              "line": 21,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "ticket['outbox'].append(ticket['status'])",
+                  "line": 23,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 23,
+                      "order": 1,
+                      "expression": "ticket['outbox'].append"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.outbox"
+              ],
+              "semantics": {
+                "group": "审核记录通知",
+                "summary": "将工单当前状态追加到通知队列",
+                "entities": [
+                  "工单",
+                  "状态",
+                  "通知队列"
+                ]
+              }
+            },
+            "access.py::read_roles": {
+              "title": "读取用户角色",
+              "name": "read_roles",
+              "path": "access.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return user['roles']",
+                  "line": 8,
+                  "next": [],
+                  "calls": []
+                }
+              ],
+              "level": 2,
+              "writes": [],
+              "semantics": {
+                "group": "权限校验",
+                "summary": "读取并返回用户的角色列表",
+                "entities": [
+                  "用户",
+                  "角色"
+                ]
+              }
+            },
+            "actions.py::set_status": {
+              "title": "更新工单状态",
+              "name": "set_status",
+              "path": "actions.py",
+              "line": 11,
+              "steps": [
+                {
+                  "kind": "action",
+                  "text": "ticket['status'] = status",
+                  "line": 13,
+                  "next": [
+                    null
+                  ],
+                  "calls": []
+                }
+              ],
+              "level": 2,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": {
+                "group": "工单状态处理",
+                "summary": "把工单的状态字段设为指定值",
+                "entities": [
+                  "工单",
+                  "状态"
+                ]
+              }
+            }
+          },
+          "groups": [
+            {
+              "label": "工单审核流程",
+              "members": [
+                "review.py::review_ticket"
+              ]
+            },
+            {
+              "label": "权限校验",
+              "members": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ]
+            },
+            {
+              "label": "工单状态处理",
+              "members": [
+                "actions.py::approve_ticket",
+                "actions.py::reject_ticket",
+                "actions.py::set_status"
+              ]
+            },
+            {
+              "label": "审核记录通知",
+              "members": [
+                "actions.py::record_review",
+                "actions.py::notify"
+              ]
+            }
+          ],
+          "entities": {
+            "工单": [
+              "review.py::review_ticket",
+              "access.py::check_permission",
+              "actions.py::approve_ticket",
+              "actions.py::reject_ticket",
+              "actions.py::record_review",
+              "actions.py::notify",
+              "actions.py::set_status"
+            ],
+            "审核人": [
+              "review.py::review_ticket",
+              "actions.py::record_review"
+            ],
+            "审核决定": [
+              "review.py::review_ticket"
+            ],
+            "状态": [
+              "review.py::review_ticket",
+              "actions.py::approve_ticket",
+              "actions.py::reject_ticket",
+              "actions.py::notify",
+              "actions.py::set_status"
+            ],
+            "用户": [
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "角色": [
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "团队": [
+              "access.py::check_permission"
+            ],
+            "审核记录": [
+              "actions.py::record_review"
+            ],
+            "通知队列": [
+              "actions.py::notify"
+            ]
+          },
+          "truncated": false
+        },
+        "answer": {
+          "text": "先校验审核权限，无权限则抛出 PermissionError；有权限时按 decision 为 approve 则通过、否则驳回，随后记录审核并通知，返回工单状态。",
+          "citations": [
+            {
+              "id": "review.py::review_ticket",
+              "line": 8
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 9
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 12
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 13
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 14
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 16
+            },
+            {
+              "id": "access.py::check_permission",
+              "line": 3
+            }
+          ],
+          "source": "DeepSeek"
+        },
+        "models": [
+          {
+            "stage": "profiles",
+            "model": "deepseek-flash",
+            "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+            "state": "cache",
+            "elapsed_ns": 138700
+          },
+          {
+            "stage": "documents",
+            "model": "text-embedding-v4",
+            "digest": "3fcdc878261227f36e8f1ab4bb5662cd98cd59026cef517d421f7428c73eb553",
+            "state": "cache",
+            "elapsed_ns": 6960800
+          },
+          {
+            "stage": "query",
+            "model": "text-embedding-v4",
+            "digest": "2d7f8eb562a52460cdf756676e350e6167205278f40359092d2b7cf580e61f87",
+            "state": "cache",
+            "elapsed_ns": 1205500
+          },
+          {
+            "stage": "answer",
+            "model": "deepseek-flash",
+            "digest": "dd211d8dc813c24050d474208823457db09bb72a27d5cb49d15cc3e6b7b04c98",
+            "state": "cache",
+            "elapsed_ns": 275100
+          }
+        ]
+      },
+      "ns": 20632500
+    },
+    {
+      "query": "谁有资格审批这张票据？",
+      "result": {
+        "hits": [
+          {
+            "id": "access.py::check_permission",
+            "name": "check_permission",
+            "qual": "check_permission",
+            "line": 1,
+            "score": 2.9482,
+            "reasons": [
+              "问答入口",
+              "概念 审核",
+              "函数体 工单 L3",
+              "向量 0.519"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::approve_ticket",
+            "name": "approve_ticket",
+            "qual": "approve_ticket",
+            "line": 1,
+            "score": 3.74775,
+            "reasons": [
+              "概念 工单 · 审核",
+              "函数体 工单 L3",
+              "向量 0.583"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "review.py::review_ticket",
+            "name": "review_ticket",
+            "qual": "review_ticket",
+            "line": 6,
+            "score": 3.69203,
+            "reasons": [
+              "概念 工单 · 审核",
+              "函数体 工单 · 审核 L8, L9",
+              "向量 0.564"
+            ],
+            "evidence": [
+              8,
+              9
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::record_review",
+            "name": "record_review",
+            "qual": "record_review",
+            "line": 16,
+            "score": 2.95003,
+            "reasons": [
+              "概念 审核",
+              "函数体 工单 L18",
+              "向量 0.520"
+            ],
+            "evidence": [
+              18
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "name": "reject_ticket",
+            "qual": "reject_ticket",
+            "line": 6,
+            "score": 2.54221,
+            "reasons": [
+              "概念 工单",
+              "函数体 工单 L8",
+              "向量 0.514"
+            ],
+            "evidence": [
+              8
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::notify",
+            "name": "notify",
+            "qual": "notify",
+            "line": 21,
+            "score": 2.42127,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → notify",
+              "向量 0.487"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::notify"
+              ],
+              "lines": [
+                14
+              ],
+              "evidence": [
+                8,
+                9
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::set_status",
+            "name": "set_status",
+            "qual": "set_status",
+            "line": 11,
+            "score": 2.27351,
+            "reasons": [
+              "approve_ticket 下游 1 跳",
+              "approve_ticket → set_status",
+              "向量 0.438"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "actions.py::approve_ticket",
+                "actions.py::set_status"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "actions.py::approve_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "access.py::read_roles",
+            "name": "read_roles",
+            "qual": "read_roles",
+            "line": 6,
+            "score": 1.54556,
+            "reasons": [
+              "check_permission 下游 1 跳",
+              "check_permission → read_roles",
+              "向量 0.293"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "access.py::check_permission",
+              "truncated": false
+            }
+          }
+        ],
+        "flow": {
+          "root": "access.py::check_permission",
+          "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+          "functions": {
+            "access.py::check_permission": {
+              "title": "校验审核权限",
+              "name": "check_permission",
+              "path": "access.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return 'reviewer' in read_roles(user) and user['team'] == ticket['team']",
+                  "line": 3,
+                  "next": [],
+                  "calls": [
+                    {
+                      "target": "access.py::read_roles",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "read_roles"
+                    }
+                  ]
+                }
+              ],
+              "level": 0,
+              "writes": [],
+              "semantics": {
+                "group": "权限校验",
+                "summary": "读取用户角色并核对团队，确认是否具备审核权限",
+                "entities": [
+                  "用户",
+                  "角色",
+                  "工单",
+                  "团队"
+                ]
+              }
+            },
+            "access.py::read_roles": {
+              "title": "读取用户角色",
+              "name": "read_roles",
+              "path": "access.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return user['roles']",
+                  "line": 8,
+                  "next": [],
+                  "calls": []
+                }
+              ],
+              "level": 1,
+              "writes": [],
+              "semantics": {
+                "group": "权限校验",
+                "summary": "读取并返回用户的角色列表",
+                "entities": [
+                  "用户",
+                  "角色"
+                ]
+              }
+            }
+          },
+          "groups": [
+            {
+              "label": "权限校验",
+              "members": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ]
+            }
+          ],
+          "entities": {
+            "用户": [
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "角色": [
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "工单": [
+              "access.py::check_permission"
+            ],
+            "团队": [
+              "access.py::check_permission"
+            ]
+          },
+          "truncated": false
+        },
+        "answer": {
+          "text": "需同时满足：用户角色包含 reviewer，且用户所属团队与工单团队一致；否则 review_ticket 会抛出 PermissionError。",
+          "citations": [
+            {
+              "id": "access.py::check_permission",
+              "line": 3
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 8
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 16
+            }
+          ],
+          "source": "DeepSeek"
+        },
+        "models": [
+          {
+            "stage": "profiles",
+            "model": "deepseek-flash",
+            "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+            "state": "cache",
+            "elapsed_ns": 220700
+          },
+          {
+            "stage": "documents",
+            "model": "text-embedding-v4",
+            "digest": "3fcdc878261227f36e8f1ab4bb5662cd98cd59026cef517d421f7428c73eb553",
+            "state": "cache",
+            "elapsed_ns": 5372200
+          },
+          {
+            "stage": "query",
+            "model": "text-embedding-v4",
+            "digest": "c97b1835256b2156bc7d4ba8c6daa6a206ec684ef7a92a51a78084363032ad11",
+            "state": "cache",
+            "elapsed_ns": 894800
+          },
+          {
+            "stage": "answer",
+            "model": "deepseek-flash",
+            "digest": "0a78fde8e82a03db905c7ce34891fdd80c697dfb3c2433d683b267077c3e8d77",
+            "state": "cache",
+            "elapsed_ns": 313800
+          }
+        ]
+      },
+      "ns": 13252000
+    },
+    {
+      "query": "如果审核未通过，工单会怎样？",
+      "result": {
+        "hits": [
+          {
+            "id": "review.py::review_ticket",
+            "name": "review_ticket",
+            "qual": "review_ticket",
+            "line": 6,
+            "score": 4.5796,
+            "reasons": [
+              "问答入口",
+              "关键词 审核 工单",
+              "概念 工单 · 审核",
+              "函数体 审核 · 工单 · 审核 L8, L9, L16",
+              "职责 审核 工单 通过",
+              "向量 0.693"
+            ],
+            "evidence": [
+              8,
+              9,
+              16
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::approve_ticket",
+            "name": "approve_ticket",
+            "qual": "approve_ticket",
+            "line": 1,
+            "score": 4.38147,
+            "reasons": [
+              "关键词 工单 通过",
+              "概念 工单 · 审核",
+              "函数体 工单 L3",
+              "职责 工单 通过",
+              "向量 0.660"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::record_review",
+            "name": "record_review",
+            "qual": "record_review",
+            "line": 16,
+            "score": 3.65626,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 工单 L18",
+              "职责 审核 工单",
+              "向量 0.655"
+            ],
+            "evidence": [
+              18
+            ],
+            "trace": null
+          },
+          {
+            "id": "access.py::check_permission",
+            "name": "check_permission",
+            "qual": "check_permission",
+            "line": 1,
+            "score": 3.23238,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 工单 L3",
+              "职责 审核 工单",
+              "向量 0.514"
+            ],
+            "evidence": [
+              3
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::notify",
+            "name": "notify",
+            "qual": "notify",
+            "line": 21,
+            "score": 3.10975,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → notify",
+              "职责 审核 工单",
+              "向量 0.618"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::notify"
+              ],
+              "lines": [
+                14
+              ],
+              "evidence": [
+                8,
+                9,
+                16
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "name": "reject_ticket",
+            "qual": "reject_ticket",
+            "line": 6,
+            "score": 3.09224,
+            "reasons": [
+              "关键词 工单",
+              "概念 工单",
+              "函数体 工单 L8",
+              "职责 工单",
+              "向量 0.631"
+            ],
+            "evidence": [
+              8
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::set_status",
+            "name": "set_status",
+            "qual": "set_status",
+            "line": 11,
+            "score": 2.78424,
+            "reasons": [
+              "approve_ticket 下游 1 跳",
+              "approve_ticket → set_status",
+              "职责 工单",
+              "向量 0.543"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "actions.py::approve_ticket",
+                "actions.py::set_status"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "actions.py::approve_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "access.py::read_roles",
+            "name": "read_roles",
+            "qual": "read_roles",
+            "line": 6,
+            "score": 1.60318,
+            "reasons": [
+              "check_permission 下游 1 跳",
+              "check_permission → read_roles",
+              "向量 0.296"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [
+                3
+              ],
+              "seed": "access.py::check_permission",
+              "truncated": false
+            }
+          }
+        ],
+        "flow": {
+          "root": "review.py::review_ticket",
+          "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+          "functions": {
+            "review.py::review_ticket": {
+              "title": "工单审核流程",
+              "name": "review_ticket",
+              "path": "review.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "branch",
+                  "text": "check_permission(reviewer, ticket)",
+                  "line": 8,
+                  "next": [
+                    1,
+                    6
+                  ],
+                  "calls": [
+                    {
+                      "target": "access.py::check_permission",
+                      "line": 8,
+                      "order": 1,
+                      "expression": "check_permission"
+                    }
+                  ]
+                },
+                {
+                  "kind": "branch",
+                  "text": "decision == 'approve'",
+                  "line": 9,
+                  "next": [
+                    2,
+                    3
+                  ],
+                  "calls": []
+                },
+                {
+                  "kind": "call",
+                  "text": "approve_ticket(ticket)",
+                  "line": 10,
+                  "next": [
+                    4
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::approve_ticket",
+                      "line": 10,
+                      "order": 2,
+                      "expression": "approve_ticket"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "reject_ticket(ticket)",
+                  "line": 12,
+                  "next": [
+                    4
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::reject_ticket",
+                      "line": 12,
+                      "order": 3,
+                      "expression": "reject_ticket"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "record_review(ticket, reviewer)",
+                  "line": 13,
+                  "next": [
+                    5
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::record_review",
+                      "line": 13,
+                      "order": 4,
+                      "expression": "record_review"
+                    }
+                  ]
+                },
+                {
+                  "kind": "call",
+                  "text": "notify(ticket)",
+                  "line": 14,
+                  "next": [
+                    7
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::notify",
+                      "line": 14,
+                      "order": 5,
+                      "expression": "notify"
+                    }
+                  ]
+                },
+                {
+                  "kind": "raise",
+                  "text": "raise PermissionError('无审核权限')",
+                  "line": 16,
+                  "next": [],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 16,
+                      "order": 6,
+                      "expression": "PermissionError"
+                    }
+                  ]
+                },
+                {
+                  "kind": "return",
+                  "text": "return ticket['status']",
+                  "line": 17,
+                  "next": [],
+                  "calls": []
+                }
+              ],
+              "level": 0,
+              "writes": [
+                "ticket.status",
+                "ticket.history",
+                "ticket.outbox"
+              ],
+              "semantics": {
+                "group": "工单审核流程",
+                "summary": "校验权限后按决定通过或驳回，记录审核并通知，返回状态",
+                "entities": [
+                  "工单",
+                  "审核人",
+                  "审核决定",
+                  "状态"
+                ]
+              }
+            },
+            "access.py::check_permission": {
+              "title": "校验审核权限",
+              "name": "check_permission",
+              "path": "access.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return 'reviewer' in read_roles(user) and user['team'] == ticket['team']",
+                  "line": 3,
+                  "next": [],
+                  "calls": [
+                    {
+                      "target": "access.py::read_roles",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "read_roles"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [],
+              "semantics": {
+                "group": "权限校验",
+                "summary": "读取用户角色并核对团队，确认是否具备审核权限",
+                "entities": [
+                  "用户",
+                  "角色",
+                  "工单",
+                  "团队"
+                ]
+              }
+            },
+            "actions.py::approve_ticket": {
+              "title": "通过工单",
+              "name": "approve_ticket",
+              "path": "actions.py",
+              "line": 1,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "set_status(ticket, 'approved')",
+                  "line": 3,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::set_status",
+                      "line": 3,
+                      "order": 1,
+                      "expression": "set_status"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": {
+                "group": "工单状态处理",
+                "summary": "将工单状态更新为已通过",
+                "entities": [
+                  "工单",
+                  "状态"
+                ]
+              }
+            },
+            "actions.py::reject_ticket": {
+              "title": "驳回工单",
+              "name": "reject_ticket",
+              "path": "actions.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "set_status(ticket, 'rejected')",
+                  "line": 8,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": "actions.py::set_status",
+                      "line": 8,
+                      "order": 1,
+                      "expression": "set_status"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": {
+                "group": "工单状态处理",
+                "summary": "将工单状态更新为已驳回",
+                "entities": [
+                  "工单",
+                  "状态"
+                ]
+              }
+            },
+            "actions.py::record_review": {
+              "title": "保存审核记录",
+              "name": "record_review",
+              "path": "actions.py",
+              "line": 16,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "ticket['history'].append((reviewer['id'], ticket['status']))",
+                  "line": 18,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 18,
+                      "order": 1,
+                      "expression": "ticket['history'].append"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.history"
+              ],
+              "semantics": {
+                "group": "审核记录通知",
+                "summary": "把审核人编号与工单状态追加到历史记录",
+                "entities": [
+                  "工单",
+                  "审核人",
+                  "审核记录"
+                ]
+              }
+            },
+            "actions.py::notify": {
+              "title": "发送通知",
+              "name": "notify",
+              "path": "actions.py",
+              "line": 21,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "ticket['outbox'].append(ticket['status'])",
+                  "line": 23,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 23,
+                      "order": 1,
+                      "expression": "ticket['outbox'].append"
+                    }
+                  ]
+                }
+              ],
+              "level": 1,
+              "writes": [
+                "ticket.outbox"
+              ],
+              "semantics": {
+                "group": "审核记录通知",
+                "summary": "将工单当前状态追加到通知队列",
+                "entities": [
+                  "工单",
+                  "状态",
+                  "通知队列"
+                ]
+              }
+            },
+            "access.py::read_roles": {
+              "title": "读取用户角色",
+              "name": "read_roles",
+              "path": "access.py",
+              "line": 6,
+              "steps": [
+                {
+                  "kind": "return",
+                  "text": "return user['roles']",
+                  "line": 8,
+                  "next": [],
+                  "calls": []
+                }
+              ],
+              "level": 2,
+              "writes": [],
+              "semantics": {
+                "group": "权限校验",
+                "summary": "读取并返回用户的角色列表",
+                "entities": [
+                  "用户",
+                  "角色"
+                ]
+              }
+            },
+            "actions.py::set_status": {
+              "title": "更新工单状态",
+              "name": "set_status",
+              "path": "actions.py",
+              "line": 11,
+              "steps": [
+                {
+                  "kind": "action",
+                  "text": "ticket['status'] = status",
+                  "line": 13,
+                  "next": [
+                    null
+                  ],
+                  "calls": []
+                }
+              ],
+              "level": 2,
+              "writes": [
+                "ticket.status"
+              ],
+              "semantics": {
+                "group": "工单状态处理",
+                "summary": "把工单的状态字段设为指定值",
+                "entities": [
+                  "工单",
+                  "状态"
+                ]
+              }
+            }
+          },
+          "groups": [
+            {
+              "label": "工单审核流程",
+              "members": [
+                "review.py::review_ticket"
+              ]
+            },
+            {
+              "label": "权限校验",
+              "members": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ]
+            },
+            {
+              "label": "工单状态处理",
+              "members": [
+                "actions.py::approve_ticket",
+                "actions.py::reject_ticket",
+                "actions.py::set_status"
+              ]
+            },
+            {
+              "label": "审核记录通知",
+              "members": [
+                "actions.py::record_review",
+                "actions.py::notify"
+              ]
+            }
+          ],
+          "entities": {
+            "工单": [
+              "review.py::review_ticket",
+              "access.py::check_permission",
+              "actions.py::approve_ticket",
+              "actions.py::reject_ticket",
+              "actions.py::record_review",
+              "actions.py::notify",
+              "actions.py::set_status"
+            ],
+            "审核人": [
+              "review.py::review_ticket",
+              "actions.py::record_review"
+            ],
+            "审核决定": [
+              "review.py::review_ticket"
+            ],
+            "状态": [
+              "review.py::review_ticket",
+              "actions.py::approve_ticket",
+              "actions.py::reject_ticket",
+              "actions.py::notify",
+              "actions.py::set_status"
+            ],
+            "用户": [
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "角色": [
+              "access.py::check_permission",
+              "access.py::read_roles"
+            ],
+            "团队": [
+              "access.py::check_permission"
+            ],
+            "审核记录": [
+              "actions.py::record_review"
+            ],
+            "通知队列": [
+              "actions.py::notify"
+            ]
+          },
+          "truncated": false
+        },
+        "answer": {
+          "text": "审核未通过（decision 非 approve）时调用 reject_ticket 将状态设为 rejected，随后记录审核历史并写入 outbox 通知，最后返回该状态。",
+          "citations": [
+            {
+              "id": "review.py::review_ticket",
+              "line": 12
+            },
+            {
+              "id": "actions.py::reject_ticket",
+              "line": 8
+            },
+            {
+              "id": "actions.py::set_status",
+              "line": 13
+            },
+            {
+              "id": "actions.py::record_review",
+              "line": 18
+            },
+            {
+              "id": "actions.py::notify",
+              "line": 23
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 17
+            }
+          ],
+          "source": "DeepSeek"
+        },
+        "models": [
+          {
+            "stage": "profiles",
+            "model": "deepseek-flash",
+            "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+            "state": "cache",
+            "elapsed_ns": 112000
+          },
+          {
+            "stage": "documents",
+            "model": "text-embedding-v4",
+            "digest": "3fcdc878261227f36e8f1ab4bb5662cd98cd59026cef517d421f7428c73eb553",
+            "state": "cache",
+            "elapsed_ns": 5344200
+          },
+          {
+            "stage": "query",
+            "model": "text-embedding-v4",
+            "digest": "3d596ab2c0358f64743605e3434fb657cea835a01dd4259209acb7e8fa07b0bd",
+            "state": "cache",
+            "elapsed_ns": 884500
+          },
+          {
+            "stage": "answer",
+            "model": "deepseek-flash",
+            "digest": "cfec55eb6610b3295ff9b50a7b84d12e6390c74293076ed24148f73f32897a35",
+            "state": "cache",
+            "elapsed_ns": 219500
+          }
+        ]
+      },
+      "ns": 14428700
+    },
+    {
+      "query": "审核结果存到了哪个发件箱？",
+      "result": {
+        "hits": [
+          {
+            "id": "actions.py::notify",
+            "name": "notify",
+            "qual": "notify",
+            "line": 21,
+            "score": 2.54447,
+            "reasons": [
+              "问答入口",
+              "函数体 队列 L23",
+              "职责 审核",
+              "向量 0.626"
+            ],
+            "evidence": [
+              23
+            ],
+            "trace": null
+          },
+          {
+            "id": "review.py::review_ticket",
+            "name": "review_ticket",
+            "qual": "review_ticket",
+            "line": 6,
+            "score": 2.77316,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "函数体 审核 · 审核 L9, L16",
+              "职责 审核",
+              "向量 0.530"
+            ],
+            "evidence": [
+              9,
+              16
+            ],
+            "trace": null
+          },
+          {
+            "id": "actions.py::record_review",
+            "name": "record_review",
+            "qual": "record_review",
+            "line": 16,
+            "score": 2.75963,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "职责 审核",
+              "向量 0.587"
+            ],
+            "evidence": [],
+            "trace": null
+          },
+          {
+            "id": "actions.py::approve_ticket",
+            "name": "approve_ticket",
+            "qual": "approve_ticket",
+            "line": 1,
+            "score": 2.43752,
+            "reasons": [
+              "概念 审核",
+              "向量 0.479"
+            ],
+            "evidence": [],
+            "trace": null
+          },
+          {
+            "id": "access.py::check_permission",
+            "name": "check_permission",
+            "qual": "check_permission",
+            "line": 1,
+            "score": 2.41413,
+            "reasons": [
+              "关键词 审核",
+              "概念 审核",
+              "职责 审核",
+              "向量 0.472"
+            ],
+            "evidence": [],
+            "trace": null
+          },
+          {
+            "id": "actions.py::reject_ticket",
+            "name": "reject_ticket",
+            "qual": "reject_ticket",
+            "line": 6,
+            "score": 2.03681,
+            "reasons": [
+              "review_ticket 下游 1 跳",
+              "review_ticket → reject_ticket",
+              "向量 0.504"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "review.py::review_ticket",
+                "actions.py::reject_ticket"
+              ],
+              "lines": [
+                12
+              ],
+              "evidence": [
+                9,
+                16
+              ],
+              "seed": "review.py::review_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "actions.py::set_status",
+            "name": "set_status",
+            "qual": "set_status",
+            "line": 11,
+            "score": 1.69868,
+            "reasons": [
+              "approve_ticket 下游 1 跳",
+              "approve_ticket → set_status",
+              "向量 0.406"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "actions.py::approve_ticket",
+                "actions.py::set_status"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [],
+              "seed": "actions.py::approve_ticket",
+              "truncated": false
+            }
+          },
+          {
+            "id": "access.py::read_roles",
+            "name": "read_roles",
+            "qual": "read_roles",
+            "line": 6,
+            "score": 1.44371,
+            "reasons": [
+              "check_permission 下游 1 跳",
+              "check_permission → read_roles",
+              "向量 0.336"
+            ],
+            "evidence": [],
+            "trace": {
+              "direction": "out",
+              "path": [
+                "access.py::check_permission",
+                "access.py::read_roles"
+              ],
+              "lines": [
+                3
+              ],
+              "evidence": [],
+              "seed": "access.py::check_permission",
+              "truncated": false
+            }
+          }
+        ],
+        "flow": {
+          "root": "actions.py::notify",
+          "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+          "functions": {
+            "actions.py::notify": {
+              "title": "发送通知",
+              "name": "notify",
+              "path": "actions.py",
+              "line": 21,
+              "steps": [
+                {
+                  "kind": "call",
+                  "text": "ticket['outbox'].append(ticket['status'])",
+                  "line": 23,
+                  "next": [
+                    null
+                  ],
+                  "calls": [
+                    {
+                      "target": null,
+                      "line": 23,
+                      "order": 1,
+                      "expression": "ticket['outbox'].append"
+                    }
+                  ]
+                }
+              ],
+              "level": 0,
+              "writes": [
+                "ticket.outbox"
+              ],
+              "semantics": {
+                "group": "审核记录通知",
+                "summary": "将工单当前状态追加到通知队列",
+                "entities": [
+                  "工单",
+                  "状态",
+                  "通知队列"
+                ]
+              }
+            }
+          },
+          "groups": [
+            {
+              "label": "审核记录通知",
+              "members": [
+                "actions.py::notify"
+              ]
+            }
+          ],
+          "entities": {
+            "工单": [
+              "actions.py::notify"
+            ],
+            "状态": [
+              "actions.py::notify"
+            ],
+            "通知队列": [
+              "actions.py::notify"
+            ]
+          },
+          "truncated": false
+        },
+        "answer": {
+          "text": "审核结果写入工单的 outbox 列表，notify 将当前 status 追加到 ticket[\"outbox\"]；这只是内存写入，未实际发送外部通知。",
+          "citations": [
+            {
+              "id": "actions.py::notify",
+              "line": 23
+            },
+            {
+              "id": "review.py::review_ticket",
+              "line": 14
+            }
+          ],
+          "source": "DeepSeek"
+        },
+        "models": [
+          {
+            "stage": "profiles",
+            "model": "deepseek-flash",
+            "digest": "0ccd1cedba7be92ccefe8830ce6377feefe2ae6f5a815c9a0f5cf7b80bbc854c",
+            "state": "cache",
+            "elapsed_ns": 138800
+          },
+          {
+            "stage": "documents",
+            "model": "text-embedding-v4",
+            "digest": "3fcdc878261227f36e8f1ab4bb5662cd98cd59026cef517d421f7428c73eb553",
+            "state": "cache",
+            "elapsed_ns": 5638700
+          },
+          {
+            "stage": "query",
+            "model": "text-embedding-v4",
+            "digest": "02028e39a117a34505640074ae8ccc628ec2b93cb9f380d9c99946fa9f7fc5ba",
+            "state": "cache",
+            "elapsed_ns": 880000
+          },
+          {
+            "stage": "answer",
+            "model": "deepseek-flash",
+            "digest": "beccadc06b06bf399dfce28b59ce8e4f5f28d04e630f17e2ac5ae4e106cf301a",
+            "state": "cache",
+            "elapsed_ns": 193300
+          }
+        ]
+      },
+      "ns": 12528900
+    }
+  ]
+}
