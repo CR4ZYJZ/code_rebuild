@@ -385,14 +385,18 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
   $('proofCenter').onclick=()=>{
     const id=open('行为核验');
     const file=ui('input','proofFile'),result=ui('div','proofResult'),side=ui('select','proofSide');
-    side.hidden=true;
+    const project=ui('select','proofProject');
+    project.add(new Option('工单审核','tickets'));
+    project.add(new Option('Django 分页','django'));
+    project.hidden=side.hidden=true;
     side.add(new Option('基线 → 插入后','candidate'));
     side.add(new Option('基线 → 拔除后','removed'));
     file.type='file';file.accept='.json';
     body.append(el('p','选择对照试验的 raw.json，读取相同输入的两份执行记录。数据仅传给本机工作台，不执行代码。'),
-      file,side,result);
+      file,project,side,result);
     let current=0;
-    file.onchange=()=>{side.hidden=true;side.value='candidate';compare();};
+    file.onchange=()=>{project.hidden=side.hidden=true;side.value='candidate';project.value='tickets';compare();};
+    project.onchange=()=>compare();
     side.onchange=()=>compare();
     async function compare(){
       const serial=++current, target=side.value;
@@ -402,11 +406,15 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
       if(selected.size>4194304) return warn('请使用 4 MB 以内的报告。');
       try {
         const raw=await selected.text();
-        const report=await api('compare_observations',{raw,side:target});
-        const data=JSON.parse(raw);
+        const parsed=JSON.parse(raw);
+        const group=parsed.tickets&&parsed.django?project.value:'';
+        const data=group?parsed[group]:parsed;
+        const report=await api('compare_observations',{raw,side:target,project:group});
         const {cases,baseline}=data;
         if(id!==token||file.files[0]!==selected||serial!==current) return;
         side.hidden=!data.removed;
+        project.hidden=!group;
+        if(group)result.append(el('p','方案来源 · '+data.mode+'　提取函数 '+data.selected.length+' 个'));
         const labels={matched:'观测一致',different:'存在差异',unverified:'证据不完整'};
         result.append(row(el('h3',labels[report.status]),el('span','逐例一致 '+report.matched+' / '+report.total,'pill')));
         if(report.issues.length) return result.append(el('p',report.issues.join(' · '),'problem'));
@@ -420,7 +428,8 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
             result.append(el('p',(key==='baseline'?'基线':'对照')+'项目测试 · '+success+' 通过 · '+
               skipped+' 跳过'+(ok?'':' · 检查未通过'),ok?'hint':'problem'));
           }
-          result.append(el('p','转发节点实际调用 '+data[target].forwarding.flat().length+' 次','hint'));
+          if(data[target].forwarding)
+            result.append(el('p','转发节点实际调用 '+data[target].forwarding.flat().length+' 次','hint'));
         }
         const list=ui('div','proofList'),detail=ui('div','proofDetail');
         const diffs=new Map(report.differences.map(d=>[d.case,d.fields]));

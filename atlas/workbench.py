@@ -39,8 +39,12 @@ def graph_evidence(index, **params):
 
 
 def dispatch(index, path, args):
-    def observations(raw,side="candidate"):
+    def observations(raw,side="candidate",project=""):
         report = json.loads(raw)
+        if project:
+            if not isinstance(report,dict) or project not in ("tickets","django"):
+                raise ValueError
+            report=report[project]
         if not isinstance(report,dict) or side not in ("candidate","removed"):
             raise ValueError
         result = evaluate(report["cases"],report["baseline"],report[side])

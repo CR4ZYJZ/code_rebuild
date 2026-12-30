@@ -105,6 +105,9 @@ function inspect(){
     const at=s.route.indexOf(edge)+1;
     const pos=kind=>s.route.findIndex(k=>r[k].kind===kind);
     for(const [k,b] of Object.entries(r)){
+      const review=pos('approval');
+      if(b.kind==='approval'&&Math.max(pos('discount'),pos('delivery'))>=at)continue;
+      if(review!==-1&&at>review&&['discount','delivery'].includes(b.kind))continue;
       if(pos(b.kind)!==-1||b.kind==='discount'&&pos('delivery')!==-1&&pos('delivery')<at||
          b.kind==='delivery'&&pos('discount')>=at)continue;
       button(box,'add-'+k,name(k),()=>change('insert',edge,k));

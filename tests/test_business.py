@@ -73,3 +73,13 @@ class Business(unittest.TestCase):
     def test_insert_before_terminal(self):
         s=self.move(self.app.start([112]),"insert",after="review",node="log")
         self.assertEqual(s["route"][-2:],[ "log","quote"])
+
+    def test_approval_seals_amount(self):
+        s=self.move(self.app.start([10000]),"remove",after="shipping")
+        waiting=self.app.run(s["id"])
+        approved=self.move(waiting,"approve","reviewer")
+        for node in ("coupon","express"):
+            with self.assertRaises(ValueError):
+                self.move(approved,"insert",after="review",node=node)
+        logged=self.move(approved,"insert",after="review",node="log")
+        self.assertEqual(self.app.run(logged["id"])["value"],10000)

@@ -39,6 +39,8 @@ def validate(route):
         raise ValueError("同一功能只能选用一个实现")
     if "discount" in kinds and "delivery" in kinds and kinds.index("delivery")<kinds.index("discount"):
         raise ValueError("优惠必须在配送之前")
+    if "approval" in kinds and set(kinds[kinds.index("approval")+1:])-{"observer","end"}:
+        raise ValueError("金额变更必须在人工复核前完成")
     for a,b in zip(route,route[1:]):
         if REGISTRY[a]["output"]!=REGISTRY[b]["input"]:
             raise ValueError("端口不匹配")

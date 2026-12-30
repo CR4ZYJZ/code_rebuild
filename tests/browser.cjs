@@ -115,6 +115,14 @@ async function run() {
     await $('#proofResult').getByText('存在差异',{exact:true}).waitFor();
     assert.match(await $('#proofResult').textContent(),/branches/);
     const typed=await $('#proofList').textContent();
+    const paired={cases:[['edge',1]],baseline,candidate:baseline,mode:'live',selected:['f']};
+    const sample={tickets:paired,django:{...paired,candidate}};
+    await $('#proofFile').setInputFiles({name:'lab.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(sample))});
+    await $('#proofResult').getByText('观测一致',{exact:true}).waitFor();
+    await $('#proofProject').selectOption('django');
+    await $('#proofResult').getByText('存在差异',{exact:true}).waitFor();
+    assert.match(await $('#proofResult').textContent(),/branches/);
     await $('#labClose').click();
     await $('#domainLab').click();
     await $('#domainNodes label input').first().uncheck();

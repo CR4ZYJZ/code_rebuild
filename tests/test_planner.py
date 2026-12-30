@@ -103,3 +103,36 @@ class Transfer(Fixture):
         first,=dispatch(self.src,"/api/exchange",dict(key=ROOT))
         dispatch(self.src,"/api/adoption",dict(key=ROOT,version=version,action="revoke",stamp=first["stamp"]))
         self.assertFalse(dispatch(self.dst,"/api/exchange",dict(key=self.key)))
+
+    def test_old_publication_cannot_replay_after_revoke(self):
+        lesson,=learning.history(self.src)
+        learning.decide(self.src,lesson["id"],lesson["stamp"],"enable")
+        item,=learning.history(self.src)
+        version=self.release()["id"]
+        entry,=dispatch(self.src,"/api/exchange",dict(key=ROOT))
+        dispatch(self.src,"/api/adoption",dict(key=ROOT,version=version,action="revoke",stamp=entry["stamp"]))
+        with self.assertRaises(ValueError):
+            dispatch(self.src,"/api/share",dict(version=item["id"],stamp=item["stamp"]))
+        self.assertNotEqual(self.release()["id"],version)
+
+    def test_recreated_library_does_not_restore_a_binding(self):
+        from atlas.index import Index
+        version=self.publish()
+        self.modify(version,"adopt")
+        self.src.close()
+        self.dst.close()
+        path=self.base/"cache/engineering/exchange.sqlite"
+        path.rename(path.with_suffix(".old"))
+        self.src=self.index()
+        self.dst=Index(self.base/"project",self.base/"cache")
+        self.addCleanup(self.dst.close)
+        self.dst.refresh()
+        self.assertEqual(self.release()["id"],version)
+        self.assertFalse(context.pack(self.dst,self.key)["transfers"])
+
+    def test_rules_change_requires_fresh_consent(self):
+        version=self.publish()
+        self.modify(version,"adopt")
+        with self.src.db:
+            self.src.db.execute("UPDATE exchange.releases SET rules='[\"ports\"]'")
+        self.assertFalse(context.pack(self.dst,self.key)["transfers"])

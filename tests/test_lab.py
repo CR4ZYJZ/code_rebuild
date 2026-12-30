@@ -24,3 +24,19 @@ class Research(unittest.TestCase):
         spec=specification("django")
         self.assertTrue(validate_selection("django",spec["keys"]))
         self.assertFalse(validate_selection("django",spec["keys"]+["private.py::secret"]))
+
+    def test_partial_selection_is_not_a_complete_extraction(self):
+        self.assertFalse(validate_selection("django",["django/core/paginator.py::Paginator.get_page"]))
+
+    def test_quota_recovers_both_families(self):
+        from pathlib import Path
+        import tempfile
+        from benchmarks.scale_run import Quota
+        with tempfile.TemporaryDirectory() as folder:
+            base=Path(folder)
+            for name,used in (("scale-django-a",16),("lab-a",3)):
+                (base/name).mkdir()
+                (base/name/"raw.json").write_text('{"django_requests":'+str(used)+'}')
+            quota=Quota(base)
+            self.assertTrue(quota.reserve())
+            self.assertFalse(quota.reserve())

@@ -35,7 +35,7 @@ SIDES=("baseline","candidate")
 
 def validate_selection(project,keys):
     allowed=specification(project)["keys"]
-    return (sha(CASES)==SPEC_HASH and len(set(keys))==len(keys) and set(keys)<=set(allowed)
+    return (sha(CASES)==SPEC_HASH and len(set(keys))==len(keys) and set(keys)==set(allowed)
             and specification(project)["key"] in keys and len(allowed)<=(4 if project=="django" else 8))
 
 
@@ -128,9 +128,10 @@ def extract(project,index,storage,tests,raw,online,quota):
         raw.update(model=session.records if session else [],plan_ns=perf_counter_ns()-start)
     plan=view["plan"]
     raw["mode"]=view["mode"]
+    raw["selected"]=plan["keys"] if plan else []
     if not plan or plan["blocked"] or not validate_selection(project,plan["keys"]):
         raise ValueError("No verified plan")
-    raw.update(selected=plan["keys"],module=plan["module"],stamp=plan["stamp"],
+    raw.update(module=plan["module"],stamp=plan["stamp"],
                rationale_hash=fingerprint([view["reason"],view["checks"]]))
     job=sandbox.create(index,plan["key"],plan["keys"],plan["module"],plan["stamp"])
     scan=sync.scan(index,job["job"])

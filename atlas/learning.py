@@ -61,8 +61,11 @@ def _view(index,row):
     stale=row["snapshot"]!=index.stats["snapshot"] or row["epoch"]!=index.stats["epoch"]
     seq=index.db.execute("""SELECT max(h.id) FROM engineering.recipe_history h
         JOIN engineering.recipes r ON r.id=h.recipe WHERE r.node=?""",(row["node"],)).fetchone()[0]
+    publication=index.db.execute("""SELECT identity,
+        (SELECT max(id) FROM exchange.releases WHERE owner=? AND recipe=?)
+        FROM exchange.library WHERE id=1""",(index.project_token,row["id"])).fetchone()
     return dict(json.loads(row["body"]),id=row["id"],node=row["node"],revision=row["revision"],
-                state=row["status"],stale=stale,stamp=fingerprint([list(row),seq]))
+                state=row["status"],stale=stale,stamp=fingerprint([list(row),seq,list(publication)]))
 
 
 @consistent

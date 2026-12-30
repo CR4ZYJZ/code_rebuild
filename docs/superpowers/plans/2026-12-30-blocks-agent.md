@@ -13,3 +13,14 @@
 - 1–2 报价分支、插拔、恢复和发布覆盖四项单测。补上最后一条边不能插入的问题。浏览器端走完超时、恢复、复核和发布。修正 Windows 测试退出时文件仍被占用的问题。
 - 3–4 重构提案与共享核验接口先因缺失失败，四项接口测试通过。浏览器从缺少共享入口到通过。此时全套 151 项单测通过。
 - 4 固定三组检索标签、允许的模型输入与跨项目采纳顺序，三项评分及边界单测从缺少模块到通过。
+
+## 整分支复查
+
+独立复查范围为 `3e93654..3c9bce6`。下列六项回归测试在修正前均失败，修正后 17 项专项测试及两个浏览器测试通过。
+
+- 复核后禁止更改金额，保留留痕能力。`test_approval_seals_amount`。
+- 共享发布请求绑定发布历史，失效请求不能重放。`test_old_publication_cannot_replay_after_revoke`。
+- 采纳绑定共享库、发布版本及规则摘要。`test_recreated_library_does_not_restore_a_binding` 和 `test_rules_change_requires_fresh_consent`。
+- 配额恢复合并两种实验。`test_quota_recovers_both_families`。
+- 固定提取任务须完整覆盖选区。`test_partial_selection_is_not_a_complete_extraction`。
+- 新报告按工单与 Django 分组，行为核验客户端增加项目切换。先复现无法载入报告，再通过真实浏览器核验。

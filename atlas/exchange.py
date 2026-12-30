@@ -8,16 +8,18 @@ from .snapshot import consistent,current
 RULES={"ports":"核对实参绑定与缺失必填参数","branches":"对照判断成立与不成立路径",
        "trace":"比对调用次数、异常与副作用","rollback":"拔除后复核基线指纹"}
 TABLES="""
+CREATE TABLE IF NOT EXISTS exchange.library(id INTEGER PRIMARY KEY,identity TEXT);
+INSERT OR IGNORE INTO exchange.library VALUES(1,hex(randomblob(16)));
 CREATE TABLE IF NOT EXISTS exchange.releases(
     id INTEGER PRIMARY KEY,owner TEXT,recipe INTEGER,snapshot TEXT,epoch INTEGER,rules TEXT,
     active INTEGER DEFAULT 1,created TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE UNIQUE INDEX IF NOT EXISTS exchange.one_active ON releases(owner,recipe) WHERE active=1;
 CREATE TABLE IF NOT EXISTS exchange.events(
     id INTEGER PRIMARY KEY,release INTEGER,actor TEXT,action TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP);
-CREATE TABLE IF NOT EXISTS engineering.adoptions(
-    id INTEGER PRIMARY KEY,release INTEGER,node TEXT,snapshot TEXT,epoch INTEGER,active INTEGER,
+CREATE TABLE IF NOT EXISTS engineering.rule_bindings(
+    id INTEGER PRIMARY KEY,release INTEGER,identity TEXT,node TEXT,snapshot TEXT,epoch INTEGER,active INTEGER,
     created TEXT DEFAULT CURRENT_TIMESTAMP);
-CREATE INDEX IF NOT EXISTS engineering.by_adoption ON adoptions(node,release,id);
+CREATE INDEX IF NOT EXISTS engineering.by_binding ON rule_bindings(node,release,id);
 """
 
 
@@ -70,14 +72,23 @@ def steps(data):
 def catalog(index,key):
     index.node(key)
     snap,epoch=index.stats["snapshot"],index.stats["epoch"]
-    rows=index.db.execute("""SELECT r.*,a.id AS last,a.active AS chosen,a.snapshot AS target,a.epoch AS rev
-        FROM exchange.releases r LEFT JOIN engineering.adoptions a ON a.id=(
-        SELECT max(id) FROM engineering.adoptions WHERE node=? AND release=r.id)
+    library=index.db.execute("SELECT identity FROM exchange.library WHERE id=1").fetchone()[0]
+    rows=index.db.execute("""SELECT r.*,a.id AS last,a.active AS chosen,a.snapshot AS target,a.epoch AS rev,
+        a.identity AS binding
+        FROM exchange.releases r LEFT JOIN engineering.rule_bindings a ON a.id=(
+        SELECT max(id) FROM engineering.rule_bindings WHERE node=? AND release=r.id)
         WHERE r.active=1 ORDER BY r.id DESC""",(key,))
-    return [dict(id=r["id"],mine=r["owner"]==index.project_token,steps=steps(r["rules"]),
-                 local=r["recipe"] if r["owner"]==index.project_token else None,
-                 adopted=bool(r["chosen"] and r["target"]==snap and r["rev"]==epoch),
-                 stamp=fingerprint([index.project_token,key,snap,epoch,list(r)])) for r in rows]
+    entries=[]
+    for r in rows:
+        instructions=steps(r["rules"])
+        identity=fingerprint([library,r["id"],r["owner"],r["recipe"],r["snapshot"],r["epoch"],
+                              r["rules"],instructions,r["created"]])
+        mine=r["owner"]==index.project_token
+        entries.append(dict(id=r["id"],mine=mine,steps=instructions,identity=identity,
+            local=r["recipe"] if mine else None,
+            adopted=bool(r["chosen"] and r["binding"]==identity and r["target"]==snap and r["rev"]==epoch),
+            stamp=fingerprint([identity,index.project_token,key,snap,epoch,list(r)])))
+    return entries
 
 
 def decide(index,key,version,stamp,action):
@@ -92,8 +103,9 @@ def decide(index,key,version,stamp,action):
         if action=="revoke":
             index.db.execute("UPDATE exchange.releases SET active=0 WHERE id=?",(version,))
         else:
-            index.db.execute("""INSERT INTO engineering.adoptions(release,node,snapshot,epoch,active)
-                VALUES(?,?,?,?,?)""",(version,key,index.stats["snapshot"],index.stats["epoch"],action=="adopt"))
+            index.db.execute("""INSERT INTO engineering.rule_bindings(release,identity,node,snapshot,epoch,active)
+                VALUES(?,?,?,?,?,?)""",(version,record["identity"],key,index.stats["snapshot"],
+                                       index.stats["epoch"],action=="adopt"))
         audit(index,version,action)
         return dict(id=version,action=action)
 
