@@ -19,10 +19,17 @@ def log(value):
 
 
 HANDLERS = {"double":double,"finish":finish,"log":log}
+KINDS = {"double":"task","finish":"task","log":"observer","human":"approval"}
 RIGHTS = {"operator":{"insert","remove","retry"},"reviewer":{"decide"}}
 
 
 def validate(route,nodes):
+    for name,spec in nodes.items():
+        if (name not in KINDS or spec.get("kind")!=KINDS[name] or spec.get("in")!="int"
+                or spec.get("out")!="int" or spec.get("temporary",False) is not (name in ("log","human"))
+                or spec.get("safe_retry",False) is not (name=="finish")
+                or type(spec.get("retries",0))!=int or not 0<=spec.get("retries",0)<=int(name=="finish")):
+            raise ValueError("Implementation contract mismatch")
     if (not route or len(route)!=len(set(route)) or
             any(k not in nodes or k not in {*HANDLERS,"human"} for k in route)):
         raise ValueError("Unknown or repeated node")

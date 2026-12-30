@@ -14,7 +14,7 @@ class Comparison(unittest.TestCase):
             other = dict(self.report,rows=[dict(self.sample,**fields)])
             return evaluate(self.cases,self.report,other)
         self.assertEqual(run()["status"],"matched")
-        for field,value in (("result",1),("state",{"value":True}),("trace",["y"]),
+        for field,value in (("result",1),("state",{"value":True}),("trace",["x","x"]),
                             ("exception",{"type":"KeyError"}),("branches",["if.no"])):
             with self.subTest(field=field):
                 r=run(**{field:value})
@@ -31,6 +31,12 @@ class Comparison(unittest.TestCase):
         self.assertEqual(evaluate([["case",False]],self.report,self.report)["status"],"different")
         self.assertEqual(evaluate(self.cases,self.report,dict(self.report,api={"x":{"signature":"x(a)"}}))["status"],
                          "different")
+
+    def test_missing_observations_are_not_evidence(self):
+        for data in (dict(self.report,api={"x":{}}),dict(self.report,rows=[dict(self.sample,trace=[None])]),
+                     dict(self.report,rows=[dict(self.sample,branches=[None])]),
+                     dict(self.report,rows=[dict(self.sample,trace=["unknown"])])):
+            self.assertEqual(evaluate(self.cases,data,data)["status"],"unverified")
 
     def test_statement_trace_distinguishes_same_result(self):
         from benchmarks.refactor_probe import locations, observe

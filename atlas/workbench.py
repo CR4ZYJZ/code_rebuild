@@ -38,6 +38,18 @@ def graph_evidence(index, **params):
 
 
 def dispatch(index, path, args):
+    def observations(raw):
+        report = json.loads(raw)
+        if not isinstance(report,dict):
+            raise ValueError
+        result = evaluate(report["cases"],report["baseline"],report["candidate"])
+        if not result["issues"]:
+            result["display"] = {
+                side:[json.dumps(r,ensure_ascii=False,indent=2) for r in report[side]["rows"]]
+                for side in ("baseline","candidate")}
+            result["inputs"] = [json.dumps(case[1:],ensure_ascii=False) for case in report["cases"]]
+        return result
+
     def status():
         return dict(index.stats, online=bool(getattr(index, "online", False)
                                              and index.stats["snapshot"] == TICKETS["snapshot"]))
@@ -60,7 +72,7 @@ def dispatch(index, path, args):
         "/api/sandbox_preview": lambda **kw: sandbox.preview(index,**kw),
         "/api/sandbox_create": lambda **kw: sandbox.create(index,**kw),
         "/api/sync_jobs": lambda: sync.jobs(index),
-        "/api/compare_observations": lambda cases,baseline,candidate: evaluate(cases,baseline,candidate),
+        "/api/compare_observations": observations,
         "/api/sync_scan": lambda job: sync.scan(index,job),
         "/api/sync_accept": lambda job,stamp: sync.accept(index,job,stamp),
         "/api/sync_plan": lambda job,stamp,module: sync.plan(index,job,stamp,module),
@@ -101,7 +113,6 @@ def dispatch(index, path, args):
                   "/api/timeline": {"version":int},
                   "/api/sandbox_preview": {"keys":list},
                   "/api/sandbox_create": {"keys":list},
-                  "/api/compare_observations":{"cases":list,"baseline":dict,"candidate":dict},
                   "/api/sandbox_draft": {"epoch":int,"state":dict},
                   "/api/browse": {"offset":int},
                   "/api/paths": {"choices":dict},
@@ -164,7 +175,7 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", 0))
             maximum = 262144 if self.path in ("/api/impact","/api/replay","/api/save") else 32768
             if self.path=="/api/compare_observations":
-                maximum = 4194304
+                maximum = 8388608
             if not 0 < length <= maximum:
                 raise ValueError
             data = dispatch(self.server.index, self.path, json.loads(self.rfile.read(length)))

@@ -164,7 +164,7 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
     const choice=ui('select','syncNode');
     const changes=new Map(changed.map(d=>[d.key,d]));
     for(const key of Object.keys(nodes)) choice.add(new Option((changes.has(key)?'● ':'')+key,key));
-    choice.value=changed[0]?.key||data.key||choice.options[0].value;
+    choice.value=changed[0]?.key||(nodes[data.key]?data.key:choice.options[0].value);
     const show=()=>{
       const key=choice.value, n=nodes[key], diff=changes.get(key);
       const source=el('details');
@@ -172,7 +172,8 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
       details.replaceChildren(el('code',data.mapping[key]),el('h3','下游调用 · 语法顺序'));
       if(!n.calls.length) details.append(el('small','未发现调用'));
       for(const call of n.calls){
-        const title='↳ '+call.order+'  '+(call.target||call.expression+' · 未解析');
+        const args=call.arguments.map(a=>(a.keyword?a.keyword+'=':a.spread?'**':'')+a.text).join(', ');
+        const title='↳ '+call.order+'  '+(call.target||call.expression)+'('+args+')'+(call.target?'':' · 未解析');
         const line=nodes[call.target]?button(title,'',()=>{choice.value=call.target;show();}):el('small',title);
         line.className='syncEdge';
         if(call.condition) line.title=call.condition;
@@ -239,8 +240,9 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
       if(!selected) return;
       if(selected.size>4194304) return warn('请使用 4 MB 以内的报告。');
       try {
-        const {cases,baseline,candidate}=JSON.parse(await selected.text());
-        const report=await api('compare_observations',{cases,baseline,candidate});
+        const raw=await selected.text();
+        const report=await api('compare_observations',{raw});
+        const {cases,baseline,candidate}=JSON.parse(raw);
         if(id!==token||file.files[0]!==selected) return;
         const labels={matched:'观测一致',different:'存在差异',unverified:'证据不完整'};
         result.append(row(el('h3',labels[report.status]),el('span','逐例一致 '+report.matched+' / '+report.total,'pill')));
@@ -250,12 +252,12 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
         const diffs=new Map(report.differences.map(d=>[d.case,d.fields]));
         const show=i=>{
           const name=cases[i][0];
-          detail.replaceChildren(el('h3',name),el('p','输入参数及预期值　'+JSON.stringify(cases[i].slice(1))));
-          for(const [title,data] of [['基线',baseline],['候选',candidate]]){
+          detail.replaceChildren(el('h3',name),el('p','输入参数及预期值　'+report.inputs[i]));
+          for(const [title,data,key] of [['基线',baseline,'baseline'],['候选',candidate,'candidate']]){
             const entry=el('details');
             entry.open=true;
             entry.append(el('summary',title+' · '+data.rows[i].trace.length+' 次调用'),
-              el('pre',JSON.stringify(data.rows[i],null,2)));
+              el('pre',report.display[key][i]));
             detail.append(entry);
           }
         };

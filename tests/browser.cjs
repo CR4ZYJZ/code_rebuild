@@ -81,9 +81,21 @@ async function run() {
     const baseline={api:{f:{signature:'f()'}},exit:0,unchanged:true,rows:[observation]};
     const candidate={...baseline,rows:[{...observation,branches:['else']}]};
     await $('#proofFile').setInputFiles({name:'sample.json',mimeType:'application/json',
-      buffer:Buffer.from(JSON.stringify({cases:[['edge',1]],baseline,candidate}))});
+      buffer:Buffer.from(JSON.stringify({cases:[['edge',1]],baseline,candidate})
+        .replace('"result":1,','"result":1.0,'))});
     await $('#proofResult').getByText('存在差异',{exact:true}).waitFor();
     assert.match(await $('#proofResult').textContent(),/branches/);
+    const typed=await $('#proofList').textContent();
+    await $('#labClose').click();
+    await $('#domainLab').click();
+    await $('#domainNodes label input').first().uncheck();
+    await $('#domainNodes label').filter({hasText:'read_roles ·'}).locator('input').check();
+    await $('#sandboxPreview').click();
+    await $('#sandboxCreate').click();
+    await $('#openSync').click();
+    await $('#syncStatus').waitFor();
+    assert.match(typed,/result/);
+    assert.equal(await $('#syncNode').inputValue(),'access.py::read_roles');
     await $('#labClose').click();
     await $('#pathPanel summary').click();
     await $('#outcome').selectOption('raise');

@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 from . import features, sandbox, memory
+from .compatibility import check_arguments
 from .index import digest, is_link
 from .registry import fingerprint
 from .snapshot import consistent, current
@@ -70,6 +71,14 @@ def _compare(index,job):
         fields = [k for k in ("body","calls","writes","raises","output","source") if n[k]!=prev[k]]
         if fields:
             result["changed"].append(dict(key=key,fields=fields,before=prev))
+        if "calls" in fields:
+            for call in n["calls"]:
+                if not call["target"] or call in prev["calls"]:
+                    continue
+                binding = check_arguments(index,plan["snapshot"],key,call["target"],call["order"],
+                                          "",None,dict(call,line=n["line"]))
+                if binding["status"]=="blocked":
+                    result["blocked"].append(key+" → "+call["target"]+" · "+" ".join(binding["notes"]))
     result.update(nodes=nodes,dirty=hashes!=base["files"],stamp=fingerprint([job,rev,hashes,plan["stamp"]]))
     return result,dict(nodes=nodes,files=hashes,plan=plan,handlers={
         Path(p).parent.parent.as_posix():t for p,t in texts.items()},parent=dict(job=job,revision=rev))
@@ -82,7 +91,7 @@ def scan(index,job):
 
 def _require(index,job,stamp,dirty):
     result,data = _compare(index,job)
-    if (not data or result["stamp"]!=stamp or result["dirty"]!=dirty
+    if (not data or result["blocked"] or result["stamp"]!=stamp or result["dirty"]!=dirty
             or memory.frozen(index,data["nodes"])):
         raise ValueError("Resolve conflicts before sync")
     return result,data

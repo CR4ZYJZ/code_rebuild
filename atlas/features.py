@@ -1,9 +1,11 @@
 """Versioned feature packages. Recover logical calls from the actual implementation AST."""
 import ast
 import copy
+import io
 import json
 from pathlib import PurePosixPath
 import symtable
+import tokenize
 
 from .parser import extract
 from .registry import fingerprint
@@ -46,7 +48,10 @@ class UndoBindings(ast.NodeTransformer):
 
 
 def layout(source,path):
-    compile(source,path,"exec",dont_inherit=True)
+    encoded = source.encode("utf8")
+    if tokenize.detect_encoding(io.BytesIO(encoded).readline)[0]!="utf-8":
+        raise ValueError("Use UTF-8 for implementation files")
+    compile(encoded,path,"exec",dont_inherit=True)
     tree = ast.parse(source)
     items = tree.body[int(ast.get_docstring(tree) is not None):]
     if not all(isinstance(fn,ast.FunctionDef) and not fn.decorator_list for fn in items):
@@ -57,7 +62,7 @@ def layout(source,path):
     tables = symtable.symtable(source,path,"exec").get_children()
     if any(table.get_globals() for table in tables):
         raise ValueError("Undeclared dependency")
-    return names
+    return names,{t.get_name():set(t.get_locals()) for t in tables}
 
 
 def materialize(index,original,documents,handlers,expected=None):
@@ -67,11 +72,13 @@ def materialize(index,original,documents,handlers,expected=None):
     for file,data in documents.items():
         path = str(PurePosixPath(file).with_name("handler.py"))
         source = handlers[path]
-        implementations = layout(source,path)
+        implementations,local_names = layout(source,path)
         if set(implementations)!={v["handler"] for v in data["nodes"].values()}:
             raise ValueError("Implementation mapping changed")
         for key,item in data["nodes"].items():
             fn = implementations[item["handler"]]
+            if local_names[fn.name].intersection(item["dependencies"]):
+                raise ValueError("Recovered dependency shadowed by a local")
             signature = fingerprint([ast.dump(fn.args),ast.unparse(fn.returns) if fn.returns else None,
                                      [ast.dump(p) for p in getattr(fn,"type_params",[])]])
             if expected and signature!=expected[key]["signature"]:
@@ -103,7 +110,7 @@ def materialize(index,original,documents,handlers,expected=None):
             for call in n["calls"]:
                 targets = index.db.execute("SELECT id FROM nodes WHERE symbol=? LIMIT 2",
                                            (call["symbol"],)).fetchall() if call["symbol"] else []
-                calls.append(dict(expression=call["expression"],order=call["order"],
+                calls.append(dict(expression=call["expression"],order=call["order"],arguments=call["arguments"],
                                   condition=call["condition"],target=targets[0][0] if len(targets)==1 else None))
             nodes[key].update(calls=calls,writes=n["contract"]["writes"],raises=n["contract"]["raises"],
                               output=n["contract"]["output"],entry=contracts[key]["signature"])

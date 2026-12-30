@@ -6,6 +6,15 @@ from examples.dispatch_demo.engine import Engine
 
 
 class Demo(unittest.TestCase):
+    def test_registry_rejects_different_kind_and_port(self):
+        from examples.dispatch_demo.engine import validate
+        s = self.engine.get(self.engine.start(1))
+        for change in ({"kind":"approval"},{"out":"str"},{"in":"str"},{"temporary":True}):
+            nodes = s["flow"]["nodes"].copy()
+            nodes["finish"] = dict(nodes["finish"],**change)
+            with self.assertRaises(ValueError):
+                validate(s["route"],nodes)
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

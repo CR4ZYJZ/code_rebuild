@@ -16,8 +16,11 @@ def evaluate(cases,baseline,candidate):
         raise ValueError("Expected distinct named cases")
     for side,report in (("baseline",baseline),("candidate",candidate)):
         if (type(report.get("exit"))!=int or report["exit"] or report.get("unchanged") is not True
-                or not isinstance(report.get("api"),dict) or not report["api"]):
+                or not isinstance(report.get("api"),dict) or not report["api"]
+                or not all(isinstance(v,dict) and isinstance(v.get("signature"),str)
+                           and v["signature"].strip() for v in report["api"].values())):
             result["issues"].append(side+":probe")
+            continue
         rows = report.get("rows",[])
         if not isinstance(rows,list) or not all(isinstance(r,dict) for r in rows):
             raise ValueError("Expected observation rows")
@@ -25,7 +28,9 @@ def evaluate(cases,baseline,candidate):
             result["issues"].append(side+":cases")
         for row in rows:
             if (not {"result","state","exception","trace","branches"}<=row.keys() or
-                    any(not isinstance(row[k],list) or not row[k] for k in ("trace","branches"))):
+                    any(not isinstance(row[k],list) or not row[k] or
+                        not all(isinstance(s,str) and s.strip() for s in row[k]) for k in ("trace","branches"))
+                    or not set(row["trace"])<=report["api"].keys()):
                 result["issues"].append(side+":observations")
                 break
     if result["issues"]:

@@ -85,3 +85,23 @@ class GraphSync(Fixture):
         memory.decide(self.idx,pending["id"],"confirm")
         with self.assertRaises(ValueError):
             dispatch(self.idx,"/api/sync_plan",args)
+
+    def test_runtime_encoding_cannot_differ_from_graph(self):
+        helper = self.package/"handler.py"
+        helper.write_bytes(b"# coding: latin-1\n"+helper.read_bytes())
+        self.assertTrue(self.scan()["blocked"])
+
+    def test_manual_binding_cannot_shadow_recovered_global(self):
+        helper = self.package/"handler.py"
+        helper.write_bytes(helper.read_bytes().replace(b"        _atlas_get_notify()(ticket)",
+                            b"        notify = 0\n        _atlas_get_notify()(ticket)"))
+        self.assertTrue(self.scan()["blocked"])
+
+    def test_broken_call_arguments_reported_and_block_sync(self):
+        helper = self.package/"handler.py"
+        helper.write_bytes(helper.read_bytes().replace(b"_atlas_get_notify()(ticket)",b"_atlas_get_notify()()"))
+        scan = self.scan()
+        self.assertIn("calls",scan["changed"][0]["fields"])
+        self.assertTrue(scan["blocked"])
+        with self.assertRaises(ValueError):
+            dispatch(self.idx,"/api/sync_accept",dict(job=self.name,stamp=scan["stamp"]))
