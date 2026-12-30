@@ -10,7 +10,7 @@ import symtable
 import tempfile
 import textwrap
 
-from . import memory, versions
+from . import features, memory, versions
 from .index import digest, is_link
 from .registry import fingerprint
 from .snapshot import consistent, current
@@ -115,7 +115,7 @@ def transfer(source,path,node,module):
     if not name.isidentifier() or not name.isascii():
         raise Unsupported("无法生成实现名称")
     package = Path(path).parent
-    file = (package/(module+".py")).as_posix()
+    file = (package/module/"handler.py").as_posix()
     call = params+["_atlas_get_"+d+"=lambda: "+d for d in deps]
     bindings = (", *, "+", ".join("_atlas_get_"+d for d in deps)) if deps else ""
     if not params:
@@ -133,7 +133,7 @@ def transfer(source,path,node,module):
     arguments = ", ".join(call)
     if len(arguments)>68:
         arguments = "\n    "+",\n    ".join(call)+",\n"
-    binding = f"{module} import {name} as _atlas_impl"
+    binding = f"{module}.handler import {name} as _atlas_impl"
     body = (f"if __package__:\n    from .{binding}\nelse:\n    from {binding}\n"
             f"return _atlas_impl({arguments})")
     statements = fn.body[len(doc):]
@@ -154,7 +154,7 @@ def transfer(source,path,node,module):
                 wrapper=wrapper,dependencies=deps,expected=fn)
 
 
-def _prepare(index,key,keys,module):
+def _prepare(index,key,keys,module,prior=None):
     if (not isinstance(keys,list) or not 1<=len(keys)<=24 or not all(isinstance(k,str) for k in keys)
             or len(keys)!=len(set(keys)) or not re.fullmatch(r"[a-z][a-z0-9_]{0,39}",module)):
         raise ValueError("Invalid selection")
@@ -176,7 +176,8 @@ def _prepare(index,key,keys,module):
             source = raw.decode("utf8")
             item = transfer(source,path,node,destination)
             file = item["file"]
-            if (file.casefold() in existing or (file[:-3]+"/__init__.py").casefold() in existing
+            base = Path(file).parent.as_posix().casefold()
+            if (base+".py" in existing or any(p.startswith(base+"/") for p in existing)
                     or any(n.casefold()==item["name"].casefold() for n in helpers.get(file,{}))):
                 raise Unsupported("目标模块或实现名称已占用")
             if Path(path).parent!=Path(".") and (Path(path).parent/"__init__.py").as_posix() not in original:
@@ -189,6 +190,7 @@ def _prepare(index,key,keys,module):
             blocked.append(dict(id=uid,reason=str(exc) if isinstance(exc,Unsupported) else "仅支持可核验的 UTF-8 源码"))
     if index.stats["warnings"]:
         blocked.append(dict(id=key,reason="源项目存在未解析文件"))
+    nodes = {}
     if not blocked:
         for path,items in rewrites.items():
             lines = physical_lines(original[path].decode("utf8"))
@@ -196,12 +198,24 @@ def _prepare(index,key,keys,module):
                 lines[item["start"]-1:item["end"]] = [item["wrapper"]+"\n"]
             code[path] = "".join(lines)
         for name,functions in helpers.items():
+            code[Path(name).with_name("__init__.py").as_posix()] = '"""Feature package."""\n'
             code[name] = '"""Extracted implementations. Public entry points stay in the source modules."""\n\n\n' + \
                          "\n\n\n".join(functions.values())+"\n"
+            if prior:
+                code[name] = prior["handlers"][Path(name).parent.parent.as_posix()]
+        try:
+            nodes = features.package(index,module,original,code,mapping,dependencies,
+                                     prior["nodes"] if prior else None)
+            if prior and nodes!=prior["nodes"]:
+                raise ValueError
+        except (KeyError,TypeError,Unsupported,ValueError,SyntaxError,RecursionError):
+            blocked.append(dict(id=key,reason="实现、依赖或调用图未通过往返核验"))
+            code.clear()
     changes = []
     for path,text in sorted(code.items()):
         try:
-            compile(text.encode("utf8"),path,"exec",dont_inherit=True)
+            if path.endswith(".py"):
+                compile(text.encode("utf8"),path,"exec",dont_inherit=True)
             if path in rewrites:
                 expected = ast.parse(original[path])
                 functions = {s.lineno:s for s in ast.walk(expected) if isinstance(s,ast.FunctionDef)}
@@ -222,7 +236,7 @@ def _prepare(index,key,keys,module):
                 mapping=mapping,dependencies=dependencies,blocked=blocked,diff=diff,
                 files=len(original),changed=sorted(code),executed=False)
     plan["stamp"] = fingerprint(plan)
-    return plan,original,code
+    return plan,original,code,nodes
 
 
 @consistent
@@ -231,10 +245,15 @@ def preview(index,key,keys,module):
 
 
 def create(index,key,keys,module,stamp):
+    return _create(index,key,keys,module,stamp)
+
+
+def _create(index,key,keys,module,stamp,prior=None):
     with index.db:
-        index.db.execute("BEGIN IMMEDIATE")
+        if not index.db.in_transaction:
+            index.db.execute("BEGIN IMMEDIATE")
         current(index)
-        plan,original,code = _prepare(index,key,keys,module)
+        plan,original,code,nodes = _prepare(index,key,keys,module,prior)
         if plan["blocked"] or plan["stamp"]!=stamp:
             raise ValueError("Preview changed or blocked")
         parent = index.cache/"sandboxes"
@@ -262,6 +281,10 @@ def create(index,key,keys,module,stamp):
         if not index.matches_disk() or hashes["baseline"]!=plan["snapshot"]:
             raise ValueError("Source changed during copy")
         (folder/"change.diff").write_bytes(plan.pop("diff").encode("utf8"))
-        plan.update(hashes=hashes,status="review",format="sandbox/1")
+        plan.update(hashes=hashes,status="review",format="sandbox/2",job=folder.name,
+                    parent=prior["parent"] if prior else None)
         (folder/"manifest.json").write_bytes((json.dumps(plan,ensure_ascii=False,indent=2)+"\n").encode())
+        record = dict(plan=plan,nodes=nodes,files=digests)
+        index.db.execute("INSERT INTO sandbox_graphs(job,revision,record) VALUES(?,1,?)",
+                         (folder.name,json.dumps(record)))
     return dict(**plan,directory=str(folder))

@@ -142,6 +142,133 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
     load();
   };
 
+  async function showSync(initial=''){
+    const id=open('副本同步');
+    const entries=await api('sync_jobs');
+    if(id!==token) return;
+    if(!entries.length) return body.append(el('p','请先从跨模块与沙箱生成一份功能包。'));
+    const jobs=ui('select','syncJob'), view=el('div');
+    for(const item of entries) jobs.add(new Option(item.job+' · v'+item.revision,item.job));
+    if(initial) jobs.value=initial;
+    const refresh=action('重新读取副本','syncRefresh',()=>showSync(jobs.value));
+    jobs.onchange=()=>showSync(jobs.value);
+    body.append(row(jobs,refresh),view);
+    const data=await api('sync_scan',{job:jobs.value});
+    if(id!==token) return;
+    const {job,stamp,nodes,changed}=data;
+    view.append(el('h3',data.module+' · v'+data.revision+' · '+Object.keys(nodes).length+' 个函数'+
+      (data.blocked.length?' · 已阻断':data.dirty?' · 有待确认改动':' · 已同步')));
+    view.firstChild.id='syncStatus';
+    if(data.blocked.length) return warn(data.blocked.join(' / '));
+    const left=ui('div','syncGraph'),right=el('div'),details=el('div');
+    const choice=ui('select','syncNode');
+    const changes=new Map(changed.map(d=>[d.key,d]));
+    for(const key of Object.keys(nodes)) choice.add(new Option((changes.has(key)?'● ':'')+key,key));
+    choice.value=changed[0]?.key||data.key||choice.options[0].value;
+    const show=()=>{
+      const key=choice.value, n=nodes[key], diff=changes.get(key);
+      const source=el('details');
+      source.append(el('summary','查看实现 · L'+n.line),el('pre',n.source));
+      details.replaceChildren(el('code',data.mapping[key]),el('h3','下游调用 · 语法顺序'));
+      if(!n.calls.length) details.append(el('small','未发现调用'));
+      for(const call of n.calls){
+        const title='↳ '+call.order+'  '+(call.target||call.expression+' · 未解析');
+        const line=nodes[call.target]?button(title,'',()=>{choice.value=call.target;show();}):el('small',title);
+        line.className='syncEdge';
+        if(call.condition) line.title=call.condition;
+        details.append(line);
+      }
+      details.append(source);
+      if(diff){
+        const old=el('details');
+        old.append(el('summary','上次同步的实现和调用'),el('pre',diff.before.source),
+          el('p',diff.before.calls.map(c=>c.expression).join(' → ')));
+        details.append(old);
+      }
+    };
+    left.append(el('h3','候选调用图'),choice,details);
+    choice.onchange=show;
+    show();
+    right.append(el('h3',data.dirty?'代码 → 候选图':'候选图 → 新副本'));
+    if(data.dirty){
+      const labels={calls:'调用',source:'源码',raises:'异常',output:'返回',body:'实现',writes:'写入'};
+      for(const change of changed){
+        const n=nodes[change.key];
+        right.append(button(change.key+' · '+change.fields.map(k=>labels[k]).join(' / '),'',()=>{
+          choice.value=change.key;show();
+        }));
+        for(const k of ['writes','raises','output']) if(change.fields.includes(k))
+          right.append(el('p',labels[k]+' '+JSON.stringify(change.before[k])+' → '+JSON.stringify(n[k])));
+      }
+      right.append(el('p','仅更新此副本的候选图。行为仍待验证，原项目及生成时契约保持不变。'),
+        action('确认同步到候选图','syncAccept',async()=>{
+          await api('sync_accept',{job,stamp});
+          if(id===token) await showSync(job);
+        },'primary'));
+    }else{
+      const input=ui('input','syncName'), patch=el('div');
+      input.placeholder='新功能模块名，如 ticket_audit';
+      input.maxLength=40;
+      input.oninput=()=>patch.replaceChildren();
+      const plan=action('预览改名','syncPlan',async()=>{
+        const args={job,stamp,module:input.value.trim()};
+        const preview=await api('sync_plan',args);
+        if(id!==token||args.module!==input.value.trim()) return;
+        if(preview.blocked.length) return warn(preview.blocked[0].reason);
+        const diff=el('pre',preview.diff);diff.id='syncPatch';
+        patch.replaceChildren(diff,action('生成新版本','syncApply',async()=>{
+          const next=await api('sync_apply',{...args,preview:preview.stamp});
+          if(id===token) await showSync(next.job);
+        },'primary'));
+      });
+      right.append(el('p','更改功能包名，保留已同步的函数实现。生成新目录，原副本仍可查阅。'),input,plan,patch);
+    }
+    view.append(cols(left,right),el('p','可在本机编辑 handler.py 的函数体后重新读取。签名、依赖或包外文件变化需重新核验。','hint'));
+  }
+  $('syncCenter').onclick=()=>showSync();
+
+  $('proofCenter').onclick=()=>{
+    const id=open('行为核验');
+    const file=ui('input','proofFile'),result=ui('div','proofResult');
+    file.type='file';file.accept='.json';
+    body.append(el('p','选择对照试验的 raw.json，读取相同输入的两份执行记录。数据仅传给本机工作台，不执行代码。'),
+      file,result);
+    file.onchange=async()=>{
+      result.replaceChildren();alert.hidden=true;
+      const selected=file.files[0];
+      if(!selected) return;
+      if(selected.size>4194304) return warn('请使用 4 MB 以内的报告。');
+      try {
+        const {cases,baseline,candidate}=JSON.parse(await selected.text());
+        const report=await api('compare_observations',{cases,baseline,candidate});
+        if(id!==token||file.files[0]!==selected) return;
+        const labels={matched:'观测一致',different:'存在差异',unverified:'证据不完整'};
+        result.append(row(el('h3',labels[report.status]),el('span','逐例一致 '+report.matched+' / '+report.total,'pill')));
+        if(report.issues.length) return result.append(el('p',report.issues.join(' · '),'problem'));
+        if(report.api_changed) result.append(el('p','接口记录发生变化','problem'));
+        const list=ui('div','proofList'),detail=ui('div','proofDetail');
+        const diffs=new Map(report.differences.map(d=>[d.case,d.fields]));
+        const show=i=>{
+          const name=cases[i][0];
+          detail.replaceChildren(el('h3',name),el('p','输入参数及预期值　'+JSON.stringify(cases[i].slice(1))));
+          for(const [title,data] of [['基线',baseline],['候选',candidate]]){
+            const entry=el('details');
+            entry.open=true;
+            entry.append(el('summary',title+' · '+data.rows[i].trace.length+' 次调用'),
+              el('pre',JSON.stringify(data.rows[i],null,2)));
+            detail.append(entry);
+          }
+        };
+        cases.forEach(([name],i)=>{
+          const fields=diffs.get(name);
+          list.append(button(name+' · '+(fields?fields.join(' / '):'一致'),'',()=>show(i),fields?'problem':''));
+        });
+        show(Math.max(0,cases.findIndex(([n])=>diffs.has(n))));
+        result.append(cols(list,detail),el('p','此视图比较所选记录，未认证其来源。请用命令行校验档案、源版本和副本指纹。','hint'));
+      }catch(e){warn('无法比较记录，请检查输入用例和两组观测。');}
+    };
+  };
+
   $('domainLab').onclick=async()=>{
     const {focus,selected,draft}=selection();
     const key=selected||focus;
@@ -219,6 +346,7 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
         if(id!==token) return;
         const folder=ui('code','sandboxFolder');folder.textContent=created.directory;
         result.replaceChildren(el('h3','副本已生成 · 未执行'),folder,el('p','baseline 为基线，candidate 为重构副本。对照 change.diff 与 manifest.json 核验。'));
+        result.append(button('打开候选图','openSync',()=>showSync(created.job),'primary'));
       },'primary');
       result.append(mapping,patch,row(create,button('导出差异','',()=>download('change.diff',plan.diff))));
     },'primary');

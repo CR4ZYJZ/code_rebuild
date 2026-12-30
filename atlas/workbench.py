@@ -6,7 +6,8 @@ from pathlib import Path
 from .search import search
 from .flow import diagram
 from .regions import inspect_flow
-from . import domains, memory, sandbox
+from .equivalence import evaluate
+from . import domains, memory, sandbox, sync
 from .semantic import ask
 from .contracts import TICKETS
 from .compatibility import assess
@@ -58,6 +59,12 @@ def dispatch(index, path, args):
         "/api/timeline": lambda **kw: memory.timeline(index,**kw),
         "/api/sandbox_preview": lambda **kw: sandbox.preview(index,**kw),
         "/api/sandbox_create": lambda **kw: sandbox.create(index,**kw),
+        "/api/sync_jobs": lambda: sync.jobs(index),
+        "/api/compare_observations": lambda cases,baseline,candidate: evaluate(cases,baseline,candidate),
+        "/api/sync_scan": lambda job: sync.scan(index,job),
+        "/api/sync_accept": lambda job,stamp: sync.accept(index,job,stamp),
+        "/api/sync_plan": lambda job,stamp,module: sync.plan(index,job,stamp,module),
+        "/api/sync_apply": lambda job,stamp,module,preview: sync.apply(index,job,stamp,module,preview),
         "/api/sandbox_draft": lambda **kw: sandbox.from_draft(index,**kw),
         "/api/browse": lambda **kw: units.browse(index,**kw),
         "/api/paths": lambda **kw: context.paths(index,**kw),
@@ -94,6 +101,7 @@ def dispatch(index, path, args):
                   "/api/timeline": {"version":int},
                   "/api/sandbox_preview": {"keys":list},
                   "/api/sandbox_create": {"keys":list},
+                  "/api/compare_observations":{"cases":list,"baseline":dict,"candidate":dict},
                   "/api/sandbox_draft": {"epoch":int,"state":dict},
                   "/api/browse": {"offset":int},
                   "/api/paths": {"choices":dict},
@@ -154,7 +162,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {"error": "仅允许本机工作台访问"})
         try:
             length = int(self.headers.get("Content-Length", 0))
-            if not 0 < length <= (262144 if self.path in ("/api/impact","/api/replay","/api/save") else 32768):
+            maximum = 262144 if self.path in ("/api/impact","/api/replay","/api/save") else 32768
+            if self.path=="/api/compare_observations":
+                maximum = 4194304
+            if not 0 < length <= maximum:
                 raise ValueError
             data = dispatch(self.server.index, self.path, json.loads(self.rfile.read(length)))
         except KeyError:

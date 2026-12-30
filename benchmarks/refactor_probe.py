@@ -1,18 +1,51 @@
 """Run only via refactor_run on its two pinned fixtures and generated copies."""
 import inspect
+import ast
+import importlib
 import json
 import sys
+import textwrap
 from pathlib import Path
 
 
-def observe(functions, invoke):
+def locations(implementations):
+    """Label executable lines by statement position inside each logical function."""
+    tables = {}
+    for key,fn in implementations.items():
+        lines,start = inspect.getsourcelines(fn)
+        definition = ast.parse(textwrap.dedent("".join(lines))).body[0]
+        lookup = {}
+        def visit(item,address):
+            if isinstance(item,(ast.stmt,ast.ExceptHandler)):
+                lookup[start+item.lineno-1] = key+"@"+address+"."+type(item).__name__
+            for field in ("body","orelse","handlers","finalbody"):
+                for ordinal,child in enumerate(getattr(item,field,[])):
+                    visit(child,address+"."+field+str(ordinal))
+        for i,item in enumerate(definition.body):
+            visit(item,str(i))
+        tables[fn.__code__] = lookup
+    return tables
+
+
+def observe(functions, invoke, tables=None):
     ids = {fn.__code__:name for name,fn in functions.items()}
     trace = []
+    branches = []
 
     def log(frame,event,_arg):
         if event=="call" and frame.f_code in ids:
             trace.append(ids[frame.f_code])
 
+    def watch(frame,event,arg):
+        lines = tables.get(frame.f_code)
+        if not lines:
+            return None
+        if event=="line" and frame.f_lineno in lines:
+            branches.append(lines[frame.f_lineno])
+        return watch
+
+    if tables:
+        sys.settrace(watch)
     sys.setprofile(log)
     try:
         result = invoke()
@@ -22,10 +55,15 @@ def observe(functions, invoke):
         error = dict(type=type(exc).__name__,message=str(exc))
     finally:
         sys.setprofile(None)
-    return dict(trace=trace,result=result,exception=error)
+        if tables:
+            sys.settrace(None)
+    data = dict(trace=trace,result=result,exception=error)
+    if tables:
+        data.update(branches=branches)
+    return data
 
 
-def ticket(functions,case):
+def ticket(functions,case,tables=None):
     name,decision,mode,_ = case
     ticket = dict(team=1,status="pending",history=[],outbox=[])
     reviewer = dict(team=1,id=7,roles=["reviewer"])
@@ -40,11 +78,11 @@ def ticket(functions,case):
     elif mode=="prior":
         ticket["history"].append((4,"pending"))
     run = functions["review.py::review_ticket"]
-    row = observe(functions,lambda:run(ticket,reviewer,decision))
+    row = observe(functions,lambda:run(ticket,reviewer,decision),tables)
     return dict(row,case=name,state=ticket,reviewer=reviewer)
 
 
-def django_case(functions,case):
+def django_case(functions,case,tables=None):
     from django.core.paginator import Paginator
     name,method,value,total,orphans,allow,_ = case
     items = list(range(total))
@@ -57,7 +95,7 @@ def django_case(functions,case):
                      next=page.has_next(),owner=page.paginator is pages)
         return page.number
 
-    return dict(observe(functions,invoke),case=name,state=state)
+    return dict(observe(functions,invoke,tables),case=name,state=state)
 
 
 def main():
@@ -91,7 +129,17 @@ def main():
     import hashlib
     for item in api.values():
         item["doc"] = hashlib.sha256((item["doc"] or "").encode()).hexdigest()
-    rows = [probe(functions,case) for case in spec["cases"]]
+    tables = None
+    if spec.get("observe_paths"):
+        implementations = dict(functions)
+        for key,address in spec.get("mapping",{}).items():
+            path,name = address.split("::")
+            module = importlib.import_module(path[:-3].replace("/","."))
+            if Path(module.__file__).resolve()!=root/path:
+                raise ValueError("Wrong implementation")
+            implementations[key] = getattr(module,name)
+        tables = locations(implementations)
+    rows = [probe(functions,case,tables) for case in spec["cases"]]
     print(json.dumps(dict(api=api,rows=rows),ensure_ascii=True))
 
 

@@ -1,0 +1,12 @@
+{
+  "format": "demo-flow/1",
+  "version": "1.0",
+  "entry": "double",
+  "edges": [["double", "finish"]],
+  "nodes": {
+    "double": {"in":"int", "out":"int", "kind":"task"},
+    "finish": {"in":"int", "out":"int", "kind":"task", "safe_retry":true, "retries":1},
+    "log": {"in":"int", "out":"int", "kind":"observer", "temporary":true},
+    "human": {"in":"int", "out":"int", "kind":"approval", "temporary":true}
+  }
+}

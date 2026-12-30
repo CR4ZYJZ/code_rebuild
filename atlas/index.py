@@ -85,6 +85,9 @@ class Index:
                 id INTEGER PRIMARY KEY, root TEXT, pin TEXT, budget INTEGER, title TEXT, note TEXT,
                 stamp TEXT, snapshot TEXT, epoch INTEGER, created TEXT DEFAULT CURRENT_TIMESTAMP);
             CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, hash TEXT, error TEXT);
+            CREATE TABLE IF NOT EXISTS sandbox_graphs(
+                job TEXT, revision INTEGER, record TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY(job,revision));
             CREATE TABLE IF NOT EXISTS nodes(id TEXT PRIMARY KEY, path TEXT, symbol TEXT, data TEXT);
             CREATE INDEX IF NOT EXISTS file_nodes ON nodes(path);
             CREATE TABLE IF NOT EXISTS edges(src TEXT,dst TEXT,site TEXT);

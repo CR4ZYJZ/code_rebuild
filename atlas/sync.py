@@ -1,0 +1,121 @@
+"""Compare candidate edits against the last accepted local graph, never against a live runtime."""
+import json
+import os
+from pathlib import Path
+
+from . import features, sandbox, memory
+from .index import digest, is_link
+from .registry import fingerprint
+from .snapshot import consistent, current
+
+
+@consistent
+def jobs(index):
+    return [dict(row) for row in index.db.execute(
+        "SELECT job,max(revision) AS revision,created FROM sandbox_graphs GROUP BY job ORDER BY max(rowid) DESC LIMIT 100")]
+
+
+def _files(index,job,base):
+    root = index.cache/"sandboxes"/job/"candidate"
+    if root.resolve()!=root or root.resolve().is_relative_to(index.root) or not root.is_dir():
+        raise ValueError("Invalid location")
+    names = set(base["files"])
+    texts,hashes = {},{}
+    handlers = {v.split("::")[0] for v in base["plan"]["mapping"].values()}
+    def fail(err):
+        raise err
+    for parent,dirs,files in os.walk(root,onerror=fail):
+        for child in dirs+files:
+            p = Path(parent)/child
+            if is_link(p) or p.resolve()!=p:
+                raise ValueError("Unexpected link")
+        for name in files:
+            p = Path(parent)/name
+            rel = p.relative_to(root).as_posix()
+            if rel not in names or not p.is_file():
+                raise ValueError("Unexpected file")
+            content = p.read_bytes()
+            hashes[rel] = digest(content)
+            if rel in handlers:
+                texts[rel] = content.decode("utf8")
+            elif hashes[rel]!=base["files"][rel]:
+                raise ValueError("Protected file changed")
+    if set(hashes)!=names:
+        raise ValueError("File missing")
+    return hashes,texts
+
+
+def _compare(index,job):
+    row = index.db.execute("SELECT revision,record FROM sandbox_graphs WHERE job=? ORDER BY revision DESC LIMIT 1",
+                           (job,)).fetchone()
+    if not row:
+        raise KeyError(job)
+    rev,base = row[0],json.loads(row[1])
+    plan = base["plan"]
+    result = dict(job=job,key=plan["key"],revision=rev,module=plan["module"],parent=plan["parent"],blocked=[],
+                  nodes=base["nodes"],changed=[],dirty=False,stamp="",mapping=plan["mapping"])
+    if (plan["snapshot"]!=index.stats["snapshot"] or plan["epoch"]!=index.stats["epoch"]
+            or not index.matches_disk()):
+        result["blocked"].append("源项目或契约版本已变化，请重新建立副本")
+        return result,None
+    try:
+        hashes,texts = _files(index,job,base)
+        docs = features.manifests(index,plan["module"],plan["mapping"],plan["dependencies"])
+        nodes = features.materialize(index,sandbox.tree(index),docs,texts,base["nodes"])
+    except (SyntaxError,UnicodeError,ValueError,TypeError,KeyError,OSError,RecursionError,sandbox.Unsupported):
+        result["blocked"].append("文件、签名、依赖或目录不符合约定，仅允许编辑 handler.py 中的函数体")
+        return result,None
+    for key,n in nodes.items():
+        prev = base["nodes"][key]
+        fields = [k for k in ("body","calls","writes","raises","output","source") if n[k]!=prev[k]]
+        if fields:
+            result["changed"].append(dict(key=key,fields=fields,before=prev))
+    result.update(nodes=nodes,dirty=hashes!=base["files"],stamp=fingerprint([job,rev,hashes,plan["stamp"]]))
+    return result,dict(nodes=nodes,files=hashes,plan=plan,handlers={
+        Path(p).parent.parent.as_posix():t for p,t in texts.items()},parent=dict(job=job,revision=rev))
+
+
+@consistent
+def scan(index,job):
+    return _compare(index,job)[0]
+
+
+def _require(index,job,stamp,dirty):
+    result,data = _compare(index,job)
+    if (not data or result["stamp"]!=stamp or result["dirty"]!=dirty
+            or memory.frozen(index,data["nodes"])):
+        raise ValueError("Resolve conflicts before sync")
+    return result,data
+
+
+def accept(index,job,stamp):
+    with index.db:
+        index.db.execute("BEGIN IMMEDIATE")
+        current(index)
+        result,data = _require(index,job,stamp,True)
+        record = {k:data[k] for k in ("plan","files","nodes")}
+        index.db.execute("INSERT INTO sandbox_graphs(job,revision,record) VALUES(?,?,?)",
+                         (job,result["revision"]+1,json.dumps(record)))
+        return scan(index,job)
+
+
+def _repack(index,job,stamp,module,preview=None):
+    result,data = _require(index,job,stamp,False)
+    if result["module"]==module:
+        raise ValueError
+    args = (index,data["plan"]["key"],data["plan"]["keys"],module)
+    if preview is None:
+        return sandbox._prepare(*args,prior=data)[0]
+    return sandbox._create(*args,preview,prior=data)
+
+
+@consistent
+def plan(index,job,stamp,module):
+    return _repack(index,job,stamp,module)
+
+
+def apply(index,job,stamp,module,preview):
+    with index.db:
+        index.db.execute("BEGIN IMMEDIATE")
+        current(index)
+        return _repack(index,job,stamp,module,preview)

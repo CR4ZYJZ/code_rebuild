@@ -38,3 +38,11 @@
 .traceStep small {color:var(--brand);margin:4px 0 0}
 .pill {font-size:12px;color:#116556;background:#e9f6ef;padding:1px 7px;border-radius:7px}
 @media(max-width:760px){.labGrid{display:block} #lab{padding:14px} #tools{margin:0} #domainNodes{max-height:32dvh}}
+#lab #syncJob {width:min(320px,95%)}
+#syncGraph code {color:var(--brand);font-size:12px}
+#syncGraph .syncEdge {display:block;padding:7px 10px;margin:4px 0;background:#f1f7fa;border:0;border-radius:5px;text-align:left}
+#syncGraph pre,#syncPatch {white-space:pre-wrap;max-height:29dvh;padding:12px;font-size:12px;overflow:auto}
+#syncStatus {border-bottom:1px solid var(--rule);padding-bottom:12px}
+#proofList,#proofDetail {max-height:49dvh;overflow:auto}
+#proofList button {display:block;margin:4px 0;text-align:left;width:95%}
+#proofDetail pre {white-space:pre-wrap;padding:10px;font-size:12px}
