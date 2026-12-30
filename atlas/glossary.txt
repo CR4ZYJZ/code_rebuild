@@ -1,0 +1,122 @@
+分页 分页器 paginator pagination
+页码 页面 page pages
+边界 范围 range bounds limit
+越界 超出范围 超出限制 overflow invalid exceeded
+合法 有效 valid validate
+获取 取得 取回 get fetch
+查找 检索 find search lookup
+存在 exists contains
+请求 请求体 request
+响应 返回 response return
+异常 异常处理 exception raise
+空值 空白 empty blank
+默认 default fallback
+末尾 最后 last end
+第一 首个 first
+排序 顺序 sort sorted order
+反转 逆序 reverse reversed
+筛选 过滤 filter
+去重 唯一 unique distinct
+日期 日历 calendar date
+时间 time datetime
+月份 month months
+星期 周几 weekday week
+天数 日子 day days
+年份 year years
+转换 转为 convert transform
+分组 聚合 group aggregate
+移除 删除 remove delete
+添加 追加 插入 add append insert
+替换 replace
+平均 均值 算术平均 mean average
+总计 求和 合计 sum total
+费用 金额 cost amount price
+计数 数量 count number
+中位数 median
+方差 variance
+标准差 deviation
+最大 最大值 largest max maximum
+最小 最小值 smallest min minimum
+索引 下标 index
+数据 data
+元素 条目 item element
+列表 list
+字典 dict dictionary
+集合 set
+映射 map mapping
+序列 sequence sequences
+文本 text string
+格式 format formatting
+比较 compare comparison
+合并 merge combine
+拆分 分割 split
+连接 join connect connection
+匹配 match matches matching
+长度 length len
+宽度 width
+换行 折行 wrap
+空间 空格 whitespace space
+路径 path paths
+目录 文件夹 directory dir
+递归 recursive recursively
+复制 拷贝 copy
+移动 move
+存储空间 磁盘 disk storage
+压缩 archive compress
+解压 unpack extract
+上传 upload
+下载 download
+命令 command
+执行 execute run
+进程 process
+线程 thread
+同步 sync
+异步 async
+调度 schedule dispatch
+内存 memory
+清空 clear
+过期 expire timeout
+写入 write
+加锁 lock
+函数 function func
+参数 argument arguments args
+关键字 keyword kwargs
+类型 type class
+键名 key
+值域 value values
+构建 构造 build create
+计算 calculate compute
+返回值 result return
+发送 send
+接收 receive
+收件人 recipient
+取消 cancel
+确认 confirm
+通过 approve accept
+拒绝 reject deny
+下单 order
+库存 stock inventory
+商品 product item
+折扣 优惠 discount coupon
+报价 quote
+投递 配送 delivery shipping
+人工 manual human
+复核 review
+会话 session
+身份 认证 auth authenticate authentication
+登录 login
+登出 logout
+检查 校验 check validate
+地址 address url
+模板 template
+渲染 render
+模式 pattern mode
+应用 application app
+配置 config settings
+保存 save
+字段 field fields
+模型 model
+表单 form
+加载 load
+注册 register
+管理 manager manage

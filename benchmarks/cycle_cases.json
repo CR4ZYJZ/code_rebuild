@@ -1,0 +1,24 @@
+{
+ "tickets":"工单审核流程",
+ "django":"分页获取指定页面，页码超出范围时怎么办",
+ "files":{
+   "heapq.py":"f140027eafef0c3d3fc13d9b393f1a6f24069e5437bde478e1b95eb47d3ea24d",
+   "bisect.py":"05d6b239ee3d6114a682aa9a5efb8f8b315cce6fc2a5d6f1147192ab5a044f44",
+   "functools.py":"b4698d03b4d366f2b032f5de66b8181ed8e371c0d7d714b7672432e18d80636b",
+   "shutil.py":"7c5eb2f08ff99b35d9d3c8421d0487e5c80f3ed304498b197b71fe4e99d13ab5"
+ },
+ "holdout":[
+  ["合并多个有序输入","heapq.py::merge"],
+  ["弹出堆里最小的元素","heapq.py::heappop"],
+  ["取出最大的若干项","heapq.py::nlargest"],
+  ["把列表原地转为堆","heapq.py::heapify"],
+  ["二分查找左侧插入位置","bisect.py::bisect_left"],
+  ["在相同元素的右侧插入","bisect.py::insort_right"],
+  ["最近最少使用缓存","functools.py::lru_cache"],
+  ["单分派泛型函数","functools.py::singledispatch"],
+  ["把比较函数变成排序的键","functools.py::cmp_to_key"],
+  ["递归复制整个目录","shutil.py::copytree"],
+  ["查询磁盘使用量","shutil.py::disk_usage"],
+  ["查找可执行命令路径","shutil.py::which"]
+ ]
+}

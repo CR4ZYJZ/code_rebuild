@@ -5,9 +5,11 @@ import re
 from collections import defaultdict, deque
 from pathlib import Path
 from .snapshot import consistent
+from . import bilingual
 
 GROUPS = [line.split() for line in Path(__file__).with_name("concepts.txt").read_text(
     encoding="utf8").splitlines() if line.strip()]
+LEXICON=bilingual.lexicon(GROUPS)
 
 
 def tokens(text):
@@ -51,7 +53,7 @@ def identifiers(query):
 
 @consistent
 def search(index, query, mode="hybrid", k=8):
-    if mode not in ("keyword", "hybrid", "graph") or not 1 <= k <= 50:
+    if mode not in ("keyword", "hybrid", "graph","bilingual") or not 1 <= k <= 50:
         raise ValueError("Invalid retrieval settings")
     query = query.strip()
     if not query:
@@ -73,7 +75,9 @@ def search(index, query, mode="hybrid", k=8):
         hits[key] = dict(id=key, name=name, qual=qual, line=line, score=round(score, 5),
                          reasons=reasons, evidence=list(evidence), trace=trace)
 
-    for key,name,qual,primary,doc,groups,line,codes,meanings in catalog.candidates(query, words, topics):
+    phrases=bilingual.expand(query,LEXICON) if mode=="bilingual" else {}
+    expanded=words.union(*phrases.values())
+    for key,name,qual,primary,doc,groups,line,codes,meanings in catalog.candidates(query, expanded, topics):
         labels_by_id[key] = name,qual,line
         exact = query.lower() in (name.lower(), qual.lower())
         lexical = (2 * len(words & primary) + len(words & doc)) / max(1, len(words))
@@ -89,6 +93,11 @@ def search(index, query, mode="hybrid", k=8):
         score += (1.55 * len(literals-doc)/max(1, len(words))
                   + 1.15 * len(matched-groups)/max(1, len(topics)))
         reasons = ["函数名"] if exact else []
+        if phrases:
+            bonus,labels,sites=bilingual.weight(phrases,name,qual,primary,doc,codes)
+            score+=bonus+(20 if mentioned or exact else 0)
+            reasons.extend(labels)
+            lines=sorted(set(lines)|sites)[:6]
         if mentioned:
             reasons.append("问题中的标识符")
         if lexical:

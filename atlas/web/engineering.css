@@ -62,3 +62,13 @@
 .linkChain .removing {color:#963d29;background:#fff3f0;text-decoration:line-through}
 .linkChain span {font-size:12px;color:#546477}
 #linkReview pre {white-space:pre-wrap;padding:12px;max-height:28dvh;overflow:auto}
+
+#tools #boundaryCenter {grid-column:1/-1;background:#1d5060;color:#ecfffa}
+#boundaryForm {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#boundaryGraph,#boundaryInfo {max-height:57dvh;overflow:auto;padding-right:6px}
+#boundaryGraph .boundaryNode {display:block;margin:6px 0;text-align:left;padding:10px 12px;border-left:3px solid #178775;background:#eff9f6;width:96%}
+.boundaryNode small {display:block;margin-top:3px}
+#boundaryGraph .depth1 {margin-left:4%;width:92%}
+#boundaryGraph .depth2 {margin-left:8%;width:88%}
+#boundaryGraph .depth3 {margin-left:12%;width:84%}
+#boundaryDiff {white-space:pre-wrap;max-height:30dvh;overflow:auto;font-size:12px;padding:12px}

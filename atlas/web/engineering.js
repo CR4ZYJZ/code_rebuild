@@ -334,6 +334,81 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
   }
   $('exchangeCenter').onclick=exchange;
 
+  $('boundaryCenter').onclick=async()=>{
+    const id=open('从问题发现业务边界');
+    const form=ui('div','boundaryForm'),query=ui('input','boundaryQuestion'),result=el('div');
+    query.value=$('query').value;
+    query.placeholder='描述要理解或提取的流程';
+    query.maxLength=300;
+    const status=await api('status');
+    if(token!==id)return;
+    let revision=0;
+    query.oninput=()=>{revision++;result.replaceChildren()};
+    const find=action('发现边界','boundarySearch',async()=>{
+      const q=query.value.trim(),version=++revision;
+      const valid=()=>id===token&&version===revision;
+      result.replaceChildren(el('p','正在检索函数并核对调用方…'));
+      const data=await api('discover',{query:q});
+      if(!valid())return;
+      const {members,edges,key,stamp}=data;
+      if(!key)return result.replaceChildren(el('p','未找到有源码证据的入口，请补充业务词或标识符。'));
+      const graph=ui('div','boundaryGraph'),info=ui('div','boundaryInfo');
+      const count=new Set(members.map(m=>m.id.split('::')[0])).size;
+      result.replaceChildren(row(el('h3',key),el('span',count+' 文件 · '+members.length+' 函数 · '+edges.length+' 调用','pill')),
+        cols(graph,info));
+      graph.append(el('h3','候选范围 · 点击函数查看源码'));
+      for(const m of members){
+        const item=button(m.id.split('::')[1]+'　L'+m.line,'',()=>visit(m.id,m.line),'boundaryNode depth'+m.depth);
+        item.append(el('small',m.id.split('::')[0]+' · '+m.reason));
+        for(const e of edges.filter(e=>e.source===m.id)){
+          const target=e.target.split('::')[1];
+          item.append(el('small','L'+e.line+' → '+target+(e.condition?' · '+e.condition:'')));
+        }
+        graph.append(item);
+      }
+      if(data.truncated)info.append(el('p','搜索已触及预算，仅展示局部范围。','problem'));
+      const section=(title,lines)=>{
+        const box=el('details');
+        box.append(el('summary',title+' · '+lines.length));
+        for(const text of lines)box.append(el('p',text));
+        info.append(box);
+      };
+      info.append(el('h3','边界核对'));
+      section('其他入口候选',data.alternatives.slice(1).map(h=>h.id+' · '+h.reasons.slice(0,3).join('、')));
+      section('保留的外部调用',data.outside.map(e=>e.source+' L'+e.line+' → '+e.target+' · '+e.reason));
+      section('未解析调用',data.unresolved.map(e=>e.source+' L'+e.line+' → '+e.symbol));
+      const model=ui('select','boundaryMode'),details=el('div');
+      model.add(new Option('本地提取 · 当前边界','local'));
+      if(status.online)model.add(new Option('DeepSeek · 公开工单','tickets'));
+      model.onchange=()=>details.replaceChildren();
+      const preview=action('预览隔离方案','boundaryPreview',async()=>{
+        const provider=model.value;
+        details.replaceChildren(el('p','正在检查调用图与源文件…'));
+        const view=await api('boundary_plan',{query:q,stamp,provider});
+        if(!valid()||provider!==model.value)return;
+        const plan=view.plan;
+        if(!plan)return details.replaceChildren(el('p','请求未产生有效方案 · '+view.mode,'problem'));
+        details.replaceChildren(el('p',view.reason));
+        if(plan.blocked.length){
+          for(const issue of plan.blocked)details.append(el('p',issue.id+' · '+issue.reason,'problem'));
+          return;
+        }
+        const diff=ui('pre','boundaryDiff');diff.textContent=plan.diff;
+        details.append(el('p','提取 '+plan.keys.length+' / '+members.length+' · 仅完成静态检查'),
+          diff,action('确认生成隔离副本','boundaryCreate',async()=>{
+            const {keys,module,stamp}=plan;
+            const job=await api('sandbox_create',{key,keys,module,stamp});
+            if(valid())await showSync(job.job);
+          },'primary'));
+      },'primary');
+      info.append(el('p',status.online?'选择模型将发送问题和本次公开工单候选函数，请勿填写私密信息。':'当前工作台仅在本机生成方案。'),
+        model,preview,details);
+    },'primary');
+    query.onkeydown=e=>{if(e.key==='Enter')find.click()};
+    form.append(query,find);
+    body.append(form,el('p','使用中文词义、代码标识与调用关系。共享依赖留在原位，候选范围需要人工核对。'),result);
+  };
+
   $('agentCenter').onclick=async()=>{
     const key=selection().selected||selection().focus;
     if(!key)return toast('请先选择要重构的函数。');

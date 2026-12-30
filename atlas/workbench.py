@@ -9,6 +9,7 @@ from .regions import inspect_flow
 from .equivalence import evaluate
 from . import domains, memory, sandbox, sync, links, learning
 from . import agent, exchange
+from . import boundary,cycle
 from .semantic import ask
 from .contracts import TICKETS
 from .compatibility import assess
@@ -67,6 +68,8 @@ def dispatch(index, path, args):
         "/api/status": status,
         "/api/ask": lambda query: ask(index, query),
         "/api/search": lambda **kw: search(index, **kw),
+        "/api/discover": lambda **kw: boundary.discover(index,**kw),
+        "/api/boundary_plan": lambda query,stamp,provider="local": cycle.prepare(index,query,stamp,provider),
         "/api/flow": lambda key: diagram(index, key),
         "/api/structured": lambda **kw: inspect_flow(index,**kw),
         "/api/domain": lambda **kw: domains.aggregate(index,**kw),

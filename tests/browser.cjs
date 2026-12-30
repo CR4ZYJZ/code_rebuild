@@ -35,6 +35,18 @@ async function run() {
     assert.equal(await $('.edge').count(), 8);
     await $('#flowBoard').waitFor();
     assert.equal(await $('.flowStep').count(), 8);
+    await $('#boundaryCenter').click();
+    await $('#boundaryQuestion').fill('工单审核流程');
+    await $('#boundarySearch').click();
+    await $('#boundaryGraph .boundaryNode').nth(7).waitFor();
+    assert.equal(await $('#boundaryGraph .boundaryNode').count(),8);
+    await $('#boundaryPreview').click();
+    await $('#boundaryCreate').waitFor();
+    assert.match(await $('#boundaryDiff').textContent(),/reviewTicket_review/);
+    if(process.env.BOUNDARY_SCREEN)await page.screenshot({path:process.env.BOUNDARY_SCREEN});
+    await $('#boundaryQuestion').fill('其他问题');
+    assert.equal(await $('#boundaryCreate').count(),0);
+    await $('#labClose').click();
     await $('#deepFlow').click();
     await $('#traceSelect option').nth(2).waitFor({state:'attached'});
     await $('#traceSelect').selectOption('0');

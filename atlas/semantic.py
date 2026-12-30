@@ -66,6 +66,11 @@ def description(item):
 
 def rank(index, query, annotations, vectors, vector):
     found = {h["id"]:h for h in search(index, query, "graph", 12)}
+    if any("\u4e00"<=letter<="\u9fff" for letter in query):
+        for hit in search(index,query,"bilingual",12):
+            prev=found.get(hit["id"])
+            if prev is None or hit["score"]>prev["score"]:
+                found[hit["id"]]=hit
     words = tokens(query)
     for key in annotations.keys() | vectors.keys():
         reasons, boost = [], 0
