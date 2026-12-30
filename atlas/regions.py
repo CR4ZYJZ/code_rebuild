@@ -63,14 +63,18 @@ class Builder:
         if isinstance(s,LOOPS):
             test = s.test if isinstance(s,ast.While) else s.iter
             name = "while" if isinstance(s,ast.While) else "async for" if isinstance(s,ast.AsyncFor) else "for"
-            text = ast.unparse(test) if name=="while" else ast.unparse(s.target)+" in "+ast.unparse(test)
-            header = self.make(name,s,name+" "+text,[],[test])
+            conditional = name=="while"
+            text = ast.unparse(test) if conditional else ast.unparse(s.target)+" · 下一项"
+            header = self.make(name,s,name+" "+text,[],[test] if conditional else [])
             if header=="limit":
                 return header
             env = {**exits,"continue":header,"break":tail}
             self.rows[header]["links"] = possible([("循环体",self.block(s.body,header,env)),
                                                    ("正常结束",self.block(s.orelse,tail,exits))])
-            return header
+            if conditional:
+                return header
+            return self.make("iterator",s,"创建迭代器 "+ast.unparse(test),
+                             possible([("开始迭代",header)]),[test])
         if isinstance(s,ast.Try):
             cache = {}
 

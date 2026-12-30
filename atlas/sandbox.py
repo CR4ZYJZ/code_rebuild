@@ -2,6 +2,7 @@
 import ast
 import copy
 import difflib
+import io
 import json
 from pathlib import Path
 import re
@@ -99,6 +100,11 @@ class LateBindings(ast.NodeTransformer):
         return node
 
 
+def physical_lines(source):
+    # Python line numbers only advance on CR, LF and CRLF, even in literals.
+    return io.StringIO(source,newline="").readlines()
+
+
 def transfer(source,path,node,module):
     fn, params, deps = locate(path,source,node)
     parts = fn.name.strip("_").split("_")
@@ -110,7 +116,6 @@ def transfer(source,path,node,module):
         raise Unsupported("无法生成实现名称")
     package = Path(path).parent
     file = (package/(module+".py")).as_posix()
-    prefix = "." if package!=Path(".") else ""
     call = params+["_atlas_get_"+d+"=lambda: "+d for d in deps]
     bindings = (", *, "+", ".join("_atlas_get_"+d for d in deps)) if deps else ""
     if not params:
@@ -118,7 +123,7 @@ def transfer(source,path,node,module):
     helper = ast.parse("def "+name+"("+", ".join(params)+bindings+"):\n    pass").body[0]
     helper.body = [LateBindings(deps).visit(copy.deepcopy(s)) for s in fn.body]
     implementation = ast.unparse(helper)
-    if len(implementation.splitlines()[0])>92:
+    if len(implementation.partition("\n")[0])>92:
         signature = params+(["*"]+["_atlas_get_"+d for d in deps] if deps else [])
         implementation = ("def "+name+"(\n    "+",\n    ".join(signature)+",\n):\n"
                           +implementation.split("\n",1)[1])
@@ -128,22 +133,25 @@ def transfer(source,path,node,module):
     arguments = ", ".join(call)
     if len(arguments)>68:
         arguments = "\n    "+",\n    ".join(call)+",\n"
-    body = f"from {prefix}{module} import {name} as _atlas_impl\nreturn _atlas_impl({arguments})"
+    binding = f"{module} import {name} as _atlas_impl"
+    body = (f"if __package__:\n    from .{binding}\nelse:\n    from {binding}\n"
+            f"return _atlas_impl({arguments})")
     statements = fn.body[len(doc):]
     fn.body = doc+ast.parse(body).body
     code = ast.unparse(fn)
     if ast.dump(ast.parse(code).body[0])!=ast.dump(fn):
         raise Unsupported("入口语法往返校验失败")
-    original = source.splitlines()[fn.lineno-1]
+    lines = physical_lines(source)
+    original = lines[fn.lineno-1]
     indentation = original[:len(original)-len(original.lstrip())]
     wrapper = textwrap.indent(code,indentation)
-    if statements and statements[0].lineno>(doc[0].end_lineno if doc else fn.lineno):
-        lines = source.splitlines(keepends=True)
+    if statements:
         at = statements[0].lineno-1
-        pad = lines[at][:len(lines[at])-len(lines[at].lstrip())]
-        wrapper = "".join(lines[fn.lineno-1:at])+textwrap.indent(body,pad)
+        prefix = lines[at].encode("utf8")[:statements[0].col_offset].decode("utf8")
+        if prefix.isspace():
+            wrapper = "".join(lines[fn.lineno-1:at])+textwrap.indent(body,prefix)
     return dict(file=file,name=name,start=fn.lineno,end=fn.end_lineno,implementation=implementation,
-                wrapper=wrapper,dependencies=deps)
+                wrapper=wrapper,dependencies=deps,expected=fn)
 
 
 def _prepare(index,key,keys,module):
@@ -183,7 +191,7 @@ def _prepare(index,key,keys,module):
         blocked.append(dict(id=key,reason="源项目存在未解析文件"))
     if not blocked:
         for path,items in rewrites.items():
-            lines = original[path].decode("utf8").splitlines(keepends=True)
+            lines = physical_lines(original[path].decode("utf8"))
             for item in sorted(items,key=lambda item:-item["start"]):
                 lines[item["start"]-1:item["end"]] = [item["wrapper"]+"\n"]
             code[path] = "".join(lines)
@@ -192,9 +200,22 @@ def _prepare(index,key,keys,module):
                          "\n\n\n".join(functions.values())+"\n"
     changes = []
     for path,text in sorted(code.items()):
-        compile(text,path,"exec",dont_inherit=True)
+        try:
+            compile(text.encode("utf8"),path,"exec",dont_inherit=True)
+            if path in rewrites:
+                expected = ast.parse(original[path])
+                functions = {s.lineno:s for s in ast.walk(expected) if isinstance(s,ast.FunctionDef)}
+                for item in rewrites[path]:
+                    functions[item["start"]].body = item["expected"].body
+                if ast.dump(expected)!=ast.dump(ast.parse(text.encode("utf8"))):
+                    raise Unsupported
+        except (KeyError,Unsupported,SyntaxError,UnicodeError,RecursionError):
+            blocked.append(dict(id=key,reason="候选文件编译或改写范围核验失败"))
+            changes.clear()
+            break
         old = original.get(path,b"").decode("utf8")
-        changes.extend(difflib.unified_diff(old.splitlines(),text.splitlines(),
+        changes.extend(difflib.unified_diff([line.rstrip("\r\n") for line in physical_lines(old)],
+                       [line.rstrip("\r\n") for line in physical_lines(text)],
                        fromfile="a/"+path if path in original else "/dev/null",tofile="b/"+path,lineterm=""))
     diff = "\n".join(changes)+("\n" if changes else "")
     plan = dict(key=key,keys=sorted(keys),module=module,snapshot=index.stats["snapshot"],epoch=index.stats["epoch"],

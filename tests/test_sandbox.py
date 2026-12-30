@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 from pathlib import Path
 from .test_flow import Fixture,ROOT
 from atlas import sandbox, memory
@@ -6,6 +8,30 @@ from atlas.workbench import dispatch
 
 
 class Sandbox(Fixture):
+    def candidate(self,source):
+        idx = self.index(source)
+        (idx.root/"__init__.py").write_bytes(b"")
+        idx.refresh()
+        args = ("a.py::f",["a.py::f"],"feature")
+        plan = sandbox.preview(idx,*args)
+        self.assertFalse(plan["blocked"])
+        return Path(sandbox.create(idx,*args,plan["stamp"])["directory"])/"candidate"
+
+    def test_python_physical_lines_only(self):
+        before = 'HEADER = "a\u2028b"\nLIMIT=10\n'
+        folder = self.candidate(before+"def f(): return LIMIT\n")
+        self.assertTrue((folder/"a.py").read_text(encoding="utf8").startswith(before))
+
+    def test_package_root_import_and_standalone(self):
+        folder = self.candidate("def f(): return 42\n")
+        for root,name in [(folder.parent,"candidate.a"),(folder,"a")]:
+            result = subprocess.check_output([sys.executable,"-B","-S","-c",
+                     f"from {name} import f; print(f())"],cwd=root)
+            self.assertEqual(result.strip(),b"42")
+
+    def test_multiline_signature_with_inline_suite(self):
+        self.candidate("def f(\n    x): return x\n")
+
     def test_private_hook_and_public_method_do_not_collide(self):
         idx = self.index("class Pages:\n def get_page(self,n): return self._get_page(n)\n"
                          " def _get_page(self,n): return n\n")

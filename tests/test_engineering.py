@@ -6,6 +6,19 @@ from .test_flow import Fixture,ROOT
 
 
 class Engineering(Fixture):
+    def test_module_constant_change_expires_memory_but_keeps_guard(self):
+        idx = self.index("RATE=1\ndef f(): return RATE\n")
+        key = "a.py::f"
+        first = memory.propose(idx,key,"返回 1",kind="freeze")
+        memory.decide(idx,first["id"],"confirm")
+        pending = memory.propose(idx,key,"旧候选")
+        (idx.root/"a.py").write_bytes(b"RATE=2\ndef f(): return RATE\n")
+        idx.refresh()
+        self.assertFalse(pack(idx,key)["memory"])
+        self.assertTrue(memory.frozen(idx,[key]))
+        with self.assertRaises(ValueError):
+            memory.decide(idx,pending["id"],"confirm")
+
     def test_domain_distinguishes_calls_from_suggested_siblings(self):
         idx = self.index()
         data = aggregate(idx,ROOT)

@@ -62,6 +62,8 @@ def decide(index,version,action):
 
 
 def stale(index,item):
+    if item["snapshot"]!=index.stats["snapshot"]:
+        return True
     try:
         return index.detail(item["node"])["stamp"]!=item["stamp"]
     except KeyError:

@@ -62,11 +62,14 @@ def probe(project,spec,root,expected):
     proc = subprocess.run(cmd,cwd=root,env=env,input=json.dumps(spec).encode(),capture_output=True,timeout=30)
     ns = perf_counter_ns()-start
     if proc.returncode:
-        raise RuntimeError(proc.stderr.decode("utf8",errors="replace")[-1200:])
+        raise subprocess.CalledProcessError(proc.returncode,project)
     return dict(json.loads(proc.stdout),elapsed_ns=ns,exit=proc.returncode,unchanged=inventory(root)==expected)
 
 
 def summarize(project,raw):
+    if "error" in raw:
+        return dict(failures=[raw["error"]],checks={"completed":False},matched=0,
+                    total=len(load(CASES)[project]["cases"]))
     spec = load(CASES)[project]
     before,after = raw["baseline"],raw["candidate"]
     comparison = compare(spec["cases"],before["rows"],after["rows"])
@@ -94,7 +97,10 @@ def verify(path):
         raise ValueError("Retained failure")
 
 
-def exercise(project,root,cache):
+def exercise(project,root,cache,raw=None):
+    if raw is None:
+        raw = {}
+    raw["stage"] = "index"
     spec = load(CASES)[project]
     key = spec["key"]
     expected = TICKETS["snapshot"] if project=="tickets" else DJANGO_HASH
@@ -111,9 +117,10 @@ def exercise(project,root,cache):
                       bundles=[dict(kind=b["kind"],members=b["members"]) for b in graph["bundles"]],
                       calls=[{k:e[k] for k in ("source","target","line","order")} for e in graph["links"]])
         args = (key,spec["keys"],spec["module"])
-        raw = dict(snapshot=expected,domain=public,paths=data["paths"],bounded=data["bounded"],
+        raw.update(snapshot=expected,domain=public,paths=data["paths"],bounded=data["bounded"],
                    kinds=sorted({n["kind"] for n in data["nodes"]}),
                    blocked=bool(sandbox.preview(idx,*args)["blocked"]))
+    raw["stage"] = "sandbox"
     with closing(Index(root,cache)) as idx:
         idx.refresh()
         raw["recalled"] = protected["id"] in pack(idx,key)["memory"]
@@ -128,8 +135,11 @@ def exercise(project,root,cache):
         raw.update({k:job[k] for k in ("files","changed","mapping","dependencies","hashes","stamp")})
         raw["patch_hash"] = sha(folder/"change.diff")
         for name in ("baseline","candidate"):
+            raw["stage"] = name
             raw[name] = probe(project,spec,folder/name,job["hashes"][name])
+        raw["stage"] = "refresh"
         raw["after"] = idx.refresh()["snapshot"]
+    raw.pop("stage")
     return raw
 
 
@@ -146,18 +156,33 @@ def run(project):
                 clock="perf_counter_ns",inputs={p:sha(ROOT/p) for p in git(
                     "ls-files","atlas","tests","examples","benchmarks").splitlines()})
     save(output/"manifest.json",meta)
-    root = ROOT/"examples/tickets"
-    if project=="django":
-        root = storage/"unpacked"
-        unpack(ROOT/".local/django-5.2.9-py3-none-any.whl",root)
-    raw = exercise(project,root,storage/"cache")
-    save(output/"raw.json",raw)
-    save(output/"summary.json",summarize(project,raw))
-    meta.update(end=utc(),dirty=bool(git("status","--porcelain","--untracked-files=no")
-                                   or git("rev-parse","HEAD")!=meta["revision"]))
-    save(output/"manifest.json",meta)
-    seal(output)
+    record(project,output,storage,meta)
     verify(output)
+
+
+def record(project,output,storage,meta):
+    raw = {"stage":"source"}
+    try:
+        root = ROOT/"examples/tickets"
+        if project=="django":
+            root = storage/"unpacked"
+            unpack(ROOT/".local/django-5.2.9-py3-none-any.whl",root)
+        exercise(project,root,storage/"cache",raw)
+        summary = summarize(project,raw)
+    except (Exception,KeyboardInterrupt) as exc:
+        # Keep completed rows. Paths, subprocess arguments and stderr stay private.
+        raw["error"] = dict(stage=raw.pop("stage","compare"),type=type(exc).__name__)
+        if isinstance(exc,subprocess.CalledProcessError):
+            raw["error"]["exit"] = exc.returncode
+        summary = summarize(project,raw)
+        raise
+    finally:
+        save(output/"raw.json",raw)
+        save(output/"summary.json",summary)
+        meta.update(end=utc(),dirty=bool(git("status","--porcelain","--untracked-files=no")
+                                        or git("rev-parse","HEAD")!=meta["revision"]))
+        save(output/"manifest.json",meta)
+        seal(output)
 
 
 if __name__=="__main__":

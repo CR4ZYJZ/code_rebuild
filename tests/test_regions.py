@@ -4,6 +4,15 @@ from atlas.workbench import dispatch
 
 
 class Regions(Fixture):
+    def test_iterator_creation_is_outside_continue_back_edge(self):
+        idx = self.index("def f():\n for x in fetch():\n  continue\n return 1\n")
+        graph = inspect_flow(idx,"a.py::f")
+        paths = [p for p in graph["paths"] if 3 in p["lines"]]
+        self.assertTrue(paths)
+        for path in paths:
+            calls = [c["expression"] for i in path["nodes"] for c in graph["nodes"][i]["calls"]]
+            self.assertEqual(calls,["fetch"])
+
     def test_ticket_has_three_terminal_paths(self):
         result = dispatch(self.index(),"/api/structured",{"key":ROOT})
         self.assertCountEqual([p["lines"] for p in result["paths"]],
@@ -14,9 +23,9 @@ class Regions(Fixture):
         index = self.index("def f(xs):\n for x in xs:\n  if not x: continue\n  if x>4: break\n  g(x)\n else:\n  g(0)\n return 1\ndef g(v): pass")
         data = inspect_flow(index,"a.py::f")
         self.assertTrue(data["bounded"])
-        self.assertIn([2,7,8],[p["lines"] for p in data["paths"]])
-        self.assertIn([2,3,4,4,8],[p["lines"] for p in data["paths"]])
-        self.assertTrue(any(p["lines"][:4]==[2,3,3,2] for p in data["paths"]))
+        self.assertIn([2,2,7,8],[p["lines"] for p in data["paths"]])
+        self.assertIn([2,2,3,4,4,8],[p["lines"] for p in data["paths"]])
+        self.assertTrue(any(p["lines"][:5]==[2,2,3,3,2] for p in data["paths"]))
         self.assertTrue(any(n["line"]==4 and n["kind"]=="break" for n in data["nodes"]))
         self.assertTrue(any(c["target"]=="a.py::g" for n in data["nodes"] for c in n["calls"]))
 
