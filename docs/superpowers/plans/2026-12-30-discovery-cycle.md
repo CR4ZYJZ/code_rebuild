@@ -19,3 +19,5 @@
 
 - 对 `507f5de..515c740` 整分支独立复查后，以下问题均先观察测试失败再修正。`test_private_self_recursion_and_mutual_component` 保护递归依赖，`test_same_owner_sharing_is_disclosed` 展示同类共享调用，`test_entry_only_observation_does_not_verify_whole_scope` 阻止证据不足通过，`test_timeout_keeps_observations` 保留异常前基线与补丁，`test_budget_follows_plan` 沿用签名中的预算。递归浏览器测试验证返回草案保留故障设置及撤销栈。
 - 首轮离线检索遇到条件定义的目标未入索引。保持标签和分母，单列未入索引项，补充未入索引与复合标识符测试。工作台支持读取重新规划的原始对照。18 项专项测试与两组相关浏览器检查通过。
+
+- 最终实现 `adb1705`，单测 180/180，工作台、报价、递归图三组浏览器测试通过。离线及模型轮完成，工单 33/33，Django 88/88，保留初次中断和未命中结果。见[研究记录](../../../evidence/cycle.md)。

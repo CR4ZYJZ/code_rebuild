@@ -58,6 +58,14 @@ Open 契约中心 to inspect contract revisions or declare missing field types. 
 Search also indexes code identifiers and short literals. Graph mode follows callers and callees up to two hops from each of three seeds and shows static call paths. See [pilot data](evidence/registry.md) for scope and limitations.
 
 <a id="concepts"></a>
+## Discover a feature from a question
+
+Open **从问题发现业务边界** and enter 工单审核流程. The local ranker combines Chinese phrases, English identifiers, documentation and call evidence. Review the candidate entry, private dependencies, shared callers and unresolved calls. Preview the extraction before confirming an isolated copy.
+
+Open [the recorded run](evidence/cycle-20261230T145857Z/raw.json) in **行为核验** to compare the ticket and Django results. The freeze rehearsal retains one dependency in place and reports a partial extraction even when all tested observations agree. Only the pinned benchmark runner executes tests. See [evaluation and caveats](evidence/cycle.md).
+
+The [recursive tree editor](http://127.0.0.1:8767/tree) runs alongside the standalone quoting example. Drag nested branches, replay events, retry failures or copy an instance to a draft.
+
 ## Extraction proposals and local rule sharing
 
 Select a function and open **重构 Agent**. Local mode extracts the selected entry. With `--online-tickets` and explicit DeepSeek selection, the public ticket example can send a short request and bounded call evidence for a structured proposal. Read the proposed scope, dependency edges and local diff before creating an isolated copy. Use **行为核验** to open the [paired observations](evidence/lab-20261230T131751Z/raw.json) and switch between tickets and Django. The Django workbench stays offline.

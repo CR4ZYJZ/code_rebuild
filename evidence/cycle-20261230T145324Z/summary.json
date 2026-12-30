@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "error": {
+    "stage": "retrieval",
+    "type": "KeyError"
+  }
+}
