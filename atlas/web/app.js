@@ -4,6 +4,7 @@ import { installLibrary, operation } from './library.js';
 import { renderFlow } from './flow.js';
 import { installWorkspace } from './workspace.js';
 import { installEngineering } from './engineering.js';
+import { installMap } from './map.js';
 const $ = id => document.getElementById(id);
 let graph, draft, selected, focus, zoom=1, timer, request=0, detailRequest=0;
 let editingEdge, pendingFocus, preview = false;
@@ -498,6 +499,7 @@ installLibrary(api,{
 });
 installEngineering({el,button,api,toast,download,selection:()=>({focus,selected,draft}),
   jump:async(key,line)=>{showPlan(false);await inspect(key,line);}});
+installMap({el,button,api,download,jump:(key,line)=>{showPlan(false);return inspect(key,line);}});
 installWorkspace({el,button,api,inspect,toast,selection:()=>({focus,selected}),
   openFlow:async key=>{
     if (await navigate(key)) $('flowTab').click();

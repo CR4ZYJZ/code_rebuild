@@ -9,7 +9,7 @@ from .regions import inspect_flow
 from .equivalence import evaluate
 from . import domains, memory, sandbox, sync, links, learning
 from . import agent, exchange
-from . import boundary,cycle
+from . import boundary,cycle,architecture
 from .semantic import ask
 from .contracts import TICKETS
 from .compatibility import assess
@@ -18,6 +18,7 @@ from . import operations, registry, versions, units, context
 
 WEB = Path(__file__).with_name("web")
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+          "/map.js": ("map.js", "text/javascript"), "/map.css": ("map.css", "text/css"),
           "/checks.js": ("checks.js", "text/javascript"),
           "/flow.js": ("flow.js", "text/javascript"),
           "/workspace.js": ("workspace.js", "text/javascript"),
@@ -73,6 +74,9 @@ def dispatch(index, path, args):
         "/api/ask": lambda query: ask(index, query),
         "/api/search": lambda **kw: search(index, **kw),
         "/api/discover": lambda **kw: boundary.discover(index,**kw),
+        "/api/architecture": lambda **kw: architecture.view(index,**kw),
+        "/api/architecture_detail": lambda **kw: architecture.detail(index,**kw),
+        "/api/architecture_export": lambda stamp: architecture.export(index,stamp),
         "/api/boundary_plan": lambda query,stamp,provider="local",limit=12: cycle.prepare(index,query,stamp,provider,limit),
         "/api/flow": lambda key: diagram(index, key),
         "/api/structured": lambda **kw: inspect_flow(index,**kw),
@@ -127,6 +131,8 @@ def dispatch(index, path, args):
     if not isinstance(args, dict):
         raise ValueError
     structures = {"/api/registry": {"offset":int},
+                  "/api/architecture": {"offset":int},
+                  "/api/architecture_detail": {"offset":int},
                   "/api/memories": {"offset":int},
                   "/api/propose": {"parent":int},
                   "/api/decide": {"version":int},

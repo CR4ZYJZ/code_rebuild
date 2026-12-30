@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/flow.css">
   <link rel="stylesheet" href="/engineering.css">
+  <link rel="stylesheet" href="/map.css">
   <link rel="icon" href="data:,">
   <script type="module" src="/app.js"></script>
 </head>
@@ -15,7 +16,8 @@
   <h1><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 16 16 6 26 16 16 26ZM6 16H26" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="16" r="4"/><circle cx="16" cy="6" r="4"/><circle cx="26" cy="16" r="4"/><circle cx="16" cy="26" r="4"/></svg> Code Atlas</h1>
   <div class="project"><strong id="project"></strong><button id="refresh" title="重新扫描源目录">↻ 更新索引</button></div>
   <p id="stats"></p>
-  <div id="tools"><button id="projectTree">项目结构</button><button id="taskContext">任务上下文</button>
+  <div id="tools"><button id="mapOpen">项目业务架构图</button>
+    <button id="projectTree">项目结构</button><button id="taskContext">任务上下文</button>
     <button id="memoryCenter">工程记忆</button><button id="domainLab">跨模块与沙箱</button>
     <button id="syncCenter">副本同步</button><button id="proofCenter">行为核验</button>
     <button id="skillCenter">工程 Skill</button><button id="exchangeCenter">共享核验</button>
@@ -37,6 +39,23 @@
   <h2 id="count">候选函数</h2><div id="hits"></div>
   <footer><button id="log">核验历史</button>　● 源码只读</footer>
 </aside>
+<dialog id="mapPanel" aria-label="项目业务架构图">
+  <div class="mapTop"><b>项目业务架构</b><span id="mapStats"></span>
+    <button id="mapMermaid">导出本图</button><button id="mapExport">完整 JSON</button>
+    <button id="mapClose" aria-label="关闭架构图">×</button></div>
+  <div id="mapAlert" hidden></div>
+  <div class="mapBody">
+    <section class="mapSide"><h3>结构视角</h3><div id="mapModes"></div>
+      <h3>跨文件入口优先</h3><div id="mapEntries"></div></section>
+    <section class="mapCenter">
+      <div id="mapTools"><div id="mapCrumbs"></div><form id="mapFilter"><input id="mapQuery" maxlength="200" placeholder="在此层筛选模块或函数" aria-label="筛选架构"><button>筛选</button></form></div>
+      <div id="mapStage"><div id="mapSizer"><div id="mapScene"></div></div></div>
+      <div id="mapFooter"><div id="mapPage"></div><span id="mapCount"></span>
+      <button id="mapMinus">−</button><button id="mapFit">适应</button><button id="mapPlus">＋</button></div>
+    </section>
+    <section id="mapInspect"></section>
+  </div>
+</dialog>
 <dialog id="history"><button id="close">关闭</button><h3>本项目最近 100 条核验记录</h3><div></div></dialog>
 <dialog id="library"><div class="row"><h2 id="libraryTitle"></h2><button id="libraryClose">关闭</button></div><div id="libraryBody"></div></dialog>
 <dialog id="desk"><div class="row"><h2 id="deskTitle"></h2><button id="deskClose">关闭</button></div><div id="deskBody"></div></dialog>
