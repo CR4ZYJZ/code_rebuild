@@ -6,8 +6,8 @@ from .providers import Session
 from .registry import fingerprint
 
 
-def prepare(index,query,stamp,provider="local"):
-    view=boundary.discover(index,query)
+def prepare(index,query,stamp,provider="local",limit=12):
+    view=boundary.discover(index,query,limit)
     if not view["key"] or stamp!=view["stamp"]:
         raise ValueError("Review the current boundary")
     if provider not in ("local","tickets"):
@@ -27,8 +27,12 @@ def propose(index,view,session=None):
     return proposal
 
 
-def compare(report):
+def compare(report,keys=()):
     result=evaluate(report["cases"],report["baseline"],report["candidate"])
+    for side in ("baseline","candidate"):
+        if not set(keys)<=set(report[side].get("api") or {}):
+            result["status"]="unverified"
+            result["issues"].append(side+":missing-api")
     first,second=(report["suites"][side] for side in ("baseline","candidate"))
     def healthy(suite):
         rows=suite["rows"]
@@ -54,17 +58,18 @@ def connected(view,allowed):
             return keep
 
 
-def run(index,view,proposal,inspect,limit=3):
+def run(index,view,proposal,inspect,limit=3,*,journal=None):
     """inspect is a trusted host callback. This function is never routed through the workbench."""
     plan=proposal["plan"]
-    if (not 1<=limit<=3 or not plan or view!=boundary.discover(index,view["query"])
+    if (not 1<=limit<=3 or not plan or view!=boundary.discover(index,view["query"],view["limit"])
             or proposal["boundary"]!=view["stamp"] or view["key"]!=plan["key"]):
         raise ValueError("Stale or missing proposal")
     key=view["key"]
     full={m["id"] for m in view["members"]}
     if key not in plan["keys"] or not set(plan["keys"])<=full:
         raise ValueError("Outside boundary")
-    result=dict(status="blocked",attempts=[],requested=sorted(full))
+    result={} if journal is None else journal
+    result.update(status="blocked",attempts=[],requested=sorted(full))
     for n in range(1,limit+1):
         keys=set(plan["keys"])
         step=dict(number=n,keys=sorted(keys),module=plan["module"],stamp=plan["stamp"],
@@ -80,11 +85,14 @@ def run(index,view,proposal,inspect,limit=3):
             if graph["dirty"] or graph["blocked"]:
                 step["reason"]="副本结构偏离，终止核验"
                 break
+            result["status"]=step["status"]="unverified"
+            step["reason"]="未获得完整的核验结果"
             report=inspect(job)
+            step["observations"]=report
             after=sync.scan(index,job["job"])
             if not index.matches_disk() or after["dirty"] or after["blocked"] or graph["stamp"]!=after["stamp"]:
                 raise ValueError("Changed during verification")
-            comparison=compare(report)
+            comparison=compare(report,keys)
             step.update(observations=report,comparison=comparison,status=comparison["status"])
             if step["status"]=="matched":
                 result["status"]="matched" if keys==full and not view["truncated"] else "partial"

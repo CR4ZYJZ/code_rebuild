@@ -19,7 +19,7 @@
 去重 唯一 unique distinct
 日期 日历 calendar date
 时间 time datetime
-月份 month months
+月份 个月 month months
 星期 周几 weekday week
 天数 日子 day days
 年份 year years

@@ -40,13 +40,17 @@ def graph_evidence(index, **params):
 
 
 def dispatch(index, path, args):
-    def observations(raw,side="candidate",project=""):
+    def observations(raw,side="candidate",project="",run="primary"):
         report = json.loads(raw)
         if project:
             if not isinstance(report,dict) or project not in ("tickets","django"):
                 raise ValueError
             report=report[project]
         if not isinstance(report,dict) or side not in ("candidate","removed"):
+            raise ValueError
+        if run=="rehearsal" and project=="tickets":
+            report=report["rehearsal"]["attempts"][-1]["observations"]
+        elif run!="primary":
             raise ValueError
         result = evaluate(report["cases"],report["baseline"],report[side])
         if not result["issues"]:
@@ -69,7 +73,7 @@ def dispatch(index, path, args):
         "/api/ask": lambda query: ask(index, query),
         "/api/search": lambda **kw: search(index, **kw),
         "/api/discover": lambda **kw: boundary.discover(index,**kw),
-        "/api/boundary_plan": lambda query,stamp,provider="local": cycle.prepare(index,query,stamp,provider),
+        "/api/boundary_plan": lambda query,stamp,provider="local",limit=12: cycle.prepare(index,query,stamp,provider,limit),
         "/api/flow": lambda key: diagram(index, key),
         "/api/structured": lambda **kw: inspect_flow(index,**kw),
         "/api/domain": lambda **kw: domains.aggregate(index,**kw),

@@ -52,6 +52,17 @@ const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=re
   await click('remove');
   await click('undo');
   await p.locator('#node-0-1-2').waitFor();
+  await click('node-0-1-2-1');
+  await p.locator('#value').fill('19');
+  await click('setLeaf');
+  await click('faultHere');
+  await p.locator('#runs button').first().click();
+  await state('completed');
+  await click('returnDraft');
+  await state('draft');
+  assert.equal(await p.locator('#node-0-1-2-1.fault').count(),1);
+  await click('undo');
+  assert.match(await p.locator('#node-0-1-2-1 em').textContent(),/^4$/);
   await p.setViewportSize({width:390,height:844});
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
   assert.deepEqual(errors,[]);

@@ -360,6 +360,7 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
       for(const m of members){
         const item=button(m.id.split('::')[1]+'　L'+m.line,'',()=>visit(m.id,m.line),'boundaryNode depth'+m.depth);
         item.append(el('small',m.id.split('::')[0]+' · '+m.reason));
+        if(m.external_callers.length)item.append(el('small','外部调用方 · '+m.external_callers.join('、')));
         for(const e of edges.filter(e=>e.source===m.id)){
           const target=e.target.split('::')[1];
           item.append(el('small','L'+e.line+' → '+target+(e.condition?' · '+e.condition:'')));
@@ -406,7 +407,7 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
     },'primary');
     query.onkeydown=e=>{if(e.key==='Enter')find.click()};
     form.append(query,find);
-    body.append(form,el('p','使用中文词义、代码标识与调用关系。共享依赖留在原位，候选范围需要人工核对。'),result);
+    body.append(form,el('p','使用中文词义、代码标识与调用关系。跨类共享依赖留在原位，同类复用与外部调用方请人工核对。'),result);
   };
 
   $('agentCenter').onclick=async()=>{
@@ -461,6 +462,10 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
     const id=open('行为核验');
     const file=ui('input','proofFile'),result=ui('div','proofResult'),side=ui('select','proofSide');
     const project=ui('select','proofProject');
+      const run=ui('select','proofRun');
+      run.add(new Option('完整提取','primary'));
+      run.add(new Option('冻结依赖 · 重新规划','rehearsal'));
+      run.hidden=true;
     project.add(new Option('工单审核','tickets'));
     project.add(new Option('Django 分页','django'));
     project.hidden=side.hidden=true;
@@ -468,10 +473,11 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
     side.add(new Option('基线 → 拔除后','removed'));
     file.type='file';file.accept='.json';
     body.append(el('p','选择对照试验的 raw.json，读取相同输入的两份执行记录。数据仅传给本机工作台，不执行代码。'),
-      file,project,side,result);
+      file,project,run,side,result);
     let current=0;
-    file.onchange=()=>{project.hidden=side.hidden=true;side.value='candidate';project.value='tickets';compare();};
-    project.onchange=()=>compare();
+    file.onchange=()=>{run.hidden=project.hidden=side.hidden=true;run.value='primary';side.value='candidate';project.value='tickets';compare();};
+    project.onchange=()=>{run.hidden=true;run.value='primary';compare()};
+    run.onchange=()=>compare();
     side.onchange=()=>compare();
     async function compare(){
       const serial=++current, target=side.value;
@@ -483,13 +489,27 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
         const raw=await selected.text();
         const parsed=JSON.parse(raw);
         const group=parsed.tickets&&parsed.django?project.value:'';
-        const data=group?parsed[group]:parsed;
-        const report=await api('compare_observations',{raw,side:target,project:group});
+        const rawProject=group?parsed[group]:parsed;
+        const retry=run.value==='rehearsal';
+        const flow=retry?rawProject.rehearsal:rawProject.cycle;
+        const data=retry?flow.attempts.at(-1).observations:rawProject;
+        const report=await api('compare_observations',{raw,side:target,project:group,run:run.value});
         const {cases,baseline}=data;
         if(id!==token||file.files[0]!==selected||serial!==current) return;
         side.hidden=!data.removed;
         project.hidden=!group;
-        if(group)result.append(el('p','方案来源 · '+data.mode+'　提取函数 '+data.selected.length+' 个'));
+        run.hidden=!(group==='tickets'&&rawProject.rehearsal);
+        if(group&&!retry)result.append(el('p','方案来源 · '+data.mode+'　提取函数 '+data.selected.length+' 个'));
+        if(flow){
+          const steps=ui('div','proofSteps','record');
+          const status={partial:'部分完成',matched:'范围内核验完成',blocked:'已阻止',different:'存在差异',unverified:'证据不足'};
+          steps.append(el('b','闭环记录 · '+(status[flow.status]||'待核对')));
+          for(const step of flow.attempts){
+            steps.append(el('p','第 '+step.number+' 轮 · '+step.keys.length+' 个函数 · '+step.reason));
+            if(step.retained?.length)steps.append(el('small','留在原位　'+step.retained.join('、')));
+          }
+          result.append(steps);
+        }
         const labels={matched:'观测一致',different:'存在差异',unverified:'证据不完整'};
         result.append(row(el('h3',labels[report.status]),el('span','逐例一致 '+report.matched+' / '+report.total,'pill')));
         if(report.issues.length) return result.append(el('p',report.issues.join(' · '),'problem'));

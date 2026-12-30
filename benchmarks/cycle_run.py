@@ -50,13 +50,17 @@ def study(labels,storage):
     with closing(Index(storage,storage.parent/"cache")) as index:
         stats=index.refresh()
         rows={mode:[] for mode in METHODS}
+        unindexed=[]
         for query,expected in labels["holdout"]:
-            index.node(expected)
+            try:
+                index.node(expected)
+            except KeyError:
+                unindexed.append(expected)
             for mode in METHODS:
                 start=perf_counter_ns()
                 ids=[hit["id"] for hit in search(index,query,mode,5)]
                 rows[mode].append(dict(query=query,ids=ids,ns=perf_counter_ns()-start))
-        return dict(snapshot=stats["snapshot"],nodes=stats["nodes"],rank=rows)
+        return dict(snapshot=stats["snapshot"],nodes=stats["nodes"],rank=rows,unindexed=unindexed)
 
 
 def tree_trial(path):
@@ -100,20 +104,25 @@ def measure(project,index,storage,item,online,quota):
     spec=specification(project)
     tests=storage/"tests"
     item["suite_hash"]=inventory(tests) if project=="django" else sha(ROOT/"benchmarks/suite_probe.py")
+    journal=item["cycle"]={}
 
     def inspect(job):
         if job["hashes"]["baseline"]!=PROJECTS[project] or not set(job["keys"])<=set(spec["keys"]):
             raise ValueError("Unexpected target")
         report=dict(cases=spec["cases"],suites={},patch=sha(Path(job["directory"])/"change.diff"))
+        journal["attempts"][-1]["observations"]=report
         for side in SIDES:
             tree=Path(job["directory"])/side
             config=dict(spec,mapping=job["mapping"] if side=="candidate" else {})
             expected=job["hashes"][side]
+            report["stage"]=side+"-probe"
             report[side]=probe(project,config,tree,expected)
+            report["stage"]=side+"-suite"
             report["suites"][side]=run_suite(project,tree,expected,tests,item["suite_hash"])
+        del report["stage"]
         return report
 
-    item["cycle"]=cycle.run(index,found,proposal,inspect)
+    cycle.run(index,found,proposal,inspect,journal=journal)
     final=item["cycle"]["attempts"][-1]
     item.update(final.pop("observations",{}))
     if project=="tickets":
@@ -122,7 +131,8 @@ def measure(project,index,storage,item,online,quota):
         record=memory.propose(index,leaf,"保留现有依赖位置","freeze")
         memory.decide(index,record["id"],"confirm")
         item["freeze"]=leaf
-        item["rehearsal"]=cycle.run(index,found,cycle.propose(index,found),inspect)
+        journal=item["rehearsal"]={}
+        cycle.run(index,found,cycle.propose(index,found),inspect,journal=journal)
         item["tree"]=tree_trial(storage/"tree.sqlite")
     item["after"]=index.refresh()["snapshot"]
     print(project,item["mode"],found["key"],item["cycle"]["status"],flush=True)
@@ -131,7 +141,7 @@ def measure(project,index,storage,item,online,quota):
 def checked(project,step,report):
     spec=specification(project)
     suites=[report["suites"][s] for s in SIDES]
-    comparison=cycle.compare(report)
+    comparison=cycle.compare(report,step["keys"])
     return (comparison==step["comparison"] and comparison["status"]==step["status"]=="matched"
             and step["hashes"]["baseline"]==PROJECTS[project] and step["hashes"]["candidate"]!=PROJECTS[project]
             and sorted(step["mapping"])==step["keys"] and bool(step["graph"])
@@ -234,6 +244,8 @@ def run(online):
         result=summarize(raw,online)
     except (Exception,KeyboardInterrupt) as exc:
         raw.update(error=dict(stage=stage,type=type(exc).__name__),django_requests=quota.used if quota else 0)
+        if hasattr(exc,"returncode"):
+            raw["error"]["exit"]=exc.returncode
         result=summarize(raw,online)
         raise
     finally:

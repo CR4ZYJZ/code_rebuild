@@ -29,3 +29,16 @@ class CycleRun(unittest.TestCase):
         self.assertTrue(scope("django",found)["exact"])
         found["truncated"]=True
         self.assertFalse(scope("django",found)["exact"])
+
+    def test_unindexed_label_counts_as_miss(self):
+        from benchmarks.cycle_run import study,scores
+        from benchmarks.verify import sha
+        import sysconfig
+        labels=dict(files={"bisect.py":sha(Path(sysconfig.get_path("stdlib"))/"bisect.py")},
+                    holdout=[["unindexed","bisect.py::not_there"]])
+        with tempfile.TemporaryDirectory() as temporary:
+            result=study(labels,Path(temporary)/"corpus")
+            self.assertEqual(result["unindexed"],["bisect.py::not_there"])
+            for rows in result["rank"].values():
+                metrics=scores(labels["holdout"],rows)
+                self.assertEqual((metrics["n"],metrics["top5"]),(1,0))

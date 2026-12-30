@@ -48,6 +48,8 @@ def weight(phrases,name,qual,primary,docs,codes):
                     sites.add(codes[word])
                 break
     if value:
+        # Compound identifiers provide a tie-break only for already grounded terms.
+        value+=sum(.8 for word in credited if len(word)>=4 and word not in primary and word in name.lower())
         if name.startswith("_"):
             value*=0.68
         # Avoid matching a long chain of loosely related doc terms as a single strong title.

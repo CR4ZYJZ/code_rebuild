@@ -135,6 +135,16 @@ async function run() {
     await $('#proofProject').selectOption('django');
     await $('#proofResult').getByText('存在差异',{exact:true}).waitFor();
     assert.match(await $('#proofResult').textContent(),/branches/);
+    const rehearsal={status:'partial',requested:['f','g'],attempts:[
+      {number:1,status:'blocked',keys:['f','g'],retained:['g'],reason:'保留原位'},
+      {number:2,status:'matched',keys:['f'],reason:'核验后保留缩小范围',observations:{...paired,candidate}}]};
+    const pipeline={...sample,tickets:{...paired,rehearsal}};
+    await $('#proofFile').setInputFiles({name:'cycle.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(pipeline))});
+    await $('#proofRun').selectOption('rehearsal');
+    await $('#proofResult').getByText('存在差异',{exact:true}).waitFor();
+    assert.match(await $('#proofSteps').textContent(),/保留原位/);
+    assert.match(await $('#proofSteps').textContent(),/部分完成/);
     await $('#labClose').click();
     await $('#domainLab').click();
     await $('#domainNodes label input').first().uncheck();

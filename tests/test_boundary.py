@@ -59,7 +59,10 @@ class Boundary(Fixture):
         copies=[]
         def inspect(job):
             copies.append(job["job"])
-            return self.observe(1 if len(copies)>1 else 0)
+            report=self.observe(1 if len(copies)>1 else 0)
+            for side in ("baseline","candidate"):
+                report[side]["api"]={k:dict(signature="()") for k in job["keys"]}
+            return report
         result=cycle.run(idx,view,proposal,inspect)
         self.assertEqual(result["status"],"partial")
         self.assertEqual(len(set(copies)),2)
@@ -101,3 +104,61 @@ class Boundary(Fixture):
                        "    def lookup(self): return 1\n")
         result=dispatch(idx,"/api/discover",dict(query="获取页面时超出范围怎么办"))
         self.assertEqual(result["key"],"a.py::Catalog.get_page")
+
+    def test_compound_identifier_disambiguates_doc_ties(self):
+        idx=self.index('def data():\n    """month days calendar"""\n    return 1\n'
+                       'def monthdayscalendar():\n    """month days calendar"""\n    return 2')
+        top=search(idx,"月份天数日历","bilingual",1)[0]
+        self.assertEqual(top["name"],"monthdayscalendar")
+
+    def test_private_self_recursion_and_mutual_component(self):
+        idx=self.index("def root_entry(): loop(); a()\ndef loop(): loop()\n"
+                       "def a(): b()\ndef b(): a()\n")
+        result=dispatch(idx,"/api/discover",dict(query="root_entry"))
+        self.assertEqual(len(result["members"]),4)
+        self.assertEqual(len(result["edges"]),5)
+
+    def test_timeout_keeps_observations(self):
+        from benchmarks import cycle_run
+        from unittest.mock import patch
+        import subprocess
+        idx=self.index()
+        record={}
+        def probe(project,spec,tree,expected):
+            if tree.name=="baseline":
+                return dict(read=True)
+            raise subprocess.TimeoutExpired(["private"],5)
+        with patch.object(cycle_run,"probe",probe),patch.object(cycle_run,"run_suite",return_value={"ran":1}):
+            with self.assertRaises(subprocess.TimeoutExpired):
+                cycle_run.measure("tickets",idx,self.base,record,False,None)
+        step=record["cycle"]["attempts"][-1]
+        self.assertEqual(step["status"],"unverified")
+        self.assertTrue(step["observations"]["baseline"]["read"])
+        self.assertTrue(step["observations"]["patch"])
+        self.assertNotIn("private",str(step))
+
+    def test_entry_only_observation_does_not_verify_whole_scope(self):
+        from atlas import cycle
+        idx=self.index()
+        found=dispatch(idx,"/api/discover",dict(query="工单审核流程"))
+        proposal=cycle.prepare(idx,found["query"],found["stamp"])
+        result=cycle.run(idx,found,proposal,lambda _:self.observe(1))
+        self.assertEqual(result["status"],"unverified")
+
+    def test_same_owner_sharing_is_disclosed(self):
+        idx=self.index("class Sales:\n    def price(self): return self.trim()\n"
+                       "    def refund(self): return self.trim()\n    def trim(self): return 3")
+        result=dispatch(idx,"/api/discover",dict(query="Sales.price"))
+        self.assertEqual(result["members"][1]["external_callers"],["a.py::Sales.refund"])
+
+    def test_budget_follows_plan(self):
+        from atlas import cycle
+        idx=self.index()
+        args=dict(query="工单审核流程",limit=2)
+        found=dispatch(idx,"/api/discover",args)
+        plan=dispatch(idx,"/api/boundary_plan",dict(args,stamp=found["stamp"]))
+        self.assertEqual(len(plan["plan"]["keys"]),2)
+        result=cycle.run(idx,found,plan,lambda _:self.observe(1))
+        self.assertNotEqual(result["status"],"matched")
+        with self.assertRaises(ValueError):
+            dispatch(idx,"/api/boundary_plan",dict(args,limit=3,stamp=found["stamp"]))

@@ -163,8 +163,8 @@ function render(){
     action(tools,'launch','创建实例',async()=>show(await api('launch',{data,stamp:draft.stamp,fault})),'primary');
   }else{
     action(left,'fork','复制为草案',()=>openDraft(inputOf(plan)));
-    action(left,'returnDraft','返回草案',async()=>{
-      await openDraft(data);
+    action(left,'returnDraft','返回草案',()=>{
+      live=view=null;selected='0';folds.clear();storeDraft();
     });
     for(const [op,label] of [['step','下一批'],['play','▶ 运行']]){
       action(tools,op,label,()=>change(op),op==='play'?'primary':'').disabled=phase!=='ready';
