@@ -37,6 +37,14 @@ Each isolated feature package includes an implementation in `handler.py` and a c
 
 Run `python -m examples.dispatch_demo demo.sqlite` from the checkout to see an independent serial workflow insert temporary steps, wait for review and resume after injected failures. It uses its own integer example. The target project never loads this scheduler.
 
+## Insert a forwarding node and check the result
+
+In 副本同步 select a call within the synchronized package. Choose 插入 to preview a forwarding function and its argument bindings. Generate a new copy, then use 拔除 to reverse the transformation. Only generated forwarders can be removed. Editing arbitrary business logic through graph edges remains a proposal. 工程 Skill shows project-local review checklists derived from these operations. Only manually approved versions enter task context.
+
+Use 行为核验 with the [ticket](evidence/engineering-tickets-20261230T102923Z/raw.json) or [Django](evidence/engineering-django-20261230T102926Z/raw.json) report to compare the original with either generated version. [Project tests and limitations](evidence/engineering.md) cover specific Django test modules, observed paths and the original source hashes.
+
+Run `python -m examples.dispatch_demo.fanout fanout.sqlite` to try nested fan-out, deterministic joins and recovery of a failed branch. This separate prototype only uses registered integer handlers.
+
 ## Contract checks
 
 Expand 节点契约 for static parameter and return evidence. In a draft, choose the approval edge at line 10 and select `notify`. Mapping its result to the downstream ticket blocks insertion because `None` cannot provide a `Ticket`. Keep the original argument to review the duplicate notification risk. Expand 影响分析 after editing for bounded upstream and downstream paths, affected modules, writes and possible cycles.

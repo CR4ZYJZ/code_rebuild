@@ -1,0 +1,38 @@
+{
+  "status": "matched",
+  "checks": {
+    "source": true,
+    "isolate": true,
+    "graph": true,
+    "playbook": true,
+    "inputs": true,
+    "behavior": true,
+    "forwarding": true,
+    "suites": true,
+    "fanout": true
+  },
+  "total": 33,
+  "inserted": 33,
+  "removed": 33,
+  "forwarded": 4,
+  "suites": [
+    {
+      "total": 6,
+      "successful": 6,
+      "skipped": 0,
+      "passed": true
+    },
+    {
+      "total": 6,
+      "successful": 6,
+      "skipped": 0,
+      "passed": true
+    },
+    {
+      "total": 6,
+      "successful": 6,
+      "skipped": 0,
+      "passed": true
+    }
+  ]
+}

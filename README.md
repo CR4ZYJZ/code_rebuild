@@ -72,18 +72,25 @@ python -m atlas "/path/to/python-source" --port 0
 
 ![检查候选图并预览新功能包](docs/images/sync.png)
 
-点击 **行为核验**，选择仓库中的[工单原始报告](evidence/nodes-tickets-20261230T074342Z/raw.json)或[Django 原始报告](evidence/nodes-django-20261230T074343Z/raw.json)，逐例查看输入、预期、调用、语句路径、状态和异常。界面仅比较观测数据，完整性检查和重新运行见[复现实验](evidence/nodes.md)。
+### 选边插拔与工程核验
+
+1. 在 **副本同步** 选工单入口 `review_ticket`，点第二处调用 `approve_ticket` 旁边的 **插入**。检查原判断、参数对应关系和代码差异，点击 **生成新副本**。转发节点保留原有目标、入参和返回。只影响这一处调用。
+2. 在新版本中点击 **拔除**，预览后再生成副本。带有转发节点的实现处于锁定状态，全部拔除后可继续手改。基于原项目的任意业务插拔仍保留为评审草案。
+3. 打开 **工程 Skill**，查看平台从操作中总结的候选步骤与参数正反检查。人工启用后，相关任务上下文可复用该版本。可拒绝、撤回或恢复。Skill 只提供本项目内的核验建议。
+4. 点击 **行为核验**，选择[工单原始报告](evidence/engineering-tickets-20261230T102923Z/raw.json)或[Django 原始报告](evidence/engineering-django-20261230T102926Z/raw.json)。切换插入后和拔除后，逐例查看输入、预期、调用、语句路径、状态和异常。完整性检查和重跑见[工程试验](evidence/engineering.md)。
+
+![工单批准调用点的转发预览与参数绑定](docs/images/links.png)
 
 <details>
 <summary>查看逐例结果</summary>
 
-![工单行为核验](docs/images/proofs.png)
+![工单三版本对照与项目测试结果](docs/images/engineering-report.png)
 
 </details>
 
-另可在仓库根目录运行 `python -m examples.dispatch_demo demo.sqlite`，观察独立整数流程的人工等待、日志插拔、故障重试与断点继续。它不会接管目标项目的业务流程。
+另可在仓库根目录运行 `python -m examples.dispatch_demo demo.sqlite`，观察独立整数流程的人工等待、日志插拔、故障重试与断点继续。运行 `python -m examples.dispatch_demo.fanout fanout.sqlite` 查看递归任务、并行分支、故障隔离与有序汇合。两个演示都不接管目标项目的业务流程。
 
-[功能包与双向同步协议](docs/adr/0007-node-sync.md) · [独立调度示范](examples/dispatch_demo/README.md) · [隔离边界](docs/adr/0006-isolated-refactoring.md)
+[插拔、Skill 与子图](docs/adr/0008-graph-operations.md) · [功能包与双向同步协议](docs/adr/0007-node-sync.md) · [独立调度示范](examples/dispatch_demo/README.md) · [隔离边界](docs/adr/0006-isolated-refactoring.md)
 
 ### 调用图与重构草案
 
@@ -152,6 +159,8 @@ python -m benchmarks.refactor_run --verify evidence/refactor-tickets-20261230T02
 python -m benchmarks.refactor_run --verify evidence/refactor-django-20261230T021730Z
 python -m benchmarks.node_run --verify evidence/nodes-tickets-20261230T074342Z
 python -m benchmarks.node_run --verify evidence/nodes-django-20261230T074343Z
+python -m benchmarks.engineering_run --verify evidence/engineering-tickets-20261230T102923Z
+python -m benchmarks.engineering_run --verify evidence/engineering-django-20261230T102926Z
 ```
 
 [试验档案](evidence/README.md)包含真实标准库、工单样例及合成负载，记录了漏检和已知局限。仓库已公开，代码和实验数据的许可条款尚未选定。

@@ -22,3 +22,23 @@ python -m unittest tests.test_scheduler_demo
 [可执行示例](__main__.py) 在第一个实例完成乘法后插入日志，移除再插入日志，随后插入人工环节。关闭数据库后重新连接再批准。末步模拟两次超时，一次自动重试耗尽后人工重试。再次打开数据库后从末步继续。第二个实例按原流程完成。示例的角色名由调用方显式传入，仅用于检查状态转换，未接入身份认证。
 
 状态与事件同一事务提交。加载未匹配的引擎版本会拒绝继续。仅限受信任的本地演示，不执行任意插件，暂不处理外部副作用、并行汇合、超时调度或分布式恢复。实例插件不发布为通用流程，也不会写入被分析的项目。
+
+## 动态模板与递归子图
+
+执行 `python -m examples.dispatch_demo.fanout fanout.sqlite`。模块只依赖同一目录的引擎和标准库。演示将 `[1, [2, 3], 4]` 按 [template.json](template.json) 展开。偶数走乘二，奇数走加一，也可显式指定已注册的子类。数组表达并行子任务，按位置取回各子任务的输出，求和后再进入上层汇合。空数组输出 0。
+
+```python
+from contextlib import closing
+from examples.dispatch_demo.fanout import Fanout
+
+with closing(Fanout("fanout.sqlite")) as scheduler:
+    job = scheduler.start([1, {"kind": "double", "value": 3}, [4, 5]], {"workers": 2})
+    print(scheduler.advance(job)["steps"])
+
+with closing(Fanout("fanout.sqlite")) as scheduler:
+    print(scheduler.run(job)["output"])  # 22
+```
+
+[Fanout](fanout.py) 每次提交一批就绪任务与事件。默认深度 5、宽度 12、最多 128 个节点、4 个工作线程，允许按实例调整到上限 16、64、1024、16。启动后按已保存的实例计划执行，校验引擎和计划指纹。演示在一个分支首次运行时模拟超时，其余分支可以继续。状态转为 `paused` 后重新连接并调用 `retry(job, "0.1.0", "operator")`，只恢复指定失败的分支。
+
+批次内的线程只执行已注册的纯计算。单机 SQLite 写事务覆盖整个批次，进程中途退出时未提交的批次可能重算。此机制不承诺外部副作用只执行一次。该示范没有开启远程脚本、LLM 任意路由、生产认证或跨机器调度。
