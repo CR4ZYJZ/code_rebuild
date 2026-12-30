@@ -38,7 +38,7 @@ class Quota:
             conn.execute("CREATE TABLE IF NOT EXISTS budget(used INTEGER)")
             if not conn.execute("SELECT 1 FROM budget").fetchone():
                 previous = sum(load(p).get("django_requests",0)
-                               for pattern in ("scale-django-*/raw.json","lab-*/raw.json")
+                               for pattern in ("scale-django-*/raw.json","lab-*/raw.json","cycle-*/raw.json")
                                for p in directory.glob(pattern))
                 conn.execute("INSERT INTO budget VALUES(?)",(previous,))
 
