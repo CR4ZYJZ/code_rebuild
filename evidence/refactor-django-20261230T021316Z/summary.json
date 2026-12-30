@@ -1,0 +1,27 @@
+{
+  "matched": 14,
+  "total": 14,
+  "failures": [],
+  "checks": {
+    "api": true,
+    "source": true,
+    "changed": true,
+    "verified_copies": true,
+    "exit": true,
+    "selected": true,
+    "recalled": true,
+    "archived": true,
+    "blocked": true
+  },
+  "files": 883,
+  "extracted": 4,
+  "modules": 5,
+  "bundles": 5,
+  "paths": 4,
+  "control_kinds": [
+    "assign",
+    "except",
+    "return",
+    "try"
+  ]
+}

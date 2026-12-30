@@ -23,6 +23,14 @@ From the checkout, `python -m atlas "/path/to/source" --port 0` opens a differen
 
 Open 项目结构 to browse modules, functional groups and functions. Expand 路径推理 to filter branch outcomes. 任务上下文 shows a bounded evidence bundle, a static call chain and local handoff notes. Save a checkpoint to resume after reopening the same project and cache. Changed evidence requires a fresh review. [Django pilot results](evidence/scale.md) include offline rechecks, limited model calls and known misses.
 
+## Review an isolated refactoring
+
+Select `review_ticket`. Use 控制流细图 to inspect three bounded paths, jump to source or export a Mermaid graph. 工程记忆 stores decisions, constraints, lessons, risks and migration freezes locally. Confirm a proposal to include it in task context. A source snapshot change requires fresh review after reindexing. Active freezes keep blocking extraction until archived or superseded. Set `--memory-root` to keep records outside the rebuildable cache.
+
+Open 跨模块与沙箱, select a group by shared writes or vocabulary, or select all eight functions. Enter `ticket_review`, review the diff and choose 生成隔离副本. Each run under the private cache's `sandboxes/` includes `baseline/`, `candidate/`, `manifest.json` and `change.diff`. Only indexed Python files are copied. Keep copies private. Drafts can supply moves to a single feature. Edge changes stay in the review view.
+
+Original entry points delegate to extracted implementations. Additional frames and imports can affect reflection, tracebacks and loading behavior. [Differential tests](evidence/refactor.md) run only against copies of two pinned public fixtures, separately from the workbench. They cover specific inputs and observed effects.
+
 ## Contract checks
 
 Expand 节点契约 for static parameter and return evidence. In a draft, choose the approval edge at line 10 and select `notify`. Mapping its result to the downstream ticket blocks insertion because `None` cannot provide a `Ticket`. Keep the original argument to review the duplicate notification risk. Expand 影响分析 after editing for bounded upstream and downstream paths, affected modules, writes and possible cycles.
@@ -40,7 +48,7 @@ Search also indexes code identifiers and short literals. Graph mode follows call
 
 The code knowledge graph is a static approximation. A function has a relative path and a qualified name. Call evidence records a line, syntax order and some guards. Dynamic dispatch, aliases and framework wiring can yield missing or incorrect edges. Inspect the source before relying on an inference. Hybrid search combines lexical matching with a small bilingual concept dictionary.
 
-Analysis does not import, run or rewrite the selected project. Existing agents keep their original behavior. Saved drafts stay in the local project database. Behavior-preserving refactoring and runtime checkpoints remain future work.
+The workbench keeps the selected project read-only, leaves its agents alone and never executes the generated copies. Platform engineering records and drafts stay local. Runtime checkpoints remain future work.
 
 <a id="extensions"></a>
 ## Extension points

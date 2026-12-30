@@ -1,0 +1,948 @@
+{
+  "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+  "domain": {
+    "modules": [
+      "review.py",
+      "access.py",
+      "actions.py"
+    ],
+    "members": [
+      "review.py::review_ticket",
+      "access.py::check_permission",
+      "access.py::read_roles",
+      "actions.py::approve_ticket",
+      "actions.py::reject_ticket",
+      "actions.py::record_review",
+      "actions.py::notify",
+      "actions.py::set_status"
+    ],
+    "bundles": [
+      {
+        "kind": "write",
+        "members": [
+          "actions.py::approve_ticket",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "review.py::review_ticket"
+        ]
+      },
+      {
+        "kind": "write",
+        "members": [
+          "actions.py::record_review",
+          "review.py::review_ticket"
+        ]
+      },
+      {
+        "kind": "write",
+        "members": [
+          "actions.py::notify",
+          "review.py::review_ticket"
+        ]
+      },
+      {
+        "kind": "concept",
+        "members": [
+          "access.py::check_permission",
+          "actions.py::approve_ticket",
+          "actions.py::notify",
+          "actions.py::record_review",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "review.py::review_ticket"
+        ]
+      },
+      {
+        "kind": "concept",
+        "members": [
+          "actions.py::approve_ticket",
+          "actions.py::notify",
+          "actions.py::record_review",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "review.py::review_ticket"
+        ]
+      },
+      {
+        "kind": "concept",
+        "members": [
+          "access.py::check_permission",
+          "actions.py::approve_ticket",
+          "actions.py::record_review",
+          "review.py::review_ticket"
+        ]
+      },
+      {
+        "kind": "concept",
+        "members": [
+          "access.py::check_permission",
+          "actions.py::record_review",
+          "review.py::review_ticket"
+        ]
+      },
+      {
+        "kind": "concept",
+        "members": [
+          "access.py::check_permission",
+          "review.py::review_ticket"
+        ]
+      },
+      {
+        "kind": "concept",
+        "members": [
+          "actions.py::reject_ticket",
+          "review.py::review_ticket"
+        ]
+      },
+      {
+        "kind": "token",
+        "members": [
+          "actions.py::approve_ticket",
+          "review.py::review_ticket"
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "source": "review.py::review_ticket",
+        "target": "access.py::check_permission",
+        "line": 8,
+        "order": 1
+      },
+      {
+        "source": "review.py::review_ticket",
+        "target": "actions.py::approve_ticket",
+        "line": 10,
+        "order": 2
+      },
+      {
+        "source": "review.py::review_ticket",
+        "target": "actions.py::reject_ticket",
+        "line": 12,
+        "order": 3
+      },
+      {
+        "source": "review.py::review_ticket",
+        "target": "actions.py::record_review",
+        "line": 13,
+        "order": 4
+      },
+      {
+        "source": "review.py::review_ticket",
+        "target": "actions.py::notify",
+        "line": 14,
+        "order": 5
+      },
+      {
+        "source": "access.py::check_permission",
+        "target": "access.py::read_roles",
+        "line": 3,
+        "order": 1
+      },
+      {
+        "source": "actions.py::approve_ticket",
+        "target": "actions.py::set_status",
+        "line": 3,
+        "order": 1
+      },
+      {
+        "source": "actions.py::reject_ticket",
+        "target": "actions.py::set_status",
+        "line": 8,
+        "order": 1
+      }
+    ]
+  },
+  "paths": [
+    {
+      "nodes": [
+        0,
+        2
+      ],
+      "labels": [
+        "不成立",
+        "raise"
+      ],
+      "lines": [
+        8,
+        16
+      ],
+      "outcome": "raise"
+    },
+    {
+      "nodes": [
+        0,
+        1,
+        3,
+        5,
+        6,
+        7
+      ],
+      "labels": [
+        "成立",
+        "成立",
+        "继续",
+        "继续",
+        "继续",
+        "return"
+      ],
+      "lines": [
+        8,
+        9,
+        10,
+        13,
+        14,
+        17
+      ],
+      "outcome": "return"
+    },
+    {
+      "nodes": [
+        0,
+        1,
+        4,
+        5,
+        6,
+        7
+      ],
+      "labels": [
+        "成立",
+        "不成立",
+        "继续",
+        "继续",
+        "继续",
+        "return"
+      ],
+      "lines": [
+        8,
+        9,
+        12,
+        13,
+        14,
+        17
+      ],
+      "outcome": "return"
+    }
+  ],
+  "bounded": false,
+  "kinds": [
+    "branch",
+    "expr",
+    "raise",
+    "return"
+  ],
+  "blocked": true,
+  "recalled": true,
+  "archived": true,
+  "files": 3,
+  "changed": [
+    "_atlas_ticket_review.py",
+    "access.py",
+    "actions.py",
+    "review.py"
+  ],
+  "mapping": {
+    "access.py::check_permission": "_atlas_ticket_review.py::checkPermission_access",
+    "access.py::read_roles": "_atlas_ticket_review.py::readRoles_access",
+    "actions.py::approve_ticket": "_atlas_ticket_review.py::approveTicket_actions",
+    "actions.py::notify": "_atlas_ticket_review.py::notify_actions",
+    "actions.py::record_review": "_atlas_ticket_review.py::recordReview_actions",
+    "actions.py::reject_ticket": "_atlas_ticket_review.py::rejectTicket_actions",
+    "actions.py::set_status": "_atlas_ticket_review.py::setStatus_actions",
+    "review.py::review_ticket": "_atlas_ticket_review.py::reviewTicket_review"
+  },
+  "dependencies": {
+    "access.py::check_permission": [
+      "read_roles"
+    ],
+    "access.py::read_roles": [],
+    "actions.py::approve_ticket": [
+      "set_status"
+    ],
+    "actions.py::notify": [],
+    "actions.py::record_review": [],
+    "actions.py::reject_ticket": [
+      "set_status"
+    ],
+    "actions.py::set_status": [],
+    "review.py::review_ticket": [
+      "PermissionError",
+      "approve_ticket",
+      "check_permission",
+      "notify",
+      "record_review",
+      "reject_ticket"
+    ]
+  },
+  "hashes": {
+    "baseline": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+    "candidate": "df9fefd8cdac52bf255b72ed95e3bb1e7b9e562928deb770df8480fec985efe8"
+  },
+  "stamp": "9473ca9bc227a6c772df94077de6b411cff7dc5c996b35861c1274fcda26f027",
+  "patch_hash": "4272fa6d663cd41578efde890df10ac4b9043430dae77cec9cec2256298a5e7f",
+  "baseline": {
+    "api": {
+      "review.py::review_ticket": {
+        "signature": "(ticket, reviewer, decision)",
+        "module": "review",
+        "name": "review_ticket",
+        "doc": "ed3e713a9f1e5593bc8f82af4565c40f8d064f657f809458f0577511f9ffdb9c"
+      },
+      "access.py::check_permission": {
+        "signature": "(user, ticket)",
+        "module": "access",
+        "name": "check_permission",
+        "doc": "a45623a9874d628c15041df417661f174a1a2d5eb448990f76d15a0d4c876da2"
+      },
+      "access.py::read_roles": {
+        "signature": "(user)",
+        "module": "access",
+        "name": "read_roles",
+        "doc": "ab330e6882ac53bf5490090ffe985c068d203202d2cc8e8657c6d0c6453fc152"
+      },
+      "actions.py::approve_ticket": {
+        "signature": "(ticket)",
+        "module": "actions",
+        "name": "approve_ticket",
+        "doc": "1519ade89d72013b6ff8ad884dfe25dab5992a2a5d80f31cf83db1c4383ce011"
+      },
+      "actions.py::reject_ticket": {
+        "signature": "(ticket)",
+        "module": "actions",
+        "name": "reject_ticket",
+        "doc": "ce92a1d8893f7cae5649aecaef68355e2b4b69686fba6594f178cd305be7f059"
+      },
+      "actions.py::set_status": {
+        "signature": "(ticket, status)",
+        "module": "actions",
+        "name": "set_status",
+        "doc": "c98e45dfe9ed39ed2354df1d11cf06ef719a5d64b93e953fc9fd7158d25ed016"
+      },
+      "actions.py::record_review": {
+        "signature": "(ticket, reviewer)",
+        "module": "actions",
+        "name": "record_review",
+        "doc": "ba46a33b64820afc7246e9bca249ee5b96abca437c825205923524fcededd607"
+      },
+      "actions.py::notify": {
+        "signature": "(ticket)",
+        "module": "actions",
+        "name": "notify",
+        "doc": "fd099700f4f518567a47786168beb577b2fee314b724b660abfc19a25f1abfb5"
+      }
+    },
+    "rows": [
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "approved",
+        "exception": null,
+        "case": "approve",
+        "state": {
+          "team": 1,
+          "status": "approved",
+          "history": [
+            [
+              7,
+              "approved"
+            ]
+          ],
+          "outbox": [
+            "approved"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "case": "reject",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "case": "other-decision",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "case": "no-role",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": []
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "case": "other-team",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 2,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'roles'"
+        },
+        "case": "missing-role-field",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'history'"
+        },
+        "case": "missing-history",
+        "state": {
+          "team": 1,
+          "status": "approved",
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'outbox'"
+        },
+        "case": "missing-outbox",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "approved",
+        "exception": null,
+        "case": "existing-audit",
+        "state": {
+          "team": 1,
+          "status": "approved",
+          "history": [
+            [
+              4,
+              "pending"
+            ],
+            [
+              7,
+              "approved"
+            ]
+          ],
+          "outbox": [
+            "approved"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      }
+    ],
+    "elapsed_ns": 119309400,
+    "exit": 0,
+    "unchanged": true
+  },
+  "candidate": {
+    "api": {
+      "review.py::review_ticket": {
+        "signature": "(ticket, reviewer, decision)",
+        "module": "review",
+        "name": "review_ticket",
+        "doc": "ed3e713a9f1e5593bc8f82af4565c40f8d064f657f809458f0577511f9ffdb9c"
+      },
+      "access.py::check_permission": {
+        "signature": "(user, ticket)",
+        "module": "access",
+        "name": "check_permission",
+        "doc": "a45623a9874d628c15041df417661f174a1a2d5eb448990f76d15a0d4c876da2"
+      },
+      "access.py::read_roles": {
+        "signature": "(user)",
+        "module": "access",
+        "name": "read_roles",
+        "doc": "ab330e6882ac53bf5490090ffe985c068d203202d2cc8e8657c6d0c6453fc152"
+      },
+      "actions.py::approve_ticket": {
+        "signature": "(ticket)",
+        "module": "actions",
+        "name": "approve_ticket",
+        "doc": "1519ade89d72013b6ff8ad884dfe25dab5992a2a5d80f31cf83db1c4383ce011"
+      },
+      "actions.py::reject_ticket": {
+        "signature": "(ticket)",
+        "module": "actions",
+        "name": "reject_ticket",
+        "doc": "ce92a1d8893f7cae5649aecaef68355e2b4b69686fba6594f178cd305be7f059"
+      },
+      "actions.py::set_status": {
+        "signature": "(ticket, status)",
+        "module": "actions",
+        "name": "set_status",
+        "doc": "c98e45dfe9ed39ed2354df1d11cf06ef719a5d64b93e953fc9fd7158d25ed016"
+      },
+      "actions.py::record_review": {
+        "signature": "(ticket, reviewer)",
+        "module": "actions",
+        "name": "record_review",
+        "doc": "ba46a33b64820afc7246e9bca249ee5b96abca437c825205923524fcededd607"
+      },
+      "actions.py::notify": {
+        "signature": "(ticket)",
+        "module": "actions",
+        "name": "notify",
+        "doc": "fd099700f4f518567a47786168beb577b2fee314b724b660abfc19a25f1abfb5"
+      }
+    },
+    "rows": [
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "approved",
+        "exception": null,
+        "case": "approve",
+        "state": {
+          "team": 1,
+          "status": "approved",
+          "history": [
+            [
+              7,
+              "approved"
+            ]
+          ],
+          "outbox": [
+            "approved"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "case": "reject",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "case": "other-decision",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "case": "no-role",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": []
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "case": "other-team",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 2,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'roles'"
+        },
+        "case": "missing-role-field",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'history'"
+        },
+        "case": "missing-history",
+        "state": {
+          "team": 1,
+          "status": "approved",
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'outbox'"
+        },
+        "case": "missing-outbox",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "approved",
+        "exception": null,
+        "case": "existing-audit",
+        "state": {
+          "team": 1,
+          "status": "approved",
+          "history": [
+            [
+              4,
+              "pending"
+            ],
+            [
+              7,
+              "approved"
+            ]
+          ],
+          "outbox": [
+            "approved"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      }
+    ],
+    "elapsed_ns": 109454800,
+    "exit": 0,
+    "unchanged": true
+  },
+  "after": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+}
