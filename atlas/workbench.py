@@ -4,6 +4,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from .search import search
+from .flow import diagram
+from .semantic import ask
 from .compatibility import assess
 from .impact import analyze
 from . import operations, registry, versions
@@ -11,6 +13,8 @@ from . import operations, registry, versions
 WEB = Path(__file__).with_name("web")
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/checks.js": ("checks.js", "text/javascript"),
+          "/flow.js": ("flow.js", "text/javascript"),
+          "/flow.css": ("flow.css", "text/css"),
           "/library.js": ("library.js", "text/javascript"),
           "/draft.js": ("draft.js", "text/javascript"), "/style.css": ("style.css", "text/css")}
 
@@ -28,8 +32,10 @@ def graph_evidence(index, **params):
 
 def dispatch(index, path, args):
     routes = {
-        "/api/status": lambda: index.stats,
+        "/api/status": lambda: dict(index.stats, online=getattr(index, "online", False)),
+        "/api/ask": lambda query: ask(index, query),
         "/api/search": lambda **kw: search(index, **kw),
+        "/api/flow": lambda key: diagram(index, key),
         "/api/graph": lambda **kw: graph_evidence(index, **kw),
         "/api/assess": lambda **kw: assess(index, **kw),
         "/api/impact": lambda **kw: analyze(index, **kw),

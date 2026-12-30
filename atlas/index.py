@@ -19,6 +19,7 @@ SKIP = {"venv", "__pycache__", "build", "dist", "node_modules", "site-packages",
 SCHEMA = "1"
 PARSER_FINGERPRINT = hashlib.sha256(
     Path(__file__).with_name("parser.py").read_bytes() +
+    Path(__file__).with_name("control.py").read_bytes() +
     Path(__file__).with_name("contracts.py").read_bytes() + sys.version.encode()
 ).hexdigest()
 

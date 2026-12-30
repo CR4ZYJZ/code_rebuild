@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Code Atlas · 代码图谱</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/flow.css">
   <link rel="icon" href="data:,">
   <script type="module" src="/app.js"></script>
 </head>
@@ -15,30 +16,40 @@
   <p id="stats"></p>
   <details id="warnings" hidden><summary>解析提示</summary><div></div></details>
   <form id="search">
-    <label for="query">查找业务或函数</label>
-    <div class="row"><input id="query" maxlength="300" placeholder="试试工单审核流程" required><button class="primary" aria-label="搜索">搜索</button></div>
+    <label for="query">提问或查找函数</label>
+    <div class="row"><input id="query" maxlength="300" placeholder="试试工单审核流程" required><button class="primary" aria-label="搜索">查询</button></div>
     <select id="mode" aria-label="检索模式">
+      <option value="business">业务问答 · 生成流程图</option>
       <option value="hybrid">混合检索 · 关键词 + 概念</option><option value="keyword">仅关键词</option>
       <option value="graph">混合检索 + 图扩展</option>
     </select>
+    <small id="modelNotice"></small>
   </form>
   <h2 id="count">候选函数</h2><div id="hits"></div>
-  <footer><button id="log">核验历史</button>　● 本机只读分析<br>概念匹配受离线词表覆盖范围限制。</footer>
+  <footer><button id="log">核验历史</button>　● 源码只读</footer>
 </aside>
 <dialog id="history"><button id="close">关闭</button><h3>本项目最近 100 条核验记录</h3><div></div></dialog>
 <dialog id="library"><div class="row"><h2 id="libraryTitle"></h2><button id="libraryClose">关闭</button></div><div id="libraryBody"></div></dialog>
 <main>
-  <header><div><small>工作区　/　静态调用图</small><h2 id="focus">选择入口函数</h2></div>
+  <header><div><small id="viewName">工作区　/　代码图谱</small><h2 id="focus">选择入口函数</h2></div>
     <div class="row"><button id="registry">契约中心</button><button id="versions">草案版本</button>
     <button id="mermaid" disabled>↓ 导出 Mermaid</button></div></header>
-  <section class="toolbar">
+  <div id="views" hidden><button id="flowTab">业务流程</button><button id="callTab">调用图</button><small id="modelState"></small></div>
+  <section id="workflow" hidden>
+    <div id="answer"></div>
+    <div id="groups"></div><div id="members" hidden></div>
+    <div id="trail"></div>
+    <div id="viewport"><div id="flowBoard"></div></div>
+    <div class="legend">◇ 判断　＋ 展开函数　点击行号查看源码<span id="flowWarning"></span></div>
+  </section>
+  <section class="toolbar" id="graphTools">
     <select id="direction" aria-label="查看方向"><option value="out">下游调用</option><option value="in">上游调用</option><option value="both">双向关联</option></select>
     <select id="depth" aria-label="跳数"><option value="1">1 跳</option><option value="2" selected>2 跳</option><option value="3">3 跳</option><option value="4">4 跳</option><option value="8">8 跳</option></select>
     <span id="bounds"></span>
     <div class="row"><button id="minus" aria-label="缩小">−</button><button id="fit">适应</button><button id="plus" aria-label="放大">＋</button></div>
   </section>
   <div id="paper"><svg id="graph" role="group" aria-label="局部调用图"></svg><p id="empty">输入业务问题或函数名，选择入口后查看局部关系。</p></div>
-  <div class="legend"><b>━</b> 调用　 <em>┄</em> 带条件　 <span id="guide">数字为函数内语法次序，点击连线定位调用行。</span></div>
+  <div class="legend" id="graphLegend"><b>━</b> 调用　 <em>┄</em> 带条件　 <span id="guide">数字为函数内语法次序，点击连线定位调用行。</span></div>
 </main>
 <section id="inspector">
   <nav><button id="inspect" class="active">源码核验</button><button id="plan">重构草案</button></nav>

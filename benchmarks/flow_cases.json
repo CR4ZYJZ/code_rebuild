@@ -1,0 +1,12 @@
+{
+  "questions": [
+    ["工单审核流程", "review.py::review_ticket"],
+    ["谁有资格审批这张票据？", "access.py::check_permission"],
+    ["如果审核未通过，工单会怎样？", "actions.py::reject_ticket"],
+    ["审核结果存到了哪个发件箱？", "actions.py::notify"]
+  ],
+  "entry": "review.py::review_ticket",
+  "paths": [[8,9,10,13,14,17],[8,9,12,13,14,17],[8,16]],
+  "guards": {"8":"check_permission(reviewer, ticket)", "9":"decision == 'approve'"},
+  "calls": {"8":"access.py::check_permission", "10":"actions.py::approve_ticket", "12":"actions.py::reject_ticket", "13":"actions.py::record_review", "14":"actions.py::notify"}
+}

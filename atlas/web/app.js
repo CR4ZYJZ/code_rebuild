@@ -1,9 +1,11 @@
 import { Draft, mermaid } from './draft.js';
 import { contractView, editor, renderImpact, bindingLines } from './checks.js';
 import { installLibrary, operation } from './library.js';
+import { renderFlow } from './flow.js';
 const $ = id => document.getElementById(id);
 let graph, draft, selected, focus, zoom=1, timer, request=0, detailRequest=0;
 let editingEdge, pendingFocus, preview = false;
+let business;
 
 function el(tag, text='', cls='') {
   const item = document.createElement(tag);
@@ -46,6 +48,10 @@ function download(file, data) {
 }
 
 function showPlan(on) {
+  if (on) {
+    displayFlow(false);
+    if (draft && !draft.modules.has(selected)) selected = focus;
+  }
   if (!on) {
     preview = false;
     editingEdge = null;
@@ -246,6 +252,10 @@ function draw() {
   const limits = graph.limits.map(k=>k==='nodes'?'节点':'调用').join('、');
   $('bounds').textContent = nodes.length+' 节点　'+edges.length+' 关系'+(limits?' · 已达'+limits+'上限':'');
   $('mermaid').textContent = preview?'↓ 导出草案图':'↓ 导出 Mermaid';
+  if (!$('workflow').hidden) {
+    $('focus').textContent = business.flow.functions[focus].title;
+    $('mermaid').textContent = '↓ 导出流程图';
+  }
   const sizes = new Map(), coords = new Map(), counts = new Map();
   for (const n of nodes) sizes.set(n.level,(sizes.get(n.level)||0)+1);
   const width = sizes.size * 238 - 12, height = Math.max(...sizes.values()) * 102 + 74;
@@ -314,7 +324,37 @@ function draw() {
 function discard() {
   return !draft || draft.saved===JSON.stringify(draft.events) || confirm('更换视图会清除未保存的草案修改，是否继续？');
 }
-async function navigate(key, approved=false) {
+function displayFlow(on) {
+  $('views').hidden = !graph;
+  $('workflow').hidden = !on;
+  for (const name of ['graphTools','paper','graphLegend']) $(name).hidden = on;
+  $('callTab').classList.toggle('chosenView', !on);
+  $('flowTab').classList.toggle('chosenView', on);
+  $('viewName').textContent = on ? '业务流程　/　'+graph.nodes[0].qual : '工作区　/　静态调用图';
+  if (on) {
+    showPlan(false);
+    renderFlow(business, {el, button, svg, inspect, download});
+  } else {
+    $('modelState').textContent = '';
+    draw();
+  }
+}
+$('callTab').onclick = () => {
+  displayFlow(false);
+  if (!graph.nodes.some(n => n.id===selected)) inspect(focus);
+};
+$('flowTab').onclick = async() => {
+  if (!business) {
+    const current = graph;
+    const flow = await api('flow',{key:focus});
+    if (graph!==current) return;
+    if (flow.snapshot!==graph.snapshot) return toast('索引已更新，请重新查询');
+    business = {flow, models:[]};
+  }
+  displayFlow(true);
+};
+
+async function navigate(key, approved=false, result=null) {
   if (!approved && !discard()) return false;
   const seq = ++request;
   pendingFocus = key;
@@ -326,14 +366,17 @@ async function navigate(key, approved=false) {
     if (seq === request) pendingFocus = null;
   }
   if (seq !== request) return;
+  if (result && result.flow.snapshot!==next.snapshot) return toast('索引已更新，请重新查询');
   graph = {...next, direction, depth};
+  business = result;
   focus = selected = key;
   draft = new Draft(graph);
   zoom = 1;
   $('empty').hidden = true;
   $('mermaid').disabled = false;
   for (const b of $('hits').children) b.classList.toggle('chosen', b.dataset.id === key);
-  showPlan(false);
+  displayFlow(!!business);
+  if (!business) showPlan(false);
   await inspect(key);
   return true;
 }
@@ -342,7 +385,10 @@ async function search(approved=false) {
   if (!approved && !discard()) return;
   pendingFocus = null;
   const seq = ++request;
-  const hits = await api('search',{query:$('query').value,mode:$('mode').value,k:12});
+  const query = $('query').value.trim(), mode = $('mode').value;
+  $('count').textContent = '正在检索源码与调用关系…';
+  const result = query && mode==='business' ? await api('ask',{query}) : null;
+  const hits = result ? result.hits : await api('search',{query,mode:mode==='business'?'hybrid':mode,k:12});
   if (seq !== request) return;
   $('count').textContent = '匹配候选　'+hits.length;
   $('hits').replaceChildren();
@@ -355,9 +401,11 @@ async function search(approved=false) {
     if (hit.trace) b.append(el('small','调用行 '+hit.trace.lines.map(l=>'L'+l).join(' → ')));
     $('hits').append(b);
   }
-  if (hits.length) return navigate(hits[0].id,true);
+  if (hits.length) return navigate(hits[0].id,true,result);
   ++detailRequest;
   focus = selected = graph = draft = null;
+  business = null;
+  displayFlow(false);
   $('empty').hidden = false;
   $('empty').textContent = '没有匹配结果，试试函数名或其他关键词。';
   $('graph').replaceChildren();
@@ -372,6 +420,7 @@ async function search(approved=false) {
 async function load(refresh=false) {
   if (refresh && !discard()) return;
   const stats = await api(refresh?'refresh':'status');
+  $('modelNotice').textContent = stats.online ? '联网问答 · 问题将发往 DeepSeek 和百炼，请勿输入敏感信息。' : '本地分析 · 优先复用已缓存的模型结果';
   $('project').textContent = stats.project;
   $('stats').textContent = stats.files+' 文件　'+stats.nodes+' 函数　'+stats.edges+' 调用';
   $('warnings').hidden = !stats.warnings.length;
@@ -385,7 +434,8 @@ $('search').onsubmit = e=>{e.preventDefault();search();};
 $('mode').onchange = ()=>search();
 $('inspect').onclick = ()=>showPlan(false);
 $('plan').onclick = ()=>showPlan(true);
-$('mermaid').onclick = ()=>preview ? download('draft.mmd',mermaid(draft.visual(),draft.modules))
+$('mermaid').onclick = ()=>!$('workflow').hidden ? business.exportFlow() :
+  preview ? download('draft.mmd',mermaid(draft.visual(),draft.modules))
   : download('calls.mmd',mermaid(graph));
 for (const name of ['direction','depth']) {
   $(name).onchange = async()=>{
