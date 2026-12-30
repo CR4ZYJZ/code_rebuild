@@ -1,8 +1,10 @@
 """Question -> ranked anchors -> verified source references -> static flow projection."""
+import json
 import math
 
 from .contracts import TICKETS
 from .flow import diagram, title
+from .index import digest
 from .providers import Session
 from .search import search, tokens
 
@@ -89,11 +91,17 @@ def rank(index, query, annotations, vectors, vector):
 
 
 def context(index):
-    # This payload is restricted to the bundled, byte-identical public fixture.
-    nodes = {k: index.node(k) for k in sorted(TICKETS["nodes"])}
+    # A second workbench may have refreshed this database since startup. Check
+    # and copy the public snapshot in a single transaction, before network I/O.
+    with index.db:
+        index.db.execute("BEGIN")
+        hashes = dict(index.db.execute("SELECT path,hash FROM files"))
+        if digest(json.dumps(hashes, sort_keys=True).encode()) != TICKETS["snapshot"]:
+            raise ValueError("Index changed in another session")
+        nodes = {k: index.node(k) for k in sorted(TICKETS["nodes"])}
+        edges = [list(r) for r in index.db.execute("SELECT src,dst FROM edges ORDER BY src,dst")]
     code = {k: [f"{i} {text}" for i, text in enumerate(n["source"].split("\n"), n["start"])]
             for k, n in nodes.items()}
-    edges = [list(r) for r in index.db.execute("SELECT src,dst FROM edges ORDER BY src,dst")]
     return nodes, dict(code=code, calls=edges)
 
 
@@ -103,10 +111,12 @@ def offline(flow):
     labels, citations = [], []
     for step in fn["steps"]:
         label = step["text"]
-        if step["kind"] in ("call", "branch") and len(step["calls"]) == 1:
+        if step["direct"] and len(step["calls"]) == 1:
             called = flow["functions"].get(step["calls"][0]["target"])
             if called:
                 label = called["title"]
+                if called["writes"]:
+                    label += "（写入 " + "、".join(called["writes"]) + "）"
         labels.append(label[:64])
         citations.append(dict(id=root, line=step["line"]))
         if len(labels) == 8:
@@ -132,7 +142,7 @@ def ask(index, query):
             vector = embedded[0] if embedded else None
     hits = rank(index, query, annotations, vectors, vector)
     if session:
-        payload = dict(**data, question=query, candidates=[h["id"] for h in hits[:5]])
+        payload = dict(**data, question=query, candidates=[h["id"] for h in hits[:5] if h["id"] in nodes])
         answer = session.chat("answer", QUESTION, payload, lambda v: cited(v, nodes))
         if answer is not None:
             key = answer.pop("entry")

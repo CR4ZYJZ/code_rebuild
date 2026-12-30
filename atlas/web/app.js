@@ -49,6 +49,7 @@ function download(file, data) {
 
 function showPlan(on) {
   if (on) {
+    ++detailRequest;
     displayFlow(false);
     if (draft && !draft.modules.has(selected)) selected = focus;
   }
@@ -184,7 +185,7 @@ function drawDraft() {
 async function inspect(key, line) {
   const seq = ++detailRequest;
   const n = await api('detail',{key});
-  if (seq !== detailRequest) return;
+  if (seq !== detailRequest || (!$('draft').hidden && !draft?.modules.has(key))) return;
   selected = key;
   for (const node of document.querySelectorAll('.node')) node.classList.toggle('selected',node.dataset.id === key);
   const pane = $('evidence');
@@ -356,6 +357,7 @@ $('flowTab').onclick = async() => {
 
 async function navigate(key, approved=false, result=null) {
   if (!approved && !discard()) return false;
+  const before = draft?.events;
   const seq = ++request;
   pendingFocus = key;
   const direction = $('direction').value, depth = Number($('depth').value);
@@ -366,6 +368,7 @@ async function navigate(key, approved=false, result=null) {
     if (seq === request) pendingFocus = null;
   }
   if (seq !== request) return;
+  if (before !== draft?.events) return toast('查询期间有修改，已保留当前草案');
   if (result && result.flow.snapshot!==next.snapshot) return toast('索引已更新，请重新查询');
   graph = {...next, direction, depth};
   business = result;
@@ -383,6 +386,7 @@ async function navigate(key, approved=false, result=null) {
 
 async function search(approved=false) {
   if (!approved && !discard()) return;
+  const before = draft?.events;
   pendingFocus = null;
   const seq = ++request;
   const query = $('query').value.trim(), mode = $('mode').value;
@@ -390,6 +394,10 @@ async function search(approved=false) {
   const result = query && mode==='business' ? await api('ask',{query}) : null;
   const hits = result ? result.hits : await api('search',{query,mode:mode==='business'?'hybrid':mode,k:12});
   if (seq !== request) return;
+  if (before !== draft?.events) {
+    $('count').textContent = '匹配候选　'+$('hits').children.length;
+    return toast('查询期间有修改，已保留当前草案');
+  }
   $('count').textContent = '匹配候选　'+hits.length;
   $('hits').replaceChildren();
   for (const hit of hits) {
@@ -402,36 +410,48 @@ async function search(approved=false) {
     $('hits').append(b);
   }
   if (hits.length) return navigate(hits[0].id,true,result);
+  clearView('没有匹配结果，试试函数名或其他关键词。');
+}
+function clearView(message) {
+  ++request;
+  pendingFocus = null;
   ++detailRequest;
   focus = selected = graph = draft = null;
   business = null;
   displayFlow(false);
   $('empty').hidden = false;
-  $('empty').textContent = '没有匹配结果，试试函数名或其他关键词。';
+  $('empty').textContent = message;
   $('graph').replaceChildren();
   $('graph').setAttribute('width',0);
   $('graph').setAttribute('height',0);
   $('mermaid').disabled = true;
-  $('focus').textContent = '未找到入口';
+  $('focus').textContent = '选择入口函数';
   $('bounds').textContent = '';
   $('evidence').replaceChildren(el('p','请选择其他函数。'));
   showPlan(false);
 }
 async function load(refresh=false) {
   if (refresh && !discard()) return;
+  if (refresh) {
+    clearView('已清空上次结果，请点击查询。');
+    $('hits').replaceChildren();
+    $('count').textContent = '候选函数';
+  }
   const stats = await api(refresh?'refresh':'status');
   $('modelNotice').textContent = stats.online ? '联网问答 · 问题将发往 DeepSeek 和百炼，请勿输入敏感信息。' : '本地分析 · 优先复用已缓存的模型结果';
   $('project').textContent = stats.project;
   $('stats').textContent = stats.files+' 文件　'+stats.nodes+' 函数　'+stats.edges+' 调用';
   $('warnings').hidden = !stats.warnings.length;
   $('warnings').lastElementChild.textContent = stats.warnings.map(w=>w.path+' · '+w.message).join('\n');
-  if (!refresh && stats.project === 'tickets') $('query').value = '工单审核流程';
   if (refresh) toast('重解析 '+stats.parsed+' 个文件，复用 '+stats.reused+' 个');
-  if ($('query').value || graph) await search(true);
+  if (!refresh && stats.project === 'tickets' && !$('query').value) {
+    $('query').value = '工单审核流程';
+    await search(true);
+  }
 }
 $('refresh').onclick = ()=>load(true);
 $('search').onsubmit = e=>{e.preventDefault();search();};
-$('mode').onchange = ()=>search();
+$('mode').onchange = ()=>{if ($('mode').value!=='business') search();};
 $('inspect').onclick = ()=>showPlan(false);
 $('plan').onclick = ()=>showPlan(true);
 $('mermaid').onclick = ()=>!$('workflow').hidden ? business.exportFlow() :

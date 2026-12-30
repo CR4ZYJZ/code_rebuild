@@ -6,6 +6,7 @@ from pathlib import Path
 from .search import search
 from .flow import diagram
 from .semantic import ask
+from .contracts import TICKETS
 from .compatibility import assess
 from .impact import analyze
 from . import operations, registry, versions
@@ -31,8 +32,16 @@ def graph_evidence(index, **params):
 
 
 def dispatch(index, path, args):
+    def status():
+        return dict(index.stats, online=bool(getattr(index, "online", False)
+                                             and index.stats["snapshot"] == TICKETS["snapshot"]))
+
+    def refresh():
+        index.refresh()
+        return status()
+
     routes = {
-        "/api/status": lambda: dict(index.stats, online=getattr(index, "online", False)),
+        "/api/status": status,
         "/api/ask": lambda query: ask(index, query),
         "/api/search": lambda **kw: search(index, **kw),
         "/api/flow": lambda key: diagram(index, key),
@@ -42,7 +51,7 @@ def dispatch(index, path, args):
         "/api/detail": index.detail,
         "/api/review": index.review,
         "/api/history": index.history,
-        "/api/refresh": index.refresh,
+        "/api/refresh": refresh,
         "/api/registry": lambda **kw: registry.entries(index,**kw),
         "/api/templates": lambda: operations.templates(index),
         "/api/register_adapter": lambda **kw: registry.register_adapter(index,**kw),

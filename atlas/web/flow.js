@@ -1,13 +1,15 @@
 const $ = id => document.getElementById(id);
-const safe = text => text.replace(/[^\p{L}\p{N}_. /:@=!-]/gu,' ').replace(/ +/g,' ');
+const safe = text => text.replace(/[^\p{L}\p{N}_. /:@=!-]/gu,c=>'#'+c.codePointAt(0)+';');
 
 function projection(fn, functions) {
   const rows = fn.steps.map(step => {
     const targets = step.calls.filter(c=>functions[c.target]);
     const single = targets.length === 1 ? functions[targets[0].target] : null;
     let text = step.text;
-    if (single && step.calls.length===1 && text.startsWith(step.calls[0].expression+'(')
-        && ['branch','call'].includes(step.kind)) text = single.title;
+    if (step.direct && single && step.calls.length===1) {
+      text = single.title;
+      if (single.writes.length) text += ' · 写入 '+single.writes.join('、');
+    }
     if (step.kind==='opaque') text += ' · 内部路径待核验';
     if (step.kind==='raise') text = text.replace(/^raise /,'抛出 ');
     if (step.kind==='return') text = text.replace(/^return\b/,'返回');
@@ -28,7 +30,7 @@ function projection(fn, functions) {
 function chart(fn, rows) {
   const lines = ['flowchart TD'];
   rows.forEach((s,i)=>{
-    const label = safe(s.label+' '+s.targets.map(t=>t.expression).join(' ')+' · '+fn.path+(s.line?' L'+s.line:''));
+    const label = safe(s.label+(s.label!==s.text?' '+s.text:'')+' · '+fn.path+(s.line?' L'+s.line:''));
     lines.push('  s'+i+(s.kind==='branch'?'{"'+label+'"}':'["'+label+'"]'));
     s.next.forEach((dest,b)=>{
       if (dest!==null) lines.push('  s'+i+' -->'+(s.kind==='branch'?b?'|否|':'|是|':'')+' s'+dest);

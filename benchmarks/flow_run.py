@@ -69,7 +69,7 @@ def report(spec, raw, online):
                 cited += len(answer["citations"])
             for m in data["models"]:
                 states[m["stage"]+"/"+m["state"]] += 1
-                if "tokens" in m:
+                if "total_tokens" in m.get("tokens",{}):
                     tokens[m["model"]] += m["tokens"]["total_tokens"]
                 if phase != "assisted" and m["state"] == "live":
                     raise ValueError("Unexpected live use")

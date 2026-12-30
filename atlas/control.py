@@ -41,6 +41,7 @@ def project(body, ordinals):
             if len(sites) > MAX_CALLS:
                 truncated = True
             step = dict(kind=kind, text=text[:500], line=stmt.lineno, sites=sites[:MAX_CALLS], next=[])
+            step["direct"] = isinstance(part, ast.Call) or kind == "call"
             steps.append(step)
             if kind == "branch":
                 step["next"] = [None, None]
