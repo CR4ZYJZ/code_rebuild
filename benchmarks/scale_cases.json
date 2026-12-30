@@ -1,0 +1,33 @@
+{
+  "tickets": {
+    "questions": [
+      ["工单审核流程","review.py::review_ticket"],
+      ["读取用户角色","access.py::read_roles"],
+      ["发件箱","actions.py::notify"]
+    ],
+    "routes": [
+      ["review.py::review_ticket","access.py::read_roles",[8,3]],
+      ["review.py::review_ticket","actions.py::reject_ticket",[12]]
+    ],
+    "primary": "review.py::review_ticket",
+    "pin": "access.py::read_roles",
+    "change": "actions.py"
+  },
+  "django": {
+    "questions": [
+      ["send_mail 通过什么方式获取连接？","django/core/mail/__init__.py::send_mail"],
+      ["Paginator.get_page 遇到超出范围的页码怎么办？","django/core/paginator.py::Paginator.get_page"],
+      ["Django redirect 如何决定跳转地址？","django/shortcuts.py::redirect"],
+      ["get object or 404 在查不到对象时做什么？","django/shortcuts.py::get_object_or_404"]
+    ],
+    "routes": [
+      ["django/core/mail/__init__.py::send_mail","django/core/mail/__init__.py::get_connection",[81]],
+      ["django/core/paginator.py::Paginator.get_page","django/core/paginator.py::Paginator._get_page",[85,94]],
+      ["django/shortcuts.py::redirect","django/shortcuts.py::resolve_url",[51]],
+      ["django/shortcuts.py::get_object_or_404","django/shortcuts.py::_get_queryset",[80]]
+    ],
+    "primary": "django/core/paginator.py::Paginator.get_page",
+    "pin": "django/core/paginator.py::Paginator._get_page",
+    "change": "django/core/paginator.py"
+  }
+}

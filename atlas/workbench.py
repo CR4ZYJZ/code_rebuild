@@ -9,12 +9,13 @@ from .semantic import ask
 from .contracts import TICKETS
 from .compatibility import assess
 from .impact import analyze
-from . import operations, registry, versions
+from . import operations, registry, versions, units, context
 
 WEB = Path(__file__).with_name("web")
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/checks.js": ("checks.js", "text/javascript"),
           "/flow.js": ("flow.js", "text/javascript"),
+          "/workspace.js": ("workspace.js", "text/javascript"),
           "/flow.css": ("flow.css", "text/css"),
           "/library.js": ("library.js", "text/javascript"),
           "/draft.js": ("draft.js", "text/javascript"), "/style.css": ("style.css", "text/css")}
@@ -45,6 +46,13 @@ def dispatch(index, path, args):
         "/api/ask": lambda query: ask(index, query),
         "/api/search": lambda **kw: search(index, **kw),
         "/api/flow": lambda key: diagram(index, key),
+        "/api/browse": lambda **kw: units.browse(index,**kw),
+        "/api/paths": lambda **kw: context.paths(index,**kw),
+        "/api/route": lambda **kw: context.route(index,**kw),
+        "/api/context": lambda **kw: context.pack(index,**kw),
+        "/api/checkpoint": lambda **kw: context.save(index,**kw),
+        "/api/checkpoints": lambda: context.history(index),
+        "/api/resume": lambda **kw: context.resume(index,**kw),
         "/api/graph": lambda **kw: graph_evidence(index, **kw),
         "/api/assess": lambda **kw: assess(index, **kw),
         "/api/impact": lambda **kw: analyze(index, **kw),
@@ -67,6 +75,11 @@ def dispatch(index, path, args):
     if not isinstance(args, dict):
         raise ValueError
     structures = {"/api/registry": {"offset":int},
+                  "/api/browse": {"offset":int},
+                  "/api/paths": {"choices":dict},
+                  "/api/context": {"budget":int},
+                  "/api/checkpoint": {"budget":int},
+                  "/api/resume": {"version":int},
                   "/api/register_adapter": {"epoch":int},
                   "/api/declare": {"revision":int, "inputs":dict},
                   "/api/plan": {"order":int, "epoch":int, "adapter":dict, "bindings":dict},

@@ -53,11 +53,13 @@ def decode_vectors(rows, count):
 
 
 class Session:
-    def __init__(self, index):
+    def __init__(self, index, allowance=None):
         self.index = index
+        self.allowance = allowance
         self.records = []
         index.db.execute("""CREATE TABLE IF NOT EXISTS inference (
             digest TEXT PRIMARY KEY, value TEXT NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP)""")
+        index.db.execute("CREATE TABLE IF NOT EXISTS vectors(digest TEXT PRIMARY KEY, vector TEXT)")
 
     def request(self, stage, payload, check):
         model = payload["model"]
@@ -72,6 +74,10 @@ class Session:
                 return check(json.loads(row[0]))
             if not getattr(self.index, "online", False):
                 return None
+            if self.allowance is not None:
+                if self.allowance[0]<=0:
+                    raise Unavailable("budget")
+                self.allowance[0] -= 1
             response = post(model, payload)
             reported = response.get("model", "")
             if isinstance(reported, str) and reported.startswith(model):
@@ -104,5 +110,32 @@ class Session:
                             thinking={"type":"disabled"}), check)
 
     def embed(self, stage, texts):
+        if stage != "documents":
+            return self.batch(stage,texts)
+        start = time.perf_counter_ns()
+        keys = [hashlib.sha256(encode([ENDPOINTS[EMBED][:2],EMBED,DIM,t])).hexdigest() for t in texts]
+        found = {}
+        db = self.index.db
+        for key in set(keys):
+            row = db.execute("SELECT vector FROM vectors WHERE digest=?",(key,)).fetchone()
+            if row:
+                found[key] = decode_vectors([dict(index=0,embedding=json.loads(row[0]))],1)[0]
+        missing = {k:t for k,t in zip(keys,texts) if k not in found}
+        if missing:
+            result = self.batch(stage,list(missing.values()))
+            self.records[-1].update(reused=len(texts)-len(missing),requested=len(missing))
+            if not result:
+                return None
+            with db:
+                for key,vector in zip(missing,result):
+                    db.execute("INSERT OR REPLACE INTO vectors VALUES(?,?)",(key,encode(vector).decode()))
+                    found[key] = vector
+        else:
+            self.records.append(dict(stage=stage,model=EMBED,state="cache",requested=0,reused=len(texts),
+                                     digest=hashlib.sha256(encode(keys)).hexdigest(),
+                                     elapsed_ns=time.perf_counter_ns()-start))
+        return [found[key] for key in keys]
+
+    def batch(self,stage,texts):
         return self.request(stage, dict(model=EMBED, input=texts, dimensions=DIM, encoding_format="float"),
                             lambda rows: decode_vectors(rows, len(texts)))

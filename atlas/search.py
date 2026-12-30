@@ -24,36 +24,25 @@ def concepts(text, words):
 
 
 class Catalog:
+    """Consult persisted postings. Materialize features for matching functions only."""
     def __init__(self, index):
         self.snapshot = index.stats["snapshot"]
-        self.by_word = defaultdict(set)
-        self.by_topic = defaultdict(set)
-        self.by_name = defaultdict(set)
-        self.docs = {}
-        self.body = {}
-        for data, contract in index.db.execute("""SELECT n.data,c.data FROM nodes n JOIN registered r
-                ON r.node=n.id JOIN contracts c ON c.serial=r.serial"""):
-            n = json.loads(data)
-            name = tokens(n["name"])
-            text = n["qual"] + " " + n["doc"] + " " + json.loads(contract).get("meaning","")
-            words = tokens(text)
-            topics = concepts(text, words)
-            key = n["id"]
-            for exact in (n["name"], n["qual"]):
-                self.by_name[exact.lower()].add(key)
-            codes, meanings = {}, {}
-            for term, line in n["terms"].items():
-                pieces = tokens(term)
-                for word in pieces:
-                    codes.setdefault(word, line)
-                for concept in concepts(term, pieces):
-                    meanings.setdefault(concept, line)
-            self.body[key] = codes, meanings
-            self.docs[key] = (n["name"], n["qual"], name, words, topics, n["line"])
-            for w in words | codes.keys():
-                self.by_word[w].add(key)
-            for t in topics | meanings.keys():
-                self.by_topic[t].add(key)
+        self.db = index.db
+
+    def candidates(self, query, words, topics):
+        terms = ["n"+query.lower(), *("n"+v for v in identifiers(query)),
+                 *("w"+w for w in words), *("c"+str(i) for i in topics)]
+        rows = self.db.execute("""SELECT id,data FROM units WHERE id IN
+            (SELECT node FROM postings WHERE term IN (SELECT value FROM json_each(?)))""",
+                               (json.dumps(terms),))
+        for key, data in rows:
+            name,qual,primary,doc,groups,line,codes,meanings = json.loads(data)
+            yield (key,name,qual,set(primary),set(doc),set(groups),line,codes,
+                   {int(i):v for i,v in meanings.items()})
+
+
+def identifiers(query):
+    return set(re.findall(r"[a-z_][a-z_0-9]*(?:\.[a-z_][a-z_0-9]*)*",query.lower()))
 
 
 def search(index, query, mode="hybrid", k=8):
@@ -67,26 +56,26 @@ def search(index, query, mode="hybrid", k=8):
     catalog = index.catalog
     words = tokens(query)
     topics = concepts(query, words) if mode != "keyword" else set()
-    keys = set(catalog.by_name.get(query.lower(), ()))
-    for w in words:
-        keys.update(catalog.by_word.get(w, ()))
-    for t in topics:
-        keys.update(catalog.by_topic.get(t, ()))
     hits = {}
+    labels_by_id = {}
+    names = identifiers(query)
 
     def hit(key, score, reasons, evidence=(), trace=None):
-        name, qual, _, _, _, line = catalog.docs[key]
+        if key not in labels_by_id:
+            n = index.node(key)
+            labels_by_id[key] = n["name"], n["qual"], n["line"]
+        name,qual,line = labels_by_id[key]
         hits[key] = dict(id=key, name=name, qual=qual, line=line, score=round(score, 5),
                          reasons=reasons, evidence=list(evidence), trace=trace)
 
-    for key in keys:
-        name, qual, primary, doc, groups, line = catalog.docs[key]
+    for key,name,qual,primary,doc,groups,line,codes,meanings in catalog.candidates(query, words, topics):
+        labels_by_id[key] = name,qual,line
         exact = query.lower() in (name.lower(), qual.lower())
         lexical = (2 * len(words & primary) + len(words & doc)) / max(1, len(words))
         shared = topics & groups
         cosine = len(shared) / math.sqrt(max(1, len(topics) * len(groups)))
-        score = 6 * exact + lexical + 2 * cosine
-        codes, meanings = catalog.body[key]
+        mentioned = not exact and bool(names.intersection((name.lower(),qual.lower())))
+        score = 6 * exact + 4 * mentioned + lexical + 2 * cosine
         literals = words & codes.keys()
         matched = topics & meanings.keys()
         lines = sorted({codes[t] for t in literals} | {meanings[t] for t in matched})[:6]
@@ -94,6 +83,8 @@ def search(index, query, mode="hybrid", k=8):
         score += (1.55 * len(literals-doc)/max(1, len(words))
                   + 1.15 * len(matched-groups)/max(1, len(topics)))
         reasons = ["函数名"] if exact else []
+        if mentioned:
+            reasons.append("问题中的标识符")
         if lexical:
             reasons.append("关键词 " + " ".join(sorted(words & doc)[:4]))
         if shared:

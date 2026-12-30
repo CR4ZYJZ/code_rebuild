@@ -54,3 +54,35 @@ header h2 {font-family:Consolas,"Microsoft YaHei",sans-serif}
  #flowBoard {zoom:.7}
  main {height:90dvh}
 }
+
+
+#tools,.filters,#desk>.row {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tools button {background:#1c354e;color:#b6f7e6;border:1px solid #35526a;flex:1}
+#tools button:hover {background:#1e4858}
+#delta {color:#aebfd2;margin-top:-7px}
+#pathPanel {margin:0;padding:5px 22px;background:#fff;border-bottom:1px solid var(--rule);font-size:12px;flex:none}
+#pathPanel summary {font-weight:600;color:var(--brand)}
+#pathBody {max-height:165px;overflow:auto;color:#526882}
+#pathResults {display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
+#pathResults button {padding:3px 9px;text-align:left}
+#pathResults button.picked {background:#e6f7f1;color:#12695e;border-color:#77b4a7}
+#flowBoard.tracing .flowStep:not(.onPath) {opacity:.35}
+.flowStep.onPath {border:2px solid #118a73}
+.flowLink.onPath {stroke:#118a73;stroke-width:2.5}
+#desk {width:min(760px,94vw);max-height:90dvh}
+#desk>.row {justify-content:space-between;margin-bottom:10px}
+#deskBody,#pathBody {overflow-wrap:anywhere}
+#deskBody label {display:block;font-size:13px;margin:10px 0}
+#deskBody input,#deskBody select {width:100%;display:block;margin-top:5px}
+#deskBody p {margin:6px 0;font-size:13px;white-space:pre-wrap}
+#deskBody pre {padding:12px 16px;max-height:245px;white-space:pre-wrap}
+#treeList {max-height:48vh;overflow:auto}
+#deskBody button,#pathPanel button {white-space:normal;overflow-wrap:anywhere}
+#treeList button,#savedTasks button,#contextChain button {width:100%;text-align:left;margin:3px 0}
+#treeList button {display:flex;justify-content:space-between;gap:10px}
+#deskBody small {color:#607590}
+.filters {margin:7px 0}
+.filters select,.filters button {max-width:100%;font-size:12px;padding:4px 7px}
+#pathBody select {max-width:240px}
+#contextChain {font-size:13px;color:#12695e}
+#contextUsed {color:#15695f}

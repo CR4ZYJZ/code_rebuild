@@ -4,6 +4,7 @@ import json
 import re
 
 from .contracts import apply_profile, TICKETS
+from . import units
 
 TABLES = """
 CREATE TABLE IF NOT EXISTS contracts(
@@ -31,13 +32,15 @@ def record(db, key, base, contract, source):
     return cur.lastrowid
 
 
-def sync(db, snapshot, changed):
+def sync(db, snapshot, changed, previous=None):
     marker = fingerprint([snapshot, TICKETS])
     prev = db.execute("SELECT value FROM metadata WHERE key='registration'").fetchone()
     if changed or not prev or prev[0] != marker:
         db.execute("DELETE FROM registered WHERE node NOT IN (SELECT id FROM nodes)")
+        if not prev or prev[0] != fingerprint([previous, TICKETS]):
+            db.execute("INSERT OR IGNORE INTO touched SELECT id FROM nodes")
         rows = db.execute("""SELECT n.data,c.base FROM nodes n LEFT JOIN registered r ON n.id=r.node
-                             LEFT JOIN contracts c ON c.serial=r.serial ORDER BY n.id""")
+                             LEFT JOIN contracts c ON c.serial=r.serial WHERE n.id IN touched ORDER BY n.id""")
         for raw, old in rows:
             n = apply_profile(json.loads(raw), snapshot)
             c = n["contract"]
@@ -98,6 +101,7 @@ def declare(index, snapshot, key, revision, inputs, output="", meaning=""):
         raise ValueError("No new evidence")
     with index.db:
         record(index.db, key, row[0], c, "manual")
+        units.upsert(index.db,index.node(key),c)
         serial = generation(index.db)
     index.stats["epoch"] = serial
     index.catalog = None

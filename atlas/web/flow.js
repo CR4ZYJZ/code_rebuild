@@ -1,3 +1,4 @@
+import { pathExplorer } from './workspace.js';
 const $ = id => document.getElementById(id);
 const safe = text => text.replace(/[^\p{L}\p{N}_. /:@=!-]/gu,c=>'#'+c.codePointAt(0)+';');
 
@@ -64,7 +65,8 @@ function layout(rows, board, svg, el) {
       const side = end.x < width/2 ? 5 : width-5;
       const skip = end.rank>step.rank+1;
       const path = 'M'+x+' '+y+' V'+mid+(skip?' H'+side+' V'+(end.y-15):'')+' H'+end.x+' V'+(end.y-1);
-      layer.append(svg('path',{class:'flowLink',d:path,'marker-end':'url(#point)'}));
+      layer.append(svg('path',{class:'flowLink',d:path,'data-from':rows.indexOf(step),'data-to':dest,
+        'marker-end':'url(#point)'}));
       if (step.kind==='branch') {
         const tag = el('span',b?'否':'是',b?'tag no':'tag yes');
         tag.style.left = (x+(skip?side:end.x))/2+'px';
@@ -87,7 +89,7 @@ function providerInfo(models) {
   return [...grouped].map(([name,set])=>name+' '+[...set].join('/')).join('   ·   ');
 }
 
-export function renderFlow(result, {el,button,svg,inspect,download}) {
+export function renderFlow(result, {el,button,svg,inspect,download,api}) {
   const {flow,answer,models} = result;
   const {functions, groups, root, entities} = flow;
   const chain = [root];
@@ -207,6 +209,7 @@ export function renderFlow(result, {el,button,svg,inspect,download}) {
       board.append(card);
     }
     $('viewport').scrollTo(0,0);
+    pathExplorer({el,button,api,inspect},flow,key);
   }
   render();
 }

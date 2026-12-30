@@ -2,6 +2,7 @@ import { Draft, mermaid } from './draft.js';
 import { contractView, editor, renderImpact, bindingLines } from './checks.js';
 import { installLibrary, operation } from './library.js';
 import { renderFlow } from './flow.js';
+import { installWorkspace } from './workspace.js';
 const $ = id => document.getElementById(id);
 let graph, draft, selected, focus, zoom=1, timer, request=0, detailRequest=0;
 let editingEdge, pendingFocus, preview = false;
@@ -334,7 +335,7 @@ function displayFlow(on) {
   $('viewName').textContent = on ? '业务流程　/　'+graph.nodes[0].qual : '工作区　/　静态调用图';
   if (on) {
     showPlan(false);
-    renderFlow(business, {el, button, svg, inspect, download});
+    renderFlow(business, {el, button, svg, inspect, download, api});
   } else {
     $('modelState').textContent = '';
     draw();
@@ -441,6 +442,7 @@ async function load(refresh=false) {
   $('modelNotice').textContent = stats.online ? '联网问答 · 问题将发往 DeepSeek 和百炼，请勿输入敏感信息。' : '本地分析 · 优先复用已缓存的模型结果';
   $('project').textContent = stats.project;
   $('stats').textContent = stats.files+' 文件　'+stats.nodes+' 函数　'+stats.edges+' 调用';
+  $('delta').textContent = '语义索引　更新 '+stats.semantic.built+' · 复用 '+stats.semantic.reused+' · 移除 '+stats.semantic.deleted;
   $('warnings').hidden = !stats.warnings.length;
   $('warnings').lastElementChild.textContent = stats.warnings.map(w=>w.path+' · '+w.message).join('\n');
   if (refresh) toast('重解析 '+stats.parsed+' 个文件，复用 '+stats.reused+' 个');
@@ -493,4 +495,8 @@ installLibrary(api,{
     showPlan(true);
   }
 });
+installWorkspace({el,button,api,inspect,toast,selection:()=>({focus,selected}),
+  openFlow:async key=>{
+    if (await navigate(key)) $('flowTab').click();
+  }});
 load();

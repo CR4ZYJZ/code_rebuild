@@ -125,13 +125,33 @@ def offline(flow):
     return dict(source="本地静态分析", text=text, citations=citations)
 
 
+def evidence_slice(index, plan):
+    """Only full functions selected under the context budget. No tasks or notes."""
+    from .context import current
+    current(index)
+    if (plan["snapshot"],plan["epoch"]) != (index.stats["snapshot"],index.stats["epoch"]):
+        raise ValueError("Context is stale")
+    ids = [item["id"] for item in plan["items"] if item["precision"]=="source"][:6]
+    nodes = {key:index.node(key) for key in ids}
+    code = {key:[f"{i} {s}" for i,s in enumerate(n["source"].split("\n"),n["start"])]
+            for key,n in nodes.items()}
+    edges = [[key,r[0]] for key in ids for r in index.db.execute(
+        "SELECT dst FROM edges WHERE src=? ORDER BY dst",(key,)) if r[0] in nodes]
+    lines = {key:[s["line"] for s in n["control"]["steps"]] for key,n in nodes.items()}
+    return nodes, dict(code=code,calls=edges,allowed_citation_lines=lines)
+
+
 def ask(index, query):
     query = phrase(query, 300)
-    annotations, vectors, vector, answer = {}, {}, None, None
-    session = None
     if index.stats["snapshot"] == TICKETS["snapshot"]:
-        nodes, data = context(index)
-        session = Session(index)
+        return respond(index,query,Session(index),context(index))
+    return respond(index,query)
+
+
+def respond(index, query, session=None, evidence=None):
+    annotations, vectors, vector, answer = {}, {}, None, None
+    if session:
+        nodes, data = evidence
         annotations = session.chat("profiles", PROFILE, data, lambda v: profiles(v, nodes)) or {}
         docs = [" ".join([n["name"], title(n), description(annotations[k]) if k in annotations else "",
                           " ".join(n["terms"])]) for k, n in nodes.items()]
@@ -143,7 +163,10 @@ def ask(index, query):
     hits = rank(index, query, annotations, vectors, vector)
     if session:
         payload = dict(**data, question=query, candidates=[h["id"] for h in hits[:5] if h["id"] in nodes])
-        answer = session.chat("answer", QUESTION, payload, lambda v: cited(v, nodes))
+        prompt = QUESTION
+        if "allowed_citation_lines" in data:
+            prompt += " 每个引用的行号只能从相应函数的 allowed_citation_lines 中选择。"
+        answer = session.chat("answer", prompt, payload, lambda v: cited(v, nodes))
         if answer is not None:
             key = answer.pop("entry")
             if key is None:
