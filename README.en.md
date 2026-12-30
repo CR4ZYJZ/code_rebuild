@@ -1,6 +1,6 @@
 # Code Atlas
 
-[简体中文](README.md) · P1 · English quick start and interface overview. The full design and pilot notes are in Chinese.
+[简体中文](README.md) · English quick start and interface overview. The full design and pilot notes are in Chinese.
 
 <a id="quickstart"></a>
 ## Quick start
@@ -29,7 +29,13 @@ Select `review_ticket`. Use 控制流细图 to inspect three bounded paths, jump
 
 Open 跨模块与沙箱, select a group by shared writes or vocabulary, or select all eight functions. Enter `ticket_review`, review the diff and choose 生成隔离副本. Each run under the private cache's `sandboxes/` includes `baseline/`, `candidate/`, `manifest.json` and `change.diff`. Only indexed Python files are copied. Keep copies private. Drafts can supply moves to a single feature. Edge changes stay in the review view.
 
-Original entry points delegate to extracted implementations. Additional frames and imports can affect reflection, tracebacks and loading behavior. [Differential tests](evidence/refactor.md) run only against copies of two pinned public fixtures, separately from the workbench. They cover specific inputs and observed effects.
+Original entry points delegate to extracted implementations. Additional frames and imports can affect reflection, tracebacks and loading behavior. [Differential tests](evidence/nodes.md) run only against copies of two pinned public fixtures, separately from the workbench. They cover specific inputs and observed effects.
+
+## Synchronize a feature and inspect a report
+
+Each isolated feature package includes an implementation in `handler.py` and a contract snapshot in `node.json`. Edit a function body, open 副本同步, click 重新读取副本 and inspect the changes. Confirm to record a new candidate graph revision. Rename a feature and preview a child copy with the accepted edits. The workbench keeps the parent and original intact. Use 行为核验 to compare observations in a [ticket report](evidence/nodes-tickets-20261230T074342Z/raw.json) or [Django report](evidence/nodes-django-20261230T074343Z/raw.json).
+
+Run `python -m examples.dispatch_demo demo.sqlite` from the checkout to see an independent serial workflow insert temporary steps, wait for review and resume after injected failures. It uses its own integer example. The target project never loads this scheduler.
 
 ## Contract checks
 

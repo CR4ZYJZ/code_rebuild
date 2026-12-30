@@ -60,13 +60,30 @@ python -m atlas "/path/to/python-source" --port 0
 1. 选中 `review_ticket`，打开 **控制流细图**。分别检查通过、驳回、无权限三条候选路径。点击步骤跳回源码，或导出 Mermaid。循环、异常处理和清理分支会单独展示，展开量受限。
 2. 在 **工程记忆** 记录“审核完成后保留通知顺序”等决策。保存为候选后还要确认，才能进入本地任务上下文。确认“冻结迁移”会拦截该节点的拆分。可查历史、修订、归档。更新索引后，源码快照变化会使原记忆待复核，已经确认的冻结继续生效。
 3. 打开 **跨模块与沙箱**，选“写入 ticket.status”查看涉及的函数，或全选 8 个函数。输入 `ticket_review`，点击 **预览拆分差异**。也可载入仅含移动到同一功能模块的草案。插入、替换、拔除仍仅用于方案评审。
-4. 检查依赖和差异后点 **生成隔离副本**。在页面给出的新目录中对照 `baseline/`、`candidate/`、`change.diff`、`manifest.json`。工单实现集中到 `candidate/_atlas_ticket_review.py`，原函数保留入口。工作台不会执行副本或写回项目。
+4. 检查依赖和差异后点 **生成隔离副本**。在页面给出的新目录中对照 `baseline/`、`candidate/`、`change.diff`、`manifest.json`。工单实现集中到 `candidate/_atlas_ticket_review/handler.py`，同目录的 `node.json` 描述接口、依赖和调用。原函数保留入口。工作台不会执行副本或写回项目。
 
 ![跨模块选择、依赖映射与工单拆分预览](docs/images/sandbox.png)
 
 默认在缓存下的 `engineering/` 保存平台记忆。用 `--memory-root` 指定独立的私有目录，可在重建索引后继续使用。缓存下的 `sandboxes/` 为每次操作保存两套已索引的 Python 文件，需自行管理空间。副本不含非 Python 资源、环境和版本库。请按敏感源码保管。
 
-[设计和限制](docs/adr/0006-isolated-refactoring.md) · [工单与 Django 差分测量和复现步骤](evidence/refactor.md)
+### 在图和代码之间同步
+
+点击 **打开候选图**，或从左侧 **副本同步** 重新打开。选中函数查看下游调用、参数和实现。试着用编辑器给副本的 `handler.py` 中一个返回表达式加一对括号。点 **重新读取副本**，核对变化后确认。输入新模块名，预览后生成子副本，检查人工编辑是否保留。旧副本不会被覆盖。仅支持已登记的函数体和功能包级改名，接口漂移或版本冲突会拦截操作。
+
+![检查候选图并预览新功能包](docs/images/sync.png)
+
+点击 **行为核验**，选择仓库中的[工单原始报告](evidence/nodes-tickets-20261230T074342Z/raw.json)或[Django 原始报告](evidence/nodes-django-20261230T074343Z/raw.json)，逐例查看输入、预期、调用、语句路径、状态和异常。界面仅比较观测数据，完整性检查和重新运行见[复现实验](evidence/nodes.md)。
+
+<details>
+<summary>查看逐例结果</summary>
+
+![工单行为核验](docs/images/proofs.png)
+
+</details>
+
+另可在仓库根目录运行 `python -m examples.dispatch_demo demo.sqlite`，观察独立整数流程的人工等待、日志插拔、故障重试与断点继续。它不会接管目标项目的业务流程。
+
+[功能包与双向同步协议](docs/adr/0007-node-sync.md) · [独立调度示范](examples/dispatch_demo/README.md) · [隔离边界](docs/adr/0006-isolated-refactoring.md)
 
 ### 调用图与重构草案
 
@@ -108,7 +125,7 @@ python -m atlas "/path/to/python-source" --port 0
 <a id="concepts"></a>
 ## 工作范围
 
-工作台以静态方式读取 Python 项目，不导入或运行目标代码，不调整目标 Agent 的决策、记忆或审核路径。仅在显式确认后向独立目录写入候选代码。另有命令行对照试验，仅执行固定指纹的公开样例及其重构副本。双向同步与运行实例编排仍在规划中。
+工作台以静态方式读取 Python 项目，不导入或运行目标代码，不调整目标 Agent 的决策、记忆或审核路径。仅在显式确认后向独立目录写入候选代码。命令行对照试验仅执行固定指纹的公开样例及其重构副本。运行实例编排只在独立示范工程提供。
 
 | 概念 | 目前能核对的事实 |
 | --- | --- |
@@ -116,7 +133,7 @@ python -m atlas "/path/to/python-source" --port 0
 | 证据 Evidence | 支持常见导入、别名、同模块、闭包及部分方法调用。静态边是推断。多态、反射、条件定义、框架注入、装饰器或名称重绑定可能漏连或误连。 |
 | 混合检索 Hybrid Search | 函数名、文档、人工职责、函数体标识符和短字面量，结合[中英词表](atlas/concepts.txt)的稀疏概念余弦相似度。公开工单可选择 DeepSeek 语义提取与问答、百炼 1024 维向量召回。 |
 | 行为保持重构 Behavior-Preserving Refactoring | 有限制地提取普通函数和方法，保留原入口与签名。额外栈帧、反射和导入时机可能影响行为，仍需按项目复测。 |
-| 检查点 Checkpoint | 支持平台只读工程任务的保存、复核和恢复。业务运行实例的断点恢复仍在规划中。 |
+| 检查点 Checkpoint | 支持平台工程任务的保存、复核和恢复。独立调度器以 SQLite 保存串行演示的实例、断点和审计事件。 |
 
 只分析本机可信目录，默认跳过隐藏路径、链接、常见构建与依赖目录。选定目录内的其他 `.py` 文件即使被 Git 忽略也可能进入索引。源码片段和核验记录明文保存在 `~/.cache/code_rebuild` 下的本机 SQLite 文件。可通过 `--cache` 指定源码树以外的私有位置。仅绑定 IPv4 回环地址，适用于可信的单人环境。请勿通过代理对外开放，分享导出前请自行审查内容。启动后一次连接一个项目，源文件改变后需要手动更新索引。
 
@@ -133,6 +150,8 @@ python -m benchmarks.flow_run --verify evidence/flow-20261230T013333Z
 python -m benchmarks.scale_run --verify evidence/scale-django-20261230T015341Z
 python -m benchmarks.refactor_run --verify evidence/refactor-tickets-20261230T021729Z
 python -m benchmarks.refactor_run --verify evidence/refactor-django-20261230T021730Z
+python -m benchmarks.node_run --verify evidence/nodes-tickets-20261230T074342Z
+python -m benchmarks.node_run --verify evidence/nodes-django-20261230T074343Z
 ```
 
 [试验档案](evidence/README.md)包含真实标准库、工单样例及合成负载，记录了漏检和已知局限。仓库已公开，代码和实验数据的许可条款尚未选定。

@@ -353,7 +353,7 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
       result.append(mapping,patch,row(create,button('导出差异','',()=>download('change.diff',plan.diff))));
     },'primary');
     right.append(el('h3','保留原入口，提取功能模块'),count,row(name,preview),
-      el('small','仅处理选中的实现。独立目录仅含已索引的 Python 文件，不覆盖原工程。'),result);
+      el('small','复制已索引的 Python 文件，为选中实现生成独立功能包和节点清单。原项目保持只读。'),result);
     body.append(el('p',key+'　·　'+data.modules.length+' 个模块　'+data.links.length+' 处调用'+(data.truncated?' · 已截断':''),'hint'),cols(left,right));
     redraw();
   };

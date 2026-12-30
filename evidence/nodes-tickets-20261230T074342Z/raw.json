@@ -1,0 +1,3366 @@
+{
+  "cases": [
+    [
+      "approve",
+      "approve",
+      "normal",
+      "approved"
+    ],
+    [
+      "reject",
+      "reject",
+      "normal",
+      "rejected"
+    ],
+    [
+      "other-decision",
+      "later",
+      "normal",
+      "rejected"
+    ],
+    [
+      "no-role",
+      "approve",
+      "role",
+      "PermissionError"
+    ],
+    [
+      "other-team",
+      "approve",
+      "team",
+      "PermissionError"
+    ],
+    [
+      "missing-role-field",
+      "approve",
+      "missing_roles",
+      "KeyError"
+    ],
+    [
+      "missing-history",
+      "approve",
+      "missing_history",
+      "KeyError"
+    ],
+    [
+      "missing-outbox",
+      "reject",
+      "missing_outbox",
+      "KeyError"
+    ],
+    [
+      "existing-audit",
+      "approve",
+      "prior",
+      "approved"
+    ],
+    [
+      "generated-10",
+      "approve",
+      "missing_team",
+      "KeyError"
+    ],
+    [
+      "generated-11",
+      "approve",
+      "missing_outbox",
+      "KeyError"
+    ],
+    [
+      "generated-12",
+      "reject",
+      "role",
+      "PermissionError"
+    ],
+    [
+      "generated-13",
+      "reject",
+      "team",
+      "PermissionError"
+    ],
+    [
+      "generated-14",
+      "reject",
+      "missing_team",
+      "KeyError"
+    ],
+    [
+      "generated-15",
+      "reject",
+      "missing_roles",
+      "KeyError"
+    ],
+    [
+      "generated-16",
+      "reject",
+      "missing_history",
+      "KeyError"
+    ],
+    [
+      "generated-17",
+      "reject",
+      "prior",
+      "rejected"
+    ],
+    [
+      "generated-18",
+      "APPROVE",
+      "normal",
+      "rejected"
+    ],
+    [
+      "generated-19",
+      "APPROVE",
+      "role",
+      "PermissionError"
+    ],
+    [
+      "generated-20",
+      "APPROVE",
+      "team",
+      "PermissionError"
+    ],
+    [
+      "generated-21",
+      "APPROVE",
+      "missing_team",
+      "KeyError"
+    ],
+    [
+      "generated-22",
+      "APPROVE",
+      "missing_roles",
+      "KeyError"
+    ],
+    [
+      "generated-23",
+      "APPROVE",
+      "missing_history",
+      "KeyError"
+    ],
+    [
+      "generated-24",
+      "APPROVE",
+      "missing_outbox",
+      "KeyError"
+    ],
+    [
+      "generated-25",
+      "APPROVE",
+      "prior",
+      "rejected"
+    ],
+    [
+      "generated-26",
+      null,
+      "normal",
+      "rejected"
+    ],
+    [
+      "generated-27",
+      null,
+      "role",
+      "PermissionError"
+    ],
+    [
+      "generated-28",
+      null,
+      "team",
+      "PermissionError"
+    ],
+    [
+      "generated-29",
+      null,
+      "missing_team",
+      "KeyError"
+    ],
+    [
+      "generated-30",
+      null,
+      "missing_roles",
+      "KeyError"
+    ],
+    [
+      "generated-31",
+      null,
+      "missing_history",
+      "KeyError"
+    ],
+    [
+      "generated-32",
+      null,
+      "missing_outbox",
+      "KeyError"
+    ],
+    [
+      "generated-33",
+      null,
+      "prior",
+      "rejected"
+    ]
+  ],
+  "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+  "conflict_blocked": true,
+  "graph": {
+    "before": "e34d4b4305da5061b9bd452c669592ba7aa3699e86c233b0e6381f70b8456174",
+    "after": "29f53644e1089c9049f862ddf3cacbc99522085e2d6f0e24464772ad7cb0fb97",
+    "accepted": "29f53644e1089c9049f862ddf3cacbc99522085e2d6f0e24464772ad7cb0fb97",
+    "revision": 2,
+    "changed": [
+      {
+        "key": "access.py::read_roles",
+        "fields": [
+          "source"
+        ]
+      }
+    ],
+    "uids": {
+      "access.py::check_permission": "fn-1e9c3624e64470b9c30b581a",
+      "access.py::read_roles": "fn-ec45cea811e2509bec700293",
+      "actions.py::approve_ticket": "fn-ae3b2d7f2e17b588a913778a",
+      "actions.py::notify": "fn-87f0a5cea5341e0f70fe80a5",
+      "actions.py::record_review": "fn-a7ceefed8b2f0c47f752189f",
+      "actions.py::reject_ticket": "fn-73219d95a56c913839702719",
+      "actions.py::set_status": "fn-52481391c67afee41973b4ed",
+      "review.py::review_ticket": "fn-7be5ca986125062efe30687c"
+    },
+    "actual": {
+      "access.py::check_permission": "fn-1e9c3624e64470b9c30b581a",
+      "access.py::read_roles": "fn-ec45cea811e2509bec700293",
+      "actions.py::approve_ticket": "fn-ae3b2d7f2e17b588a913778a",
+      "actions.py::notify": "fn-87f0a5cea5341e0f70fe80a5",
+      "actions.py::record_review": "fn-a7ceefed8b2f0c47f752189f",
+      "actions.py::reject_ticket": "fn-73219d95a56c913839702719",
+      "actions.py::set_status": "fn-52481391c67afee41973b4ed",
+      "review.py::review_ticket": "fn-7be5ca986125062efe30687c"
+    },
+    "edges": [
+      [
+        "access.py::check_permission",
+        1,
+        "access.py::read_roles"
+      ],
+      [
+        "actions.py::approve_ticket",
+        1,
+        "actions.py::set_status"
+      ],
+      [
+        "actions.py::reject_ticket",
+        1,
+        "actions.py::set_status"
+      ],
+      [
+        "review.py::review_ticket",
+        1,
+        "access.py::check_permission"
+      ],
+      [
+        "review.py::review_ticket",
+        2,
+        "actions.py::approve_ticket"
+      ],
+      [
+        "review.py::review_ticket",
+        3,
+        "actions.py::reject_ticket"
+      ],
+      [
+        "review.py::review_ticket",
+        4,
+        "actions.py::record_review"
+      ],
+      [
+        "review.py::review_ticket",
+        5,
+        "actions.py::notify"
+      ]
+    ],
+    "clean": true
+  },
+  "mapping": {
+    "access.py::check_permission": "_atlas_ticket_review_next/handler.py::checkPermission_access",
+    "access.py::read_roles": "_atlas_ticket_review_next/handler.py::readRoles_access",
+    "actions.py::approve_ticket": "_atlas_ticket_review_next/handler.py::approveTicket_actions",
+    "actions.py::notify": "_atlas_ticket_review_next/handler.py::notify_actions",
+    "actions.py::record_review": "_atlas_ticket_review_next/handler.py::recordReview_actions",
+    "actions.py::reject_ticket": "_atlas_ticket_review_next/handler.py::rejectTicket_actions",
+    "actions.py::set_status": "_atlas_ticket_review_next/handler.py::setStatus_actions",
+    "review.py::review_ticket": "_atlas_ticket_review_next/handler.py::reviewTicket_review"
+  },
+  "hashes": {
+    "baseline": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+    "candidate": "81a7ad88dfe88dde860f7a4a57173af977da3d56f831b95a3d683ba3925e9cd4"
+  },
+  "patch": "d4c702f2d7f85b466201c3d067d14bf92d2949a05661ad9483a6f84294f28849",
+  "parent_hashes": {
+    "baseline": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+    "candidate": "ec1927bd041b816f2e521221aaff5e5e54bf40e86c589049818d129a6978e767"
+  },
+  "edited": "226325e8e52be5173715dcf263773dbc8bbc839016beee5b5b2a4672d38eb1e0",
+  "baseline": {
+    "api": {
+      "review.py::review_ticket": {
+        "signature": "(ticket, reviewer, decision)",
+        "module": "review",
+        "name": "review_ticket",
+        "doc": "ed3e713a9f1e5593bc8f82af4565c40f8d064f657f809458f0577511f9ffdb9c"
+      },
+      "access.py::check_permission": {
+        "signature": "(user, ticket)",
+        "module": "access",
+        "name": "check_permission",
+        "doc": "a45623a9874d628c15041df417661f174a1a2d5eb448990f76d15a0d4c876da2"
+      },
+      "access.py::read_roles": {
+        "signature": "(user)",
+        "module": "access",
+        "name": "read_roles",
+        "doc": "ab330e6882ac53bf5490090ffe985c068d203202d2cc8e8657c6d0c6453fc152"
+      },
+      "actions.py::approve_ticket": {
+        "signature": "(ticket)",
+        "module": "actions",
+        "name": "approve_ticket",
+        "doc": "1519ade89d72013b6ff8ad884dfe25dab5992a2a5d80f31cf83db1c4383ce011"
+      },
+      "actions.py::reject_ticket": {
+        "signature": "(ticket)",
+        "module": "actions",
+        "name": "reject_ticket",
+        "doc": "ce92a1d8893f7cae5649aecaef68355e2b4b69686fba6594f178cd305be7f059"
+      },
+      "actions.py::set_status": {
+        "signature": "(ticket, status)",
+        "module": "actions",
+        "name": "set_status",
+        "doc": "c98e45dfe9ed39ed2354df1d11cf06ef719a5d64b93e953fc9fd7158d25ed016"
+      },
+      "actions.py::record_review": {
+        "signature": "(ticket, reviewer)",
+        "module": "actions",
+        "name": "record_review",
+        "doc": "ba46a33b64820afc7246e9bca249ee5b96abca437c825205923524fcededd607"
+      },
+      "actions.py::notify": {
+        "signature": "(ticket)",
+        "module": "actions",
+        "name": "notify",
+        "doc": "fd099700f4f518567a47786168beb577b2fee314b724b660abfc19a25f1abfb5"
+      }
+    },
+    "rows": [
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "approved",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.body0.Expr",
+          "actions.py::approve_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "approve",
+        "state": {
+          "team": 1,
+          "status": "approved",
+          "history": [
+            [
+              7,
+              "approved"
+            ]
+          ],
+          "outbox": [
+            "approved"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "reject",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "other-decision",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "no-role",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": []
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "other-team",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 2,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'roles'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "missing-role-field",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'history'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.body0.Expr",
+          "actions.py::approve_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr"
+        ],
+        "case": "missing-history",
+        "state": {
+          "team": 1,
+          "status": "approved",
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'outbox'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr"
+        ],
+        "case": "missing-outbox",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "approved",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.body0.Expr",
+          "actions.py::approve_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "existing-audit",
+        "state": {
+          "team": 1,
+          "status": "approved",
+          "history": [
+            [
+              4,
+              "pending"
+            ],
+            [
+              7,
+              "approved"
+            ]
+          ],
+          "outbox": [
+            "approved"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'team'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "generated-10",
+        "state": {
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'outbox'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.body0.Expr",
+          "actions.py::approve_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr"
+        ],
+        "case": "generated-11",
+        "state": {
+          "team": 1,
+          "status": "approved",
+          "history": [
+            [
+              7,
+              "approved"
+            ]
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "generated-12",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": []
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "generated-13",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 2,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'team'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "generated-14",
+        "state": {
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'roles'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "generated-15",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'history'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr"
+        ],
+        "case": "generated-16",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "generated-17",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              4,
+              "pending"
+            ],
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "generated-18",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "generated-19",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": []
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "generated-20",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 2,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'team'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "generated-21",
+        "state": {
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'roles'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "generated-22",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'history'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr"
+        ],
+        "case": "generated-23",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'outbox'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr"
+        ],
+        "case": "generated-24",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "generated-25",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              4,
+              "pending"
+            ],
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "generated-26",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "generated-27",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": []
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "generated-28",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 2,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'team'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "generated-29",
+        "state": {
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'roles'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "generated-30",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'history'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr"
+        ],
+        "case": "generated-31",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'outbox'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr"
+        ],
+        "case": "generated-32",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "generated-33",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              4,
+              "pending"
+            ],
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      }
+    ],
+    "elapsed_ns": 109272900,
+    "exit": 0,
+    "unchanged": true
+  },
+  "candidate": {
+    "api": {
+      "review.py::review_ticket": {
+        "signature": "(ticket, reviewer, decision)",
+        "module": "review",
+        "name": "review_ticket",
+        "doc": "ed3e713a9f1e5593bc8f82af4565c40f8d064f657f809458f0577511f9ffdb9c"
+      },
+      "access.py::check_permission": {
+        "signature": "(user, ticket)",
+        "module": "access",
+        "name": "check_permission",
+        "doc": "a45623a9874d628c15041df417661f174a1a2d5eb448990f76d15a0d4c876da2"
+      },
+      "access.py::read_roles": {
+        "signature": "(user)",
+        "module": "access",
+        "name": "read_roles",
+        "doc": "ab330e6882ac53bf5490090ffe985c068d203202d2cc8e8657c6d0c6453fc152"
+      },
+      "actions.py::approve_ticket": {
+        "signature": "(ticket)",
+        "module": "actions",
+        "name": "approve_ticket",
+        "doc": "1519ade89d72013b6ff8ad884dfe25dab5992a2a5d80f31cf83db1c4383ce011"
+      },
+      "actions.py::reject_ticket": {
+        "signature": "(ticket)",
+        "module": "actions",
+        "name": "reject_ticket",
+        "doc": "ce92a1d8893f7cae5649aecaef68355e2b4b69686fba6594f178cd305be7f059"
+      },
+      "actions.py::set_status": {
+        "signature": "(ticket, status)",
+        "module": "actions",
+        "name": "set_status",
+        "doc": "c98e45dfe9ed39ed2354df1d11cf06ef719a5d64b93e953fc9fd7158d25ed016"
+      },
+      "actions.py::record_review": {
+        "signature": "(ticket, reviewer)",
+        "module": "actions",
+        "name": "record_review",
+        "doc": "ba46a33b64820afc7246e9bca249ee5b96abca437c825205923524fcededd607"
+      },
+      "actions.py::notify": {
+        "signature": "(ticket)",
+        "module": "actions",
+        "name": "notify",
+        "doc": "fd099700f4f518567a47786168beb577b2fee314b724b660abfc19a25f1abfb5"
+      }
+    },
+    "rows": [
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "approved",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.body0.Expr",
+          "actions.py::approve_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "approve",
+        "state": {
+          "team": 1,
+          "status": "approved",
+          "history": [
+            [
+              7,
+              "approved"
+            ]
+          ],
+          "outbox": [
+            "approved"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "reject",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "other-decision",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "no-role",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": []
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "other-team",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 2,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'roles'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "missing-role-field",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'history'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.body0.Expr",
+          "actions.py::approve_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr"
+        ],
+        "case": "missing-history",
+        "state": {
+          "team": 1,
+          "status": "approved",
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'outbox'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr"
+        ],
+        "case": "missing-outbox",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "approved",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.body0.Expr",
+          "actions.py::approve_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "existing-audit",
+        "state": {
+          "team": 1,
+          "status": "approved",
+          "history": [
+            [
+              4,
+              "pending"
+            ],
+            [
+              7,
+              "approved"
+            ]
+          ],
+          "outbox": [
+            "approved"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'team'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "generated-10",
+        "state": {
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'outbox'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.body0.Expr",
+          "actions.py::approve_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr"
+        ],
+        "case": "generated-11",
+        "state": {
+          "team": 1,
+          "status": "approved",
+          "history": [
+            [
+              7,
+              "approved"
+            ]
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "generated-12",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": []
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "generated-13",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 2,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'team'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "generated-14",
+        "state": {
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'roles'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "generated-15",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'history'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr"
+        ],
+        "case": "generated-16",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "generated-17",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              4,
+              "pending"
+            ],
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "generated-18",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "generated-19",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": []
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "generated-20",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 2,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'team'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "generated-21",
+        "state": {
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'roles'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "generated-22",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'history'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr"
+        ],
+        "case": "generated-23",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'outbox'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr"
+        ],
+        "case": "generated-24",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "generated-25",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              4,
+              "pending"
+            ],
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "generated-26",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "generated-27",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": []
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "PermissionError",
+        "exception": {
+          "type": "PermissionError",
+          "message": "无审核权限"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.orelse0.Raise"
+        ],
+        "case": "generated-28",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 2,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'team'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "generated-29",
+        "state": {
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'roles'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return"
+        ],
+        "case": "generated-30",
+        "state": {
+          "team": 1,
+          "status": "pending",
+          "history": [],
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'history'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr"
+        ],
+        "case": "generated-31",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "outbox": []
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "KeyError",
+        "exception": {
+          "type": "KeyError",
+          "message": "'outbox'"
+        },
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr"
+        ],
+        "case": "generated-32",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              7,
+              "rejected"
+            ]
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      },
+      {
+        "trace": [
+          "review.py::review_ticket",
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "actions.py::record_review",
+          "actions.py::notify"
+        ],
+        "result": "rejected",
+        "exception": null,
+        "branches": [
+          "review.py::review_ticket@1.If",
+          "access.py::check_permission@1.Return",
+          "access.py::read_roles@1.Return",
+          "review.py::review_ticket@1.body0.If",
+          "review.py::review_ticket@1.body0.orelse0.Expr",
+          "actions.py::reject_ticket@1.Expr",
+          "actions.py::set_status@1.Assign",
+          "review.py::review_ticket@1.body1.Expr",
+          "actions.py::record_review@1.Expr",
+          "review.py::review_ticket@1.body2.Expr",
+          "actions.py::notify@1.Expr",
+          "review.py::review_ticket@2.Return"
+        ],
+        "case": "generated-33",
+        "state": {
+          "team": 1,
+          "status": "rejected",
+          "history": [
+            [
+              4,
+              "pending"
+            ],
+            [
+              7,
+              "rejected"
+            ]
+          ],
+          "outbox": [
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "team": 1,
+          "id": 7,
+          "roles": [
+            "reviewer"
+          ]
+        }
+      }
+    ],
+    "elapsed_ns": 107008400,
+    "exit": 0,
+    "unchanged": true
+  },
+  "source_after": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+  "demo": [
+    {
+      "state": {
+        "id": "47754ee200ff4a75bddc81f3947c64e4",
+        "flow": {
+          "format": "demo-flow/1",
+          "version": "1.0",
+          "entry": "double",
+          "edges": [
+            [
+              "double",
+              "finish"
+            ]
+          ],
+          "nodes": {
+            "double": {
+              "in": "int",
+              "out": "int",
+              "kind": "task"
+            },
+            "finish": {
+              "in": "int",
+              "out": "int",
+              "kind": "task",
+              "safe_retry": true,
+              "retries": 1
+            },
+            "log": {
+              "in": "int",
+              "out": "int",
+              "kind": "observer",
+              "temporary": true
+            },
+            "human": {
+              "in": "int",
+              "out": "int",
+              "kind": "approval",
+              "temporary": true
+            }
+          }
+        },
+        "version": "c32289c3767af19a4dbed8fe6ea32fb5da3a9ab191f3801cc1c1b22a7f909e94",
+        "revision": 5,
+        "route": [
+          "double",
+          "log",
+          "human",
+          "finish"
+        ],
+        "cursor": 4,
+        "value": 7,
+        "status": "completed",
+        "failures": 0,
+        "attempts": {
+          "double": 1,
+          "log": 1,
+          "human": 1,
+          "finish": 3
+        }
+      },
+      "events": [
+        {
+          "event": "started",
+          "node": "double",
+          "actor": "engine",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/double",
+          "attempt": 0,
+          "revision": 1,
+          "value": 3,
+          "seq": 1,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "attempt",
+          "node": "double",
+          "actor": "engine",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/double",
+          "attempt": 1,
+          "revision": 1,
+          "seq": 3,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "completed",
+          "node": "double",
+          "actor": "engine",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/double",
+          "attempt": 1,
+          "revision": 1,
+          "value": 6,
+          "seq": 4,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "inserted",
+          "node": "log",
+          "actor": "operator",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/log",
+          "attempt": 0,
+          "revision": 2,
+          "after": "double",
+          "route": [
+            "double",
+            "log",
+            "finish"
+          ],
+          "seq": 5,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "removed",
+          "node": "log",
+          "actor": "operator",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/log",
+          "attempt": 0,
+          "revision": 3,
+          "after": "double",
+          "route": [
+            "double",
+            "finish"
+          ],
+          "seq": 6,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "inserted",
+          "node": "log",
+          "actor": "operator",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/log",
+          "attempt": 0,
+          "revision": 4,
+          "after": "double",
+          "route": [
+            "double",
+            "log",
+            "finish"
+          ],
+          "seq": 7,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "inserted",
+          "node": "human",
+          "actor": "operator",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/human",
+          "attempt": 0,
+          "revision": 5,
+          "after": "log",
+          "route": [
+            "double",
+            "log",
+            "human",
+            "finish"
+          ],
+          "seq": 8,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "attempt",
+          "node": "log",
+          "actor": "engine",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/log",
+          "attempt": 1,
+          "revision": 5,
+          "seq": 9,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "logged",
+          "node": "log",
+          "actor": "engine",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/log",
+          "attempt": 1,
+          "revision": 5,
+          "value": 6,
+          "seq": 10,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "completed",
+          "node": "log",
+          "actor": "engine",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/log",
+          "attempt": 1,
+          "revision": 5,
+          "value": 6,
+          "seq": 11,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "attempt",
+          "node": "human",
+          "actor": "engine",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/human",
+          "attempt": 1,
+          "revision": 5,
+          "seq": 12,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "waiting",
+          "node": "human",
+          "actor": "engine",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/human",
+          "attempt": 1,
+          "revision": 5,
+          "seq": 13,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "approved",
+          "node": "human",
+          "actor": "reviewer",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/human",
+          "attempt": 1,
+          "revision": 5,
+          "seq": 18,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "attempt",
+          "node": "finish",
+          "actor": "engine",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/finish",
+          "attempt": 1,
+          "revision": 5,
+          "seq": 19,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "retry_scheduled",
+          "node": "finish",
+          "actor": "engine",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/finish",
+          "attempt": 1,
+          "revision": 5,
+          "error": "TimeoutError",
+          "seq": 20,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "attempt",
+          "node": "finish",
+          "actor": "engine",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/finish",
+          "attempt": 2,
+          "revision": 5,
+          "seq": 21,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "failed",
+          "node": "finish",
+          "actor": "engine",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/finish",
+          "attempt": 2,
+          "revision": 5,
+          "error": "TimeoutError",
+          "seq": 22,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "retried",
+          "node": "finish",
+          "actor": "operator",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/finish",
+          "attempt": 2,
+          "revision": 5,
+          "seq": 23,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "attempt",
+          "node": "finish",
+          "actor": "engine",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/finish",
+          "attempt": 3,
+          "revision": 5,
+          "seq": 24,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "completed",
+          "node": "finish",
+          "actor": "engine",
+          "key": "47754ee200ff4a75bddc81f3947c64e4/finish",
+          "attempt": 3,
+          "revision": 5,
+          "value": 7,
+          "seq": 25,
+          "utc": "2026-12-30 07:43:43"
+        }
+      ]
+    },
+    {
+      "state": {
+        "id": "cb579b1087ee4d479b3837a84bdf0eae",
+        "flow": {
+          "format": "demo-flow/1",
+          "version": "1.0",
+          "entry": "double",
+          "edges": [
+            [
+              "double",
+              "finish"
+            ]
+          ],
+          "nodes": {
+            "double": {
+              "in": "int",
+              "out": "int",
+              "kind": "task"
+            },
+            "finish": {
+              "in": "int",
+              "out": "int",
+              "kind": "task",
+              "safe_retry": true,
+              "retries": 1
+            },
+            "log": {
+              "in": "int",
+              "out": "int",
+              "kind": "observer",
+              "temporary": true
+            },
+            "human": {
+              "in": "int",
+              "out": "int",
+              "kind": "approval",
+              "temporary": true
+            }
+          }
+        },
+        "version": "c32289c3767af19a4dbed8fe6ea32fb5da3a9ab191f3801cc1c1b22a7f909e94",
+        "revision": 1,
+        "route": [
+          "double",
+          "finish"
+        ],
+        "cursor": 2,
+        "value": 7,
+        "status": "completed",
+        "failures": 0,
+        "attempts": {
+          "double": 1,
+          "finish": 1
+        }
+      },
+      "events": [
+        {
+          "event": "started",
+          "node": "double",
+          "actor": "engine",
+          "key": "cb579b1087ee4d479b3837a84bdf0eae/double",
+          "attempt": 0,
+          "revision": 1,
+          "value": 3,
+          "seq": 2,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "attempt",
+          "node": "double",
+          "actor": "engine",
+          "key": "cb579b1087ee4d479b3837a84bdf0eae/double",
+          "attempt": 1,
+          "revision": 1,
+          "seq": 14,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "completed",
+          "node": "double",
+          "actor": "engine",
+          "key": "cb579b1087ee4d479b3837a84bdf0eae/double",
+          "attempt": 1,
+          "revision": 1,
+          "value": 6,
+          "seq": 15,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "attempt",
+          "node": "finish",
+          "actor": "engine",
+          "key": "cb579b1087ee4d479b3837a84bdf0eae/finish",
+          "attempt": 1,
+          "revision": 1,
+          "seq": 16,
+          "utc": "2026-12-30 07:43:43"
+        },
+        {
+          "event": "completed",
+          "node": "finish",
+          "actor": "engine",
+          "key": "cb579b1087ee4d479b3837a84bdf0eae/finish",
+          "attempt": 1,
+          "revision": 1,
+          "value": 7,
+          "seq": 17,
+          "utc": "2026-12-30 07:43:43"
+        }
+      ]
+    }
+  ]
+}

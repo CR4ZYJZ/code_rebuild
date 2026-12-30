@@ -1,0 +1,19 @@
+{
+  "status": "matched",
+  "matched": 88,
+  "total": 88,
+  "differences": [],
+  "api_changed": false,
+  "issues": [],
+  "checks": {
+    "cases": true,
+    "source": true,
+    "copies": true,
+    "conflict": true,
+    "stable": true,
+    "selected": true,
+    "roundtrip": true
+  },
+  "generated": 74,
+  "paths": 12
+}

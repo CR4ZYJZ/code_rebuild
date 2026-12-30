@@ -1,0 +1,20 @@
+{
+  "status": "matched",
+  "matched": 33,
+  "total": 33,
+  "differences": [],
+  "api_changed": false,
+  "issues": [],
+  "checks": {
+    "cases": true,
+    "source": true,
+    "copies": true,
+    "conflict": true,
+    "stable": true,
+    "selected": true,
+    "roundtrip": true,
+    "demo": true
+  },
+  "generated": 24,
+  "paths": 8
+}
