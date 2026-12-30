@@ -1,0 +1,7 @@
+{
+  "schema": "integer-tree/1",
+  "routes": {"even": "double", "odd": "finish"},
+  "allowed": ["finish", "double"],
+  "join": "sum",
+  "limits": {"depth": 5, "width": 12, "nodes": 128, "workers": 4}
+}

@@ -11,7 +11,7 @@ from collections import deque
 from pathlib import Path
 
 from .parser import extract
-from . import registry, units, memory
+from . import registry, units, memory, learning
 from .contracts import TICKETS
 from .snapshot import consistent
 
@@ -78,6 +78,7 @@ class Index:
         self.db.row_factory = sqlite3.Row
         self.db.execute("ATTACH DATABASE ? AS engineering",(str(records/f"{token}.sqlite"),))
         self.db.executescript(memory.TABLES)
+        self.db.executescript(learning.TABLES)
         self.db.executescript(registry.TABLES)
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY, value TEXT);

@@ -46,3 +46,13 @@
 #proofList,#proofDetail {max-height:49dvh;overflow:auto}
 #proofList button {display:block;margin:4px 0;text-align:left;width:95%}
 #proofDetail pre {white-space:pre-wrap;padding:10px;font-size:12px}
+#skillCenter {grid-column:1/-1}
+.linkRow {display:flex;gap:5px;align-items:center}
+.linkRow .syncEdge {flex:1}
+.linkRow button:last-child:not(.syncEdge) {font-size:12px;white-space:nowrap!important}
+.linkChain {display:grid;text-align:center;justify-items:center;gap:6px;padding:14px;background:#f2f6f9;border-radius:10px}
+.linkChain b {padding:8px 20px;background:white;border-radius:7px;border:1px solid var(--rule)}
+.linkChain .adding {color:#096856;background:#ddf6e9;border-color:#76c2ad}
+.linkChain .removing {color:#963d29;background:#fff3f0;text-decoration:line-through}
+.linkChain span {font-size:12px;color:#546477}
+#linkReview pre {white-space:pre-wrap;padding:12px;max-height:28dvh;overflow:auto}

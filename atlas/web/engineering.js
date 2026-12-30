@@ -165,7 +165,35 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
     const changes=new Map(changed.map(d=>[d.key,d]));
     for(const key of Object.keys(nodes)) choice.add(new Option((changes.has(key)?'● ':'')+key,key));
     choice.value=changed[0]?.key||(nodes[data.key]?data.key:choice.options[0].value);
+    const linkPanel=ui('div','linkReview');
+    let sequence=0;
+    const review=async(source,call,existing)=>{
+      const request=++sequence;
+      const args={job,stamp,source,order:call.order,action:existing?'remove':'insert'};
+      const plan=await api('link_preview',args);
+      if(request!==sequence||id!==token) return;
+      if(plan.blocked.length) return warn(plan.blocked[0].reason);
+      const node=plan.selected;
+      const chain=el('div','','linkChain');
+      chain.append(el('b',source.split('::')[1]),el('span','↓ '+(node.condition||'原调用路径')),
+        el('b',node.name,existing?'removing':'adding'),el('span','↓ 原样传参'),el('b',node.target.split('::')[1]));
+      const diff=el('details'),text=el('pre',plan.diff);
+      diff.append(el('summary','相对原项目的完整代码差异'),text);
+      const operations=row(action('生成新副本','linkApply',async()=>{
+        const next=await api('link_apply',{...args,preview:plan.stamp});
+        if(id===token) await showSync(next.job);
+      },'primary'),button('取消','',()=>show()));
+      linkPanel.replaceChildren(el('h3',existing?'拔除转发节点':'插入转发节点'),chain,
+        el('p',node.binding.map(b=>b.port+' ← '+(b.selected||b.status)).join(' · ')||'无需绑定'),
+        el('p',node.warnings.join(' '),'problem'),diff,operations);
+      right.hidden=true;
+      linkPanel.hidden=false;
+    };
     const show=()=>{
+      ++sequence;
+      right.hidden=false;
+      linkPanel.hidden=true;
+      linkPanel.replaceChildren();
       const key=choice.value, n=nodes[key], diff=changes.get(key);
       const source=el('details');
       source.append(el('summary','查看实现 · L'+n.line),el('pre',n.source));
@@ -177,7 +205,14 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
         const line=nodes[call.target]?button(title,'',()=>{choice.value=call.target;show();}):el('small',title);
         line.className='syncEdge';
         if(call.condition) line.title=call.condition;
-        details.append(line);
+        const block=el('div','','linkRow');
+        block.append(line);
+        const existing=data.links.find(e=>e.source===key&&e.order===call.order);
+        if(!data.dirty && nodes[call.target] && key!==call.target){
+          block.append(action(existing?'拔除':'插入','link'+call.order,()=>review(key,call,existing)));
+        }
+        details.append(block);
+        if(existing) details.append(el('small','经 '+existing.name));
       }
       details.append(source);
       if(diff){
@@ -224,39 +259,94 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
       });
       right.append(el('p','更改功能包名，保留已同步的函数实现。生成新目录，原副本仍可查阅。'),input,plan,patch);
     }
-    view.append(cols(left,right),el('p','可在本机编辑 handler.py 的函数体后重新读取。签名、依赖或包外文件变化需重新核验。','hint'));
+    const changesPanel=el('div');
+    changesPanel.append(right,linkPanel);
+    view.append(cols(left,changesPanel),el('p',data.links.length?
+      '当前副本含转发节点，已锁定实现。先拔除全部转发节点再编辑源码。':
+      '可在本机编辑 handler.py 后重新读取。插入只转发选中的原调用，生成独立副本，行为待验证。','hint'));
   }
   $('syncCenter').onclick=()=>showSync();
 
+  async function skills(){
+    const id=open('工程 Skill · 只读核验');
+    const items=await api('skills');
+    if(id!==token) return;
+    body.append(el('p','平台根据转发节点的操作记录整理核验步骤。正反检查只验证参数绑定。启用后进入当前项目的任务上下文，不执行脚本。','hint'));
+    if(!items.length) body.append(el('p','在副本同步中插入转发节点并生成副本后，草案会出现在这里。'));
+    const labels={pending:'待审核',enabled:'已启用',retired:'已撤回',rejected:'已拒绝'};
+    for(const item of items){
+      const box=el('section','','record');
+      const controls=row();
+      const add=(label,name)=>controls.append(action(label,'',async()=>{
+        await api('skill_decide',{version:item.id,stamp:item.stamp,action:name});
+        if(id===token) await skills();
+      }));
+      box.append(row(el('b',item.node+' · v'+item.revision),el('span',labels[item.state],'pill')),
+        el('p',item.steps.join('。')));
+      for(const proof of item.checks) box.append(el('small','第 '+proof.order+' 处 → '+proof.target+
+        ' · '+(proof.missing&&proof.accepted?'正反检查通过':'证据不足')+' · '+proof.job));
+      if(item.stale) box.append(el('p','源版本已变化','problem'));
+      if(!item.stale&&item.tested){
+        if(item.state==='pending') add('启用','enable');
+        if(item.state==='retired') add('恢复','restore');
+      }
+      if(item.state==='pending') add('拒绝','reject');
+      if(item.state==='enabled') add('撤回','withdraw');
+      box.append(controls);
+      body.append(box);
+    }
+  }
+  $('skillCenter').onclick=skills;
+
   $('proofCenter').onclick=()=>{
     const id=open('行为核验');
-    const file=ui('input','proofFile'),result=ui('div','proofResult');
+    const file=ui('input','proofFile'),result=ui('div','proofResult'),side=ui('select','proofSide');
+    side.hidden=true;
+    side.add(new Option('基线 → 插入后','candidate'));
+    side.add(new Option('基线 → 拔除后','removed'));
     file.type='file';file.accept='.json';
     body.append(el('p','选择对照试验的 raw.json，读取相同输入的两份执行记录。数据仅传给本机工作台，不执行代码。'),
-      file,result);
-    file.onchange=async()=>{
+      file,side,result);
+    let current=0;
+    file.onchange=()=>{side.hidden=true;side.value='candidate';compare();};
+    side.onchange=()=>compare();
+    async function compare(){
+      const serial=++current, target=side.value;
       result.replaceChildren();alert.hidden=true;
       const selected=file.files[0];
       if(!selected) return;
       if(selected.size>4194304) return warn('请使用 4 MB 以内的报告。');
       try {
         const raw=await selected.text();
-        const report=await api('compare_observations',{raw});
-        const {cases,baseline,candidate}=JSON.parse(raw);
-        if(id!==token||file.files[0]!==selected) return;
+        const report=await api('compare_observations',{raw,side:target});
+        const data=JSON.parse(raw);
+        const {cases,baseline}=data;
+        if(id!==token||file.files[0]!==selected||serial!==current) return;
+        side.hidden=!data.removed;
         const labels={matched:'观测一致',different:'存在差异',unverified:'证据不完整'};
         result.append(row(el('h3',labels[report.status]),el('span','逐例一致 '+report.matched+' / '+report.total,'pill')));
         if(report.issues.length) return result.append(el('p',report.issues.join(' · '),'problem'));
         if(report.api_changed) result.append(el('p','接口记录发生变化','problem'));
+        if(data.suites){
+          for(const key of ['baseline',target]){
+            const suite=data.suites[key], rows=suite.rows;
+            const skipped=rows.filter(r=>r[1]==='skipped').length;
+            const success=rows.filter(r=>r[1]==='ok').length;
+            const ok=suite.ok&&suite.unchanged&&suite.exit===0&&success+skipped===suite.ran;
+            result.append(el('p',(key==='baseline'?'基线':'对照')+'项目测试 · '+success+' 通过 · '+
+              skipped+' 跳过'+(ok?'':' · 检查未通过'),ok?'hint':'problem'));
+          }
+          result.append(el('p','转发节点实际调用 '+data[target].forwarding.flat().length+' 次','hint'));
+        }
         const list=ui('div','proofList'),detail=ui('div','proofDetail');
         const diffs=new Map(report.differences.map(d=>[d.case,d.fields]));
         const show=i=>{
           const name=cases[i][0];
           detail.replaceChildren(el('h3',name),el('p','输入参数及预期值　'+report.inputs[i]));
-          for(const [title,data,key] of [['基线',baseline,'baseline'],['候选',candidate,'candidate']]){
+          for(const [title,run,key] of [['基线',baseline,'baseline'],[target==='removed'?'拔除后':'候选',data[target],target]]){
             const entry=el('details');
             entry.open=true;
-            entry.append(el('summary',title+' · '+data.rows[i].trace.length+' 次调用'),
+            entry.append(el('summary',title+' · '+run.rows[i].trace.length+' 次调用'),
               el('pre',report.display[key][i]));
             detail.append(entry);
           }

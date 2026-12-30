@@ -191,6 +191,7 @@ def _prepare(index,key,keys,module,prior=None):
     if index.stats["warnings"]:
         blocked.append(dict(id=key,reason="源项目存在未解析文件"))
     nodes = {}
+    links = prior.get("links",[]) if prior else []
     if not blocked:
         for path,items in rewrites.items():
             lines = physical_lines(original[path].decode("utf8"))
@@ -208,6 +209,9 @@ def _prepare(index,key,keys,module,prior=None):
                                      prior["nodes"] if prior else None)
             if prior and nodes!=prior["nodes"]:
                 raise ValueError
+            if links:
+                from .links import attach
+                attach(code,links,mapping,nodes,dependencies)
         except (KeyError,TypeError,Unsupported,ValueError,SyntaxError,RecursionError):
             blocked.append(dict(id=key,reason="实现、依赖或调用图未通过往返核验"))
             code.clear()
@@ -235,6 +239,7 @@ def _prepare(index,key,keys,module,prior=None):
     plan = dict(key=key,keys=sorted(keys),module=module,snapshot=index.stats["snapshot"],epoch=index.stats["epoch"],
                 mapping=mapping,dependencies=dependencies,blocked=blocked,diff=diff,
                 files=len(original),changed=sorted(code),executed=False)
+    plan.update(links=links,origin=prior["parent"] if prior else None)
     plan["stamp"] = fingerprint(plan)
     return plan,original,code,nodes
 
@@ -285,6 +290,11 @@ def _create(index,key,keys,module,stamp,prior=None):
                     parent=prior["parent"] if prior else None)
         (folder/"manifest.json").write_bytes((json.dumps(plan,ensure_ascii=False,indent=2)+"\n").encode())
         record = dict(plan=plan,nodes=nodes,files=digests)
+        if plan["links"]:
+            record["clean_handlers"] = prior["handlers"]
         index.db.execute("INSERT INTO sandbox_graphs(job,revision,record) VALUES(?,1,?)",
                          (folder.name,json.dumps(record)))
+        if prior and "experience" in prior:
+            from .learning import capture
+            capture(index,folder.name,prior["experience"])
     return dict(**plan,directory=str(folder))

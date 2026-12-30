@@ -53,14 +53,19 @@ def _compare(index,job):
         raise KeyError(job)
     rev,base = row[0],json.loads(row[1])
     plan = base["plan"]
+    links = plan.get("links",[])
     result = dict(job=job,key=plan["key"],revision=rev,module=plan["module"],parent=plan["parent"],blocked=[],
-                  nodes=base["nodes"],changed=[],dirty=False,stamp="",mapping=plan["mapping"])
+                  nodes=base["nodes"],changed=[],dirty=False,stamp="",mapping=plan["mapping"],links=links)
     if (plan["snapshot"]!=index.stats["snapshot"] or plan["epoch"]!=index.stats["epoch"]
             or not index.matches_disk()):
         result["blocked"].append("源项目或契约版本已变化，请重新建立副本")
         return result,None
     try:
         hashes,texts = _files(index,job,base)
+        if links:
+            if hashes!=base["files"]:
+                raise ValueError("A linked package is immutable")
+            texts={p:base["clean_handlers"][Path(p).parent.parent.as_posix()] for p in texts}
         docs = features.manifests(index,plan["module"],plan["mapping"],plan["dependencies"])
         nodes = features.materialize(index,sandbox.tree(index),docs,texts,base["nodes"])
     except (SyntaxError,UnicodeError,ValueError,TypeError,KeyError,OSError,RecursionError,sandbox.Unsupported):
@@ -80,7 +85,7 @@ def _compare(index,job):
                 if binding["status"]=="blocked":
                     result["blocked"].append(key+" → "+call["target"]+" · "+" ".join(binding["notes"]))
     result.update(nodes=nodes,dirty=hashes!=base["files"],stamp=fingerprint([job,rev,hashes,plan["stamp"]]))
-    return result,dict(nodes=nodes,files=hashes,plan=plan,handlers={
+    return result,dict(nodes=nodes,files=hashes,plan=plan,links=links,handlers={
         Path(p).parent.parent.as_posix():t for p,t in texts.items()},parent=dict(job=job,revision=rev))
 
 

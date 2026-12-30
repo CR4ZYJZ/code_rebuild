@@ -5,6 +5,7 @@ from .registry import fingerprint
 from .snapshot import consistent, current
 from .units import VERSION
 from .memory import relevant
+from .learning import active
 
 
 @consistent
@@ -126,6 +127,12 @@ def pack(index, key, pin="", budget=3000):
         if len("\n\n".join(blocks+[line]))<=budget//3:
             blocks.append(line)
             included.append(note["id"])
+    skills=[]
+    for version,node,steps in active(index,order):
+        line=f'[只读 Skill #{version} {node}] '+"。".join(steps)
+        if len("\n\n".join(blocks+[line]))<=budget//3:
+            blocks.append(line)
+            skills.append(version)
     # Reserve space for the root and the requested route before including snippets.
     for item,reason in order.items():
         n = index.node(item)
@@ -135,7 +142,7 @@ def pack(index, key, pin="", budget=3000):
             continue
         blocks.append(block)
         items.append(dict(id=item,reason=reason,line=n["line"],precision="reference"))
-    for i,entry in enumerate(items,len(included)):
+    for i,entry in enumerate(items,len(included)+len(skills)):
         n = index.node(entry["id"])
         remaining = budget-len("\n\n".join(blocks))
         full = "\n" + n["source"]
@@ -148,7 +155,7 @@ def pack(index, key, pin="", budget=3000):
             blocks[i] += hint
     text = "\n\n".join(blocks)
     state = dict(key=key,pin=pin,budget=budget,text=text,used=len(text),items=items,route=chain,
-                 memory=included,memory_omitted=len(notes)-len(included),
+                 memory=included,memory_omitted=len(notes)-len(included),skills=skills,
                  memory_version=fingerprint([r["id"] for r in notes]),
                  snapshot=index.stats["snapshot"],epoch=index.stats["epoch"],
                  omitted=len(order)-len(items),truncated=nearby["truncated"])

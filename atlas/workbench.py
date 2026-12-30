@@ -7,7 +7,7 @@ from .search import search
 from .flow import diagram
 from .regions import inspect_flow
 from .equivalence import evaluate
-from . import domains, memory, sandbox, sync
+from . import domains, memory, sandbox, sync, links, learning
 from .semantic import ask
 from .contracts import TICKETS
 from .compatibility import assess
@@ -38,15 +38,15 @@ def graph_evidence(index, **params):
 
 
 def dispatch(index, path, args):
-    def observations(raw):
+    def observations(raw,side="candidate"):
         report = json.loads(raw)
-        if not isinstance(report,dict):
+        if not isinstance(report,dict) or side not in ("candidate","removed"):
             raise ValueError
-        result = evaluate(report["cases"],report["baseline"],report["candidate"])
+        result = evaluate(report["cases"],report["baseline"],report[side])
         if not result["issues"]:
             result["display"] = {
-                side:[json.dumps(r,ensure_ascii=False,indent=2) for r in report[side]["rows"]]
-                for side in ("baseline","candidate")}
+                name:[json.dumps(r,ensure_ascii=False,indent=2) for r in report[name]["rows"]]
+                for name in ("baseline",side)}
             result["inputs"] = [json.dumps(case[1:],ensure_ascii=False) for case in report["cases"]]
         return result
 
@@ -72,6 +72,10 @@ def dispatch(index, path, args):
         "/api/sandbox_preview": lambda **kw: sandbox.preview(index,**kw),
         "/api/sandbox_create": lambda **kw: sandbox.create(index,**kw),
         "/api/sync_jobs": lambda: sync.jobs(index),
+        "/api/skills": lambda: learning.history(index),
+        "/api/skill_decide": lambda **kw: learning.decide(index,**kw),
+        "/api/link_preview": lambda **kw: links.propose(index,**kw),
+        "/api/link_apply": lambda **kw: links.apply(index,**kw),
         "/api/compare_observations": observations,
         "/api/sync_scan": lambda job: sync.scan(index,job),
         "/api/sync_accept": lambda job,stamp: sync.accept(index,job,stamp),
@@ -113,6 +117,9 @@ def dispatch(index, path, args):
                   "/api/timeline": {"version":int},
                   "/api/sandbox_preview": {"keys":list},
                   "/api/sandbox_create": {"keys":list},
+                  "/api/link_preview": {"order":int},
+                  "/api/link_apply": {"order":int},
+                  "/api/skill_decide": {"version":int},
                   "/api/sandbox_draft": {"epoch":int,"state":dict},
                   "/api/browse": {"offset":int},
                   "/api/paths": {"choices":dict},

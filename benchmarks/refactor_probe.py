@@ -27,6 +27,10 @@ def locations(implementations):
     return tables
 
 
+FORWARDERS = {}
+HITS = []
+
+
 def observe(functions, invoke, tables=None):
     ids = {fn.__code__:name for name,fn in functions.items()}
     trace = []
@@ -35,6 +39,8 @@ def observe(functions, invoke, tables=None):
     def log(frame,event,_arg):
         if event=="call" and frame.f_code in ids:
             trace.append(ids[frame.f_code])
+        if event=="call" and frame.f_code in FORWARDERS:
+            HITS.append(FORWARDERS[frame.f_code])
 
     def watch(frame,event,arg):
         lines = tables.get(frame.f_code)
@@ -138,9 +144,19 @@ def main():
             if Path(module.__file__).resolve()!=root/path:
                 raise ValueError("Wrong implementation")
             implementations[key] = getattr(module,name)
+            for link in spec.get("links",[]):
+                if link["source"]==key:
+                    FORWARDERS[getattr(module,link["name"]).__code__]=link["name"]
         tables = locations(implementations)
-    rows = [probe(functions,case,tables) for case in spec["cases"]]
-    print(json.dumps(dict(api=api,rows=rows),ensure_ascii=True))
+    rows,hits = [],[]
+    for case in spec["cases"]:
+        HITS.clear()
+        rows.append(probe(functions,case,tables))
+        hits.append(HITS.copy())
+    data = dict(api=api,rows=rows)
+    if "links" in spec:
+        data["forwarding"]=hits
+    print(json.dumps(data,ensure_ascii=True))
 
 
 if __name__=="__main__":
