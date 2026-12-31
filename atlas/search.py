@@ -109,6 +109,15 @@ def search(index, query, mode="hybrid", k=8):
             reasons.append("函数体 " + " · ".join(labels[:4]) + " L" + ", L".join(map(str, lines)))
         hit(key, score, reasons, lines)
 
+    if mode=="bilingual":
+        from .curation import matches
+        for group in matches(index,query):
+            for key in group["keys"]:
+                base=hits.get(key,{})
+                bonus=(40 if key==group["entry"] else 14)+min(8,len(group["label"]))
+                hit(key,bonus+base.get("score",0),["人工校正 · "+group["label"],*base.get("reasons",[])],
+                    base.get("evidence",[]))
+
     def ranked():
         return sorted(hits.values(), key=lambda h: (-h["score"], h["id"]))[:k]
 

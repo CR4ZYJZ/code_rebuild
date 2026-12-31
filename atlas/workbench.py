@@ -9,7 +9,7 @@ from .regions import inspect_flow
 from .equivalence import evaluate
 from . import domains, memory, sandbox, sync, links, learning
 from . import agent, exchange
-from . import boundary,cycle,architecture
+from . import boundary,cycle,architecture,curation
 from .semantic import ask
 from .contracts import TICKETS
 from .compatibility import assess
@@ -75,6 +75,9 @@ def dispatch(index, path, args):
         "/api/search": lambda **kw: search(index, **kw),
         "/api/discover": lambda **kw: boundary.discover(index,**kw),
         "/api/architecture": lambda **kw: architecture.view(index,**kw),
+        "/api/curations": lambda **kw: curation.read(index,**kw),
+        "/api/curation_preview": lambda **kw: curation.preview(index,**kw),
+        "/api/curation_apply": lambda **kw: curation.apply(index,**kw),
         "/api/architecture_detail": lambda **kw: architecture.detail(index,**kw),
         "/api/architecture_source": lambda key,stamp: architecture.source(index,key,stamp),
         "/api/architecture_export": lambda stamp: architecture.export(index,stamp),
@@ -133,6 +136,9 @@ def dispatch(index, path, args):
         raise ValueError
     structures = {"/api/registry": {"offset":int},
                   "/api/architecture": {"offset":int},
+                  "/api/curations": {"offset":int},
+                  "/api/curation_preview": {"keys":list,"group":int},
+                  "/api/curation_apply": {"keys":list,"group":int},
                   "/api/architecture_detail": {"offset":int},
                   "/api/memories": {"offset":int},
                   "/api/propose": {"parent":int},

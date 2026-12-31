@@ -11,7 +11,7 @@ from collections import deque
 from pathlib import Path
 
 from .parser import extract
-from . import registry, units, memory, learning, exchange
+from . import registry, units, memory, learning, exchange, curation
 from .contracts import TICKETS
 from .snapshot import consistent
 
@@ -81,6 +81,7 @@ class Index:
         self.db.execute("ATTACH DATABASE ? AS exchange",(str(records/"exchange.sqlite"),))
         self.db.executescript(exchange.TABLES)
         self.db.executescript(memory.TABLES)
+        self.db.executescript(curation.TABLES)
         self.db.executescript(learning.TABLES)
         self.db.executescript(registry.TABLES)
         self.db.executescript("""
