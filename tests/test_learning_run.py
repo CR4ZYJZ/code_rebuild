@@ -4,6 +4,19 @@ from benchmarks.verify import ROOT,load
 
 
 class Study(unittest.TestCase):
+    def test_ignore_bytecode_in_original_source_validation(self):
+        from benchmarks.learning_run import source_hash
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"a.py").write_bytes(b"pass")
+            before=source_hash(root)
+            (root/"__pycache__").mkdir()
+            (root/"__pycache__/a.pyc").write_bytes(b"bytes")
+            self.assertEqual(before,source_hash(root))
+            (root/"a.py").write_bytes(b"new")
+            self.assertNotEqual(before,source_hash(root))
     def test_rank_recomputed_and_missing_counted(self):
         from benchmarks.learning_run import score_rank,CLICK
         spec=load(CLICK)
@@ -29,3 +42,18 @@ class Study(unittest.TestCase):
             copy["groups"][0].update(changed)
             with self.assertRaises(ValueError):
                 verify_partition(before,copy,["a","b"])
+
+    def test_model_proof_cannot_cite_definition(self):
+        from benchmarks.learning_run import model_metrics
+        from benchmarks.lab_run import PROJECTS
+        from atlas.parser import extract
+        expected=[dict(id=n["id"],line=n["control"]["steps"][0]["line"])
+                  for p in sorted((ROOT/"examples/tickets").glob("*.py"))
+                  for n in extract(p.name,p.read_text(encoding="utf8"))]
+        sample=dict(snapshot=PROJECTS["tickets"],after=PROJECTS["tickets"],
+                    records=[dict(stage="architecture",model="deepseek-flash",state="live")],
+                    groups=[expected])
+        self.assertEqual(model_metrics(sample)["citations"],8)
+        expected[0]["line"]=1
+        with self.assertRaises(ValueError):
+            model_metrics(sample)

@@ -55,7 +55,7 @@
     </section>
     <section class="mindWork">
       <form id="mindAsk" class="row"><input id="mindQuestion" placeholder="输入业务问题，定位候选入口" maxlength="200" required aria-label="业务问题"><button class="primary">分析问题</button></form>
-      <div id="mindHeader"></div>
+      <div class="row"><div id="mindHeader"></div><button id="mindNetwork">分组关系图</button></div>
       <div id="mindBoard"><div id="mindSizer"><div id="mindNodes"></div></div></div>
       <div id="mindLegend">点击节点调整归属　绿色为选中　实线为已解析调用　虚线框为选区外补充</div>
       <div id="mindEvidence"></div>
@@ -69,6 +69,7 @@
       <form class="row" id="mindAdd"><input id="mindFind" placeholder="查找并合入其他函数" required maxlength="160" aria-label="合入函数"><button>查找</button></form>
       <div id="mindHits"></div>
       <label>业务名称<input id="mindName" maxlength="60"></label>
+      <details><summary>手动导入业务名称</summary><input id="mindImport" type="file" accept=".json"><small>仅读取名称，成员、入口与审核须在本项目重新确定。</small></details>
       <label>检索入口<select id="mindRoot"></select></label>
       <label>校正依据<textarea id="mindReason" rows="2" maxlength="300" placeholder="说明为什么合并、拆分或改名"></textarea></label>
       <button id="mindPreview" class="primary">预览校正</button>

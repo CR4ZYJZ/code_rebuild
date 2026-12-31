@@ -81,6 +81,14 @@ async function run() {
     await $('#mindCommit').click();
     await $('#mindGroups button').filter({hasText:'受理中心'}).first().click();
     await $('#mindPackage').waitFor();
+    await $('#mindNetwork').click();
+    await $('#mindNetworkGraph button').first().waitFor();
+    await $('#mindDismiss').click();
+    await $('#mindShare').click();
+    const [nameTemplate]=await Promise.all([page.waitForEvent('download'),$('#mindDownload').click()]);
+    assert.deepEqual(JSON.parse(fs.readFileSync(await nameTemplate.path(),'utf8')),{format:'business-name/1',label:'受理中心'});
+    await page.waitForFunction(()=>document.querySelector('#mindStats').textContent.includes('v2'));
+    await $('#mindPackage').waitFor();
     await $('#mindModule').fill('reviewed');
     await $('#mindPackage').click();
     await $('#mindMake').click();

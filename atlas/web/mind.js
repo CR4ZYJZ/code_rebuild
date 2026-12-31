@@ -67,13 +67,18 @@ export function installMind({el,button,api,download,showSync,focus}){
     const g=area.group;
     if(g.kind==='manual'&&name.value===g.label&&root.value===g.entry&&area.manual.length===selected.size&&area.manual.every(k=>selected.has(k))){
       const field=el('input');field.id='mindModule';field.maxLength=40;field.placeholder='英文模块名，如 billing';
-      saved.append(el('h3','已确认 · v'+g.version),field,act('预览隔离提取','mindPackage',()=>packagePlan(g,field.value.trim())));
+      saved.append(el('h3','已确认 · v'+g.version),
+        act('导出名称模板','mindShare',()=>share(g)));
+      if(g.size>24||area.outside_budget.length){
+        saved.append(el('p','隔离提取限 24 个函数，须在入口双向 3 跳、75 个节点内。请先拆分或调整入口。'+
+          (area.outside_budget.length?' 超出范围　'+area.outside_budget.join('、'):''),'mindWarn'));
+      }else saved.append(field,act('预览隔离提取','mindPackage',()=>packagePlan(g,field.value.trim())));
     }
   }
   function choose(g){
     selected=new Set(g.keys);name.value=g.label;update(g.entry);
     const claims=$('mindModel');claims.replaceChildren();
-    for(const c of g.claims||[])claims.append(act(short(c.id)+' · '+c.summary,'',()=>source(c.id,c.line)));
+    for(const c of g.claims||[])claims.append(act(short(c.id)+' L'+c.line+' · '+c.summary,'',()=>source(c.id,c.line)));
   }
   function offer(g){
     const b=act(g.label+' · '+g.keys.length,'',async()=>{
@@ -107,7 +112,8 @@ export function installMind({el,button,api,download,showSync,focus}){
     }
     st.scrollTop=st.scrollLeft=0;
     $('mindHeader').replaceChildren(el('b',data.group.label),el('small',data.files+' 文件 · '+data.functions.length+
-      ' 函数 · '+data.edges.length+' 调用点'+(data.bounded?' · 已达调用预算':'')+'　'+data.writes.slice(0,4).join('、')));
+      ' 函数 · '+data.edges.length+' 调用点'+(data.bounded?' · 已达调用预算':'')+
+      (data.omitted?' · 另有 '+data.omitted+' 个分组成员未选中':'')+'　'+data.writes.slice(0,4).join('、')));
     $('mindProposals').replaceChildren(...data.suggestions.map(offer));
     $('mindSuggest').hidden=!catalog.model;
     $('mindHits').replaceChildren();
@@ -126,7 +132,7 @@ export function installMind({el,button,api,download,showSync,focus}){
       selected.add(extra);update();evidence(extra);
     }else{
       reason.value='';
-      choose(data.manual.length?{keys:data.manual,label:data.group.label,entry:data.group.entry}:data.suggestions[0]);
+      choose(data.by_group?{keys:data.selection,label:data.group.label.slice(0,60),entry:data.group.entry}:data.suggestions[0]);
       evidence(data.key);
     }
     for(const b of $('mindGroups').children)b.classList.toggle('isHere',b.dataset.group===data.group.id);
@@ -162,6 +168,39 @@ export function installMind({el,button,api,download,showSync,focus}){
     for(const key of g.keys)block.append(el('small',key));
     return block;
   }
+  $('mindNetwork').onclick=safe(async()=>{
+    if(!area)return;
+    const seq=++detail;
+    const data=await api('business_neighborhood',{key:area.key,stamp:catalog.stamp});
+    if(seq!==detail||!panel.open)return;
+    show('校正后的分组关系');
+    paper.append(el('p','点击分组展开。箭头表示调用，橙色表示循环。'+(data.omitted?'另有 '+data.omitted+' 个关联组未展开。':'')));
+    const holder=el('div'),map=el('div'),geometry=layout(data);
+    map.id='mindNetworkGraph';
+    holder.style.overflow='auto';
+    holder.style.maxHeight='52dvh';
+    Object.assign(map.style,{position:'relative',width:geometry.width+'px',height:geometry.height+'px'});
+    for(const n of data.nodes){
+      const point=geometry.points.get(n.id),b=act('','',()=>{
+        sheet.close();return areaFor({group:n.id});
+      },'capNode');
+      b.title=n.label;
+      b.setAttribute('aria-pressed',n.id===data.focus);
+      b.append(el('small',kind[n.kind]),el('b',n.label),el('span',n.size+' 个函数 · '+n.internal+' 处内部调用'));
+      Object.assign(b.style,{left:point.x+'px',top:point.y+'px'});
+      map.append(b);
+    }
+    connect(map,geometry,data,data.focus);holder.append(map);paper.append(holder);
+    if(!data.edges.length)paper.append(el('small','该组没有解析到跨组调用。'));
+    for(const e of data.edges){
+      const c=e.sample;
+      paper.append(act(e.count+' 处 · 示例　'+short(c.source)+' L'+c.line+' #'+c.order+' → '+short(c.target),
+        '',()=>source(c.source,c.line),'mindSite'));
+    }
+    const focus=geometry.points.get(data.focus);
+    holder.scrollLeft=focus.x-holder.clientWidth/2+110;
+    holder.scrollTop=focus.y-holder.clientHeight/2+54;
+  });
   async function review(args){
     const seq=++detail;
     const plan=await api('curation_preview',{...args,stamp:catalog.stamp});
@@ -202,7 +241,7 @@ export function installMind({el,button,api,download,showSync,focus}){
     paper.append(el('h3','操作记录'));
     for(const r of data.history){
       const part=el('div','','mindRecord');
-      part.append(el('b','v'+r.revision+' · '+({assign:'分组',retire:'撤销',renew:'复核'})[r.action]+'　'+r.reason),
+      part.append(el('b','v'+r.revision+' · '+({assign:'分组',retire:'撤销',renew:'复核',share:'分享'})[r.action]+'　'+r.reason),
         el('small',r.created+' UTC · '+r.actor+' · '+r.snapshot.slice(0,10)));
       if(r.removed.length)part.append(el('small','覆盖组号　'+r.removed.join('、')));
       for(const g of r.updated)part.append(el('small','#'+g.id+' '+g.label+'　'+g.keys.join('、')));
@@ -211,6 +250,27 @@ export function installMind({el,button,api,download,showSync,focus}){
     if(offset)paper.append(act('上一页','',()=>history(offset-20)));
     if(offset+20<data.revision)paper.append(act('下一页','',()=>history(offset+20)));
   }
+  function share(g){
+    const args={group:Number(g.id.split('-')[1]),stamp:catalog.stamp};
+    show('手动分享名称');
+    paper.append(el('p','仅下载名称「'+g.label+'」。请先确认该名称适合分享。不会导出成员、备注、路径或源码。'),
+      act('下载名称模板','mindDownload',async()=>{
+        const template=await api('curation_template',args);
+        download('business-name.json',JSON.stringify(template));
+        sheet.close();
+        await browse(0,g.entry,true);
+      },'primary'));
+  }
+  $('mindImport').onchange=safe(async()=>{
+    const input=$('mindImport'),file=input.files[0];
+    if(!file)return;
+    input.value='';
+    if(file.size>1024)throw Error('请选择有效的业务名称模板。');
+    const g=JSON.parse(await file.text());
+    if(g?.format!=='business-name/1'||typeof g.label!=='string'||!g.label.trim()||g.label.length>60)
+      throw Error('请选择有效的业务名称模板。');
+    name.value=g.label;update();message('已填入名称。请核对本项目的成员和入口，确认前不会生效。');
+  });
   async function packagePlan(group,module){
     if(!/^[a-z][a-z0-9_]{0,39}$/.test(module))return message('请输入小写英文模块名，可包含数字和下划线。');
     const args={group:Number(group.id.split('-')[1]),stamp:catalog.stamp,module};

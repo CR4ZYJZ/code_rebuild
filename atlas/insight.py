@@ -103,6 +103,29 @@ def catalog(index,mode="all",query="",offset=0,stamp="",limit=18):
 
 
 @consistent
+def neighborhood(index,key,stamp):
+    graph,view=partition(index,stamp)
+    focus=view["owner"][key]
+    weights=Counter()
+    for (a,b),count in view["links"].items():
+        if focus in (a,b):
+            weights[b if a==focus else a]+=count
+    peers=[k for k,_ in weights.most_common(12)]
+    visible={focus,*peers}
+    links={}
+    for call in graph.calls:
+        a,b=(view["owner"][call[k]] for k in ("source","target"))
+        if a in visible and b in visible and a!=b:
+            links.setdefault((a,b),dict(source=a,target=b,count=view["links"][a,b],sample=call))
+    cycles,_=architecture.components(visible,links)
+    component={k:i for i,part in enumerate(cycles) for k in part}
+    for (a,b),edge in links.items():
+        edge["cycle"]=a in component and component[a]==component.get(b)
+    return dict(focus=focus,omitted=len(weights)-len(peers),edges=list(links.values()),
+                nodes=[brief(view["groups"][g]) for g in [focus,*peers]])
+
+
+@consistent
 def export(index,stamp):
     if not stamp:
         raise ValueError
@@ -177,24 +200,33 @@ def understand(index,key="",query="",stamp="",group="",pinned=None):
         raise ValueError
     depth,bounded=graph.reach(key)
     selected=view["groups"][view["owner"][key]]
-    # Manual selections may also contain disconnected functions. Keep them distinct from reachability.
-    extra=[k for k in selected["keys"] if k not in depth] if selected["kind"]=="manual" else []
+    # A partition and a reachable flow answer different questions.
+    by_group=bool(group) or selected["kind"]=="manual"
+    members=selected["keys"] if by_group else list(depth)
+    selection=[selected["entry"],*(k for k in members if k!=selected["entry"])] if by_group else members
+    omitted=max(0,len(selection)-64)
+    selection=selection[:64]
     if pinned is not None and (len(pinned)>64 or not all(isinstance(k,str) and k in graph.adj for k in pinned)):
         raise ValueError("Invalid selection")
-    ids=list(dict.fromkeys([*depth,*extra,*(pinned or [])]))
+    ids=list(dict.fromkeys([*depth,*selection,*(pinned or [])]))
     included=set(ids)
     edges=[e for k in ids for e in graph.sites[k] if e["source"]==k and e["target"] in included]
     suggestions=infer(graph,key,depth,[e for e in edges if e["source"] in depth and e["target"] in depth])
     functions=[]
     for k in ids:
         node=graph.nodes[k]
-        group=view["groups"][view["owner"][k]]
+        owner=view["groups"][view["owner"][k]]
         contract=index.node(k)["contract"]
         functions.append(dict(id=k,name=node["name"],title=node["title"],path=node["path"],line=node["line"],
             depth=depth.get(k),writes=node["writes"],raises=contract["raises"],unresolved=node["unresolved"],
-            owner=group["label"],kind=group["kind"],shared=graph.nodes[node["business"]]["basis"]=="shared",
+            owner=owner["label"],kind=owner["kind"],shared=graph.nodes[node["business"]]["basis"]=="shared",
             callers=sorted({e["source"] for e in graph.sites[k] if e["target"]==k and e["source"] not in included})))
-    return dict(key=key,functions=functions,stamp=view["stamp"],map=graph.stamp,edges=edges,
+    outside=[]
+    if selected["kind"]=="manual":
+        reachable=index.graph(selected["entry"],"both",3,75)["nodes"]
+        outside=sorted(set(selected["keys"])-{n["id"] for n in reachable})
+    return dict(key=key,functions=functions,stamp=view["stamp"],map=graph.stamp,edges=edges,outside_budget=outside,
+                selection=selection,omitted=omitted,by_group=by_group,
                 writes=sorted({w for n in functions for w in n["writes"]}),bounded=bounded,
                 files=len({n["path"] for n in functions}),suggestions=suggestions,group=brief(selected),
                 manual=selected["keys"] if selected["kind"]=="manual" else [])
@@ -206,12 +238,23 @@ def suggest(index,stamp):
     catalog(index,stamp=stamp)
     nodes,data=semantic.context(index)
     session=Session(index,[1])
-    profiles=session.chat("profiles",semantic.PROFILE,data,lambda v:semantic.profiles(v,nodes)) or {}
+    lines={k:sorted({s["line"] for s in n["control"]["steps"] if s["kind"]!="limit"}) for k,n in nodes.items()}
+    data["allowed_citation_lines"]=lines
+    def validate(value):
+        profiles=semantic.profiles(value,nodes)
+        for k,item in profiles.items():
+            line=value[k]["line"]
+            if type(line)!=int or line not in lines[k]:
+                raise ValueError("Unverified line")
+            item["line"]=line
+        return profiles
+    prompt=semantic.PROFILE+" 每个函数对象还必须包含整数 line，引用支持 summary 的实际动作或条件行，只能从该函数的 allowed_citation_lines 中选择。"
+    profiles=session.chat("architecture",prompt,data,validate) or {}
     catalog(index,stamp=stamp)
     result={}
     for key,p in profiles.items():
         name=p["group"]
         item=result.setdefault(name,dict(label=name,keys=[],kind="model",why="模型建议，逐函数核验",entry=key,claims=[]))
         item["keys"].append(key)
-        item["claims"].append(dict(id=key,line=nodes[key]["line"],summary=p["summary"],entities=p["entities"]))
+        item["claims"].append(dict(id=key,line=p["line"],summary=p["summary"],entities=p["entities"]))
     return dict(suggestions=list(result.values()),records=session.records,stamp=stamp)

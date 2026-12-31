@@ -46,6 +46,11 @@ class Insight(Fixture):
         self.assertEqual(current["groups"][0]["label"],args["label"])
         self.assertEqual(sum(g["size"] for g in current["groups"]),8)
         self.assertEqual(current["crossing"],1)
+        focus=api(idx,"business_neighborhood",key=ROOT,stamp=current["stamp"])
+        self.assertEqual(len(focus["nodes"]),2)
+        self.assertEqual(focus["edges"][0]["count"],1)
+        self.assertEqual(focus["edges"][0]["sample"]["line"],14)
+        self.assertEqual(focus["edges"][0]["target"],"manual-1")
         self.assertEqual(current["internal"],7)
         self.assertEqual(original,api(idx,"architecture_export",stamp=book["map"]))
         with self.assertRaises(ValueError):
@@ -60,10 +65,15 @@ class Insight(Fixture):
         idx.online=True
         def fake(session,stage,prompt,data,check):
             self.assertNotIn("label",data)
-            return check({k:dict(group="审核候选",summary="建议",entities=["工单"]) for k in data["code"]})
+            return check({k:dict(group="审核候选",summary="建议",entities=["工单"],
+                                line=data["allowed_citation_lines"][k][0]) for k in data["code"]})
         with patch("atlas.providers.Session.chat",fake):
             result=api(idx,"architecture_suggest",**args)
         self.assertEqual(len(result["suggestions"][0]["keys"]),8)
+        for claim in result["suggestions"][0]["claims"]:
+            self.assertGreater(claim["line"],idx.node(claim["id"])["line"])
+        with patch("atlas.providers.post",return_value={"choices":[{"message":{"content":"{}"}}]}):
+            self.assertEqual(api(idx,"architecture_suggest",**args)["suggestions"],[])
         self.assertEqual(api(idx,"curations")["groups"],[])
         other=self.index("def unknown(): pass")
         other.online=True

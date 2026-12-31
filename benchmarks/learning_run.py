@@ -13,6 +13,9 @@ import zipfile
 
 from atlas import architecture,boundary,curation,cycle,insight,sync
 from atlas.index import Index
+from atlas.contracts import TICKETS
+from atlas.providers import CHAT
+from atlas.parser import extract
 from atlas.registry import fingerprint
 from atlas.search import search
 from .cycle_run import QUESTIONS
@@ -50,7 +53,7 @@ def export(index,record,name):
     return current
 
 
-def extract(index,project,storage,item):
+def review_group(index,project,item):
     spec=specification(project)
     alias=ALIASES[project]
     found=insight.understand(index,query=load(QUESTIONS)[project])
@@ -135,6 +138,11 @@ def drift(index,project,item):
         item["restored"]=index.refresh()["snapshot"]
 
 
+def source_hash(root):
+    return fingerprint({p.relative_to(root).as_posix():sha(p) for p in root.rglob("*.py")
+                        if "__pycache__" not in p.parts})
+
+
 def trial(project,storage,item,structure):
     source=ROOT/"examples/tickets"
     if project=="django":
@@ -152,7 +160,7 @@ def trial(project,storage,item,structure):
         graph=architecture.projection(idx)
         structure["ids"]=graph.kind["function"]
         item.update(stats=graph.stats,counts=before["counts"],aliases_before=recalled(idx,project))
-        extract(idx,project,storage,item)
+        review_group(idx,project,item)
         item["reviewed"]=export(idx,structure,"after")["counts"]
     with closing(Index(root,cache)) as idx:
         idx.refresh()
@@ -160,7 +168,7 @@ def trial(project,storage,item,structure):
         paired(idx,project,storage,item)
         item["after"]=idx.refresh()["snapshot"]
         drift(idx,project,item)
-    item["source_after"]=inventory(source)
+    item["source_after"]=source_hash(source)
 
 
 def evaluation(package,spec,storage,item):
@@ -241,8 +249,56 @@ def summarize(raw,structures,holdout):
     return dict(status="matched" if good else "failed",projects=trials,ranking=ranking)
 
 
+def model_metrics(raw):
+    record,=raw["records"]
+    expected=PROJECTS["tickets"]
+    if (record["stage"]!="architecture" or record["model"]!=CHAT or raw["snapshot"]!=expected
+            or raw["after"]!=expected or source_hash(ROOT/"examples/tickets")!=expected):
+        raise ValueError("Unpinned model input")
+    allowed={}
+    for file in sorted((ROOT/"examples/tickets").glob("*.py")):
+        for n in extract(file.name,file.read_text(encoding="utf8")):
+            allowed[n["id"]]={s["line"] for s in n["control"]["steps"] if s["kind"]!="limit"}
+    claims=[c for g in raw["groups"] for c in g]
+    if record["state"] in ("live","cache"):
+        if (sorted(c["id"] for c in claims)!=sorted(TICKETS["nodes"])
+                or any(type(c["line"])!=int or c["line"] not in allowed[c["id"]] for c in claims)):
+            raise ValueError("Missing or wrong citation")
+    elif claims:
+        raise ValueError("Invalid model result")
+    return dict(state=record["state"],groups=len(raw["groups"]),citations=len(claims))
+
+
+def ticket_model():
+    if git("status","--porcelain"):
+        raise ValueError("Clean revision required")
+    name=datetime.now(timezone.utc).strftime("advice-%Y%m%dT%H%M%SZ")
+    out=ROOT/"benchmarks/runs"/name
+    out.mkdir(parents=True)
+    data=dict(start=utc(),revision=git("rev-parse","HEAD"))
+    with closing(Index(ROOT/"examples/tickets",ROOT/".local"/name)) as idx:
+        data["snapshot"]=idx.refresh()["snapshot"]
+        if data["snapshot"]!=PROJECTS["tickets"] or not idx.matches_disk():
+            raise ValueError("Expected public ticket fixture")
+        idx.online=True
+        result=insight.suggest(idx,insight.catalog(idx)["stamp"])
+        data.update(after=idx.refresh()["snapshot"],end=utc(),records=result["records"],
+            groups=[[dict(id=c["id"],line=c["line"],digest=fingerprint([g["label"],c["summary"],c["entities"]]))
+                     for c in g["claims"]] for g in result["suggestions"]])
+    save(out/"raw.json",data)
+    save(out/"summary.json",model_metrics(data))
+    seal(out)
+    verify(out)
+
+
 def verify(folder):
     check_files(folder)
+    if folder.name.startswith("advice-"):
+        result=model_metrics(load(folder/"raw.json"))
+        if result!=load(folder/"summary.json"):
+            raise ValueError("Invalid summary")
+        print(folder.name,result)
+        return
     meta=load(folder/"manifest.json")
     if (meta["format"]!="architecture-learning/1" or meta["dirty"] or meta["wheel"]!=WHEEL_HASH
             or meta["sdist"]!=SOURCE or meta["deps"]!=DEPS or any(sha(p)!=h or
@@ -301,10 +357,14 @@ def run(holdout):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("--holdout",action="store_true")
-    parser.add_argument("--verify",type=Path)
+    choice=parser.add_mutually_exclusive_group()
+    choice.add_argument("--holdout",action="store_true")
+    choice.add_argument("--ticket-model",action="store_true")
+    choice.add_argument("--verify",type=Path)
     args=parser.parse_args()
     if args.verify:
         verify(args.verify)
+    elif args.ticket_model:
+        ticket_model()
     else:
         run(args.holdout)

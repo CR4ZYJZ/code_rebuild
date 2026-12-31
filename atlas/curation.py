@@ -11,9 +11,10 @@ CREATE TABLE IF NOT EXISTS engineering.curations(
 
 
 def evidence(index,graph,keys):
-    # Cover transitive consumers of the selected functions' dependencies without following cycles twice.
+    # Bind each call in order, including unresolved symbols. Distinct sites can rebind
+    # without changing the set of reachable nodes.
     if not hasattr(graph,"unit_stamps"):
-        graph.unit_stamps=dict(index.db.execute("SELECT id,stamp FROM units"))
+        graph.unit_stamps={}
     closure=set()
     stack=list(keys)
     while stack:
@@ -23,7 +24,14 @@ def evidence(index,graph,keys):
         closure.add(key)
         stack.extend(graph.adj[key])
     affected=closure|{e["source"] for key in keys for e in graph.sites.get(key,[]) if e["target"]==key}
-    return {k:fingerprint([graph.unit_stamps[k],graph.adj[k]]) for k in sorted(affected)}
+    missing=affected-graph.unit_stamps.keys()
+    if missing:
+        for k,unit,calls in index.db.execute("""SELECT u.id,u.stamp,json_extract(n.data,'$.calls')
+            FROM units u JOIN nodes n ON u.id=n.id WHERE u.id IN (SELECT value FROM json_each(?))""",
+            (json.dumps(sorted(missing)),)):
+            targets=[(e["order"],e["target"]) for e in graph.sites[k] if e["source"]==k]
+            graph.unit_stamps[k]=fingerprint([unit,calls,targets])
+    return {k:graph.unit_stamps[k] for k in sorted(affected)}
 
 
 def changes(saved,live):
@@ -161,6 +169,22 @@ def approved(index,number):
     if not item or not item["active"]:
         raise ValueError("Review the group before extraction")
     return {k:item[k] for k in ("id","label","keys","entry","version")}
+
+
+def template(index,group,stamp):
+    """A user-initiated label export, never a binding to another source tree."""
+    with index.db:
+        index.db.execute("BEGIN IMMEDIATE")
+        current(index)
+        live=state(index)
+        if not stamp or live["stamp"]!=stamp or not index.matches_disk():
+            raise ValueError("Review changed")
+        label=approved(index,group)["label"]
+        index.db.execute("""INSERT INTO engineering.curations(revision,action,actor,reason,snapshot,delta)
+                           VALUES(?,'share','local-reviewer',?,?,?)""",
+                         (live["revision"]+1,"手动导出组号 "+str(group)+" 的业务名称",index.stats["snapshot"],
+                          json.dumps(dict(removed=[],updated=[]))))
+        return dict(format="business-name/1",label=label)
 
 
 def package(index,group,stamp,module,preview=None):
