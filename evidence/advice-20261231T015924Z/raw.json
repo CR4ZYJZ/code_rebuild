@@ -1,0 +1,72 @@
+{
+  "start": "2026-12-31T01:59:24.245629+00:00",
+  "revision": "8dc3c32dcefd1ea5a3d26fb64bdbe097748a5b46",
+  "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+  "after": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+  "end": "2026-12-31T01:59:26.280461+00:00",
+  "records": [
+    {
+      "stage": "architecture",
+      "model": "deepseek-flash",
+      "digest": "239849a6f4cde2947e6d7f693e36842a038517c3af0b9e49a3b89b2f45b49525",
+      "state": "live",
+      "reported": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 945,
+        "completion_tokens": 345,
+        "total_tokens": 1290
+      },
+      "elapsed_ns": 1823630500
+    }
+  ],
+  "groups": [
+    [
+      {
+        "id": "access.py::check_permission",
+        "line": 3,
+        "digest": "31c6f73f90aacd15451712f02abac97469a1040d54297ea5f5541c638eaf434e"
+      },
+      {
+        "id": "access.py::read_roles",
+        "line": 8,
+        "digest": "424ce5049802bb2828feade54e5671495a816021874c47bd1ff763580cc362ce"
+      }
+    ],
+    [
+      {
+        "id": "actions.py::approve_ticket",
+        "line": 3,
+        "digest": "a96110e9981d75b5a8d1eaff2bb6b986064f98a06d72b699ce4fd1b3098cb22c"
+      },
+      {
+        "id": "actions.py::reject_ticket",
+        "line": 8,
+        "digest": "00d3e5a6446a7a45b8d1d16fe3a6a410b04c455747aa7ba84eb788435abe9e32"
+      },
+      {
+        "id": "actions.py::set_status",
+        "line": 13,
+        "digest": "b8f6980b2cf87aa4531cec4114112878857c8cd4e35e2b769045092ae6a86932"
+      }
+    ],
+    [
+      {
+        "id": "actions.py::notify",
+        "line": 23,
+        "digest": "2abe84a791e8673d31e114196fe84d7832248ac061730d3bb6db3ac21de78b8e"
+      },
+      {
+        "id": "actions.py::record_review",
+        "line": 18,
+        "digest": "89f9472de240a177894fc49957300b71205f7829985626affc3f823a33a17b5b"
+      }
+    ],
+    [
+      {
+        "id": "review.py::review_ticket",
+        "line": 8,
+        "digest": "60ac69b17e7817af9867dfe43d4b29308f57162d9cbf2117c92d2b73056f7332"
+      }
+    ]
+  ]
+}

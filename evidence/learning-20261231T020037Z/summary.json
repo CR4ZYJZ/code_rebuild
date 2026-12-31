@@ -1,0 +1,89 @@
+{
+  "status": "matched",
+  "projects": {
+    "tickets": {
+      "checks": {
+        "discovery": true,
+        "source": true,
+        "review": true,
+        "stale": true,
+        "sync": true,
+        "behavior": true
+      },
+      "counts": {
+        "all": 1,
+        "implicit": 0,
+        "manual": 0
+      },
+      "reviewed": {
+        "all": 1,
+        "implicit": 0,
+        "manual": 1
+      },
+      "matched": 33,
+      "suite": {
+        "total": 6,
+        "successful": 6,
+        "skipped": 0,
+        "passed": true
+      },
+      "suggestions": 10,
+      "catalog_ns": 1971900
+    },
+    "django": {
+      "checks": {
+        "discovery": true,
+        "source": true,
+        "review": true,
+        "stale": true,
+        "sync": true,
+        "behavior": true
+      },
+      "counts": {
+        "all": 4186,
+        "implicit": 59,
+        "manual": 0
+      },
+      "reviewed": {
+        "all": 4185,
+        "implicit": 59,
+        "manual": 1
+      },
+      "matched": 88,
+      "suite": {
+        "total": 62,
+        "successful": 61,
+        "skipped": 1,
+        "passed": true
+      },
+      "suggestions": 2,
+      "catalog_ns": 1699185000
+    }
+  },
+  "ranking": {
+    "rich": {
+      "files": 78,
+      "functions": 879,
+      "missing": 0,
+      "retrieval": {
+        "n": 12,
+        "top1": 12,
+        "top5": 12,
+        "mrr5": 1.0
+      },
+      "entry": 11
+    },
+    "click": {
+      "files": 16,
+      "functions": 499,
+      "missing": 0,
+      "retrieval": {
+        "n": 12,
+        "top1": 2,
+        "top5": 7,
+        "mrr5": 0.3611111111111111
+      },
+      "entry": 4
+    }
+  }
+}

@@ -4,6 +4,8 @@
 
 ## Explore a whole project
 
+Use **业务理解与校正** to compare entry candidates, inspect branches, select functions and review a named group. Confirmed names stay in project-local memory. Changes to indexed functions or call bindings suspend reuse until reviewed. Users can explicitly export a name template. The receiving project selects its own members and entry. [Review workflow](docs/adr/0012-architecture-learning.md) · [Measurements and holdout](evidence/learning.md)
+
 Open **项目业务架构图** for module dependencies, cross-file business groups and candidate entries. Follow a function to its source or inspect **归属依据** for paths from distinct entries. The map retains cycles, unresolved calls and unconnected functions. Export a filtered page as Mermaid or the entire indexed graph as JSON.
 
 ![Ticket review graph](docs/images/map.png)
