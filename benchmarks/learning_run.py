@@ -69,12 +69,12 @@ def review_group(index,project,item):
     return approved
 
 
-def paired(index,project,storage,item,layout="keep"):
+def paired(index,project,storage,item,layout="keep",parts=None):
     spec=specification(project)
     stamp=curation.read(index)["stamp"]
     args=(index,1,stamp,spec["module"])
-    plan=curation.package(*args)
-    first=curation.package(*args,plan["stamp"])
+    plan=curation.package(*args,parts=parts)
+    first=curation.package(*args,plan["stamp"],parts=parts)
     job=first["job"]
     old=sync.scan(index,job)
     item["parent_hashes"]=first["hashes"]
@@ -102,6 +102,8 @@ def paired(index,project,storage,item,layout="keep"):
     item["edit"].update(revision=accepted["revision"],accepted=fingerprint(accepted["nodes"]),
         final=fingerprint(scan["nodes"]),copied=sha(folder/"candidate"/final["mapping"][target].split("::")[0]),
         business=scan["business"],edges={k:len(v) for k,v in scan["boundary"].items()})
+    if parts:
+        item.update(parts=final["parts"],crossings=final["crossings"])
     if layout=="flow":
         def definitions(scan):
             return {key:dict(line=n["line"],signature=n["signature"],source=fingerprint(n["source"]),

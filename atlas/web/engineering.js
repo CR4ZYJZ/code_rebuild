@@ -162,6 +162,7 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
     if(data.business){
       const title=ui('div','syncBusiness','record'),edge=data.boundary;
       title.append(el('b',data.business.label+' · 校正 v'+data.business.version));
+      if(data.parts)title.append(el('p',new Set(Object.values(data.parts)).size+' 个分包 · '+data.crossings.length+' 处跨包调用'));
       if(edge)title.append(el('p',edge.internal.length+' 内部调用 · '+edge.outside.length+' 跨界调用 · '+edge.unresolved.length+' 未解析'));
       if(changed.length)for(const d of changed)title.append(el('small',d.key+' · '+d.fields.join(' / ')));
       view.append(title);

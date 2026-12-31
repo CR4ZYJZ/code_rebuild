@@ -1,0 +1,98 @@
+#tools #panOpen{grid-column:1/-1;background:#62dfc3;color:#102f3c;letter-spacing:1px;font-weight:700}
+#tools #exploreOpen,#tools #mapOpen{grid-column:auto;font-size:12px;letter-spacing:0;background:#1c354e;color:#c3fff4}
+#panorama{width:98vw;height:96dvh;max-width:none;max-height:none;padding:0;overflow:hidden}
+#panorama[open]{display:flex;flex-direction:column}
+#panorama [hidden]{display:none}
+.panTop,.panTabs,.panControls,#panAsk,.panFoot,.panFilters,.panHeading,.panFeature,.panFunction,.panPager,#panNav,#panPages,.panExtra,#panRoute{display:flex;align-items:center;gap:8px}
+.panTop{background:#132b42;color:white;padding:13px 22px;gap:20px}
+.panTop strong{font-size:17px;color:#9bffe6}
+.panTop span{font-size:15px;font-family:Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panTop button{background:#254158;border:1px solid #486579;color:#ebf6fb}
+#panClose{font-size:19px;padding:2px 10px}
+#panorama #panCount{margin-right:auto;color:#b5ccdb}
+#panMsg{padding:6px 18px;background:#fff6de;color:#8b5600}
+.panBody{display:grid;grid-template-columns:clamp(232px,18vw,330px) minmax(0,1fr) clamp(294px,24vw,458px);min-height:0;flex:1}
+.panRail,#panDetail{overflow:auto;padding:16px;background:white;scrollbar-width:thin}
+.panRail{border-right:1px solid var(--rule)}
+#panDetail{border-left:1px solid var(--rule);padding:21px 18px}
+.panTabs{background:#eef3f8;border-radius:9px;padding:3px}
+.panTabs button{flex:1;background:transparent;border:none;padding:7px;color:#566e81}
+.panTabs .panOn{background:white;color:#136d5e;font-weight:700;box-shadow:0 1px 4px #162e4815}
+#panAsk input{flex:1;background:white;color:inherit;border:1px solid #c5d4dd;font-size:13px}
+#panAsk button{background:#12695e;color:white;border-color:#12695e}
+.panFilters{margin:13px 0;flex-wrap:wrap}
+.panFilters select{flex:1}
+.panFilters button,.panFilters select{font-size:12px;padding:6px 7px}
+#panorama small{color:#5a7288;overflow-wrap:anywhere}
+#panorama h3{font-size:14px}
+#panorama h2{font-size:18px;line-height:1.4;padding:6px 0}
+#panorama p{margin:8px 0;color:#435f77;font-size:13px}
+#panorama .panRow,.panClaim{display:block;width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:10px;margin:5px 0}
+#panorama .panRow{border:1px solid #e1e8ef;border-radius:9px}
+#panorama .panRow b{display:block;margin:3px 0;font-size:14px}
+#panorama .panMember{border:0;border-bottom:1px solid #e4ebf2;padding:4px 8px}
+#panorama .panMember b{font:600 13px/1.4 Consolas,monospace}
+#panorama .panClaim,#panorama .panAdvice{background:#faf5ed;color:#82572e;padding:10px}
+#panorama .panMeta{display:inline-block;background:#e6f5ef;color:#11695f;border-radius:5px;padding:4px 8px}
+#panSource{position:relative;max-height:34vh;overflow:auto;display:grid;grid-template-columns:max-content;min-width:0;margin:10px 0}
+#panSource div{padding-right:12px}
+#panSource div::before{content:attr(data-line);display:inline-block;text-align:right;width:32px;margin-right:14px;color:#8ba3bb}
+#panSource .panCurrent{background:#245758;color:#baffe8}
+.panInspect{margin-bottom:18px;border-bottom:1px solid var(--rule)}
+.panInspect h3{margin-top:0}
+.panInspect .row{margin:10px 0}
+.panMain{display:flex;flex-direction:column;min-height:0;background:#f8fafc}
+.panControls,.panFoot{padding:10px 15px;flex-wrap:wrap;border-bottom:1px solid var(--rule)}
+.panControls span{flex:1}
+.panControls button,.panPager button,#panNav button,#panRoute button{padding:4px 10px}
+.panFoot{border-top:1px solid var(--rule);justify-content:space-between}
+#panRoute{padding:9px 16px;background:#e4f5f1;color:#0d5e57;font-size:13px;flex-wrap:wrap;max-height:25%;overflow:auto}
+#panRoute b{overflow-wrap:anywhere}
+#panRoute button{font-size:12px}
+#panCanvas{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(#d6dfe9 .95px,transparent 1px) 0 0/18px 18px}
+#panCanvas:active{cursor:grabbing}
+#panWorld{position:absolute;transform-origin:0 0;user-select:none}
+#panWorld svg{position:absolute;overflow:visible;pointer-events:none}
+#panMini{position:absolute;right:12px;bottom:12px;border:1px solid #c4d2de;border-radius:6px;box-shadow:0 2px 8px #192c4515;cursor:crosshair}
+.panModule{position:absolute;width:215px;background:white;box-shadow:0 4px 13px #0e2b4e0d;outline:1px solid #c7d7e3;border-radius:9px}
+.panModule.panMarked{outline:2px solid #168778}
+.panHeading,.panFeature,.panFunction{gap:2px;padding:0 6px;box-sizing:border-box}
+.panHeading{background:#1d3b55;color:#f6ffff;border-radius:9px}
+.panHeading:not(:last-child){border-radius:9px 9px 0 0}
+#panorama .panHeading small{color:#c0d5e5}
+.panFeature,.panFunction{border-bottom:1px solid #e8eef4}
+.panFeature{background:#eff5fa;color:#244a66}
+.panFunction{padding-left:15px;color:#23485d}
+.panFunction.panSelected{background:#c8f3e6;color:#025d51}
+.panName{padding:4px 6px;text-align:left;display:flex;align-items:center;gap:5px;flex:1;overflow:hidden}
+.panName,.panFold{border:0;background:transparent;color:inherit}
+.panName b{display:block;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.panHeading .panName{display:block}
+.panHeading .panName b{font-size:15px}
+.panName small{flex-shrink:0;margin-left:auto}
+.panFunction b{font:600 13px/1.6 Consolas,monospace}
+.panFold{line-height:23px;font-size:16px;padding:0 6px}
+.panHeading button:hover{background:#315870;color:white}
+.panExtra{height:38px;justify-content:space-evenly}
+.panExtra .panPager button{padding:1px 6px}
+#panNav{justify-content:center}
+.panWire{stroke:#93abc0;stroke-width:1.45;fill:none;pointer-events:stroke;cursor:pointer;opacity:.72}
+.panWire.panNear{stroke:#277a91;stroke-width:2.4;opacity:1}
+.panWire.panHot,.panWire:hover{stroke:#00a486;stroke-width:3.2;opacity:1}
+#mindParts label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;overflow-wrap:anywhere}
+#mindParts label input{width:105px;padding:2px 5px;margin:2px 0}
+@media(max-width:1040px){
+ .panBody{grid-template-columns:225px minmax(0,1fr);grid-template-rows:62% 38%}
+ .panRail{grid-row:1/3}
+ #panDetail{border-top:1px solid var(--rule);padding:10px 16px}
+ .panTop{gap:10px}
+}
+@media(max-width:680px){
+ .panBody{display:flex;flex-direction:column;overflow:auto}
+ .panMain{min-height:460px;order:-1}
+ .panRail,#panDetail{overflow:visible}
+ .panTop{flex-wrap:wrap;padding:10px}
+ #panCount{display:none}
+ #panProject{flex:1}
+ #panMini{max-width:108px}
+}

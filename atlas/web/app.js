@@ -7,6 +7,7 @@ import { installEngineering } from './engineering.js';
 import { installMap } from './map.js';
 import { installMind } from './mind.js';
 import { installExplorer } from './explorer.js';
+import { installPanorama } from './panorama.js';
 const $ = id => document.getElementById(id);
 let graph, draft, selected, focus, zoom=1, timer, request=0, detailRequest=0;
 let editingEdge, pendingFocus, preview = false;
@@ -502,6 +503,7 @@ installLibrary(api,{
 const showSync=installEngineering({el,button,api,toast,download,selection:()=>({focus,selected,draft}),
   jump:async(key,line)=>{showPlan(false);await inspect(key,line);}});
 const understand=installMind({el,button,api,download,showSync,focus:()=>focus});
+installPanorama({el,button,api,understand});
 installExplorer({el,button,api,understand,
   navigate:async key=>{ if(await navigate(key)) $('flowTab').click(); }});
 installMap({el,button,api,download,understand,jump:(key,line,n)=>{showPlan(false);return inspect(key,line,n);}});

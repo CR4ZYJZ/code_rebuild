@@ -72,7 +72,30 @@ export function installMind({el,button,api,download,showSync,focus}){
       if(g.size>24||area.outside_budget.length){
         saved.append(el('p','隔离提取限 24 个函数，须在入口双向 3 跳、75 个节点内。请先拆分或调整入口。'+
           (area.outside_budget.length?' 超出范围　'+area.outside_budget.join('、'):''),'mindWarn'));
-      }else saved.append(field,act('预览隔离提取','mindPackage',()=>packagePlan(g,field.value.trim())));
+      }else{
+        const parts=el('div');parts.id='mindParts';
+        const split=act('按职责分包','mindSplit',()=>{
+          if(parts.childElementCount){
+            parts.replaceChildren();split.textContent='按职责分包';return;
+          }
+          split.textContent='取消分包';
+          const keys=[g.entry,...area.manual.filter(k=>k!==g.entry)];
+          parts.append(el('small','同名职责进入同一包。请核对每个函数，至少保留两个不同包名。'));
+          for(const k of keys){
+            const input=el('input'),label=el('label',short(k));
+            label.title=k;
+            input.value=k===g.entry?'entry':'support';
+            input.maxLength=30;input.dataset.key=k;
+            label.append(input);parts.append(label);
+          }
+        });
+        split.hidden=g.size<2;
+        saved.append(field,split,parts,act('预览隔离提取','mindPackage',()=>{
+          const rows=[...parts.querySelectorAll('input')];
+          const layout=rows.length?Object.fromEntries(rows.map(n=>[n.dataset.key,n.value.trim()])):null;
+          return packagePlan(g,field.value.trim(),layout);
+        }));
+      }
     }
   }
   function choose(g){
@@ -293,9 +316,15 @@ export function installMind({el,button,api,download,showSync,focus}){
       throw Error('请选择有效的业务名称模板。');
     name.value=g.label;update();message('已填入名称。请核对本项目的成员和入口，确认前不会生效。');
   });
-  async function packagePlan(group,module){
+  async function packagePlan(group,module,parts){
     if(!/^[a-z][a-z0-9_]{0,39}$/.test(module))return message('请输入小写英文模块名，可包含数字和下划线。');
     const args={group:Number(group.id.split('-')[1]),stamp:catalog.stamp,module};
+    if(parts){
+      const names=Object.values(parts);
+      if(names.some(n=>!/^[a-z][a-z0-9_]{0,29}$/.test(n))||new Set(names).size<2)
+        return message('请分配至少两个职责，包名以小写字母开头，仅含小写字母、数字与下划线。');
+      args.parts=parts;
+    }
     const seq=++detail;
     const plan=await api('reviewed_plan',args);
     if(seq!==detail||!panel.open)return;
@@ -307,6 +336,11 @@ export function installMind({el,button,api,download,showSync,focus}){
       if(!sheet.open)return;
       sheet.close();panel.close();await showSync(job.job);
     },'primary');
+    if(plan.parts){
+      paper.append(el('h3',new Set(Object.values(plan.parts)).size+' 个分包 · '+plan.crossings.length+' 处跨包调用'));
+      for(const k of plan.keys)paper.append(el('p',k+' → '+plan.mapping[k]));
+      for(const e of plan.crossings)paper.append(el('small',e.before+' → '+e.after+' · '+short(e.source)+' → '+short(e.target)));
+    }
     paper.append(el('p',plan.keys.length+' 个函数 · 保留原入口 · 未运行行为验证'),make,el('pre',plan.diff));
   }
   $('mindSuggest').onclick=safe(async()=>{

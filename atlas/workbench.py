@@ -22,6 +22,7 @@ ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascri
           "/map.js": ("map.js", "text/javascript"), "/map.css": ("map.css", "text/css"),
           "/mind.js": ("mind.js", "text/javascript"), "/mind.css": ("mind.css", "text/css"),
           "/explorer.js": ("explorer.js", "text/javascript"), "/explorer.css": ("explorer.css", "text/css"),
+          "/panorama.js": ("panorama.js", "text/javascript"), "/panorama.css": ("panorama.css", "text/css"),
           "/checks.js": ("checks.js", "text/javascript"),
           "/flow.js": ("flow.js", "text/javascript"),
           "/workspace.js": ("workspace.js", "text/javascript"),
