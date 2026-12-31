@@ -68,6 +68,19 @@ def guards(control):
     return sites
 
 
+def guarded(edge, sites, control):
+    order = edge["order"]
+    uncertain = order not in sites
+    if uncertain and not control["truncated"] and order not in control["opaque_sites"]:
+        return None
+    conditions = sites.get(order,[])
+    text = edge["condition"]
+    if conditions and not all(condition in text for condition in conditions):
+        text = " ∧ ".join(conditions+([text] if text else []))
+    return dict(source=edge["source"], target=edge["target"], line=edge["line"], order=order,
+                condition=text, uncertain=uncertain)
+
+
 @consistent
 def route(index, key, target):
     """One shortest static call chain, with evidence from every caller."""
@@ -80,17 +93,9 @@ def route(index, key, target):
         if source not in evidence:
             control = index.node(source)["control"]
             evidence[source] = guards(control),control
-        sites,control = evidence[source]
-        order = edge["order"]
-        uncertain = order not in sites
-        if uncertain and not control["truncated"] and order not in control["opaque_sites"]:
-            continue
-        conditions = sites.get(order,[])
-        text = edge["condition"]
-        if conditions and not all(condition in text for condition in conditions):
-            text = " ∧ ".join(conditions+([text] if text else []))
-        outgoing[source].append(dict(source=source,target=edge["target"],line=edge["line"],order=order,
-                                    condition=text,uncertain=uncertain))
+        step = guarded(edge, *evidence[source])
+        if step:
+            outgoing[source].append(step)
     seen = {key}
     pending = deque([(key,[])])
     while pending:

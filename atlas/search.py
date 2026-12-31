@@ -10,6 +10,8 @@ from . import bilingual
 GROUPS = [line.split() for line in Path(__file__).with_name("concepts.txt").read_text(
     encoding="utf8").splitlines() if line.strip()]
 LEXICON=bilingual.lexicon(GROUPS)
+INTENT=bilingual.lexicon([*GROUPS, *(line.split() for line in
+    Path(__file__).with_name("intent.txt").read_text(encoding="utf8").splitlines())])
 
 
 def tokens(text):
@@ -53,7 +55,7 @@ def identifiers(query):
 
 @consistent
 def search(index, query, mode="hybrid", k=8):
-    if mode not in ("keyword", "hybrid", "graph","bilingual") or not 1 <= k <= 50:
+    if mode not in ("keyword", "hybrid", "graph","bilingual","intent") or not 1 <= k <= 50:
         raise ValueError("Invalid retrieval settings")
     query = query.strip()
     if not query:
@@ -75,7 +77,7 @@ def search(index, query, mode="hybrid", k=8):
         hits[key] = dict(id=key, name=name, qual=qual, line=line, score=round(score, 5),
                          reasons=reasons, evidence=list(evidence), trace=trace)
 
-    phrases=bilingual.expand(query,LEXICON) if mode=="bilingual" else {}
+    phrases=bilingual.expand(query,INTENT if mode=="intent" else LEXICON) if mode in ("bilingual","intent") else {}
     expanded=words.union(*phrases.values())
     for key,name,qual,primary,doc,groups,line,codes,meanings in catalog.candidates(query, expanded, topics):
         labels_by_id[key] = name,qual,line
@@ -109,7 +111,7 @@ def search(index, query, mode="hybrid", k=8):
             reasons.append("函数体 " + " · ".join(labels[:4]) + " L" + ", L".join(map(str, lines)))
         hit(key, score, reasons, lines)
 
-    if mode=="bilingual":
+    if mode in ("bilingual","intent"):
         from .curation import matches
         for group in matches(index,query):
             for key in group["keys"]:

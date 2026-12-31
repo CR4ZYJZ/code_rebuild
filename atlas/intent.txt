@@ -1,0 +1,53 @@
+上下文 context
+命令组 group
+子命令 command subcommand
+解析 parse parser
+调用 invoke call
+执行 run execute invoke
+回调 回调函数 callback
+转发 forward
+选项 option options
+帮助 help
+选项装饰器 option
+装饰器 decorator decorators
+文件 file
+终端 terminal
+提示 提示用户 prompt
+消息 message
+输出 echo print output
+测试 testing test
+运行器 runner
+隔离 isolated isolate isolation
+文件系统 filesystem
+创建 create make
+批准 approve
+不通过 驳回 reject deny
+权限不足 unauthorized forbidden permission
+异常处理 except exception error
+审计 audit
+重试 retry
+超时 timeout
+发送邮件 email mail
+回滚 rollback
+事务 transaction
+保存点 savepoint
+路由 route router
+重定向 redirect
+验证器 validator
+查询集 queryset
+无效 invalid
+校验页码 validate
+删除 delete remove
+按钮 button
+信号 signal
+监听 listen receiver
+分发 dispatch
+响应头 headers
+订阅 subscribe
+序列化 serialize serializer
+反序列化 deserialize
+转换器 converter
+上限 limit maximum max
+最后一页 last
+清理 cleanup clean
+中间件 middleware

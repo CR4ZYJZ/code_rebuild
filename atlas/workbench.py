@@ -9,7 +9,7 @@ from .regions import inspect_flow
 from .equivalence import evaluate
 from . import domains, memory, sandbox, sync, links, learning
 from . import agent, exchange
-from . import boundary,cycle,architecture,curation,insight
+from . import boundary,cycle,architecture,curation,insight,explorer,reasoning
 from .semantic import ask
 from .contracts import TICKETS
 from .compatibility import assess
@@ -75,6 +75,8 @@ def dispatch(index, path, args):
         "/api/ask": lambda query: ask(index, query),
         "/api/search": lambda **kw: search(index, **kw),
         "/api/discover": lambda **kw: boundary.discover(index,**kw),
+        "/api/explore": lambda **kw: explorer.explore(index, **kw),
+        "/api/explain": lambda **kw: reasoning.explain(index, **kw),
         "/api/architecture": lambda **kw: architecture.view(index,**kw),
         "/api/curations": lambda **kw: curation.read(index,**kw),
         "/api/business_catalog": lambda **kw: insight.catalog(index,**kw),
@@ -145,6 +147,7 @@ def dispatch(index, path, args):
         raise ValueError
     structures = {"/api/registry": {"offset":int},
                   "/api/architecture": {"offset":int},
+                  "/api/explore": {"offset":int,"child_offset":int},
                   "/api/curations": {"offset":int},
                   "/api/business_catalog": {"offset":int},
                   "/api/understand": {"pinned":list},
