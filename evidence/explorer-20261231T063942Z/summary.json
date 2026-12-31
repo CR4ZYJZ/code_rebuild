@@ -1,0 +1,85 @@
+{
+  "status": "matched",
+  "projects": {
+    "tickets": {
+      "checks": {
+        "source": true,
+        "query": true,
+        "citations": true,
+        "pagination": true,
+        "recall": true,
+        "sync": true,
+        "behavior": true
+      },
+      "functions": 8,
+      "paths": 7,
+      "calls": 8,
+      "facts": 7,
+      "hints": 2,
+      "pages": 1,
+      "matched": 33,
+      "moved": 8,
+      "suite": {
+        "total": 6,
+        "successful": 6,
+        "skipped": 0,
+        "passed": true
+      }
+    },
+    "django": {
+      "checks": {
+        "source": true,
+        "query": true,
+        "citations": true,
+        "pagination": true,
+        "recall": true,
+        "sync": true,
+        "behavior": true
+      },
+      "functions": 9122,
+      "paths": 3,
+      "calls": 4,
+      "facts": 15,
+      "hints": 0,
+      "pages": 13,
+      "matched": 88,
+      "moved": 4,
+      "suite": {
+        "total": 62,
+        "successful": 61,
+        "skipped": 1,
+        "passed": true
+      }
+    }
+  },
+  "regression": {
+    "click": {
+      "prior": {
+        "n": 12,
+        "top1": 2,
+        "top5": 7,
+        "mrr5": 0.3611111111111111
+      },
+      "current": {
+        "n": 12,
+        "top1": 7,
+        "top5": 11,
+        "mrr5": 0.7291666666666666
+      }
+    },
+    "rich": {
+      "prior": {
+        "n": 12,
+        "top1": 12,
+        "top5": 12,
+        "mrr5": 1.0
+      },
+      "current": {
+        "n": 12,
+        "top1": 11,
+        "top5": 12,
+        "mrr5": 0.9444444444444445
+      }
+    }
+  }
+}

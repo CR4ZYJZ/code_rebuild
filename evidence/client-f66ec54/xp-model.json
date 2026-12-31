@@ -1,0 +1,57 @@
+{
+  "query": "工单审核流程",
+  "primary": "review.py::review_ticket",
+  "source": "DeepSeek",
+  "refs": [
+    {
+      "id": "review.py::review_ticket",
+      "line": 8
+    },
+    {
+      "id": "review.py::review_ticket",
+      "line": 9
+    },
+    {
+      "id": "review.py::review_ticket",
+      "line": 12
+    },
+    {
+      "id": "review.py::review_ticket",
+      "line": 13
+    },
+    {
+      "id": "review.py::review_ticket",
+      "line": 14
+    },
+    {
+      "id": "review.py::review_ticket",
+      "line": 16
+    },
+    {
+      "id": "access.py::check_permission",
+      "line": 3
+    }
+  ],
+  "stages": [
+    [
+      "profiles",
+      "deepseek-flash",
+      "cache"
+    ],
+    [
+      "documents",
+      "text-embedding-v4",
+      "cache"
+    ],
+    [
+      "query",
+      "text-embedding-v4",
+      "cache"
+    ],
+    [
+      "answer",
+      "deepseek-flash",
+      "cache"
+    ]
+  ]
+}

@@ -6,8 +6,14 @@
 
 复核重点为环和同名节点、跨页漏边、变化后的旧证据、回调推断和调用的区分、重排函数导致错误映射。
 
-- [ ] 用 `tests/test_explorer.py` 先验证失败，再在 `atlas/explorer.py`、`atlas/workbench.py` 以 `/api/explore` 构建按焦点展开的分页邻域、层级目录、调用点与源码。验证跨页、环、过期视图。
-- [ ] 用 `tests/test_reasoning.py` 先验证意图和代码行，再在 `atlas/reasoning.py` 结合对象、动作、代码和调用链重排，区分可核验事实和线索，提供本地业务解释。保留 Click 旧排名，作为已知题回归。
-- [ ] 在 `atlas/context.py` 接入生效校正，过期、撤销或超预算跳过。`atlas/sync.py` 支持隔离包中由图调整实现顺序和原入口定位，保护代码和调用绑定，拒绝变更实现。覆盖回读、恢复、冻结及失效。
-- [ ] `atlas/web/explorer.js` 与 `explorer.css` 接入客户端，支持缩放平移、目录、历史、问题、局部展开、联动源码和校正。`tests/browser.cjs` 覆盖真实路径。
-- [ ] `benchmarks/explorer_run.py` 先工单后 Django 验证分层浏览、语义问题、记忆、双向重构和行为对照，封存原始观测、输入版本、校验及复算方法。运行 `python -m unittest discover`、浏览器检查、独立复查和图谱更新。
+- [x] 用 `tests/test_explorer.py` 先验证失败，再在 `atlas/explorer.py`、`atlas/workbench.py` 以 `/api/explore` 构建按焦点展开的分页邻域、层级目录、调用点与源码。验证跨页、环、过期视图。
+- [x] 用 `tests/test_reasoning.py` 先验证意图和代码行，再在 `atlas/reasoning.py` 结合对象、动作、代码和调用链重排，区分可核验事实和线索，提供本地业务解释。保留 Click 旧排名，作为已知题回归。
+- [x] 在 `atlas/context.py` 接入生效校正，过期、撤销或超预算跳过。`atlas/sync.py` 支持隔离包中由图调整实现顺序和原入口定位，保护代码和调用绑定，拒绝变更实现。覆盖回读、恢复、冻结及失效。
+- [x] `atlas/web/explorer.js` 与 `explorer.css` 接入客户端，支持缩放平移、目录、历史、问题、局部展开、联动源码和校正。`tests/browser.cjs` 覆盖真实路径。
+- [x] `benchmarks/explorer_run.py` 先工单后 Django 验证分层浏览、语义问题、记忆、双向重构和行为对照，封存原始观测、输入版本、校验及复算方法。运行 `python -m unittest discover`、浏览器检查、独立复查和图谱更新。
+
+## 执行记录
+
+- 基线 222 项通过。先复现缺失接口、校正未进入上下文、缺少新布局和浏览器路径，再逐步实现。提交 `e6e7a4d`、`7397a2a`、`eed4998` 对应后端、工作台及首次测量。
+- 采用本地静态分析作为默认路径。外部问答沿用公开工单开关，本轮客户端仅命中缓存。Click 与 Rich 已知题只报告回归。源项目只读，重排只发生在经确认的业务包的新副本内。
+- 独立复核指出短路和不可达调用、常量依赖、脱离原路径后的错误选中和校验漏项。复现后在 `f66ec54` 修复并重测。237 项单测、工作台和两个示范浏览器测试通过。工单 33 条及 Django 88 条行为观测一致。参见[完整记录](../../../evidence/explorer.md)。

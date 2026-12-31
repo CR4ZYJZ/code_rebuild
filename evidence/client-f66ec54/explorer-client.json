@@ -1,0 +1,49 @@
+{
+  "version": "159.0.4402.78",
+  "results": [
+    {
+      "query": "工单审核流程",
+      "primary": "review_ticket",
+      "nodes": [
+        "review_ticket",
+        "check_permission",
+        "approve_ticket",
+        "reject_ticket",
+        "record_review",
+        "notify",
+        "read_roles",
+        "set_status"
+      ],
+      "status": "8 个函数 · 8 处调用",
+      "choices": [
+        "review_ticket",
+        "approve_ticket",
+        "record_review",
+        "reject_ticket",
+        "check_permission"
+      ],
+      "observations": 33,
+      "errors": []
+    },
+    {
+      "query": "分页获取指定页面，页码超出范围时怎么办",
+      "primary": "Paginator.get_page",
+      "nodes": [
+        "Paginator.get_page",
+        "Paginator.validate_number",
+        "Paginator.page",
+        "Paginator._get_page"
+      ],
+      "status": "4 个函数 · 4 处调用",
+      "choices": [
+        "Paginator.get_page",
+        "Paginator.get_elided_page_range",
+        "Paginator.page",
+        "Paginator._get_page",
+        "ModelAdmin.get_paginator"
+      ],
+      "observations": 88,
+      "errors": []
+    }
+  ]
+}
