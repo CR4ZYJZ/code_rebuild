@@ -120,3 +120,67 @@
 加载 load
 注册 register
 管理 manager manage
+控制台 终端 console terminal
+打印 print
+输出 output print
+捕获 capture catch
+显示 展示 display show render
+文本 text
+样式 格式 style stylize format
+进度 progress
+任务 task job
+增加 添加 add append
+表格 table
+一行 行数据 row
+一列 列数据 column
+标记 markup tag
+路径 path
+语法 syntax
+高亮 highlight
+实时 live realtime
+内容 content
+面板 panel
+宽度 width
+高度 height
+自适应 适配 fit adapt
+大小 尺寸 size
+容器 container
+颜色 色彩 color
+字体 font
+图形 图表 chart graph
+行号 lineno line
+窗口 window
+画布 canvas
+缓存 cache
+布局 layout
+资源 resource
+图像 图片 image
+缓冲区 buffer
+输入 input
+设备 device
+链接 link
+连接 connect connection
+列表 list
+字典 dict dictionary
+集合 set collection
+元素 element item
+节点 node
+选择 select choose
+缩放 scale zoom
+绘制 draw paint
+复制 copy clone
+合并 merge
+拆分 split
+追加 append
+打开 open
+关闭 close
+查验 verify check
+映射 map mapping
+转义 escape
+刷新 refresh
+启动 start launch
+停止 stop
+暂停 pause
+恢复 resume restore
+导入 import
+导出 export

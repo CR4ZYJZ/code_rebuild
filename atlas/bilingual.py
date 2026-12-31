@@ -31,15 +31,23 @@ def expand(query,terms):
 
 
 def weight(phrases,name,qual,primary,docs,codes):
+    from .search import tokens
+    owner=tokens(qual.rpartition(".")[0].split(".")[-1])-primary
     value=0
     reasons=[]
     sites=set()
     credited=set()
+    actors=set()
+    actions=set()
     for phrase,alternatives in phrases.items():
-        for points,fields in ((3.5,primary),(1.35,docs),(0.65,codes.keys())):
+        for points,fields in ((3.5,primary),(2.8,owner),(1.35,docs),(0.65,codes.keys())):
             common=alternatives & fields
             if common:
                 word=min(common)
+                if points==3.5:
+                    actions.add(word)
+                elif points==2.8:
+                    actors.add(word)
                 reasons.append(phrase+" → "+word)
                 if word not in credited:
                     value+=points
@@ -48,6 +56,9 @@ def weight(phrases,name,qual,primary,docs,codes):
                     sites.add(codes[word])
                 break
     if value:
+        if actors and actions:
+            value+=2.4
+            reasons.append("对象 "+" / ".join(sorted(actors))+" · 方法 "+" / ".join(sorted(actions)))
         # Compound identifiers provide a tie-break only for already grounded terms.
         value+=sum(.8 for word in credited if len(word)>=4 and word not in primary and word in name.lower())
         if name.startswith("_"):
