@@ -3,7 +3,7 @@ import json
 import os
 from pathlib import Path
 
-from . import features, sandbox, memory
+from . import features, sandbox, memory, curation
 from .compatibility import check_arguments
 from .index import digest, is_link
 from .registry import fingerprint
@@ -56,6 +56,15 @@ def _compare(index,job):
     links = plan.get("links",[])
     result = dict(job=job,key=plan["key"],revision=rev,module=plan["module"],parent=plan["parent"],blocked=[],
                   nodes=base["nodes"],changed=[],dirty=False,stamp="",mapping=plan["mapping"],links=links)
+    business=plan.get("business")
+    if business:
+        result["business"]=business
+        try:
+            if curation.approved(index,business["id"])!=business:
+                raise ValueError
+        except ValueError:
+            result["blocked"].append("已确认的业务边界发生变化，请重新提取")
+            return result,None
     if (plan["snapshot"]!=index.stats["snapshot"] or plan["epoch"]!=index.stats["epoch"]
             or not index.matches_disk()):
         result["blocked"].append("源项目或契约版本已变化，请重新建立副本")
@@ -85,6 +94,16 @@ def _compare(index,job):
                 if binding["status"]=="blocked":
                     result["blocked"].append(key+" → "+call["target"]+" · "+" ".join(binding["notes"]))
     result.update(nodes=nodes,dirty=hashes!=base["files"],stamp=fingerprint([job,rev,hashes,plan["stamp"]]))
+    if business:
+        boundary=dict(internal=[],outside=[],unresolved=[])
+        for key,node in nodes.items():
+            if node["body"]!=base["nodes"][key]["body"]:
+                result["blocked"].append(key+" 的实现语法树已变化，保留差异供检查，禁止同步")
+            for call in node["calls"]:
+                target=call["target"]
+                kind="internal" if target in nodes else "outside" if target else "unresolved"
+                boundary[kind].append(dict(source=key,**call))
+        result["boundary"]=boundary
     return result,dict(nodes=nodes,files=hashes,plan=plan,links=links,handlers={
         Path(p).parent.parent.as_posix():t for p,t in texts.items()},parent=dict(job=job,revision=rev))
 

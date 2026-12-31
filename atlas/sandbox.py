@@ -154,7 +154,9 @@ def transfer(source,path,node,module):
                 wrapper=wrapper,dependencies=deps,expected=fn)
 
 
-def _prepare(index,key,keys,module,prior=None):
+def _prepare(index,key,keys,module,prior=None,business=None):
+    if prior:
+        business=prior["plan"].get("business")
     if (not isinstance(keys,list) or not 1<=len(keys)<=24 or not all(isinstance(k,str) for k in keys)
             or len(keys)!=len(set(keys)) or not re.fullmatch(r"[a-z][a-z0-9_]{0,39}",module)):
         raise ValueError("Invalid selection")
@@ -207,6 +209,11 @@ def _prepare(index,key,keys,module,prior=None):
         try:
             nodes = features.package(index,module,original,code,mapping,dependencies,
                                      prior["nodes"] if prior else None)
+            if business:
+                for name in [k for k in code if k.endswith("/node.json")]:
+                    manifest=json.loads(code[name])
+                    manifest["business"]=business
+                    code[name]=json.dumps(manifest,ensure_ascii=False,indent=2)+"\n"
             if prior and nodes!=prior["nodes"]:
                 raise ValueError
             if links:
@@ -240,6 +247,8 @@ def _prepare(index,key,keys,module,prior=None):
                 mapping=mapping,dependencies=dependencies,blocked=blocked,diff=diff,
                 files=len(original),changed=sorted(code),executed=False)
     plan.update(links=links,origin=prior["parent"] if prior else None)
+    if business:
+        plan["business"]=business
     plan["stamp"] = fingerprint(plan)
     return plan,original,code,nodes
 
@@ -253,12 +262,12 @@ def create(index,key,keys,module,stamp):
     return _create(index,key,keys,module,stamp)
 
 
-def _create(index,key,keys,module,stamp,prior=None):
+def _create(index,key,keys,module,stamp,prior=None,business=None):
     with index.db:
         if not index.db.in_transaction:
             index.db.execute("BEGIN IMMEDIATE")
         current(index)
-        plan,original,code,nodes = _prepare(index,key,keys,module,prior)
+        plan,original,code,nodes = _prepare(index,key,keys,module,prior,business)
         if plan["blocked"] or plan["stamp"]!=stamp:
             raise ValueError("Preview changed or blocked")
         parent = index.cache/"sandboxes"

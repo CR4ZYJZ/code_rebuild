@@ -9,7 +9,7 @@ from .regions import inspect_flow
 from .equivalence import evaluate
 from . import domains, memory, sandbox, sync, links, learning
 from . import agent, exchange
-from . import boundary,cycle,architecture,curation
+from . import boundary,cycle,architecture,curation,insight
 from .semantic import ask
 from .contracts import TICKETS
 from .compatibility import assess
@@ -76,6 +76,12 @@ def dispatch(index, path, args):
         "/api/discover": lambda **kw: boundary.discover(index,**kw),
         "/api/architecture": lambda **kw: architecture.view(index,**kw),
         "/api/curations": lambda **kw: curation.read(index,**kw),
+        "/api/business_catalog": lambda **kw: insight.catalog(index,**kw),
+        "/api/business_export": lambda stamp: insight.export(index,stamp),
+        "/api/understand": lambda **kw: insight.understand(index,**kw),
+        "/api/architecture_suggest": lambda stamp: insight.suggest(index,stamp),
+        "/api/reviewed_plan": lambda group,stamp,module: curation.package(index,group,stamp,module),
+        "/api/reviewed_create": lambda group,stamp,module,preview: curation.package(index,group,stamp,module,preview),
         "/api/curation_preview": lambda **kw: curation.preview(index,**kw),
         "/api/curation_apply": lambda **kw: curation.apply(index,**kw),
         "/api/architecture_detail": lambda **kw: architecture.detail(index,**kw),
@@ -137,6 +143,9 @@ def dispatch(index, path, args):
     structures = {"/api/registry": {"offset":int},
                   "/api/architecture": {"offset":int},
                   "/api/curations": {"offset":int},
+                  "/api/business_catalog": {"offset":int},
+                  "/api/reviewed_plan": {"group":int},
+                  "/api/reviewed_create": {"group":int},
                   "/api/curation_preview": {"keys":list,"group":int},
                   "/api/curation_apply": {"keys":list,"group":int},
                   "/api/architecture_detail": {"offset":int},

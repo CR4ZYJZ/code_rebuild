@@ -147,3 +147,24 @@ def matches(index,query):
     for g in state(index)["groups"].values():
         if g["active"] and g["label"].casefold() in query.casefold():
             yield g
+
+
+def approved(index,number):
+    item=state(index)["groups"].get(number)
+    if not item or not item["active"]:
+        raise ValueError("Review the group before extraction")
+    return {k:item[k] for k in ("id","label","keys","entry","version")}
+
+
+def package(index,group,stamp,module,preview=None):
+    from . import sandbox
+    with index.db:
+        index.db.execute("BEGIN IMMEDIATE" if preview is not None else "BEGIN")
+        current(index)
+        if not stamp or stamp!=state(index)["stamp"]:
+            raise ValueError("Review changed")
+        item=approved(index,group)
+        args=(index,item["entry"],item["keys"],module)
+        if preview is None:
+            return sandbox._prepare(*args,business=item)[0]
+        return sandbox._create(*args,preview,business=item)

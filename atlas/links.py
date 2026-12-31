@@ -85,6 +85,8 @@ def attach(code,edges,mapping,nodes,dependencies):
 
 def _change(index,job,stamp,source,order,action,preview=None):
     result,data=sync._require(index,job,stamp,False)
+    if result.get("business"):
+        raise ValueError("Reviewed boundaries preserve original calls")
     if type(order)!=int or order<1 or source not in data["nodes"] or action not in ("insert","remove"):
         raise ValueError("Invalid edge")
     sites={(e["source"],e["order"]):e for e in result["links"]}
