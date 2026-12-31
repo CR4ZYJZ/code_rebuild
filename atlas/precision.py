@@ -11,9 +11,8 @@ def _topics(query):
     for word in list(words):
         for split in range(2,len(word)-1):
             prefix,suffix=word[:split],word[split:]
-            if prefix in INTENT and suffix in INTENT:
-                del words[word]
-                words.update({prefix:INTENT[prefix],suffix:INTENT[suffix]})
+            if prefix in INTENT and suffix in INTENT and words[word].isdisjoint(INTENT[prefix]):
+                words.setdefault(prefix,INTENT[prefix])
                 break
     for word in sorted(tokens(query)):
         if word.isascii():

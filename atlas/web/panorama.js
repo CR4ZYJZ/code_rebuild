@@ -315,7 +315,7 @@ export function installPanorama({el,button,api,understand}){
     controls.append(note,act('优先核查',decide('priority')),act('符合预期',decide('accepted'),'','panAccept'),
       act('恢复待判断',decide('new')));
     detail.append(el('h3','本项目反馈 · '+decisions[item.state]),controls);
-    for(const row of item.history)detail.append(el('p','v'+row.revision+' · '+decisions[row.decision]+' · '+row.reason),
+    for(const row of item.history)detail.append(el('p',(row.issue===item.id?'':'关联旧组 · ')+'v'+row.revision+' · '+decisions[row.decision]+' · '+row.reason),
       el('small',row.created+' UTC · '+row.actor));
     detail.scrollTop=0;
   }
@@ -324,7 +324,7 @@ export function installPanorama({el,button,api,understand}){
     if(row.match)await choose(row.match);
     if(row.terms?.length){
       const why=el('div','','panRationale');
-      why.append(el('small','名称命中　'+row.terms.join(' · ')));
+      why.append(el('small',short(row.match)+' 命中　'+row.terms.join(' · ')));
       for(const e of row.support)why.append(act(short(e.source)+' L'+e.line+' → '+short(e.target),
         ()=>inspect(e.source,e.line),'panRow'));
       detail.querySelector('.panInspect').after(why);

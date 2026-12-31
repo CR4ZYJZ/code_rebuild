@@ -117,7 +117,8 @@ def paired(index,project,storage,item,layout="keep",parts=None):
     for side in SIDES:
         root=folder/side
         expected=final["hashes"][side]
-        item[side]=probe(project,dict(spec,mapping=final["mapping"] if side=="candidate" else {}),root,expected)
+        item[side]=probe(project,dict(spec,observe_direct=bool(parts),
+                              mapping=final["mapping"] if side=="candidate" else {}),root,expected)
         item["suites"][side]=run_suite(project,root,expected,tests,item["suite_hash"])
 
 

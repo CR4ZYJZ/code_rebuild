@@ -125,7 +125,7 @@ class Migration(Fixture):
         def inner(): return 2
         def outer(): return inner()
         fns={"outer":outer,"inner":inner}
-        row=observe(fns,outer,locations(fns))
+        row=observe(fns,outer,locations(fns),observe_direct=True)
         self.assertEqual(row["direct"],[["outer","inner"]])
         calls=[dict(source="outer",target="inner")]
         self.assertEqual(coverage(calls,[row],[row])["status"],"covered")
@@ -147,3 +147,47 @@ class Research(Fixture):
         self.assertTrue(valid_focus(record))
         record["layout"][0].append(ROOT)
         self.assertFalse(valid_focus(record))
+
+class Review(Fixture):
+    def test_existing_forwarder_preserves_default_observations(self):
+        from benchmarks.refactor_probe import observe,locations
+        def sink(): return 7
+        def via(): return sink()
+        def entry(): return link()
+        names={"entry":entry,"sink":sink}
+        link=sink
+        a=observe(names,entry,locations(names))
+        link=via
+        b=observe(names,entry,locations(names))
+        self.assertEqual(a,b)
+
+    def test_overlap_requires_renewal(self):
+        idx=self.index("def foo(): bar()\ndef bar(): foo()\ndef baz(): foo()")
+        report=api(idx,"health",kind="cycle")
+        first=report["items"][0]
+        api(idx,"diagnose",issue=first["id"],stamp=report["stamp"],revision=0,
+            reason="已核对递归",decision="accepted")
+        (self.base/"project"/"a.py").write_text("def foo(): bar()\ndef bar(): foo(); baz()\ndef baz(): foo()")
+        idx.refresh()
+        new=api(idx,"health",kind="cycle")["items"][0]
+        self.assertEqual(new["state"],"stale")
+        self.assertEqual(new["history"][0]["issue"],first["id"])
+
+    def test_independent_focus_counts(self):
+        from benchmarks.focus_run import valid_focus,focus_proof
+        idx=self.index()
+        data=api(idx,"focus",focus=ROOT,target="actions.py::set_status")
+        proof=focus_proof(idx,data)
+        self.assertTrue(valid_focus(data,proof))
+        data["edges"][0]["count"]+=1
+        self.assertFalse(valid_focus(data,proof))
+        data["edges"][0]["count"]-=1
+        data["boundary"]+=1
+        self.assertFalse(valid_focus(data,proof))
+        data["boundary"]-=1
+        data["edges"]=[e for e in data["edges"] if e["highlight"]]
+        self.assertFalse(valid_focus(data,proof))
+
+    def test_compound_action_preserved(self):
+        from atlas.precision import _topics
+        self.assertIn("校验页码",_topics("分页器校验页码"))

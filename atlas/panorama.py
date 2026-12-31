@@ -1,5 +1,6 @@
 """An exact partition of visible functions, with call witnesses at mixed granularities."""
 import ast
+import json
 from collections import Counter, defaultdict
 import textwrap
 
@@ -10,6 +11,7 @@ TABLES="""
 CREATE TABLE IF NOT EXISTS engineering.diagnostics(
  issue TEXT, revision INTEGER, decision TEXT, reason TEXT, actor TEXT, evidence TEXT, snapshot TEXT,
  created TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(issue, revision));
+CREATE TABLE IF NOT EXISTS engineering.diagnostic_scope(issue TEXT PRIMARY KEY, kind TEXT, members TEXT);
 """
 from .snapshot import consistent
 from .focus import overview
@@ -150,6 +152,11 @@ def health(index,stamp="",kind="",offset=0):
     history=defaultdict(list)
     for row in index.db.execute("SELECT * FROM engineering.diagnostics ORDER BY revision DESC"):
         history[row["issue"]].append(dict(row))
+    related=defaultdict(set)
+    for issue,category,raw in index.db.execute("SELECT issue,kind,members FROM engineering.diagnostic_scope"):
+        if category in ("cycle","duplicate"):
+            for k in json.loads(raw):
+                related[category,k].add(issue)
     items=[]
     for r in graph.audit:
         if kind and r["kind"]!=kind:
@@ -159,6 +166,11 @@ def health(index,stamp="",kind="",offset=0):
         state="new"
         if last:
             state=last["decision"] if not graph.warnings and last["evidence"]==_signature(index,graph,r) else "stale"
+        if not last and r["kind"]!="coupling":
+            overlap={issue for k in r["members"] for issue in related.get((r["kind"],k),())}
+            if overlap:
+                state="stale"
+                log=[history[issue][0] for issue in sorted(overlap)]
         items.append(dict(r,state=state,revision=last["revision"] if last else 0,history=log[:8]))
     priority={"stale":0,"priority":1,"new":2,"accepted":3}
     items.sort(key=lambda r:priority[r["state"]])
@@ -185,6 +197,8 @@ def decide(index,stamp,issue,revision,decision,reason):
                                 (issue,)).fetchone()[0]
         if not item or graph.warnings or revision!=latest or not index.matches_disk():
             raise ValueError("Refresh before reviewing")
+        index.db.execute("INSERT OR REPLACE INTO engineering.diagnostic_scope VALUES(?,?,?)",
+                         (issue,item["kind"],json.dumps(item["members"])))
         index.db.execute("""INSERT INTO engineering.diagnostics
             (issue,revision,decision,reason,actor,evidence,snapshot) VALUES(?,?,?,?,?,?,?)""",
             (issue,revision+1,decision,reason.strip(),"local",_signature(index,graph,item),graph.snapshot))

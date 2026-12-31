@@ -31,11 +31,12 @@ FORWARDERS = {}
 HITS = []
 
 
-def observe(functions, invoke, tables=None):
+def observe(functions, invoke, tables=None,observe_direct=False):
     ids = {fn.__code__:name for name,fn in functions.items()}
     trace = []
     direct = []
-    owners = {code:next(iter(lines.values())).split("@")[0] for code,lines in (tables or {}).items() if lines}
+    owners = {code:next(iter(lines.values())).split("@")[0] for code,lines in (tables or {}).items()
+              if observe_direct and lines}
     branches = []
 
     def log(frame,event,_arg):
@@ -69,11 +70,13 @@ def observe(functions, invoke, tables=None):
             sys.settrace(None)
     data = dict(trace=trace,result=result,exception=error)
     if tables:
-        data.update(branches=branches,direct=direct)
+        data.update(branches=branches)
+        if observe_direct:
+            data["direct"]=direct
     return data
 
 
-def ticket(functions,case,tables=None):
+def ticket(functions,case,tables=None,observe_direct=False):
     name,decision,mode,_ = case
     ticket = dict(team=1,status="pending",history=[],outbox=[])
     reviewer = dict(team=1,id=7,roles=["reviewer"])
@@ -88,11 +91,11 @@ def ticket(functions,case,tables=None):
     elif mode=="prior":
         ticket["history"].append((4,"pending"))
     run = functions["review.py::review_ticket"]
-    row = observe(functions,lambda:run(ticket,reviewer,decision),tables)
+    row = observe(functions,lambda:run(ticket,reviewer,decision),tables,observe_direct)
     return dict(row,case=name,state=ticket,reviewer=reviewer)
 
 
-def django_case(functions,case,tables=None):
+def django_case(functions,case,tables=None,observe_direct=False):
     from django.core.paginator import Paginator
     name,method,value,total,orphans,allow,_ = case
     items = list(range(total))
@@ -105,7 +108,7 @@ def django_case(functions,case,tables=None):
                      next=page.has_next(),owner=page.paginator is pages)
         return page.number
 
-    return dict(observe(functions,invoke,tables),case=name,state=state)
+    return dict(observe(functions,invoke,tables,observe_direct),case=name,state=state)
 
 
 def main():
@@ -155,7 +158,7 @@ def main():
     rows,hits = [],[]
     for case in spec["cases"]:
         HITS.clear()
-        rows.append(probe(functions,case,tables))
+        rows.append(probe(functions,case,tables,spec.get("observe_direct",False)))
         hits.append(HITS.copy())
     data = dict(api=api,rows=rows)
     if "links" in spec:
