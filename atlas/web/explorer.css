@@ -47,7 +47,7 @@
 #xpWorld{position:absolute;transform-origin:0 0;user-select:none}
 #xpWorld svg{position:absolute;pointer-events:none;overflow:visible}
 #xpWorld path:not([stroke]):not([fill]){fill:none;stroke:#8098ab;stroke-width:1.65}
-#explorer .xpHop{width:220px;height:108px}
+#explorer .xpTile.xpHop{width:220px;height:108px}
 #explorer .xpHop b{font-size:16px}
 .xpZoom{position:absolute;bottom:14px;right:16px;gap:0;background:white;box-shadow:0 2px 11px #18253416;border:1px solid var(--rule);border-radius:9px}
 .xpZoom button{border:none}

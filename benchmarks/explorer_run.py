@@ -25,9 +25,11 @@ def score_pair(study, rank, spec):
     return dict(prior=base["retrieval"],current=scores(spec["questions"],rank))
 
 
-def check_paths(answer, spans, calls):
+def check_paths(answer, spans, calls, proof=None):
+    if proof is not None and proof != prior.fingerprint([answer["facts"],answer["hints"]]):
+        return False
     def identity(e):
-        return tuple(e[k] for k in ("source","target","line","order"))
+        return tuple(e.get(k) for k in ("source","target","line","order","condition","uncertain"))
 
     def includes(key, line):
         return key in spans and spans[key][0] <= line <= spans[key][1]
@@ -75,17 +77,36 @@ def trial(project, storage, item):
         selected, elapsed = timed(explorer.explore, idx, key, page["stamp"])
         graph = architecture.projection(idx)
         ids = [key] + [p["target"] for p in answer["paths"]]
+        checked = []
+        for k in ids:
+            control = idx.node(k)["control"]
+            guards = context.guards(control)
+            for edge in graph.sites[k]:
+                if edge["source"]==k and edge["target"] in ids:
+                    guarded = context.guarded(edge, guards, control)
+                    if guarded:
+                        checked.append(guarded)
+        evidence = []
+        for field in ("facts","hints"):
+            rows = []
+            for row in answer[field]:
+                n = idx.node(row["id"])
+                actual = n["source"].split("\n")[row["line"]-n["start"]].strip()[:200]
+                rows.append(dict(row,text=actual))
+            evidence.append(rows)
         item.update(focus_ns=elapsed, trail=[c["id"] for c in selected["trail"]],
                     spans={k:[idx.node(k)["start"],idx.node(k)["end"]] for k in ids},
-                    calls=[e for k in ids for e in graph.sites[k] if e["source"]==k and e["target"] in ids])
+                    calls=checked, proof=prior.fingerprint(evidence))
         # Traverse every page of the highest-degree function, including neighbours outside its file.
         hub = max(graph.adj, key=lambda k: graph.nodes[k]["incoming"]+graph.nodes[k]["outgoing"])
         rows = []
-        for offset in range(0, max(graph.nodes[hub]["incoming"], graph.nodes[hub]["outgoing"]), 6):
+        sites = [e for e in graph.sites[hub] if (e["source"],e["order"]) not in graph.inactive]
+        total = max(len({e[end] for e in sites if e[end]!=hub}) for end in ("source","target"))
+        for offset in range(0, total, 6):
             result, ns = timed(explorer.explore, idx, hub, page["stamp"], offset)
             rows.append(dict(ns=ns, offset=offset, **{side:[[v["node"]["id"],v["count"]]
                 for v in result[side]["items"]] for side in ("incoming","outgoing")}))
-        item.update(hub=hub, pages=rows, sites=graph.sites[hub])
+        item.update(hub=hub, pages=rows, sites=sites)
         prior.review_group(idx,project,item)
     with closing(Index(root,cache)) as idx:
         idx.refresh()
@@ -121,18 +142,24 @@ def project_result(project, item):
         return all(order["before"][k][field]==order["after"][k][field]
                    for field in ("source","body","signature","calls"))
     physical = sorted(ids, key=lambda k: order["after"][k]["line"])
+    drift = item["drift"]
+    target = "access.py::read_roles" if project == "tickets" else "django/core/paginator.py::Paginator._get_page"
+    suite_hash = ("5feabd510dcd746f6440bbc8c74518f0a1dafc7e277db1c58dd8512bd57f12ff"
+                  if project=="django" else sha(ROOT/"benchmarks/suite_probe.py"))
     checks = dict(
         source=item["after"]==item["snapshot"]==item["source_after"]==item["restored"]==
                item["hashes"]["baseline"]==expected and item["hashes"]["candidate"]!=expected,
         query=item["question"]==load(prior.QUESTIONS)[project] and answer["key"]==key
               and sorted(item["spans"])==ids and item["trail"][-1]==key and len(item["trail"])==3,
-        citations=check_paths(answer,item["spans"],item["calls"]), pagination=valid,
+        citations=check_paths(answer,item["spans"],item["calls"],item["proof"])
+                  and bool(answer["facts"]) and len(answer["edges"])==len(item["calls"]), pagination=valid,
         recall=item["memory"]==[1] and item["agent"]==dict(keys=ids,blocked=[])
-               and not item["drift"]["active"] and not item["drift"]["aliases"],
+               and drift["target"]==target and target in drift["changes"] and drift["snapshot"]!=expected
+               and not drift["active"] and not drift["aliases"],
         sync=edit["revision"]==2 and edit["conflict"] and edit["changes"]==[dict(key=edit["target"],fields=["source"])]
              and order["arrangement"]==physical and physical[0]==key and all(map(unchanged,ids))
              and sorted(item["mapping"])==item["selected"]==ids,
-        behavior=comparison["status"]=="matched" and item["cases"]==spec["cases"] and all(
+        behavior=item["suite_hash"]==suite_hash and comparison["status"]=="matched" and item["cases"]==spec["cases"] and all(
             prior.expected_suite(project,item["suites"][s]["rows"]) for s in SIDES))
     return dict(checks=checks, functions=item["stats"]["functions"], paths=len(answer["paths"]),
                 calls=len(answer["edges"]),facts=len(answer["facts"]), hints=len(answer["hints"]),

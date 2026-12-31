@@ -94,6 +94,7 @@ class Projection:
         self.members=defaultdict(list)
         self.children=defaultdict(list)
         self.calls=[]
+        self.inactive=set()
         self.sites=defaultdict(list)
         self.kind={kind:[] for kind in ("module","feature","function","business")}
         self.links={}
@@ -127,6 +128,8 @@ class Projection:
         for a,b,raw in index.db.execute("SELECT src,dst,site FROM edges ORDER BY src,json_extract(site,'$.order'),dst"):
             site=json.loads(raw)
             call=dict(source=a,target=b,line=site["line"],order=site["order"],condition=site["condition"])
+            if site.get("inactive"):
+                self.inactive.add((a,site["order"]))
             self.calls.append(call)
             self.nodes[a]["unresolved"]-=1
             for k in {a,b,feature_owner[a],feature_owner[b],module_owner[a],module_owner[b]}:

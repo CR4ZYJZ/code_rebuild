@@ -19,3 +19,21 @@ class ExplorerRun(unittest.TestCase):
         self.assertTrue(check_paths(item,{"a":[1,4],"b":[5,7]},[e]))
         self.assertFalse(check_paths(item,{"a":[1,2],"b":[5,7]},[e]))
         self.assertFalse(check_paths(item,{"a":[1,4],"b":[5,7]},[]))
+
+    def test_refuse_transcript_drift(self):
+        from copy import deepcopy
+        from atlas.registry import fingerprint
+        from benchmarks.explorer_run import check_paths
+        e=dict(source="a",target="b",line=3,order=0,condition="ok",uncertain=False)
+        rows=[dict(id="a",line=2,kind="condition",text="if ok:")]
+        item=dict(key="a",edges=[e],paths=[dict(target="b",sites=[dict(e)])],facts=rows,hints=[])
+        proof=fingerprint([rows,[]])
+        for field in ("condition","text","missing"):
+            data=deepcopy(item)
+            if field=="condition":
+                data["paths"][0]["sites"][0]["condition"]="False"
+            elif field=="text":
+                data["facts"][0]["text"]="different"
+            else:
+                data["facts"]=[]
+            self.assertFalse(check_paths(data,{"a":[1,4],"b":[5,7]},[e],proof))

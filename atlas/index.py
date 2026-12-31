@@ -90,6 +90,7 @@ class Index:
                 id INTEGER PRIMARY KEY, root TEXT, pin TEXT, budget INTEGER, title TEXT, note TEXT,
                 stamp TEXT, snapshot TEXT, epoch INTEGER, created TEXT DEFAULT CURRENT_TIMESTAMP);
             CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, hash TEXT, error TEXT);
+            CREATE TABLE IF NOT EXISTS module_values(path TEXT, symbol TEXT, stamp TEXT, PRIMARY KEY(path,symbol));
             CREATE TABLE IF NOT EXISTS sandbox_graphs(
                 job TEXT, revision INTEGER, record TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY(job,revision));
@@ -144,12 +145,17 @@ class Index:
                 error = ""
                 try:
                     encoding, _ = tokenize.detect_encoding(io.BytesIO(raw).readline)
-                    nodes = extract(path, raw.decode(encoding))
+                    definitions = {}
+                    nodes = extract(path, raw.decode(encoding), definitions)
                 except (SyntaxError, ValueError, UnicodeError, LookupError, RecursionError) as exc:
                     nodes = []
                     error = f"{type(exc).__name__}, line {getattr(exc, 'lineno', '?')}"
                 units.touch(self.db,path)
                 self.db.execute("DELETE FROM nodes WHERE path=?", (path,))
+                self.db.execute("DELETE FROM module_values WHERE path=?", (path,))
+                if not error:
+                    self.db.executemany("INSERT INTO module_values VALUES(?,?,?)",
+                        ((path, name, registry.fingerprint(values)) for name,values in definitions.items()))
                 self.db.execute("INSERT OR REPLACE INTO files VALUES(?,?,?)", (path, hashes[path], error))
                 self.db.executemany("INSERT INTO nodes VALUES(?,?,?,?)",
                                     [(n["id"], path, n["symbol"], json.dumps(n)) for n in nodes])
@@ -157,6 +163,7 @@ class Index:
             removed = prev.keys() - hashes.keys()
             for key in removed:
                 units.touch(self.db,key)
+                self.db.execute("DELETE FROM module_values WHERE path=?", (key,))
                 self.db.execute("DELETE FROM files WHERE path=?", (key,))
                 self.db.execute("DELETE FROM nodes WHERE path=?", (key,))
             linked = 0

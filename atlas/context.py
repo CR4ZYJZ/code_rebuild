@@ -70,6 +70,8 @@ def guards(control):
 
 def guarded(edge, sites, control):
     order = edge["order"]
+    if order in control.get("inactive", ()):
+        return None
     uncertain = order not in sites
     if uncertain and not control["truncated"] and order not in control["opaque_sites"]:
         return None

@@ -15,6 +15,8 @@ def _neighbors(graph, key, offset, limit):
     internal = 0
     level = graph.nodes[key]["level"]
     for site in graph.sites[key]:
+        if (site["source"],site["order"]) in graph.inactive:
+            continue
         a = _parent_at(graph, site["source"], level)
         b = _parent_at(graph, site["target"], level)
         if a == b:

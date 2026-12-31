@@ -15,6 +15,9 @@ def evidence(index,graph,keys):
     # without changing the set of reachable nodes.
     if not hasattr(graph,"unit_stamps"):
         graph.unit_stamps={}
+        graph.constants={}
+        for name,value in index.db.execute("SELECT symbol,stamp FROM module_values ORDER BY path"):
+            graph.constants.setdefault(name,[]).append(value)
     closure=set()
     stack=list(keys)
     while stack:
@@ -26,11 +29,13 @@ def evidence(index,graph,keys):
     affected=closure|{e["source"] for key in keys for e in graph.sites.get(key,[]) if e["target"]==key}
     missing=affected-graph.unit_stamps.keys()
     if missing:
-        for k,unit,calls in index.db.execute("""SELECT u.id,u.stamp,json_extract(n.data,'$.calls')
+        for k,unit,calls,refs in index.db.execute("""SELECT u.id,u.stamp,json_extract(n.data,'$.calls'),
+            json_extract(n.data,'$.references')
             FROM units u JOIN nodes n ON u.id=n.id WHERE u.id IN (SELECT value FROM json_each(?))""",
             (json.dumps(sorted(missing)),)):
             targets=[(e["order"],e["target"]) for e in graph.sites[k] if e["source"]==k]
-            graph.unit_stamps[k]=fingerprint([unit,calls,targets])
+            values = [(name,graph.constants[name]) for name in json.loads(refs or "[]") if name in graph.constants]
+            graph.unit_stamps[k]=fingerprint([unit,calls,targets] + ([values] if values else []))
     return {k:graph.unit_stamps[k] for k in sorted(affected)}
 
 

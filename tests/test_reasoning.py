@@ -44,3 +44,15 @@ class Reasoning(Fixture):
         self.assertEqual([p["target"] for p in data["paths"]],["a.py::b"])
         self.assertEqual(len(data["edges"]),1)
         self.assertIn("not (not ok)",data["paths"][0]["sites"][0]["condition"])
+
+    def test_short_circuit_and_unreachable(self):
+        idx=self.index("def a(ok): return ok and b()\ndef b(): return 1\n"
+                       "def c(): return False and b()\ndef d(): return; b()\n"
+                       "def e(ok): return ok or b()")
+        def flow(name):
+            return api(idx,"explain",key="a.py::"+name)
+        self.assertEqual(flow("a")["edges"][0]["condition"],"ok")
+        self.assertEqual(flow("e")["edges"][0]["condition"],"not (ok)")
+        self.assertEqual(flow("c")["edges"],[])
+        self.assertEqual(api(idx,"explore",key="a.py::b")["incoming"]["total"],2)
+        self.assertEqual(api(idx,"explore",key="a.py::d")["outgoing"]["total"],0)

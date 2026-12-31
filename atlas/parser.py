@@ -88,6 +88,9 @@ class Calls(ast.NodeVisitor):
     def __init__(self, module, owner, aliases):
         self.module, self.owner, self.aliases = module, owner, aliases
         self.guards = []
+        self.disabled = False
+        self.inactive = []
+        self.loaded = set()
         self.calls = []
         self.ordinals = {}
         self.terms = {}
@@ -99,9 +102,13 @@ class Calls(ast.NodeVisitor):
 
     def visit_Name(self, node):
         self.term(node, node.id)
+        if isinstance(node.ctx, ast.Load):
+            self.loaded.add(node.id)
 
     def visit_Attribute(self, node):
         self.term(node, node.attr)
+        if isinstance(node.value, ast.Name):
+            self.loaded.add(node.value.id + "." + node.attr)
         self.generic_visit(node)
 
     def visit_Constant(self, node):
@@ -139,6 +146,22 @@ class Calls(ast.NodeVisitor):
                                arguments=arguments(node),
                                order=len(self.calls) + 1, condition=" ∧ ".join(self.guards)))
         self.ordinals[node] = len(self.calls)
+        if self.disabled:
+            self.inactive.append(len(self.calls))
+
+    def visit_BoolOp(self, node):
+        # Python evaluates operands left-to-right. Never run a target expression.
+        before = len(self.guards)
+        previous = self.disabled
+        conjunction = isinstance(node.op, ast.And)
+        for term in node.values:
+            self.visit(term)
+            text = ast.unparse(term)
+            self.guards.append(text if conjunction else f"not ({text})")
+            if isinstance(term, ast.Constant) and bool(term.value) != conjunction:
+                self.disabled = True
+        del self.guards[before:]
+        self.disabled = previous
 
     def branch(self, body, condition):
         self.guards.append(condition)
@@ -164,7 +187,7 @@ class Calls(ast.NodeVisitor):
         self.branch(node.body, "except " + (ast.unparse(node.type) if node.type else "*"))
 
 
-def extract(path, text):
+def extract(path, text, definitions=None):
     """Call order is syntax traversal order, not a runtime timeline."""
     tree = ast.parse(text, filename=path)
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
@@ -172,6 +195,14 @@ def extract(path, text):
     package = module if path.endswith("__init__.py") else module.rpartition(".")[0]
     found = []
     occurrences = Counter()
+    aliases = imports(tree.body, package)
+    if definitions is not None:
+        for stmt in tree.body:
+            if isinstance(stmt, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+                targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
+                for target in targets:
+                    if isinstance(target, ast.Name):
+                        definitions.setdefault(join(module, target.id), []).append(ast.dump(stmt))
 
     def scan(body, prefix, owner, local):
         for item in body:
@@ -193,13 +224,26 @@ def extract(path, text):
                 simple = (len(body)==1 and isinstance(body[0], ast.Expr)
                           and isinstance(body[0].value, ast.Call) and not item.decorator_list
                           and not owner and not isinstance(item, ast.AsyncFunctionDef))
+                control = project(body, visitor.ordinals)
+                reached = {i for s in control["steps"] for i in s["sites"]} | set(control["opaque_sites"])
+                inactive = set(visitor.inactive)
+                if not control["truncated"]:
+                    inactive.update(set(visitor.ordinals.values()) - reached)
+                if inactive:
+                    control["inactive"] = sorted(inactive)
+                    for order in inactive:
+                        visitor.calls[order-1]["inactive"] = True
+                references = set()
+                for name in visitor.loaded:
+                    root, _, attr = name.partition(".")
+                    references.add(join(aliases.get(root, join(module,root)), attr))
                 found.append(dict(id=f"{path}::{qual}{suffix}", path=path, name=item.name,
                                   qual=qual, symbol=join(module, qual), line=item.lineno,
                                   start=start, end=item.end_lineno, signature=f"{qual}({args})",
                                   doc=(ast.get_docstring(item) or "")[:500],
                                   source="\n".join(lines[start - 1:item.end_lineno]),
                                   contract=extract_contract(item, owner), calls=visitor.calls,
-                                  control=project(body, visitor.ordinals),
+                                  control=control, references=sorted(references),
                                   terms=visitor.terms, forwarder=simple))
                 scan(item.body, qual + ".<locals>", "", visitor.aliases)
 

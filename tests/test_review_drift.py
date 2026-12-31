@@ -49,3 +49,22 @@ class Invalidation(Fixture):
         self.assertEqual(len(view["functions"]),8)
         self.assertEqual(len(view["selection"]),7)
         self.assertNotIn("actions.py::notify",view["selection"])
+
+    def test_module_constant_reference_invalidates_only_consumers(self):
+        template="LIMIT = {}\nOTHER = {}\ndef allowed(x): return x < LIMIT"
+        idx=self.index(template.format(10,0))
+        self.save(idx,"校验上限",["a.py::allowed"])
+        for limit,active in ((10,True),(100,False)):
+            (idx.root/"a.py").write_text(template.format(limit,1))
+            idx.refresh()
+            self.assertEqual(curation.read(idx)["groups"][0]["active"],active)
+
+    def test_imported_constant_invalidation(self):
+        idx=self.index("from policy import LIMIT\ndef allowed(x): return x<LIMIT")
+        p=idx.root/"policy.py"
+        p.write_text("LIMIT = 10")
+        idx.refresh()
+        self.save(idx,"校验上限",["a.py::allowed"])
+        p.write_text("LIMIT = 100")
+        idx.refresh()
+        self.assertFalse(curation.read(idx)["groups"][0]["active"])

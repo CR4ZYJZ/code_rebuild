@@ -55,7 +55,13 @@ export function installExplorer({el,button,api,understand,navigate}){
   $('xpBrowse').onclick=()=>tab(false);
   $('xpResults').onclick=()=>tab(true);
   const go=(key,extra={})=>show({key,...extra});
-  const cite=(key,line)=>show({...history[pos],key,line,offset:0,find:'',child_offset:0});
+  function cite(key,line){
+    const state=history[pos],r=state.answer;
+    if(!r||!(key===r.key||r.paths.some(p=>p.target===key))){
+      return show({key,line,compute:true,results:true});
+    }
+    return show({...state,key,line,offset:0,find:'',child_offset:0});
+  }
   function pages(host,offset,total,limit,move){
     host.replaceChildren();
     if(total<=limit)return;

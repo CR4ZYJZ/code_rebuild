@@ -25,9 +25,12 @@ def _rank(index, graph, query):
                 covered.add(phrase)
                 if words & direct:
                     bonus += 1.6
-        if flow and graph.adj[key]:
-            bonus += min(len(graph.adj[key]), 5) * .75
-            reasons.append("流程入口 · 直接调用 " + str(len(graph.adj[key])) + " 个函数")
+        if flow:
+            outgoing = {e["target"] for e in graph.sites[key]
+                        if e["source"] == key and (key,e["order"]) not in graph.inactive}
+            if outgoing:
+                bonus += min(len(outgoing), 5) * .75
+                reasons.append("流程入口 · 直接调用 " + str(len(outgoing)) + " 个函数")
         # One vote per missing concept. A large fan-out alone should not win an action query.
         control = index.node(key)["control"]
         guards = context.guards(control)
