@@ -2,6 +2,14 @@
 
 [简体中文](README.md) · English quick start and interface overview. The full design and pilot notes are in Chinese.
 
+## Explore a whole project
+
+Open **项目业务架构图** for module dependencies, cross-file business groups and candidate entries. Follow a function to its source or inspect **归属依据** for paths from distinct entries. The map retains cycles, unresolved calls and unconnected functions. Export a filtered page as Mermaid or the entire indexed graph as JSON.
+
+![Ticket review graph](docs/images/map.png)
+
+Four local roles coordinate scoped extraction on isolated copies. The browser previews plans and displays recorded probes. See the [measurements](evidence/system.md) for the limits of static coverage, behavioral checks and the first Chinese retrieval trial on Rich. Only the [standalone demo](examples/dispatch_demo/README.md) supports editing quote workflows through a restricted Python representation.
+
 <a id="quickstart"></a>
 ## Quick start
 

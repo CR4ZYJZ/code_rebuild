@@ -1,0 +1,139 @@
+{
+  "status": "matched",
+  "checks": {
+    "projects": true,
+    "offline": true,
+    "quote": true
+  },
+  "projects": {
+    "tickets": {
+      "checks": {
+        "scope": true,
+        "source": true,
+        "model": true,
+        "extract": true,
+        "feedback": true,
+        "tree": true,
+        "cycle": true,
+        "rehearsal": true
+      },
+      "scope": {
+        "entry": true,
+        "precision": 1.0,
+        "recall": 1.0,
+        "missing": [],
+        "extra": [],
+        "exact": true
+      },
+      "matched": 33,
+      "suite": {
+        "total": 6,
+        "successful": 6,
+        "skipped": 0,
+        "passed": true
+      },
+      "map": {
+        "stats": {
+          "files": 3,
+          "modules": 3,
+          "features": 6,
+          "functions": 8,
+          "calls": 8,
+          "entries": 1,
+          "unresolved": 3,
+          "cycles": 0,
+          "module_cycles": 0,
+          "warnings": 0,
+          "shared": 1,
+          "business": 1,
+          "shared_business_functions": 0,
+          "isolated": 0
+        },
+        "sites": {
+          "modules": {
+            "internal": 3,
+            "crossing": 5
+          },
+          "features": {
+            "internal": 2,
+            "crossing": 6
+          },
+          "business": {
+            "internal": 8,
+            "crossing": 0
+          }
+        },
+        "definitions": 8,
+        "matched": 8,
+        "missing": [],
+        "cross_file_entries": 1,
+        "bounded": 0,
+        "cold_ns": 1635800,
+        "warm_ns": 1800
+      }
+    },
+    "django": {
+      "checks": {
+        "scope": true,
+        "source": true,
+        "model": true,
+        "extract": true,
+        "cycle": true
+      },
+      "scope": {
+        "entry": true,
+        "precision": 1.0,
+        "recall": 1.0,
+        "missing": [],
+        "extra": [],
+        "exact": true
+      },
+      "matched": 88,
+      "suite": {
+        "total": 62,
+        "successful": 61,
+        "skipped": 1,
+        "passed": true
+      },
+      "map": {
+        "stats": {
+          "files": 883,
+          "modules": 18,
+          "features": 2468,
+          "functions": 9122,
+          "calls": 6067,
+          "entries": 2079,
+          "unresolved": 26977,
+          "cycles": 73,
+          "module_cycles": 1,
+          "warnings": 0,
+          "shared": 932,
+          "business": 4186,
+          "shared_business_functions": 1092,
+          "isolated": 4382
+        },
+        "sites": {
+          "modules": {
+            "internal": 5059,
+            "crossing": 1008
+          },
+          "features": {
+            "internal": 3553,
+            "crossing": 2514
+          },
+          "business": {
+            "internal": 2461,
+            "crossing": 3606
+          }
+        },
+        "definitions": 8864,
+        "matched": 8864,
+        "missing": [],
+        "cross_file_entries": 890,
+        "bounded": 25,
+        "cold_ns": 1032393800,
+        "warm_ns": 5500
+      }
+    }
+  }
+}
