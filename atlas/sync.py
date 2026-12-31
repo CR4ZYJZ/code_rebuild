@@ -59,6 +59,8 @@ def _compare(index,job):
     business=plan.get("business")
     if business:
         result["business"]=business
+        if "parts" in plan:
+            result.update(parts=plan["parts"],crossings=plan["crossings"])
         try:
             if curation.approved(index,business["id"])!=business:
                 raise ValueError
@@ -105,7 +107,7 @@ def _compare(index,job):
                 boundary[kind].append(dict(source=key,**call))
         result["boundary"]=boundary
     return result,dict(nodes=nodes,files=hashes,plan=plan,links=links,handlers={
-        Path(p).parent.parent.as_posix():t for p,t in texts.items()},parent=dict(job=job,revision=rev))
+        sandbox.slot(p,plan["module"],plan.get("parts")):t for p,t in texts.items()},parent=dict(job=job,revision=rev))
 
 
 @consistent
@@ -149,7 +151,9 @@ def _arrange(data):
     order.extend(sorted(set(nodes)-set(order)))
     data["arrangement"] = order
     for folder, text in data["handlers"].items():
-        keys = [k for k in order if Path(data["plan"]["mapping"][k].split("::")[0]).parent.parent.as_posix() == folder]
+        plan = data["plan"]
+        keys = [k for k in order if sandbox.slot(plan["mapping"][k].split("::")[0],
+                                                   plan["module"],plan.get("parts")) == folder]
         defs, _ = features.layout(text, folder)
         lines = sandbox.physical_lines(text)
         header = lines[:min(f.lineno for f in defs.values())-1]

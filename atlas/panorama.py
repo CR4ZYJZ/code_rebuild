@@ -1,0 +1,137 @@
+"""An exact partition of visible functions, with call witnesses at mixed granularities."""
+import ast
+from collections import Counter, defaultdict
+import textwrap
+
+from . import architecture, context, insight
+from .snapshot import consistent
+
+
+def _active(graph):
+    return [e for e in graph.calls if (e["source"],e["order"]) not in graph.inactive]
+
+
+@consistent
+def view(index, expanded=None, focus="", target="", stamp="", offset=0):
+    graph, overlay = insight.partition(index, stamp)
+    expanded = dict(expanded or {})
+    if (len(expanded)>64 or type(offset)!=int or offset<0 or offset%40 or
+            any(k not in graph.nodes or graph.nodes[k]["level"] not in ("module","feature")
+                or type(v)!=int or v<0 or v%8 or v>=max(1,len(graph.children[k])) for k,v in expanded.items())
+            or (focus and focus not in graph.adj) or (target and (not focus or target not in graph.adj))):
+        raise ValueError("Invalid panorama scope")
+    trace = context.route(index,focus,target) if target else dict(found=False,edges=[],truncated=False)
+    path = trace["edges"]
+    pins = {k for k in (focus,target) if k}
+    pins.update(e["target"] for e in path)
+    ancestors = {graph.nodes[k][field] for k in pins for field in ("parent","module")}
+    forced = pins | ancestors
+    leaves, owner = {}, {}
+
+    def leaf(key, members):
+        leaves[key] = dict(size=len(members),internal=0)
+        owner.update(dict.fromkeys(members,key))
+
+    def branch(k):
+        node = graph.nodes[k]
+        level = node["level"]
+        row = {field:node[field] for field in ("id","name","size","level","leader")}
+        row.update(children=[],hidden=0,opened=False,offset=0,total=len(graph.children.get(k,[])))
+        if level=="function":
+            row.update(line=node["line"],path=node["path"],label=overlay["groups"][overlay["owner"][k]]["label"])
+            leaf(k,[k])
+        elif k in expanded or k in ancestors:
+            children = sorted(graph.children[k],key=graph.priority)
+            start = expanded.get(k,0)
+            visible = set(children[start:start+8]) | forced
+            rest = []
+            row.update(opened=True,offset=start)
+            for child in children:
+                if child in visible:
+                    row["children"].append(branch(child))
+                else:
+                    rest.extend([child] if level=="feature" else graph.members[child])
+            if rest:
+                leaf(k,rest)
+                row["hidden"] = len(rest)
+        else:
+            leaf(k,graph.members[k])
+        return row
+
+    ids = sorted(graph.kind["module"],key=graph.priority)
+    show = set(ids[offset:offset+40]) | ancestors
+    modules = [branch(k) for k in ids if k in show]
+    hidden = [k for k in ids if k not in show]
+    if hidden:
+        leaf("other",[f for k in hidden for f in graph.members[k]])
+    highlights = {(e["source"],e["target"]):e for e in path}
+    calls = _active(graph)
+    edges = {}
+    for site in calls:
+        a,b = owner[site["source"]],owner[site["target"]]
+        if a==b:
+            leaves[a]["internal"]+=1
+            continue
+        line = edges.setdefault((a,b),dict(source=a,target=b,count=0,highlight=(a,b) in highlights,
+                                            sample=highlights.get((a,b),site)))
+        line["count"]+=1
+    return dict(modules=modules,leaves=leaves,edges=list(edges.values()),stamp=overlay["stamp"],
+                focus=focus,target=target,offset=offset,total=len(ids),hidden=len(hidden),
+                functions=len(owner),calls=len(calls),internal=sum(r["internal"] for r in leaves.values()),
+                path=path,found=trace["found"],bounded=trace["truncated"],pending=overlay["pending"])
+
+
+def _duplicates(index):
+    groups = defaultdict(list)
+    for key,src in index.db.execute("SELECT id,json_extract(data,'$.source') FROM nodes ORDER BY id"):
+        try:
+            fn = ast.parse(textwrap.dedent(src)).body[0]
+            if not isinstance(fn,(ast.FunctionDef,ast.AsyncFunctionDef)):
+                continue
+            body = fn.body[int(ast.get_docstring(fn) is not None):]
+            tree = ast.Module(body=body,type_ignores=[])
+            if sum(1 for _ in ast.walk(tree))<6:
+                continue
+            groups[ast.dump(tree)].append(key)
+        except (SyntaxError,ValueError,RecursionError):
+            continue
+    return [keys for keys in groups.values() if len(keys)>1]
+
+
+def _audit(index,graph):
+    lines = _active(graph)
+    calls = defaultdict(dict)
+    for e in lines:
+        calls[e["source"]].setdefault(e["target"],e)
+    cycles,_ = architecture.components(graph.adj,{(e["source"],e["target"]) for e in lines})
+    results = []
+
+    def offer(kind,keys,why,action,sites):
+        results.append(dict(kind=kind,keys=keys[:12],count=len(keys),why=why,action=action,
+            evidence=[dict(id=k,line=graph.nodes[k]["line"]) for k in keys[:12]],sites=sites[:12]))
+
+    for part in cycles:
+        members = set(part)
+        sites = [e for k in part for t,e in calls[k].items() if t in members]
+        offer("cycle",part,f"{len(part)} 个函数形成递归或相互依赖",
+              "核对递归出口与依赖方向。若是跨职责互调，可先分离接口。",sites)
+    for k,dest in calls.items():
+        if len(dest)>=3:
+            offer("coupling",[k,*dest],f"单个函数直接依赖 {len(dest)} 个不同函数",
+                  "核对编排入口。保留调用顺序，评估能否按职责拆分分支。",list(dest.values()))
+    for keys in _duplicates(index):
+        offer("duplicate",keys,f"{len(keys)} 处函数体语法结构相同",
+              "先比对入参、全局绑定和副作用，再判断是否值得共用实现。",[])
+    return sorted(results,key=lambda r:(-r["count"],r["kind"],r["keys"][0]))
+
+
+@consistent
+def health(index,stamp="",kind="",offset=0):
+    if kind not in ("","cycle","duplicate","coupling") or offset<0:
+        raise ValueError("Invalid audit")
+    graph, overlay = insight.partition(index, stamp)
+    if not hasattr(graph,"audit"):
+        graph.audit = _audit(index,graph)
+    items = [r for r in graph.audit if not kind or r["kind"]==kind]
+    return dict(items=items[offset:offset+12],total=len(items),offset=offset,stamp=overlay["stamp"],
+                counts=dict(Counter(r["kind"] for r in graph.audit)))

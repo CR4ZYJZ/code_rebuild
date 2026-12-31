@@ -154,9 +154,24 @@ def transfer(source,path,node,module):
                 wrapper=wrapper,dependencies=deps,expected=fn)
 
 
-def _prepare(index,key,keys,module,prior=None,business=None):
+def slot(path,module,split):
+    folder=Path(path).parent
+    if not split:
+        return folder.parent.as_posix()
+    prefix="_atlas_"+module+"__"
+    if not folder.name.startswith(prefix):
+        raise ValueError("Unexpected part")
+    return (folder.parent/folder.name[len(prefix):]).as_posix()
+
+
+def _prepare(index,key,keys,module,prior=None,business=None,parts=None):
     if prior:
         business=prior["plan"].get("business")
+        parts=prior["plan"].get("parts")
+    if parts is not None and (not business or set(parts)!=set(keys)
+            or any(not isinstance(v,str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,29}",v)
+                   for v in parts.values()) or len(set(parts.values()))<2):
+        raise ValueError("Each reviewed function needs one valid part")
     if (not isinstance(keys,list) or not 1<=len(keys)<=24 or not all(isinstance(k,str) for k in keys)
             or len(keys)!=len(set(keys)) or not re.fullmatch(r"[a-z][a-z0-9_]{0,39}",module)):
         raise ValueError("Invalid selection")
@@ -176,7 +191,7 @@ def _prepare(index,key,keys,module,prior=None,business=None):
                 raise Unsupported("已确认的冻结约束，需先复核工程记忆")
             raw = original[path]
             source = raw.decode("utf8")
-            item = transfer(source,path,node,destination)
+            item = transfer(source,path,node,destination+("__"+parts[uid] if parts else ""))
             file = item["file"]
             base = Path(file).parent.as_posix().casefold()
             if (base+".py" in existing or any(p.startswith(base+"/") for p in existing)
@@ -205,7 +220,7 @@ def _prepare(index,key,keys,module,prior=None,business=None):
             code[name] = '"""Extracted implementations. Public entry points stay in the source modules."""\n\n\n' + \
                          "\n\n\n".join(functions.values())+"\n"
             if prior:
-                code[name] = prior["handlers"][Path(name).parent.parent.as_posix()]
+                code[name] = prior["handlers"][slot(name,module,parts)]
         try:
             nodes = features.package(index,module,original,code,mapping,dependencies,
                                      prior["nodes"] if prior else None)
@@ -213,6 +228,8 @@ def _prepare(index,key,keys,module,prior=None,business=None):
                 for name in [k for k in code if k.endswith("/node.json")]:
                     manifest=json.loads(code[name])
                     manifest["business"]=business
+                    if parts:
+                        manifest["part"]=parts[next(iter(manifest["nodes"]))]
                     code[name]=json.dumps(manifest,ensure_ascii=False,indent=2)+"\n"
             if prior and nodes!=prior["nodes"]:
                 raise ValueError
@@ -249,6 +266,12 @@ def _prepare(index,key,keys,module,prior=None,business=None):
     plan.update(links=links,origin=prior["parent"] if prior else None)
     if business:
         plan["business"]=business
+    if parts:
+        plan["parts"]=parts
+        plan["crossings"]=[dict(source=k,target=c["target"],order=c["order"],
+                                before=parts[k],after=parts[c["target"]])
+                           for k in sorted(nodes) for c in nodes[k]["calls"]
+                           if c["target"] in parts and parts[k]!=parts[c["target"]]]
     if prior and "arrangement" in prior:
         plan["arrangement"] = prior["arrangement"]
     plan["stamp"] = fingerprint(plan)
@@ -264,12 +287,12 @@ def create(index,key,keys,module,stamp):
     return _create(index,key,keys,module,stamp)
 
 
-def _create(index,key,keys,module,stamp,prior=None,business=None):
+def _create(index,key,keys,module,stamp,prior=None,business=None,parts=None):
     with index.db:
         if not index.db.in_transaction:
             index.db.execute("BEGIN IMMEDIATE")
         current(index)
-        plan,original,code,nodes = _prepare(index,key,keys,module,prior,business)
+        plan,original,code,nodes = _prepare(index,key,keys,module,prior,business,parts)
         if plan["blocked"] or plan["stamp"]!=stamp:
             raise ValueError("Preview changed or blocked")
         parent = index.cache/"sandboxes"

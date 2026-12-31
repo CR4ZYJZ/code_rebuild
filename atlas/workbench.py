@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from .search import search
+from . import panorama, knowledge
 from .flow import diagram
 from .regions import inspect_flow
 from .equivalence import evaluate
@@ -72,6 +73,11 @@ def dispatch(index, path, args):
         return status()
 
     routes = {
+        "/api/knowledge": lambda **kw: knowledge.search(index,**kw),
+        "/api/knowledge_card": lambda **kw: knowledge.detail(index,**kw),
+        "/api/knowledge_enrich": lambda stamp: knowledge.enrich(index,stamp),
+        "/api/panorama": lambda **kw: panorama.view(index, **kw),
+        "/api/health": lambda **kw: panorama.health(index, **kw),
         "/api/status": status,
         "/api/ask": lambda query: ask(index, query),
         "/api/search": lambda **kw: search(index, **kw),
@@ -85,8 +91,8 @@ def dispatch(index, path, args):
         "/api/business_export": lambda stamp: insight.export(index,stamp),
         "/api/understand": lambda **kw: insight.understand(index,**kw),
         "/api/architecture_suggest": lambda stamp: insight.suggest(index,stamp),
-        "/api/reviewed_plan": lambda group,stamp,module: curation.package(index,group,stamp,module),
-        "/api/reviewed_create": lambda group,stamp,module,preview: curation.package(index,group,stamp,module,preview),
+        "/api/reviewed_plan": lambda group,stamp,module,parts=None: curation.package(index,group,stamp,module,parts=parts),
+        "/api/reviewed_create": lambda group,stamp,module,preview,parts=None: curation.package(index,group,stamp,module,preview,parts),
         "/api/curation_preview": lambda **kw: curation.preview(index,**kw),
         "/api/curation_apply": lambda **kw: curation.apply(index,**kw),
         "/api/curation_template": lambda group,stamp: curation.template(index,group,stamp),
@@ -147,13 +153,17 @@ def dispatch(index, path, args):
     if not isinstance(args, dict):
         raise ValueError
     structures = {"/api/registry": {"offset":int},
+                  "/api/panorama": {"expanded":dict,"offset":int},
+                  "/api/health": {"offset":int},
+                  "/api/knowledge": {"offset":int},
+                  "/api/knowledge_card": {"offset":int},
                   "/api/architecture": {"offset":int},
                   "/api/explore": {"offset":int,"child_offset":int},
                   "/api/curations": {"offset":int},
                   "/api/business_catalog": {"offset":int},
                   "/api/understand": {"pinned":list},
-                  "/api/reviewed_plan": {"group":int},
-                  "/api/reviewed_create": {"group":int},
+                  "/api/reviewed_plan": {"group":int,"parts":dict},
+                  "/api/reviewed_create": {"group":int,"parts":dict},
                   "/api/curation_preview": {"keys":list,"group":int},
                   "/api/curation_apply": {"keys":list,"group":int},
                   "/api/curation_template": {"group":int},

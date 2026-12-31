@@ -192,7 +192,7 @@ def template(index,group,stamp):
         return dict(format="business-name/1",label=label)
 
 
-def package(index,group,stamp,module,preview=None):
+def package(index,group,stamp,module,preview=None,parts=None):
     from . import sandbox
     with index.db:
         index.db.execute("BEGIN IMMEDIATE" if preview is not None else "BEGIN")
@@ -202,5 +202,5 @@ def package(index,group,stamp,module,preview=None):
         item=approved(index,group)
         args=(index,item["entry"],item["keys"],module)
         if preview is None:
-            return sandbox._prepare(*args,business=item)[0]
-        return sandbox._create(*args,preview,business=item)
+            return sandbox._prepare(*args,business=item,parts=parts)[0]
+        return sandbox._create(*args,preview,business=item,parts=parts)
