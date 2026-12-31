@@ -78,7 +78,7 @@ export function installPanorama({el,button,api,understand}){
     zoom(e.deltaY>0?.88:1.14,e.clientX-b.left,e.clientY-b.top);
   };
   board.onpointerdown=e=>{
-    if(e.target.closest('button,canvas'))return;
+    if(e.target.closest('button,canvas,.panWire'))return;
     drag=[e.clientX-x,e.clientY-y];board.setPointerCapture(e.pointerId);
   };
   board.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];transform();}};

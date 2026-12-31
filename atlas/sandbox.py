@@ -268,10 +268,16 @@ def _prepare(index,key,keys,module,prior=None,business=None,parts=None):
         plan["business"]=business
     if parts:
         plan["parts"]=parts
-        plan["crossings"]=[dict(source=k,target=c["target"],order=c["order"],
-                                before=parts[k],after=parts[c["target"]])
-                           for k in sorted(nodes) for c in nodes[k]["calls"]
-                           if c["target"] in parts and parts[k]!=parts[c["target"]]]
+        folders={k:Path(address.split("::")[0]).parent.as_posix() for k,address in mapping.items()}
+        plan["packages"]=sorted(set(folders.values()))
+        plan["crossings"]=[]
+        for k in sorted(nodes):
+            inactive=index.node(k)["control"].get("inactive",[])
+            for call in nodes[k]["calls"]:
+                target=call["target"]
+                if (target in folders and folders[k]!=folders[target] and call["order"] not in inactive):
+                    plan["crossings"].append(dict(source=k,target=target,order=call["order"],
+                        before=parts[k],after=parts[target],source_package=folders[k],target_package=folders[target]))
     if prior and "arrangement" in prior:
         plan["arrangement"] = prior["arrangement"]
     plan["stamp"] = fingerprint(plan)

@@ -4,14 +4,14 @@ from collections import deque
 import textwrap
 
 from . import bilingual, insight, context
-from .search import search, tokens, INTENT
+from .search import _ranked, tokens, INTENT
 from .snapshot import consistent
 
 
-def _rank(index, graph, query):
+def _rank(index, graph, query, *, all_matches=False):
     phrases = bilingual.expand(query, INTENT)
     flow = any(q in query for q in ("流程","链路","步骤","过程"))
-    hits = search(index, query, "intent", 40)
+    hits = _ranked(index, query, "intent", None if all_matches else 40)
     for hit in hits:
         key = hit["id"]
         node = graph.nodes[key]
@@ -50,7 +50,7 @@ def _rank(index, graph, query):
         hit["rank"] = round(hit["score"] + bonus, 4)
         hit["reasons"] = reasons + hit["reasons"]
     hits.sort(key=lambda h: (-h["rank"], h["id"]))
-    return hits[:5]
+    return hits if all_matches else hits[:5]
 
 
 def _syntax(node):

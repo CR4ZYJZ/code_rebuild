@@ -49,3 +49,27 @@ class Parts(Fixture):
         with self.assertRaises(ValueError):
             api(self.idx,"reviewed_create",preview=p["stamp"],**dict(self.args,parts={**parts,ROOT:"other"}))
         self.assertEqual(sync.jobs(self.idx),[])
+
+    def test_same_logical_name_different_source_packages(self):
+        idx=self.index("from pkg.b import helper\ndef run(): return helper()")
+        (idx.root/"pkg").mkdir()
+        (idx.root/"pkg/__init__.py").write_bytes(b"")
+        (idx.root/"pkg/b.py").write_bytes(b"def helper(): return calc()\ndef calc(): return 1")
+        idx.refresh()
+        value={"a.py::run":"work","pkg/b.py::helper":"work","pkg/b.py::calc":"utils"}
+        p=curation.preview(idx,stamp=curation.read(idx)["stamp"],label="计算",keys=list(value),
+                          entry="a.py::run",action="assign",reason="跨源目录")
+        approved=curation.apply(idx,**p["input"],preview=p["preview"])
+        plan=api(idx,"reviewed_plan",group=1,stamp=approved["stamp"],module="calc",parts=value)
+        self.assertFalse(plan["blocked"])
+        self.assertEqual(len(plan["crossings"]),2)
+        self.assertEqual(len(plan["packages"]),3)
+
+    def test_dead_call_is_not_counted_as_a_crossing(self):
+        idx=self.index("def a():\n return b()\n c()\ndef b(): return 1\ndef c(): return 2")
+        layout={"a.py::a":"one","a.py::b":"two","a.py::c":"two"}
+        p=curation.preview(idx,stamp=curation.read(idx)["stamp"],label="结果",keys=list(layout),
+                          entry="a.py::a",action="assign",reason="核对路径")
+        approved=curation.apply(idx,**p["input"],preview=p["preview"])
+        plan=api(idx,"reviewed_plan",group=1,stamp=approved["stamp"],module="result",parts=layout)
+        self.assertEqual([e["target"] for e in plan["crossings"]],["a.py::b"])

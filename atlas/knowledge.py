@@ -141,7 +141,7 @@ def _search(index,query,scope,offset,stamp,vector,records):
     def owner(k):
         return graph.nodes[k]["module"] if scope=="module" else view["owner"][k]
     if query:
-        for hit in reasoning._rank(index,graph,query):
+        for hit in reasoning._rank(index,graph,query,all_matches=True):
             scores.setdefault(owner(hit["id"]),(hit["rank"],hit["id"],hit["reasons"][:4]))
     for k,p in profiles.items():
         model_rows[owner(k)].append(p)

@@ -80,7 +80,7 @@ export function installMind({el,button,api,download,showSync,focus}){
           }
           split.textContent='取消分包';
           const keys=[g.entry,...area.manual.filter(k=>k!==g.entry)];
-          parts.append(el('small','同名职责进入同一包。请核对每个函数，至少保留两个不同包名。'));
+          parts.append(el('small','同一源目录内的同名职责进入同一包。请核对每个函数，至少保留两个不同包名。'));
           for(const k of keys){
             const input=el('input'),label=el('label',short(k));
             label.title=k;
@@ -337,9 +337,9 @@ export function installMind({el,button,api,download,showSync,focus}){
       sheet.close();panel.close();await showSync(job.job);
     },'primary');
     if(plan.parts){
-      paper.append(el('h3',new Set(Object.values(plan.parts)).size+' 个分包 · '+plan.crossings.length+' 处跨包调用'));
+      paper.append(el('h3',plan.packages.length+' 个分包 · '+plan.crossings.length+' 处跨包调用'));
       for(const k of plan.keys)paper.append(el('p',k+' → '+plan.mapping[k]));
-      for(const e of plan.crossings)paper.append(el('small',e.before+' → '+e.after+' · '+short(e.source)+' → '+short(e.target)));
+      for(const e of plan.crossings)paper.append(el('small',e.source_package+' → '+e.target_package+' · '+short(e.source)+' → '+short(e.target)));
     }
     paper.append(el('p',plan.keys.length+' 个函数 · 保留原入口 · 未运行行为验证'),make,el('pre',plan.diff));
   }

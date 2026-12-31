@@ -60,7 +60,7 @@ def _compare(index,job):
     if business:
         result["business"]=business
         if "parts" in plan:
-            result.update(parts=plan["parts"],crossings=plan["crossings"])
+            result.update(parts=plan["parts"],crossings=plan["crossings"],packages=plan.get("packages",[]))
         try:
             if curation.approved(index,business["id"])!=business:
                 raise ValueError

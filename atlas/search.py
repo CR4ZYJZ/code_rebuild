@@ -57,6 +57,10 @@ def identifiers(query):
 def search(index, query, mode="hybrid", k=8):
     if mode not in ("keyword", "hybrid", "graph","bilingual","intent") or not 1 <= k <= 50:
         raise ValueError("Invalid retrieval settings")
+    return _ranked(index,query,mode,k)
+
+
+def _ranked(index,query,mode,k):
     query = query.strip()
     if not query:
         return []

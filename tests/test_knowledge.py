@@ -52,3 +52,13 @@ class Knowledge(Fixture):
             with self.assertRaises(ValueError):
                 api(idx,"knowledge",query="a",mode="models")
             send.assert_not_called()
+
+    def test_more_than_fifty_functions_before_grouping(self):
+        idx=self.index("def a(): return 'catalogmarker'")
+        for number in range(60):
+            (idx.root/f"m{number}.py").write_text("def run(): return 'catalogmarker'")
+        idx.refresh()
+        result=api(idx,"knowledge",scope="module",query="catalogmarker")
+        self.assertEqual(result["total"],61)
+        pages=[api(idx,"knowledge",scope="module",query="catalogmarker",offset=i) for i in range(0,61,15)]
+        self.assertEqual(len({h["id"] for p in pages for h in p["hits"]}),61)

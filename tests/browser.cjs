@@ -26,6 +26,7 @@ async function run() {
     page.on('pageerror', err => errors.push(err.message));
     page.setDefaultTimeout(6000);
     const $ = sel => page.locator(sel);
+    await page.route('**/*',r=>new URL(r.request().url()).origin===new URL(url).origin?r.continue():r.abort());
     await page.goto(url);
     await $('#signature').waitFor();
     assert.match(await $('#contract').textContent(), /Ticket/);
@@ -56,6 +57,13 @@ async function run() {
     await $('#panMini').click();
     await $('#panFit').click();
     if(process.env.PAN_SCREEN)await page.screenshot({path:process.env.PAN_SCREEN});
+    const wire=$('#panWorld path.panHot').filter({hasText:'review_ticket'}).first();
+    const xy=await wire.evaluate(w=>{
+      const point=w.getPointAtLength(w.getTotalLength()/2).matrixTransform(w.getScreenCTM());
+      return [point.x,point.y];
+    });
+    await page.mouse.click(...xy);
+    await $('#panSource .panCurrent').filter({hasText:'approve_ticket'}).waitFor();
     await $('#panIssues').click();
     await $('#panCards button').filter({hasText:'直接依赖'}).first().click();
     await $('#panDetail').getByText(/保留调用顺序/).waitFor();
