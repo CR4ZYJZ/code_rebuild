@@ -69,7 +69,7 @@ def review_group(index,project,item):
     return approved
 
 
-def paired(index,project,storage,item):
+def paired(index,project,storage,item,layout="keep"):
     spec=specification(project)
     stamp=curation.read(index)["stamp"]
     args=(index,1,stamp,spec["module"])
@@ -93,8 +93,8 @@ def paired(index,project,storage,item):
         item["edit"]["conflict"]=True
     accepted=sync.accept(index,job,edit["stamp"])
     args=(index,job,accepted["stamp"],spec["module"]+"_next")
-    preview=sync.plan(*args)
-    final=sync.apply(*args,preview["stamp"])
+    preview=sync.plan(*args,layout=layout)
+    final=sync.apply(*args,preview["stamp"],layout=layout)
     folder=Path(final["directory"])
     scan=sync.scan(index,final["job"])
     if scan["blocked"] or scan["dirty"] or old["boundary"]!=scan["boundary"]:
@@ -102,6 +102,11 @@ def paired(index,project,storage,item):
     item["edit"].update(revision=accepted["revision"],accepted=fingerprint(accepted["nodes"]),
         final=fingerprint(scan["nodes"]),copied=sha(folder/"candidate"/final["mapping"][target].split("::")[0]),
         business=scan["business"],edges={k:len(v) for k,v in scan["boundary"].items()})
+    if layout=="flow":
+        def definitions(scan):
+            return {key:dict(line=n["line"],signature=n["signature"],source=fingerprint(n["source"]),
+                calls=fingerprint(n["calls"]),body=n["body"]) for key,n in scan["nodes"].items()}
+        item["order"]=dict(arrangement=final["arrangement"],before=definitions(accepted),after=definitions(scan))
     tests=storage/"tests"
     item.update(mode="local",selected=final["keys"],hashes=final["hashes"],mapping=final["mapping"],
                 patch=sha(folder/"change.diff"),cases=spec["cases"],suites={},
