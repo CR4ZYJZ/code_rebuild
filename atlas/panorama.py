@@ -5,6 +5,7 @@ import textwrap
 
 from . import architecture, context, insight
 from .snapshot import consistent
+from .focus import overview
 
 
 def _active(graph):
@@ -67,7 +68,12 @@ def view(index, expanded=None, focus="", target="", stamp="", offset=0):
     highlights = {(e["source"],e["target"]):e for e in path}
     calls = _active(graph)
     edges = {}
+    visible={m["id"] for m in modules}
+    links=set()
     for site in calls:
+        src,dst=(graph.nodes[site[field]]["module"] for field in ("source","target"))
+        if src!=dst:
+            links.add((src if src in visible else "other",dst if dst in visible else "other"))
         a,b = owner[site["source"]],owner[site["target"]]
         if a==b:
             leaves[a]["internal"]+=1
@@ -75,7 +81,7 @@ def view(index, expanded=None, focus="", target="", stamp="", offset=0):
         line = edges.setdefault((a,b),dict(source=a,target=b,count=0,highlight=(a,b) in highlights,
                                             sample=highlights.get((a,b),site)))
         line["count"]+=1
-    return dict(modules=modules,leaves=leaves,edges=list(edges.values()),stamp=overlay["stamp"],
+    return dict(modules=modules,layout=overview(modules,hidden,links),leaves=leaves,edges=list(edges.values()),stamp=overlay["stamp"],
                 focus=focus,target=target,offset=offset,total=len(ids),hidden=len(hidden),
                 functions=len(owner),calls=len(calls),internal=sum(r["internal"] for r in leaves.values()),
                 path=path,found=trace["found"],bounded=trace["truncated"],pending=overlay["pending"])

@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from .search import search
-from . import panorama, knowledge
+from . import panorama, knowledge, focus
 from .flow import diagram
 from .regions import inspect_flow
 from .equivalence import evaluate
@@ -77,6 +77,7 @@ def dispatch(index, path, args):
         "/api/knowledge": lambda **kw: knowledge.search(index,**kw),
         "/api/knowledge_card": lambda **kw: knowledge.detail(index,**kw),
         "/api/knowledge_enrich": lambda stamp: knowledge.enrich(index,stamp),
+        "/api/focus": lambda **kw: focus.around(index,**kw),
         "/api/panorama": lambda **kw: panorama.view(index, **kw),
         "/api/health": lambda **kw: panorama.health(index, **kw),
         "/api/status": status,

@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 import json
 import math
 
-from . import curation, insight, reasoning
+from . import curation, insight, reasoning, precision
 from .contracts import TICKETS
 from .providers import Session
 from .registry import fingerprint
@@ -112,7 +112,9 @@ def _cosine(a,b):
     return sum(x*y for x,y in zip(a,b))/(math.hypot(*a)*math.hypot(*b))
 
 
-def search(index,query="",scope="business",offset=0,stamp="",mode="local"):
+def search(index,query="",scope="business",offset=0,stamp="",mode="local",selection="all"):
+    if selection not in ("all","precise"):
+        raise ValueError("Invalid result selection")
     if scope not in ("business","module") or offset<0 or len(query)>200 or mode not in ("local","models"):
         raise ValueError("Bad knowledge search")
     query=query.strip()
@@ -129,11 +131,11 @@ def search(index,query="",scope="business",offset=0,stamp="",mode="local"):
         records=session.records
         if result:
             vector=result[0]
-    return _search(index,query,scope,offset,stamp,vector,records)
+    return _search(index,query,scope,offset,stamp,vector,records,selection)
 
 
 @consistent
-def _search(index,query,scope,offset,stamp,vector,records):
+def _search(index,query,scope,offset,stamp,vector,records,selection):
     graph,view,built=_book(index,stamp)
     profiles = _models(index)
     model_rows = defaultdict(list)
@@ -141,7 +143,10 @@ def _search(index,query,scope,offset,stamp,vector,records):
     def owner(k):
         return graph.nodes[k]["module"] if scope=="module" else view["owner"][k]
     if query:
-        for hit in reasoning._rank(index,graph,query,all_matches=True):
+        ranked=reasoning._rank(index,graph,query,all_matches=True)
+        if selection=="precise":
+            ranked=precision.rank(graph,query,ranked)
+        for hit in ranked:
             scores.setdefault(owner(hit["id"]),(hit["rank"],hit["id"],hit["reasons"][:4]))
     for k,p in profiles.items():
         model_rows[owner(k)].append(p)
@@ -178,7 +183,10 @@ def _search(index,query,scope,offset,stamp,vector,records):
                          summary=card["summary"],size=card["size"],files=card["files"],why=why,
                          score=round(score,4),claims=len(model_rows[key])))
     hits.sort(key=lambda h:(-h["score"],h["kind"]!="manual",-h["size"],h["id"]))
-    return dict(stamp=view["stamp"],count=total,built=built,offset=offset,total=len(hits),
+    candidates=len(hits)
+    if query and selection=="precise":
+        hits=precision.select(hits,{h["id"]:h for h in ranked})
+    return dict(stamp=view["stamp"],count=total,built=built,offset=offset,total=len(hits),candidates=candidates,
                 hits=hits[offset:offset+15],records=records,claims=len(profiles),
                 vectorized=any(p["vector"] for p in profiles.values()))
 
