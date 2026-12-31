@@ -1,0 +1,54 @@
+{
+  "tickets": [
+    [
+      "工单审核流程",
+      "review.py::review_ticket"
+    ],
+    [
+      "审核权限检查",
+      "access.py::check_permission"
+    ],
+    [
+      "驳回工单",
+      "actions.py::reject_ticket"
+    ],
+    [
+      "通知",
+      "actions.py::notify"
+    ],
+    [
+      "读取角色",
+      "access.py::read_roles"
+    ],
+    [
+      "量子天文台",
+      null
+    ]
+  ],
+  "django": [
+    [
+      "分页获取指定页面，页码超出范围时怎么办",
+      "django/core/paginator.py::Paginator.get_page"
+    ],
+    [
+      "分页器校验页码",
+      "django/core/paginator.py::Paginator.validate_number"
+    ],
+    [
+      "发送邮件",
+      "django/core/mail/__init__.py::send_mail"
+    ],
+    [
+      "HTML 转义",
+      "django/utils/html.py::escape"
+    ],
+    [
+      "URL reverse",
+      "django/urls/base.py::reverse"
+    ],
+    [
+      "量子天文台",
+      null
+    ]
+  ]
+}
