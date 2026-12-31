@@ -4,6 +4,10 @@
 
 ## Explore a whole project
 
+Open **项目全景与知识库** and search for “工单审核流程”. Select **设为起点** on the review entry, then choose `set_status` from the members. Click a highlighted edge to inspect the call site. The local knowledge base groups evidence by responsibility or module. **架构检查** lists cycle, fan-out and duplication candidates for human review. Approved groups can be split into packages in an isolated copy. [Design and limits](docs/adr/0014-panorama.md) · [Ticket and Django runs, including the failed check](evidence/panorama.md)
+
+![Django pagination on the project canvas](docs/images/panorama-django.png)
+
 Open **架构探索** to browse modules, groups and functions. Ask “工单审核流程” and select **分析路径** to locate the ticket review entry. Use **展开多跳图** to trace branches back to source lines. Approved groups can guide local extraction and definition ordering in a new isolated copy. [Usage and scope](docs/adr/0013-explorer.md) · [Recorded trials](evidence/explorer.md)
 
 Use **业务理解与校正** to compare entry candidates, inspect branches, select functions and review a named group. Confirmed names stay in project-local memory. Changes to indexed functions or call bindings suspend reuse until reviewed. Users can explicitly export a name template. The receiving project selects its own members and entry. [Review workflow](docs/adr/0012-architecture-learning.md) · [Measurements and holdout](evidence/learning.md)

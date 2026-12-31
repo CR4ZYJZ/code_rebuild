@@ -1,0 +1,92 @@
+{
+  "revision": "f2c58f76729a11af7d9bd03ac3e6e5938ee9fafd",
+  "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+  "question": "工单审核流程",
+  "start": "2026-12-31T13:57:45.854625+00:00",
+  "saved": 8,
+  "vectorized": true,
+  "models": [
+    "deepseek-flash",
+    "text-embedding-v4"
+  ],
+  "stages": [
+    {
+      "stage": "architecture",
+      "model": "deepseek-flash",
+      "digest": "239849a6f4cde2947e6d7f693e36842a038517c3af0b9e49a3b89b2f45b49525",
+      "state": "live",
+      "reported": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 945,
+        "completion_tokens": 344,
+        "total_tokens": 1289
+      },
+      "elapsed_ns": 1408877400
+    },
+    {
+      "stage": "documents",
+      "model": "text-embedding-v4",
+      "digest": "abd241a0fe564da1fc7ec339271cd26938824bbad32d0abb3882408b695678a9",
+      "state": "live",
+      "reported": "text-embedding-v4",
+      "tokens": {
+        "prompt_tokens": 200,
+        "total_tokens": 200
+      },
+      "elapsed_ns": 440155800,
+      "reused": 0,
+      "requested": 8
+    },
+    {
+      "stage": "query",
+      "model": "text-embedding-v4",
+      "digest": "2d7f8eb562a52460cdf756676e350e6167205278f40359092d2b7cf580e61f87",
+      "state": "cache",
+      "elapsed_ns": 848800
+    }
+  ],
+  "top": "review.py::review_ticket",
+  "refs": [
+    [
+      "access.py::check_permission",
+      3,
+      1024
+    ],
+    [
+      "access.py::read_roles",
+      8,
+      1024
+    ],
+    [
+      "actions.py::approve_ticket",
+      3,
+      1024
+    ],
+    [
+      "actions.py::reject_ticket",
+      8,
+      1024
+    ],
+    [
+      "actions.py::set_status",
+      13,
+      1024
+    ],
+    [
+      "actions.py::notify",
+      23,
+      1024
+    ],
+    [
+      "actions.py::record_review",
+      18,
+      1024
+    ],
+    [
+      "review.py::review_ticket",
+      8,
+      1024
+    ]
+  ],
+  "end": "2026-12-31T13:57:47.815812+00:00"
+}

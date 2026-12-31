@@ -1,0 +1,58 @@
+{
+  "tickets": {
+    "checks": {
+      "source": true,
+      "graph": true,
+      "knowledge": true,
+      "diagnostics": true,
+      "parts": true,
+      "sync": true,
+      "behavior": true
+    },
+    "functions": 8,
+    "calls": 8,
+    "cards": 4,
+    "updated": 1,
+    "issues": {
+      "coupling": 1
+    },
+    "matched": 33,
+    "parts": 3,
+    "crossings": 5,
+    "suite": {
+      "total": 6,
+      "successful": 6,
+      "skipped": 0,
+      "passed": true
+    }
+  },
+  "django": {
+    "checks": {
+      "source": true,
+      "graph": true,
+      "knowledge": true,
+      "diagnostics": true,
+      "parts": true,
+      "sync": true,
+      "behavior": true
+    },
+    "functions": 9122,
+    "calls": 6067,
+    "cards": 4204,
+    "updated": 3,
+    "issues": {
+      "coupling": 403,
+      "duplicate": 230,
+      "cycle": 73
+    },
+    "matched": 88,
+    "parts": 2,
+    "crossings": 2,
+    "suite": {
+      "total": 62,
+      "successful": 61,
+      "skipped": 1,
+      "passed": true
+    }
+  }
+}

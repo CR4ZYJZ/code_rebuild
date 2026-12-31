@@ -1,0 +1,43 @@
+{
+  "version": "159.0.4402.78",
+  "results": [
+    {
+      "query": "工单审核流程",
+      "primary": "review_ticket",
+      "nodes": [
+        "review_ticket",
+        "approve_ticket",
+        "set_status"
+      ],
+      "status": "3 模块　8 函数　8 处调用",
+      "cards": "4 张知识卡 · 匹配 1 · 8 条模型证据",
+      "findings": "架构检查 1",
+      "sites": [
+        "1 处调用 · review.py::review_ticket L10 → actions.py::approve_ticket check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "1 处调用 · actions.py::approve_ticket L3 → actions.py::set_status "
+      ],
+      "edges": "已绘 7 / 7 组连线 · 折叠内部 1 处",
+      "observations": 33,
+      "errors": []
+    },
+    {
+      "query": "分页获取指定页面，页码超出范围时怎么办",
+      "primary": "Paginator.get_page",
+      "nodes": [
+        "Paginator.get_page",
+        "Paginator.page",
+        "Paginator._get_page"
+      ],
+      "status": "18 模块　9,122 函数　6,067 处调用",
+      "cards": "4204 张知识卡 · 匹配 2051",
+      "findings": "架构检查 706",
+      "sites": [
+        "1 处调用 · django/core/paginator.py::Paginator.page L94 → django/core/paginator.py::Paginator._get_page ",
+        "1 处调用 · django/core/paginator.py::Paginator.get_page L85 → django/core/paginator.py::Paginator.page "
+      ],
+      "edges": "已绘 78 / 78 组连线 · 折叠内部 5001 处",
+      "observations": 88,
+      "errors": []
+    }
+  ]
+}
