@@ -185,9 +185,9 @@ function drawDraft() {
   draw();
 }
 
-async function inspect(key, line) {
+async function inspect(key, line, evidence) {
   const seq = ++detailRequest;
-  const n = await api('detail',{key});
+  const n = evidence || await api('detail',{key});
   if (seq !== detailRequest || (!$('draft').hidden && !draft?.modules.has(key))) return;
   selected = key;
   for (const node of document.querySelectorAll('.node')) node.classList.toggle('selected',node.dataset.id === key);
@@ -499,7 +499,7 @@ installLibrary(api,{
 });
 installEngineering({el,button,api,toast,download,selection:()=>({focus,selected,draft}),
   jump:async(key,line)=>{showPlan(false);await inspect(key,line);}});
-installMap({el,button,api,download,jump:(key,line)=>{showPlan(false);return inspect(key,line);}});
+installMap({el,button,api,download,jump:(key,line,n)=>{showPlan(false);return inspect(key,line,n);}});
 installWorkspace({el,button,api,inspect,toast,selection:()=>({focus,selected}),
   openFlow:async key=>{
     if (await navigate(key)) $('flowTab').click();

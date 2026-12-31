@@ -68,11 +68,14 @@ class Architecture(Fixture):
     def test_index_changes_expire_cache_and_old_navigation(self):
         idx=self.index("def f(): return 2")
         first=call(idx)
+        self.assertEqual(call(idx,"architecture_source",key="a.py::f",stamp=first["stamp"])["line"],1)
         (idx.root/"a.py").write_text("def f(): return g()\ndef g(): return 1")
         idx.refresh()
         new=call(idx)
         self.assertEqual(new["stats"]["functions"],2)
         self.assertNotEqual(first["stamp"],new["stamp"])
+        with self.assertRaises(ValueError):
+            call(idx,"architecture_source",key="a.py::f",stamp=first["stamp"])
         with self.assertRaises(ValueError):
             call(idx,"architecture_export",stamp=first["stamp"])
         with self.assertRaises(ValueError):
@@ -131,3 +134,27 @@ class Architecture(Fixture):
         view=call(idx)
         row=call(idx,"architecture_detail",key=ROOT,stamp=view["stamp"])
         self.assertEqual([s["order"] for s in row["sites"]],sorted(s["order"] for s in row["sites"]))
+
+    def test_shared_provenance_is_distinct_from_multiple_callers(self):
+        idx=self.index("def send(): save()\ndef cancel(): save()\ndef save(): log()\ndef log(): save()\ndef lone(): pass")
+        stamp=call(idx)["stamp"]
+        def why(k):
+            return call(idx,"architecture_detail",key="a.py::"+k,stamp=stamp)["ownership"]
+        self.assertEqual(why("log")["basis"],"shared")
+        roots=why("log")["examples"]
+        self.assertEqual({p["entry"] for p in roots},{"a.py::send","a.py::cancel"})
+        for path in roots:
+            self.assertEqual(path["hops"],2)
+            self.assertEqual(path["sites"][-1]["target"],"a.py::log")
+        self.assertEqual(why("lone")["examples"],[])
+        for g in call(idx,mode="business")["nodes"]:
+            if not g["entry"]:
+                detail=call(idx,mode="business",scope=g["id"])
+                self.assertTrue(all(n["depth"] is None for n in detail["nodes"]))
+                self.assertFalse(g["leader"])
+        idx=self.index()
+        stamp=call(idx)["stamp"]
+        row=call(idx,"architecture_detail",key="actions.py::set_status",stamp=stamp)
+        self.assertEqual(row["incoming"],2)
+        self.assertEqual(row["ownership"]["basis"],"entry")
+        self.assertEqual(row["ownership"]["examples"][0]["entry"],ROOT)

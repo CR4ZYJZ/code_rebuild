@@ -54,6 +54,16 @@ async function run() {
     const [file]=await Promise.all([page.waitForEvent('download'),$('#mapExport').click()]);
     const arch=JSON.parse(fs.readFileSync(await file.path(),'utf8'));
     assert.equal(arch.stats.functions,8);
+    await $('.mapCard').filter({hasText:'set_status'}).click();
+    await $('#mapInspect h2').getByText('set_status',{exact:true}).waitFor();
+    await $('#mapWhy summary').click();
+    await $('#mapWhy').getByText(/review_ticket/).first().waitFor();
+    await $('.mapCard').filter({hasText:'review_ticket'}).first().click();
+    await $('#mapInspect h2').getByText('review_ticket',{exact:true}).waitFor();
+    await page.route('**/api/architecture_source',route=>route.fulfill({status:400,json:{error:'stale'}}),{times:1});
+    await $('#mapSource').click();
+    await $('#mapAlert').waitFor();
+    assert.equal(await $('#mapPanel').isVisible(),true);
     await $('#mapSites button').filter({hasText:'approve_ticket'}).first().click();
     await page.waitForFunction(()=>document.querySelector('.marked')?.textContent.includes('approve_ticket'));
     await $('#boundaryCenter').click();

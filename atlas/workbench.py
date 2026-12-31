@@ -76,6 +76,7 @@ def dispatch(index, path, args):
         "/api/discover": lambda **kw: boundary.discover(index,**kw),
         "/api/architecture": lambda **kw: architecture.view(index,**kw),
         "/api/architecture_detail": lambda **kw: architecture.detail(index,**kw),
+        "/api/architecture_source": lambda key,stamp: architecture.source(index,key,stamp),
         "/api/architecture_export": lambda stamp: architecture.export(index,stamp),
         "/api/boundary_plan": lambda query,stamp,provider="local",limit=12: cycle.prepare(index,query,stamp,provider,limit),
         "/api/flow": lambda key: diagram(index, key),

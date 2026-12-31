@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import platform
 import sys
+from unittest.mock import patch
 import zipfile
 
 from atlas import architecture,boundary,team
@@ -123,9 +124,10 @@ def unpack_blind(target):
                     file.write(archive.read(name))
 
 
-def blind(index):
+def blind(index,log=None):
     labels=load(BLIND)["questions"]
-    result=dict(rank={m:[] for m in METHODS},entries=[],missing=[])
+    result={} if log is None else log
+    result.update(rank={m:[] for m in METHODS},entries=[],missing=[])
     for query,_ in labels:
         for method in METHODS:
             rows,ns=timed(search,index,query,method,5)
@@ -181,7 +183,8 @@ def summarize(raw,structures,holdout):
                                       and journal["handoffs"][0]["data"]["map"]==data["stamp"])
         projects[project]=result
     q=raw["quote"]
-    checks=dict(projects=all(all(r["checks"].values()) for r in projects.values()),offline=raw["requests"]==0,
+    checks=dict(projects=all(all(r["checks"].values()) for r in projects.values()),
+                offline=raw["requests"]==0 and all(not raw[p]["model"] and raw[p]["mode"]=="local" for p in PROJECTS),
                 quote=(q["source"]==quote_code.encode(q["route"]) and q["updated"]==q["back"]==quote_code.encode(q["roundtrip"])
                        and q["roundtrip"]==["sum","coupon","express","review","quote"] and q["template"]==DEFAULT
                        and q["value"]==30800 and q["status"]=="completed" and any(e["event"]=="code" for e in q["events"])))
@@ -219,7 +222,9 @@ def run(holdout):
               inputs={p:sha(ROOT/p) for p in git("ls-files","atlas","examples","tests","benchmarks").splitlines()})
     save(out/"manifest.json",meta)
     print(name,flush=True)
-    raw,structures,result=dict(requests=0),{},dict(status="failed")
+    raw,structures,result={},{},dict(status="failed")
+    guard=patch("atlas.providers.post",side_effect=RuntimeError("Offline experiment"))
+    provider=guard.start()
     try:
         for stage in (["tickets","django","rich"] if holdout else ["tickets","django"]):
             root=ROOT/"examples/tickets"
@@ -237,7 +242,8 @@ def run(holdout):
                 counts=score(data)
                 print(stage,counts["matched"],"/",counts["definitions"],counts["sites"],flush=True)
                 if stage=="rich":
-                    raw[stage]=blind(index)
+                    raw[stage]={}
+                    blind(index,raw[stage])
                 else:
                     item=raw[stage]={}
                     measure(stage,index,storage,item,False,None,collaborate=True)
@@ -248,11 +254,14 @@ def run(holdout):
             if stage=="tickets":
                 raw["quote"]=roundtrip(storage/"quote.sqlite")
         stage="summary"
+        raw["requests"]=provider.call_count
         result=summarize(raw,structures,holdout)
     except (Exception,KeyboardInterrupt) as exc:
         raw["error"]=dict(stage=stage,type=type(exc).__name__)
         raise
     finally:
+        guard.stop()
+        raw["requests"]=provider.call_count
         save(out/"raw.json",raw)
         save(out/"summary.json",result)
         (out/"structure.json.gz").write_bytes(gzip.compress(json.dumps(structures,sort_keys=True).encode(),mtime=0))

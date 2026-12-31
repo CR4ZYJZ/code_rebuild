@@ -165,6 +165,8 @@ class Projection:
                 writes=sorted({v for r in rows for v in r["writes"]})[:8])
             group["internal"]=sum(e["source"] in self.belongs(k) and e["target"] in self.belongs(k)
                                   for e in self.sites[k])
+            if group.get("basis") and not group.get("entry"):
+                group["leader"]=""
             if group.get("entry"):
                 group["leader"]=group["entry"]
                 group["title"]=group["entry"]
@@ -257,6 +259,33 @@ class Projection:
                 queue.append(dest)
         return order,bounded
 
+    def ownership(self,key):
+        """Shortest resolved paths from up to two different entry components."""
+        group=self.nodes[self.nodes[key]["business"]]
+        result=dict(basis=group["basis"],examples=[])
+        if group["basis"]=="isolated":
+            return result
+        roots={row["id"] for row in self.entries}
+        toward={key:None}
+        queue=deque([key])
+        while queue:
+            k=queue.popleft()
+            if k in roots:
+                path=[]
+                node=k
+                while node!=key:
+                    path.append(toward[node])
+                    node=path[-1]["target"]
+                result["examples"].append(dict(entry=k,hops=len(path),sites=path[:12]))
+                if len(result["examples"])==2 or group["basis"]=="entry":
+                    break
+            for edge in self.sites[k]:
+                src=edge["source"]
+                if edge["target"]==k and src not in toward:
+                    toward[src]=edge
+                    queue.append(src)
+        return result
+
     def card(self,key):
         node=self.nodes[key]
         if node["level"]=="function":
@@ -300,7 +329,8 @@ def view(index,scope="",mode="group",query="",offset=0,limit=12,stamp=""):
             path=[p.card(scope)]
             level="function"
             ids=p.children[scope]
-            depth,_=p.reach(p.nodes[scope]["leader"])
+            if p.nodes[scope]["entry"]:
+                depth,_=p.reach(p.nodes[scope]["entry"])
         else:
             level="business"
             ids=sorted(p.kind[level],key=lambda k:({"entry":0,"shared":1,"isolated":2}[p.nodes[k]["basis"]],
@@ -355,8 +385,16 @@ def detail(index,key,stamp,offset=0,limit=30):
                   else "out" if e["source"] in inside else "in") for e in sites[offset:offset+limit]]
     unresolved=index.unresolved(index.node(key))[:30] if row["level"]=="function" else []
     return dict(p.card(key),stamp=p.stamp,sites=excerpt,total=len(sites),unbound=unresolved,
+                ownership=p.ownership(key) if row["level"]=="function" else None,
                 cycle_members=next((c for c in p.cycles[row["level"]] if key in c),[]),
                 children=len(p.children[key]))
+
+
+@consistent
+def source(index,key,stamp):
+    if not stamp or projection(index,stamp).nodes[key]["level"]!="function":
+        raise ValueError("Expected a current function")
+    return index.detail(key)
 
 
 @consistent

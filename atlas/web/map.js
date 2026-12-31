@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const levels={module:'模块',feature:'功能组',function:'函数',business:'业务单元'};
-const modes={group:'模块依赖',business:'业务归属',entries:'全部入口',shared:'共享函数',cycles:'递归与循环',isolated:'独立函数',flow:'业务链路'};
+const modes={group:'模块依赖',business:'业务归属',entries:'全部入口',shared:'多调用方函数',cycles:'递归与循环',isolated:'未连接函数',flow:'业务链路'};
 const basis={entry:'单一入口',shared:'多入口共享',isolated:'无解析调用'};
 const label=id=>id.split('::').at(-1);
 const svg=(tag,attrs={})=>{
@@ -109,7 +109,14 @@ export function installMap({el,button,api,download,jump}){
     }catch(e){warn(e.message)}
   };
   $('mapFilter').onsubmit=e=>{e.preventDefault();if(state)load(state.mode,state.scope,$('mapQuery').value.trim())};
-  function source(key,line){dialog.close();jump(key,line)}
+  async function source(key,line){
+    const serial=++selection;
+    try{
+      const n=await api('architecture_source',{key,stamp:state.stamp});
+      if(serial!==selection||!dialog.open)return;
+      dialog.close();jump(key,line,n);
+    }catch{if(serial===selection)warn('无法核对当前行号，请重新打开架构图后再定位。')}
+  }
   async function inspect(id,offset=0){
     const serial=++selection;
     for(const item of board.querySelectorAll('.mapCard'))item.classList.toggle('picked',item.dataset.id===id);
@@ -135,6 +142,18 @@ export function installMap({el,button,api,download,jump}){
       if(isFn)actions.append(button('业务归属','mapOwner',()=>load('business',n.business)));
       if(n.leader)actions.append(button('追踪业务链','mapFollow',()=>load('flow',n.leader)));
       info.append(actions);
+      if(n.ownership){
+        const why=el('details');why.id='mapWhy';
+        why.append(el('summary','归属依据 · '+basis[n.ownership.basis]));
+        if(!n.ownership.examples.length)why.append(el('p','没有解析出的关联调用。请另行排查动态调用和外部入口。'));
+        for(const path of n.ownership.examples){
+          why.append(button(label(path.entry)+' · '+path.hops+' 跳','',()=>load('flow',path.entry)));
+          for(const e of path.sites)why.append(button(label(e.source)+' L'+e.line+' #'+e.order+' → '+label(e.target),
+            '',()=>source(e.source,e.line)));
+          if(path.hops>path.sites.length)why.append(el('small','仅列出前 12 跳'));
+        }
+        info.append(why);
+      }
       if(n.unbound.length){
         const pending=el('details');
         pending.append(el('summary','未解析调用 · 至多展示 30 处'));
@@ -144,7 +163,7 @@ export function installMap({el,button,api,download,jump}){
       info.append(el('h3','调用证据 · '+n.total+' 处'),sites);
       for(const site of n.sites){
         const b=button(label(site.source)+' → '+label(site.target),'',()=>source(site.source,site.line));
-        b.append(el('small',site.source.split('::')[0]+'　L'+site.line+' · '+({out:'调用',in:'被调用',internal:'内部'})[site.relation],'mapLine'));
+        b.append(el('small',site.source.split('::')[0]+'　L'+site.line+' #'+site.order+' · '+({out:'调用',in:'被调用',internal:'内部'})[site.relation],'mapLine'));
         if(site.condition)b.append(el('small',site.condition));
         sites.append(b);
       }
@@ -193,8 +212,8 @@ export function installMap({el,button,api,download,jump}){
       for(const n of data.nodes){
         const point=geometry.points.get(n.id),b=button('','',()=>inspect(n.id),'mapCard'+(n.cycle?' cyclic':''));
         b.dataset.id=n.id;b.title=n.name+' · '+n.title;
-        const hint=n.basis?basis[n.basis]+' · '+n.files+' 文件':n.depth!=null?(n.depth?'第 '+n.depth+' 跳':'业务入口'):levels[n.level];
-        b.append(el('strong',hint+(n.cycle?' · 有环':'')+(n.incoming>1?' · 共享':'')),el('b',n.name),
+        const hint=n.basis?basis[n.basis]+' · '+n.files+' 文件':n.depth!=null?(n.depth?'第 '+n.depth+' 跳':mode==='flow'?'追踪起点':'业务入口'):levels[n.level];
+        b.append(el('strong',hint+(n.cycle?' · 有环':'')+(n.incoming>1?' · 多上游':'')),el('b',n.name),
           el('small',n.level==='function'?n.path+' · L'+n.line:n.title),
           el('small',(n.level==='function'?'':n.size+' 函数 · ')+n.incoming+' 上游 · '+n.outgoing+' 下游'));
         b.style.left=point.x+'px';b.style.top=point.y+'px';board.append(b);

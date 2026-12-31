@@ -44,6 +44,9 @@
 .mapActions{margin:13px 0}
 #mapInspect .mapNote{background:#edf4fa;border-radius:7px;padding:10px;font-size:12px;color:#46627b}
 #mapInspect .mapRisk{background:#fff4e5;color:#8b520b}
+#mapWhy{font-size:13px;padding:6px 0;color:#126c60}
+#mapWhy summary{cursor:pointer}
+#mapWhy button{display:block;width:100%;margin-top:5px}
 #mapSites button small{margin-top:4px}
 #mapSites button .mapLine{color:#107260}
 @media(max-width:1100px){.mapBody{grid-template-columns:170px minmax(0,1fr) 240px}.mapSide,#mapInspect{padding:10px}}

@@ -37,3 +37,12 @@ class Measures(Fixture):
         result["rank"]["bilingual"].pop()
         with self.assertRaises(ValueError):
             blind_score(result)
+
+    def test_interruption_retains_partial_rankings(self):
+        from benchmarks.map_run import blind
+        from unittest.mock import patch
+        log={}
+        with patch("benchmarks.map_run.search",side_effect=[[],RuntimeError("test")]):
+            with self.assertRaises(RuntimeError):
+                blind(self.index(),log)
+        self.assertEqual(len(log["rank"]["keyword"]),1)
