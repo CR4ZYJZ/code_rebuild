@@ -252,11 +252,15 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
       const input=ui('input','syncName'), patch=el('div');
       input.placeholder='新功能模块名，如 ticket_audit';
       input.maxLength=40;
-      input.oninput=()=>patch.replaceChildren();
+      const layout=ui('select','syncLayout');
+      layout.add(new Option('保持定义顺序','keep'));
+      if(data.business)layout.add(new Option('按入口和调用层级整理函数定义','flow'));
+      layout.hidden=!data.business;
+      input.oninput=layout.onchange=()=>patch.replaceChildren();
       const plan=action('预览改名','syncPlan',async()=>{
-        const args={job,stamp,module:input.value.trim()};
+        const args={job,stamp,module:input.value.trim(),layout:layout.value};
         const preview=await api('sync_plan',args);
-        if(id!==token||args.module!==input.value.trim()) return;
+        if(id!==token||args.module!==input.value.trim()||args.layout!==layout.value) return;
         if(preview.blocked.length) return warn(preview.blocked[0].reason);
         const diff=el('pre',preview.diff);diff.id='syncPatch';
         patch.replaceChildren(diff,action('生成新版本','syncApply',async()=>{
@@ -264,7 +268,7 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
           if(id===token) await showSync(next.job);
         },'primary'));
       });
-      right.append(el('p','更改功能包名，保留已同步的函数实现。生成新目录，原副本仍可查阅。'),input,plan,patch);
+      right.append(el('p','更改功能包名，保留已同步的函数实现。生成新目录，原副本仍可查阅。'),input,layout,plan,patch);
     }
     const changesPanel=el('div');
     changesPanel.append(right,linkPanel);
@@ -431,10 +435,13 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
     if(id!==token)return;
     const goal=ui('textarea','agentGoal'),result=el('div'),model=ui('select','agentModel');
     model.add(new Option('本地 · 仅所选入口','local'));
+    const reviews=await api('curations');
+    if(id!==token)return;
+    if(reviews.groups.some(g=>g.active&&g.entry===key))model.add(new Option('本地 · 沿用已确认的业务组','reviewed'));
     if(status.online)model.add(new Option('DeepSeek · 公开工单','tickets'));
     goal.value='按功能提取入口与相关调用，保持接口、控制流和原有行为。请列出需要验证的分支。';
     goal.maxLength=400;
-    const update=()=>{goal.disabled=model.value==='local';result.replaceChildren()};
+    const update=()=>{goal.disabled=model.value!=='tickets';result.replaceChildren()};
     model.onchange=update;goal.oninput=()=>result.replaceChildren();update();
     const propose=action('生成方案','agentPlan',async()=>{
       const provider=model.value,question=goal.value;
@@ -444,7 +451,7 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
       const plan=view.plan;
       if(!plan)return result.replaceChildren(el('p','未生成方案 · '+view.mode+'。可改用本地模式。','problem'));
       const left=el('div'),right=el('div'),links=ui('div','agentLinks');
-      result.replaceChildren(el('h3',({live:'模型实测',cache:'本地缓存',local:'本地规则'})[view.mode]+' · '+plan.module),
+      result.replaceChildren(el('h3',({live:'模型实测',cache:'本地缓存',local:'本地规则',reviewed:'人工校正'})[view.mode]+' · '+plan.module),
         el('p',view.reason),cols(left,right));
       left.append(el('h3','调用图 · '+plan.keys.length+' 个选中函数'),links);
       for(const k of plan.keys){
@@ -463,11 +470,12 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
         el('p','静态检查通过。行为尚未验证，原项目保持只读。'),
         action('确认生成隔离副本','agentCreate',async()=>{
           const {keys,module,stamp}=plan;
-          const created=await api('sandbox_create',{key,keys,module,stamp});
+          const created=view.review?await api('reviewed_create',{...view.review,preview:stamp}):
+            await api('sandbox_create',{key,keys,module,stamp});
           if(id===token)await showSync(created.job);
         },'primary'));
     },'primary');
-    body.append(el('b',key),el('p',status.online?'选择 DeepSeek 会发送本次目标与至多 12 个公开工单函数，请勿填写私密数据。':'本地模式只提取所选函数，未启用外部模型。'),
+    body.append(el('b',key),el('p',status.online?'选择 DeepSeek 会发送本次目标与至多 12 个公开工单函数，请勿填写私密数据。':'本地模式默认只提取所选函数。已确认的业务入口可选整组提取。'),
       goal,row(model,propose),result);
   };
 

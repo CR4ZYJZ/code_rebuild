@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/engineering.css">
   <link rel="stylesheet" href="/map.css">
   <link rel="stylesheet" href="/mind.css">
+  <link rel="stylesheet" href="/explorer.css">
   <link rel="icon" href="data:,">
   <script type="module" src="/app.js"></script>
 </head>
@@ -17,7 +18,7 @@
   <h1><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 16 16 6 26 16 16 26ZM6 16H26" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="16" r="4"/><circle cx="16" cy="6" r="4"/><circle cx="26" cy="16" r="4"/><circle cx="16" cy="26" r="4"/></svg> Code Atlas</h1>
   <div class="project"><strong id="project"></strong><button id="refresh" title="重新扫描源目录">↻ 更新索引</button></div>
   <p id="stats"></p>
-  <div id="tools"><button id="mapOpen">项目业务架构图</button>
+  <div id="tools"><button id="exploreOpen">架构探索</button><button id="mapOpen">项目业务架构图</button>
     <button id="mindOpen">业务理解与校正</button>
     <button id="projectTree">项目结构</button><button id="taskContext">任务上下文</button>
     <button id="memoryCenter">工程记忆</button><button id="domainLab">跨模块与沙箱</button>
@@ -41,6 +42,39 @@
   <h2 id="count">候选函数</h2><div id="hits"></div>
   <footer><button id="log">核验历史</button>　● 源码只读</footer>
 </aside>
+<dialog id="explorer" aria-label="架构探索">
+  <div class="xpTop">
+    <strong><span>◈</span> 架构探索</strong>
+    <form id="xpAsk"><input id="xpQuestion" aria-label="业务问题或函数名" maxlength="200" placeholder="输入业务问题或函数名" required><button>分析路径</button></form>
+    <button id="xpModel" hidden title="发送问题和公开工单到 DeepSeek 与百炼，可能计费。请勿填写敏感内容">模型辅助 ↗</button>
+    <button id="xpReset">刷新视图</button><button id="xpClose" aria-label="关闭架构探索">×</button>
+  </div>
+  <div class="xpBar">
+    <button id="xpBack" aria-label="返回上一个视图">←</button><button id="xpNext" aria-label="前进">→</button>
+    <div id="xpTrail"></div><small id="xpStats"></small>
+  </div>
+  <div id="xpMessage" hidden role="status"></div>
+  <div class="xpBody">
+    <section class="xpNav">
+      <div class="xpSwitch"><button id="xpBrowse">项目目录</button><button id="xpResults">问题与路径</button></div>
+      <div id="xpIndex">
+        <form id="xpFilter"><input placeholder="筛选本层" maxlength="100" aria-label="筛选本层"><button>筛选</button></form>
+        <div id="xpTree"></div><div id="xpTreePages"></div>
+      </div>
+      <div id="xpAnswers" hidden></div>
+    </section>
+    <div class="xpMain">
+      <div class="xpTools"><b id="xpViewTitle"></b><div id="xpPages"></div>
+        <button id="xpNetwork" hidden>展开多跳图</button></div>
+      <div id="xpCanvas" tabindex="0" aria-label="可拖动的局部架构图">
+        <div id="xpWorld"></div>
+        <div class="xpZoom"><button id="xpMinus" aria-label="缩小">−</button><button id="xpFit" title="适应画布"></button><button id="xpPlus" aria-label="放大">+</button></div>
+      </div>
+      <div class="xpLegend"><span>● 上游</span><span>● 当前</span><span>● 下游</span><small>拖动平移 · 滚轮缩放 · 点击行号看调用</small></div>
+    </div>
+    <section id="xpInspector"></section>
+  </div>
+</dialog>
 <dialog id="mind" aria-label="业务理解与校正">
   <div class="mapTop"><b>业务理解与校正</b><span id="mindStats"></span>
     <button id="mindHistory">校正历史</button><button id="mindExport">导出校正图</button>

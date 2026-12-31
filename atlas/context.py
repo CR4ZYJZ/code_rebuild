@@ -127,6 +127,17 @@ def pack(index, key, pin="", budget=3000):
     for node in nearby["nodes"]:
         order.setdefault(node["id"],str(node["level"])+" 跳关联")
     blocks, items = [], []
+    from .curation import state
+    reviews = []
+    for group in sorted(state(index)["groups"].values(),
+                        key=lambda g: (key not in g["keys"], -g["version"])):
+        if not group["active"] or order.keys().isdisjoint(group["keys"]):
+            continue
+        line = (f'[已校正 #{group["id"]} v{group["version"]}] {group["label"]} · '
+                f'入口 {group["entry"]} · {len(group["keys"])} 个函数')
+        if len("\n\n".join(blocks+[line])) <= budget//3:
+            blocks.append(line)
+            reviews.append(group["id"])
     notes, included = relevant(index,order), []
     for note in notes:
         line = f'[{note["kind"]} #{note["id"]} {note["node"]}] {note["body"]}'
@@ -154,7 +165,7 @@ def pack(index, key, pin="", budget=3000):
             continue
         blocks.append(block)
         items.append(dict(id=item,reason=reason,line=n["line"],precision="reference"))
-    for i,entry in enumerate(items,len(included)+len(skills)+len(transfers)):
+    for i,entry in enumerate(items,len(reviews)+len(included)+len(skills)+len(transfers)):
         n = index.node(entry["id"])
         remaining = budget-len("\n\n".join(blocks))
         full = "\n" + n["source"]
@@ -167,7 +178,7 @@ def pack(index, key, pin="", budget=3000):
             blocks[i] += hint
     text = "\n\n".join(blocks)
     state = dict(key=key,pin=pin,budget=budget,text=text,used=len(text),items=items,route=chain,
-                 memory=included,memory_omitted=len(notes)-len(included),skills=skills,transfers=transfers,
+                 reviews=reviews,memory=included,memory_omitted=len(notes)-len(included),skills=skills,transfers=transfers,
                  memory_version=fingerprint([r["id"] for r in notes]),
                  snapshot=index.stats["snapshot"],epoch=index.stats["epoch"],
                  omitted=len(order)-len(items),truncated=nearby["truncated"])

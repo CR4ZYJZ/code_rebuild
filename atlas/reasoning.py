@@ -96,7 +96,7 @@ def _syntax(node):
 def _paths(index, graph, key):
     """One shortest witness for each reached function, including exact call sites."""
     seen, queue = {key}, deque([(key, [])])
-    paths = []
+    paths, edges = [], []
     bounded = False
     while queue:
         here, before = queue.popleft()
@@ -104,19 +104,26 @@ def _paths(index, graph, key):
         guards = context.guards(control)
         for site in graph.sites[here]:
             target = site["target"]
-            if site["source"] != here or target in seen:
+            if site["source"] != here:
                 continue
             site = context.guarded(site, guards, control)
             if not site:
                 continue
+            if target in seen:
+                if len(edges) < 96:
+                    edges.append(site)
+                else:
+                    bounded = True
+                continue
             if len(before) >= 4 or len(seen) >= 24:
                 bounded = True
                 continue
+            edges.append(site)
             sites = before + [site]
             seen.add(target)
             paths.append(dict(target=target, sites=sites))
             queue.append((target, sites))
-    return paths, bounded
+    return paths, edges, bounded
 
 
 @consistent
@@ -128,12 +135,12 @@ def explain(index, query="", key="", stamp=""):
     if not key and candidates:
         key = candidates[0]["id"]
     data = dict(key=key or None, candidates=candidates, stamp=view["stamp"],
-                paths=[], facts=[], hints=[], bounded=False, unresolved=0)
+                paths=[], edges=[], facts=[], hints=[], bounded=False, unresolved=0)
     if not key:
         return data
     if key not in graph.adj:
         raise ValueError("Unknown function")
-    paths, bounded = _paths(index, graph, key)
+    paths, edges, bounded = _paths(index, graph, key)
     facts, hints = [], []
     for current in [key] + [p["target"] for p in paths]:
         node = index.node(current)
@@ -142,6 +149,6 @@ def explain(index, query="", key="", stamp=""):
         facts.extend(rows[:12])
         hints.extend(clues[:6])
         data["unresolved"] += graph.nodes[current]["unresolved"]
-    data.update(paths=paths, facts=facts[:60], hints=hints[:24],
+    data.update(paths=paths, edges=edges, facts=facts[:60], hints=hints[:24],
                 bounded=bounded or len(facts) > 60 or len(hints) > 24)
     return data

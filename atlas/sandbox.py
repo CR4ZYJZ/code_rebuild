@@ -249,6 +249,8 @@ def _prepare(index,key,keys,module,prior=None,business=None):
     plan.update(links=links,origin=prior["parent"] if prior else None)
     if business:
         plan["business"]=business
+    if prior and "arrangement" in prior:
+        plan["arrangement"] = prior["arrangement"]
     plan["stamp"] = fingerprint(plan)
     return plan,original,code,nodes
 

@@ -44,6 +44,20 @@ def evidence(index,key,subset):
 
 
 def suggest(index,key,goal,provider="local"):
+    if provider == "reviewed":
+        from . import curation
+        state = curation.state(index)
+        group = next((g for g in state["groups"].values() if g["active"] and g["entry"] == key), None)
+        if not group:
+            raise ValueError("A current reviewed entry is required")
+        review = dict(group=group["id"], stamp=state["stamp"], module="feature")
+        proposal = curation.package(index, **review)
+        selected = set(group["keys"])
+        edges = [dict(source=k, target=row[0], line=row[1]) for k in sorted(selected)
+                 for row in index.db.execute("SELECT dst,json_extract(site,'$.line') FROM edges WHERE src=?", (k,))]
+        return dict(mode="reviewed", review=review, records=[], plan=proposal, edges=edges,
+                    candidates=group["keys"], reason=f'沿用「{group["label"]}」v{group["version"]} 的成员和入口',
+                    checks=["逐项检查组外依赖和未解析调用", "比较入口签名、分支、异常、调用次数和副作用"])
     if provider not in ("local","tickets"):
         raise ValueError
     public=index.stats["snapshot"]==TICKETS["snapshot"]

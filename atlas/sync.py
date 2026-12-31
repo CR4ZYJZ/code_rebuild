@@ -132,10 +132,49 @@ def accept(index,job,stamp):
         return scan(index,job)
 
 
-def _repack(index,job,stamp,module,preview=None):
+def _arrange(data):
+    """Move whole handler definitions only. Existing wrapper calls stay untouched."""
+    from collections import deque
+    if not data["plan"].get("business") or data["links"]:
+        raise ValueError("Use an approved unlinked business package")
+    nodes = data["nodes"]
+    todo = deque([data["plan"]["key"]])
+    order = []
+    while todo:
+        key = todo.popleft()
+        if key not in nodes or key in order:
+            continue
+        order.append(key)
+        todo.extend(c["target"] for c in nodes[key]["calls"])
+    order.extend(sorted(set(nodes)-set(order)))
+    data["arrangement"] = order
+    for folder, text in data["handlers"].items():
+        keys = [k for k in order if Path(data["plan"]["mapping"][k].split("::")[0]).parent.parent.as_posix() == folder]
+        defs, _ = features.layout(text, folder)
+        lines = sandbox.physical_lines(text)
+        header = lines[:min(f.lineno for f in defs.values())-1]
+        parts = {}
+        # Keep comments and whitespace with their preceding definition, even on the last line.
+        by_line = sorted(keys, key=lambda k: defs[nodes[k]["handler"]].lineno)
+        for i,k in enumerate(by_line):
+            stop = defs[nodes[by_line[i+1]]["handler"]].lineno-1 if i+1 < len(by_line) else len(lines)
+            parts[k] = lines[defs[nodes[k]["handler"]].lineno-1:stop]
+        for k in keys:
+            if header and not header[-1].endswith(("\n","\r")):
+                header[-1] += "\n"
+            nodes[k]["line"] = len(header) + 1
+            header.extend(parts[k])
+        data["handlers"][folder] = "".join(header)
+
+
+def _repack(index,job,stamp,module,preview=None,layout="keep"):
     result,data = _require(index,job,stamp,False)
     if result["module"]==module:
         raise ValueError
+    if layout == "flow":
+        _arrange(data)
+    elif layout != "keep":
+        raise ValueError("Invalid layout")
     args = (index,data["plan"]["key"],data["plan"]["keys"],module)
     if preview is None:
         return sandbox._prepare(*args,prior=data)[0]
@@ -143,12 +182,12 @@ def _repack(index,job,stamp,module,preview=None):
 
 
 @consistent
-def plan(index,job,stamp,module):
-    return _repack(index,job,stamp,module)
+def plan(index,job,stamp,module,layout="keep"):
+    return _repack(index,job,stamp,module,layout=layout)
 
 
-def apply(index,job,stamp,module,preview):
+def apply(index,job,stamp,module,preview,layout="keep"):
     with index.db:
         index.db.execute("BEGIN IMMEDIATE")
         current(index)
-        return _repack(index,job,stamp,module,preview)
+        return _repack(index,job,stamp,module,preview,layout)

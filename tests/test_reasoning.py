@@ -7,6 +7,9 @@ class Reasoning(Fixture):
         idx=self.index()
         view=api(idx,"explain",query="工单审核流程")
         self.assertEqual(view["key"],ROOT)
+        self.assertEqual(len(view["edges"]),8)
+        self.assertEqual({e["source"] for e in view["edges"] if e["target"].endswith("::set_status")},
+                         {"actions.py::approve_ticket","actions.py::reject_ticket"})
         self.assertEqual(view["paths"][0]["sites"][0]["source"],ROOT)
         self.assertTrue(any(p["target"].endswith("::set_status") and len(p["sites"])==2 for p in view["paths"]))
         self.assertTrue(any(r["kind"]=="raise" and r["line"]==16 for r in view["facts"]))
@@ -39,4 +42,5 @@ class Reasoning(Fixture):
         idx=self.index("def a(ok):\n if not ok: return\n b()\n return\n c()\ndef b(): pass\ndef c(): pass")
         data=api(idx,"explain",key="a.py::a")
         self.assertEqual([p["target"] for p in data["paths"]],["a.py::b"])
+        self.assertEqual(len(data["edges"]),1)
         self.assertIn("not (not ok)",data["paths"][0]["sites"][0]["condition"])
