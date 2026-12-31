@@ -9,7 +9,7 @@ from .providers import Session
 from .registry import fingerprint
 from .snapshot import consistent
 
-VERSION = "knowledge/1"
+VERSION = "knowledge/2"
 TABLES = """
 CREATE TABLE IF NOT EXISTS knowledge(id TEXT PRIMARY KEY, digest TEXT, data TEXT);
 CREATE TABLE IF NOT EXISTS knowledge_models(snapshot TEXT PRIMARY KEY, data TEXT);
@@ -88,7 +88,7 @@ def _build(index,graph,view):
             card = dict(id=key,label=g["label"],kind=g["kind"],entry=g["entry"],size=len(keys),
                         version=g.get("version",0),writes=writes,raises=raises,keys=keys,
                         summary=" · ".join(t[:76] for t in titles),neighbors=related,internal=counts[key,key],
-                        files=len({nodes[k]["path"] for k in keys}))
+                        files=len(nodes[key]["files"]) if g["kind"]=="module" else len({nodes[k]["path"] for k in keys}))
             digest = fingerprint([VERSION,card,[evidence[k][0] for k in keys]])
             if old.pop(key,None)!=digest:
                 pending.append((key,digest,json.dumps(card,ensure_ascii=False)))

@@ -36,3 +36,17 @@ class Archive(Fixture):
         sample=graph["edges"][0]["sample"]
         sample["source"],sample["target"]=sample["target"],sample["source"]
         self.assertFalse(valid_graph(graph,8,8,proof))
+
+    def test_module_without_functions_stays_visible(self):
+        from benchmarks.panorama_run import valid_graph,graph_proof
+        idx=self.index("def entry(): return 1")
+        (self.base/"project"/"empty.py").write_text("VERSION = 2",encoding="utf8")
+        idx.refresh()
+        graph=api(idx,"panorama")
+        empty=next(m["id"] for m in graph["modules"] if m["name"]=="empty.py")
+        proof=graph_proof(idx,graph)
+        self.assertTrue(valid_graph(graph,1,0,proof))
+        card=api(idx,"knowledge_card",key=empty,stamp=graph["stamp"])
+        self.assertEqual((card["size"],card["files"]),(0,1))
+        del graph["leaves"][empty]
+        self.assertFalse(valid_graph(graph,1,0,proof))

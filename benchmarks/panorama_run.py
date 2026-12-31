@@ -32,6 +32,12 @@ def graph_proof(index,data):
         node=graph.nodes[key]
         owners[key]=next(k for k in (key,node["parent"],node["module"],"other") if k in leaves)
     sizes=Counter(owners.values())
+    # A file with no indexed functions still occupies a collapsed module.
+    for module in data["modules"]:
+        if not module["opened"] and not graph.members[module["id"]]:
+            sizes[module["id"]]=0
+    if data["hidden"]:
+        sizes["other"]+=0
     internal=Counter()
     external=Counter()
     samples={}
