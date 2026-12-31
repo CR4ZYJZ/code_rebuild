@@ -45,6 +45,11 @@ class Focus(Fixture):
         self.assertEqual([e["line"] for e in data["path"]],[10,3])
         self.assertEqual(sum(e["highlight"] for e in data["edges"]),2)
         self.assertEqual(len(data["layout"]),3)
+        path=api(idx,"focus",focus=ROOT,target=dst,only=True)
+        self.assertEqual(len(path["nodes"]),3)
+        self.assertEqual(path["edges"],[e for e in path["edges"] if e["highlight"]])
+        with self.assertRaises(ValueError):
+            api(idx,"focus",focus=ROOT,only=True)
         upstream=api(idx,"focus",focus=dst,direction="in",depth=1)
         self.assertEqual(len(upstream["nodes"]),3)
         self.assertEqual(upstream["boundary"],2)
@@ -66,3 +71,79 @@ class Focus(Fixture):
         self.assertEqual(data,api(idx,"focus",focus="a.py::a",depth=3))
         top=api(idx,"panorama")
         self.assertEqual(top["layout"],[[top["modules"][0]["id"]]])
+
+    def test_compound_and_public_entry(self):
+        idx=self.index("class EmailHelper:\n    def send_mail(self): pass\n"
+                       "def send_mail(): pass\ndef is_email_valid(): return True")
+        top=api(idx,"knowledge",query="发送邮件",selection="precise")["hits"][0]
+        self.assertEqual(top["match"],"a.py::send_mail")
+        self.assertIn("发送",top["terms"])
+
+
+class Feedback(Fixture):
+    def test_audit_revision_dependency_staleness_and_history(self):
+        idx=self.index("def main(): a(); b(); c()\ndef a(): d()\ndef b(): pass\ndef c(): pass\ndef d(): return 1")
+        src=self.base/"project"/"a.py"
+        def screen():
+            return api(idx,"health",kind="coupling")["items"][0]
+        item=screen()
+        args=dict(stamp=api(idx,"health")["stamp"],issue=item["id"],revision=0,
+                  decision="accepted",reason="业务入口需要协调三个动作")
+        api(idx,"diagnose",**args)
+        with self.assertRaises(ValueError):
+            api(idx,"diagnose",**args)
+        self.assertEqual(screen()["state"],"accepted")
+        from atlas.index import Index
+        from contextlib import closing
+        with closing(Index(idx.root,idx.cache)) as reopened:
+            reopened.refresh()
+            self.assertEqual(api(reopened,"health",kind="coupling")["items"][0]["state"],"accepted")
+        src.write_text(src.read_text()+"\ndef extra(): pass")
+        idx.refresh()
+        self.assertEqual(screen()["state"],"accepted")
+        src.write_text(src.read_text().replace("return 1","return 2"))
+        idx.refresh()
+        self.assertEqual(screen()["state"],"stale")
+        with self.assertRaises(ValueError):
+            api(idx,"diagnose",**dict(args,revision=1))
+        api(idx,"diagnose",**dict(args,revision=1,stamp=api(idx,"health")["stamp"],decision="priority"))
+        last=screen()
+        self.assertEqual(last["state"],"priority")
+        self.assertEqual([r["decision"] for r in last["history"]],["priority","accepted"])
+        self.assertTrue(idx.matches_disk())
+
+
+class Migration(Fixture):
+    def test_dependency_first_and_cycle_batches(self):
+        from atlas.migration import schedule
+        rows=[dict(source_package=a,target_package=b) for a,b in [("a","b"),("b","c"),("c","b")]]
+        self.assertEqual(schedule(["a","b","c"],rows),dict(stages=[["b","c"],["a"]],cycles=[["b","c"]]))
+
+    def test_direct_calls_and_missing_coverage(self):
+        from benchmarks.refactor_probe import observe,locations
+        from atlas.migration import coverage
+        def inner(): return 2
+        def outer(): return inner()
+        fns={"outer":outer,"inner":inner}
+        row=observe(fns,outer,locations(fns))
+        self.assertEqual(row["direct"],[["outer","inner"]])
+        calls=[dict(source="outer",target="inner")]
+        self.assertEqual(coverage(calls,[row],[row])["status"],"covered")
+        self.assertEqual(coverage(calls,[row],[dict(row,direct=[])])["status"],"different")
+        self.assertEqual(coverage(calls,[],[])["status"],"unobserved")
+
+class Research(Fixture):
+    def test_ranking_distinguishes_no_results_from_missed_targets(self):
+        from benchmarks.focus_run import metrics
+        def record(name,found):
+            return {"expected":name,"all":{"total":len(found),"hits":[{"match":k} for k in found]}}
+        rows=[record("a",["x","a"]),record("b",[]),record(None,[])]
+        self.assertEqual(metrics(rows,"all"),dict(first=0,top5=1,positive=2,empty_correct=1,negative=1,cards=2))
+
+    def test_invalid_focus_archive_does_not_pass(self):
+        from benchmarks.focus_run import valid_focus
+        idx=self.index()
+        record=api(idx,"focus",focus=ROOT,target="actions.py::set_status")
+        self.assertTrue(valid_focus(record))
+        record["layout"][0].append(ROOT)
+        self.assertFalse(valid_focus(record))

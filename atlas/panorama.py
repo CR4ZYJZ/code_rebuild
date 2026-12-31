@@ -3,7 +3,14 @@ import ast
 from collections import Counter, defaultdict
 import textwrap
 
-from . import architecture, context, insight
+from . import architecture, context, insight, curation
+from .registry import fingerprint
+
+TABLES="""
+CREATE TABLE IF NOT EXISTS engineering.diagnostics(
+ issue TEXT, revision INTEGER, decision TEXT, reason TEXT, actor TEXT, evidence TEXT, snapshot TEXT,
+ created TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(issue, revision));
+"""
 from .snapshot import consistent
 from .focus import overview
 
@@ -113,7 +120,9 @@ def _audit(index,graph):
     results = []
 
     def offer(kind,keys,why,action,sites):
-        results.append(dict(kind=kind,keys=keys[:12],count=len(keys),why=why,action=action,
+        identity=keys[0] if kind=="coupling" else sorted(keys)
+        results.append(dict(kind=kind,id=fingerprint([kind,identity]),members=keys,
+            keys=keys[:12],count=len(keys),why=why,action=action,
             evidence=[dict(id=k,line=graph.nodes[k]["line"]) for k in keys[:12]],sites=sites[:12]))
 
     for part in cycles:
@@ -138,6 +147,45 @@ def health(index,stamp="",kind="",offset=0):
     graph, overlay = insight.partition(index, stamp)
     if not hasattr(graph,"audit"):
         graph.audit = _audit(index,graph)
-    items = [r for r in graph.audit if not kind or r["kind"]==kind]
-    return dict(items=items[offset:offset+12],total=len(items),offset=offset,stamp=overlay["stamp"],
+    history=defaultdict(list)
+    for row in index.db.execute("SELECT * FROM engineering.diagnostics ORDER BY revision DESC"):
+        history[row["issue"]].append(dict(row))
+    items=[]
+    for r in graph.audit:
+        if kind and r["kind"]!=kind:
+            continue
+        log=history[r["id"]]
+        last=log[0] if log else None
+        state="new"
+        if last:
+            state=last["decision"] if not graph.warnings and last["evidence"]==_signature(index,graph,r) else "stale"
+        items.append(dict(r,state=state,revision=last["revision"] if last else 0,history=log[:8]))
+    priority={"stale":0,"priority":1,"new":2,"accepted":3}
+    items.sort(key=lambda r:priority[r["state"]])
+    page=[{k:v for k,v in item.items() if k!="members"} for item in items[offset:offset+12]]
+    return dict(items=page,total=len(items),offset=offset,stamp=overlay["stamp"],
+                states=dict(Counter(r["state"] for r in items)),
                 counts=dict(Counter(r["kind"] for r in graph.audit)))
+
+
+def _signature(index,graph,item):
+    return fingerprint([item["members"],curation.evidence(index,graph,item["members"])])
+
+
+def decide(index,stamp,issue,revision,decision,reason):
+    if not stamp or decision not in ("priority","accepted","new") or not curation.valid(reason,240):
+        raise ValueError("Invalid diagnostic decision")
+    with index.db:
+        index.db.execute("BEGIN IMMEDIATE")
+        graph,overlay=insight.partition(index,stamp)
+        if not hasattr(graph,"audit"):
+            graph.audit=_audit(index,graph)
+        item=next((r for r in graph.audit if r["id"]==issue),None)
+        latest=index.db.execute("SELECT coalesce(max(revision),0) FROM engineering.diagnostics WHERE issue=?",
+                                (issue,)).fetchone()[0]
+        if not item or graph.warnings or revision!=latest or not index.matches_disk():
+            raise ValueError("Refresh before reviewing")
+        index.db.execute("""INSERT INTO engineering.diagnostics
+            (issue,revision,decision,reason,actor,evidence,snapshot) VALUES(?,?,?,?,?,?,?)""",
+            (issue,revision+1,decision,reason.strip(),"local",_signature(index,graph,item),graph.snapshot))
+        return dict(id=issue,revision=revision+1,stamp=overlay["stamp"])

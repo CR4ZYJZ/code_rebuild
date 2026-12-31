@@ -103,7 +103,8 @@ def paired(index,project,storage,item,layout="keep",parts=None):
         final=fingerprint(scan["nodes"]),copied=sha(folder/"candidate"/final["mapping"][target].split("::")[0]),
         business=scan["business"],edges={k:len(v) for k,v in scan["boundary"].items()})
     if parts:
-        item.update(parts=final["parts"],crossings=final["crossings"],packages=final["packages"])
+        item.update(parts=final["parts"],crossings=final["crossings"],packages=final["packages"],
+                    migration=final["migration"])
     if layout=="flow":
         def definitions(scan):
             return {key:dict(line=n["line"],signature=n["signature"],source=fingerprint(n["source"]),

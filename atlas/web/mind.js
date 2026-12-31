@@ -338,6 +338,10 @@ export function installMind({el,button,api,download,showSync,focus}){
     },'primary');
     if(plan.parts){
       paper.append(el('h3',plan.packages.length+' 个分包 · '+plan.crossings.length+' 处跨包调用'));
+      paper.append(el('b','建议核验顺序 · 先依赖后调用方'));
+      plan.migration.stages.forEach((stage,i)=>paper.append(el('p','第 '+(i+1)+' 批　'+stage.join('、'))));
+      for(const loop of plan.migration.cycles)paper.append(el('p','循环依赖，请联合核验　'+loop.join(' ↔ '),'mindWarn'));
+      paper.append(el('small','核验每条跨包调用的调用方、目标和次数，再对照接口、返回值、异常和状态变化。'));
       for(const k of plan.keys)paper.append(el('p',k+' → '+plan.mapping[k]));
       for(const e of plan.crossings)paper.append(el('small',e.source_package+' → '+e.target_package+' · '+short(e.source)+' → '+short(e.target)));
     }

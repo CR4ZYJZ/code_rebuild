@@ -13,6 +13,9 @@ export function installPanorama({el,button,api,understand}){
   const cards=$('panCards'),detail=$('panDetail'),scope=$('panScope'),query=$('panQuery');
   let view,expanded,stamp,serial=0,issues,online,source,anchor,active,offset,selected,bookMode;
   let width=0,height=0,scale=1,x=0,y=0,drag,boxes=[],ratio;
+  let lens=false,only=false;
+  const decisions={new:'待判断',stale:'待复核',priority:'优先核查',accepted:'符合预期'};
+  const direction=$('panDirection'),depth=$('panDepth'),selection=$('panSelection');
   const message=t=>{$('panMsg').hidden=!t;$('panMsg').textContent=t;};
   const request=async(route,args={})=>{
     const token=serial;
@@ -87,16 +90,35 @@ export function installPanorama({el,button,api,understand}){
   new ResizeObserver(()=>{if(panel.open)fit();}).observe(board);
 
   async function refresh(stable=false){
-    const data=await request('panorama',{expanded,stamp,offset,focus:anchor||active,target:anchor&&active!==anchor?active:''});
+    const args={stamp,focus:anchor||active,target:anchor&&active!==anchor?active:''};
+    if(!args.focus)lens=false;
+    if(!lens||!args.target||args.target!==view?.target||args.focus!==view?.focus)only=false;
+    const data=lens?await request('focus',{...args,direction:direction.value,depth:Number(depth.value),only}):
+      await request('panorama',{...args,expanded,offset});
     stamp=data.stamp;view=data;
-    $('panCount').textContent=data.total+' 模块　'+data.functions.toLocaleString()+' 函数　'+data.calls.toLocaleString()+' 处调用';
-    pages($('panPages'),offset,data.total,40,n=>{offset=n;return refresh();});
+    $('panLens').disabled=!args.focus;
+    $('panLens').textContent=lens?'返回全景':'业务聚焦';
+    $('panLens').classList.toggle('primary',lens);
+    direction.hidden=depth.hidden=!lens||only;
+    $('panPathOnly').hidden=!lens||!data.path.length;
+    $('panPathOnly').textContent=only?'还原邻域':'只看路径';
+    $('panPages').hidden=lens;
+    $('panInfo').hidden=!lens;
+    if(lens){
+      const info=(only?'只看路径':short(args.focus)+' 的调用邻域')+'　·　'+data.nodes.length+' 个函数　·　'+
+        data.boundary+' 处跨界调用'+(data.cycles.length?'　·　'+data.cycles.length+' 个环组':'')+
+        (data.bounded?'　·　已达节点上限':'');
+      $('panInfo').replaceChildren(el('span',info));
+    }else{
+      $('panCount').textContent=data.total+' 模块　'+data.functions.toLocaleString()+' 函数　'+data.calls.toLocaleString()+' 处调用';
+      pages($('panPages'),offset,data.total,40,n=>{offset=n;return refresh();});
+    }
     const route=$('panRoute');
     route.replaceChildren();route.hidden=!anchor;
     if(anchor){
       route.append(el('b',short(anchor)+(data.target?'　→　'+short(active):'')),
         el('small',!data.target?'选择另一个函数追踪下游':data.found?data.path.length+' 跳 · 静态路径':
-          data.bounded?'搜索已达边界':'范围内未找到路径'));
+          (data.route_limit??data.bounded)?'搜索已达边界':'范围内未找到路径'));
       for(const e of data.path){
         const step=act(short(e.source)+' L'+e.line,()=>inspect(e.source,e.line));
         step.title=e.condition+(e.uncertain?' · 待核实':'');
@@ -107,14 +129,15 @@ export function installPanorama({el,button,api,understand}){
     draw(stable);
   }
   function draw(stable=false){
-    const columns=Math.min(5,Math.max(1,Math.ceil(Math.sqrt(view.modules.length*1.5))));
+    const local=!!view.nodes,columns=Math.max(1,view.layout.length);
+    const lane=new Map(view.layout.flatMap((keys,i)=>keys.map(k=>[k,i])));
     const rows=Array(columns).fill(30),points=new Map();
     world.replaceChildren();boxes=[];
     function port(id,left,top){
       points.set(id,{x:left,y:top});
     }
-    function build(m,i){
-      const col=i%columns,left=33+col*286,top=rows[col];
+    function build(m){
+      const col=lane.get(m.id),left=33+col*286,top=rows[col];
       const box=el('div','','panModule');
       box.style.left=left+'px';box.style.top=top+'px';
       let dy=0;
@@ -163,9 +186,33 @@ export function installPanorama({el,button,api,understand}){
       boxes.push({x:left,y:top,h:dy,active:box.classList.contains('panMarked')});
       world.append(box);
     }
-    view.modules.forEach(build);
-    if(view.hidden)build({id:'other',name:'其他 '+view.hidden+' 个模块',level:'module',total:0,
-      size:view.leaves.other.size,children:[]},view.modules.length);
+    if(local){
+      const byId=new Map(view.nodes.map(n=>[n.id,n])),cycles=new Set(view.cycles.flat());
+      const high=Math.max(...view.layout.map(c=>c.length));
+      const marked=new Set([active,view.focus,...view.path.map(e=>e.target)]);
+      for(const [i,col] of view.layout.entries()){
+        rows[i]+=(high-col.length)*62;
+        for(const key of col){
+          const n=byId.get(key),left=33+i*286,top=rows[i],isRoot=key===view.focus;
+          const box=el('div','','panModule panUnit');
+          const label=isRoot?'聚焦入口':key===view.target?'目标':cycles.has(key)?'循环调用':'函数';
+          const b=act('',()=>choose(key),'panNode');
+          b.title=n.id+' · '+n.label;
+          b.append(el('small',label+'　·　L'+n.line),el('b',n.name),el('span',n.path));
+          if(marked.has(key)){box.classList.add('panMarked');b.classList.add('panSelected');}
+          if(isRoot)box.classList.add('panRoot');
+          if(cycles.has(key))box.classList.add('panCycle');
+          box.style.left=left+'px';box.style.top=top+'px';
+          box.append(b);world.append(box);port(key,left,top+44);
+          boxes.push({x:left,y:top,h:88,active:marked.has(key)});
+          rows[i]+=124;
+        }
+      }
+    }else{
+      const byId=new Map(view.modules.map(n=>[n.id,n]));
+      for(const id of view.layout.flat())build(byId.get(id)??{id:'other',name:'其他 '+view.hidden+' 个模块',level:'module',total:0,
+        size:view.leaves.other.size,children:[]});
+    }
     width=columns*286-3;height=Math.max(...rows);
     Object.assign(world.style,{width:width+'px',height:height+'px'});
     const layer=svg('svg',{width,height});
@@ -182,7 +229,9 @@ export function installPanorama({el,button,api,understand}){
       const kind=priority(e),same=a.x===b.x,forward=a.x<b.x;
       const start=a.x+(forward||same?215:0),end=b.x+(forward?0:215);
       let d;
-      if(same||Math.abs(a.x-b.x)<300){
+      if(e.source===e.target){
+        d='M'+start+' '+(a.y-10)+' c42 -25 42 45 0 20';
+      }else if(same||Math.abs(a.x-b.x)<300){
         const sign=forward||same?1:-1;
         d='M'+start+' '+a.y+' C'+(start+sign*40)+' '+a.y+' '+(same?end+40:end-sign*40)+' '+b.y+' '+end+' '+b.y;
       }else{
@@ -197,7 +246,8 @@ export function installPanorama({el,button,api,understand}){
       line.onclick=run(()=>inspect(site.source,site.line));layer.append(line);
     }
     world.prepend(layer);
-    $('panEdges').textContent='已绘 '+edges.length+' / '+view.edges.length+' 组连线 · 折叠内部 '+view.internal+' 处';
+    $('panEdges').textContent='已绘 '+edges.length+' / '+view.edges.length+' 组连线'+
+      (local?' · '+view.edges.reduce((s,e)=>s+e.count,0)+' 处调用':' · 折叠内部 '+view.internal+' 处');
     if(stable)transform();else fit();
   }
 
@@ -254,39 +304,65 @@ export function installPanorama({el,button,api,understand}){
     for(const e of item.sites)detail.append(act(short(e.source)+' L'+e.line+' → '+short(e.target),
       ()=>inspect(e.source,e.line),'panRow'));
     if(item.count>12)detail.append(el('small','展示前 12 个关联函数。'));
+    const note=el('input');note.id='panReason';note.placeholder='填写判断依据（必填）';note.maxLength=240;
+    const controls=el('div','','panDecide');
+    const decide=decision=>async()=>{
+      if(!note.value.trim())return message('请先填写判断依据。');
+      await request('diagnose',{stamp,issue:item.id,revision:item.revision,decision,reason:note.value.trim()});
+      detail.replaceChildren(el('h3','已记录 · '+decisions[decision]),el('p',note.value));
+      await list();
+    };
+    controls.append(note,act('优先核查',decide('priority')),act('符合预期',decide('accepted'),'','panAccept'),
+      act('恢复待判断',decide('new')));
+    detail.append(el('h3','本项目反馈 · '+decisions[item.state]),controls);
+    for(const row of item.history)detail.append(el('p','v'+row.revision+' · '+decisions[row.decision]+' · '+row.reason),
+      el('small',row.created+' UTC · '+row.actor));
     detail.scrollTop=0;
+  }
+  async function openHit(row){
+    await loadCard(row.id);
+    if(row.match)await choose(row.match);
+    if(row.terms?.length){
+      const why=el('div','','panRationale');
+      why.append(el('small','名称命中　'+row.terms.join(' · ')));
+      for(const e of row.support)why.append(act(short(e.source)+' L'+e.line+' → '+short(e.target),
+        ()=>inspect(e.source,e.line),'panRow'));
+      detail.querySelector('.panInspect').after(why);
+    }
   }
   async function list(start=0,locate=false,mode='local'){
     message(issues?'正在检查依赖和实现…':'正在读取项目知识…');
     bookMode=mode;
     const data=issues?await request('health',{stamp,kind:scope.value,offset:start}):
-      await request('knowledge',{stamp,query:query.value,scope:scope.value,offset:start,mode});
+      await request('knowledge',{stamp,query:query.value,scope:scope.value,offset:start,mode,selection:selection.value});
     message('');
-    $('panResults').textContent=issues?'共 '+data.total+' 条待核验建议':
-      data.count+' 张知识卡 · 匹配 '+data.total+(data.claims?' · '+data.claims+' 条模型证据':'');
+    $('panResults').textContent=issues?'共 '+data.total+' 条建议 · 待复核 '+(data.states.stale||0):
+      data.count+' 张知识卡 · '+(selection.value==='precise'&&query.value.trim()?'精选 '+data.total+' / '+data.candidates:'匹配 '+data.total)+
+      (data.claims?' · '+data.claims+' 条模型证据':'');
     $('panVector').hidden=issues||!online||!data.vectorized;
     cards.replaceChildren();
     for(const row of issues?data.items:data.hits){
       const b=act('',async()=>{
         if(issues)return diagnose(row);
-        await loadCard(row.id);
-        if(row.match)await choose(row.match);
+        await openHit(row);
       },'panRow');
-      b.append(el('small',names[row.kind]+(issues?'':'　'+row.size+' 个函数')),
+      b.append(el('small',names[row.kind]+(issues?'　·　'+decisions[row.state]:'　'+row.size+' 个函数')),
         el('b',issues?row.why:row.label),el('small',issues?row.action:row.why.slice(0,2).join(' · ')||row.summary));
       cards.append(b);
     }
     if(!data.total)cards.append(el('p','此范围没有匹配结果。'));
     pages($('panNav'),start,data.total,issues?12:15,n=>list(n,false,bookMode));
     if(!issues&&data.total&&(locate||!detail.children.length)){
-      const first=data.hits[0];
-      await loadCard(first.id);
-      if(locate&&first.match)await choose(first.match);
+      if(locate)await openHit(data.hits[0]);
+      else await loadCard(data.hits[0].id);
+    }else if(!issues&&locate&&!data.total){
+      detail.replaceChildren(el('p','没有检索证据，可切换到全部匹配或更换关键词。'));
+      await reset();
     }
     if(mode==='models'&&!data.records.some(r=>['live','cache'].includes(r.state)))message('向量服务不可用，正在展示本地检索结果。');
   }
   async function switchMode(audit){
-    issues=audit;
+    issues=audit;selection.hidden=issues;
     $('panBook').classList.toggle('panOn',!issues);
     $('panIssues').classList.toggle('panOn',issues);
     $('panAsk').hidden=issues;$('panLearn').hidden=issues||!online;
@@ -297,7 +373,11 @@ export function installPanorama({el,button,api,understand}){
   }
   $('panBook').onclick=run(()=>switchMode(false));
   $('panIssues').onclick=run(()=>switchMode(true));
-  scope.onchange=run(()=>list());
+  scope.onchange=run(()=>list(0,!issues&&!!query.value.trim()));
+  selection.onchange=run(()=>list(0,!!query.value.trim()));
+  $('panLens').onclick=run(()=>{lens=!lens;return refresh();});
+  $('panPathOnly').onclick=run(()=>{only=!only;return refresh();});
+  direction.onchange=depth.onchange=run(()=>refresh());
   $('panAsk').onsubmit=run(e=>{e.preventDefault();return list(0,true);});
   $('panLearn').onclick=run(async()=>{
     if(!confirm('发送固定公开工单和模型摘要给 DeepSeek 和百炼，可能计费。不会发送人工校正。'))return;
@@ -310,11 +390,12 @@ export function installPanorama({el,button,api,understand}){
     if(query.value.trim()&&confirm('本次问题将发送至百炼，可能计费。请确认仅含公开信息。'))return list(0,true,'models');
   });
   async function reset(){
-    active=anchor=selected='';offset=0;expanded={};await refresh();
+    lens=only=false;active=anchor=selected='';offset=0;expanded={};await refresh();
   }
   $('panCollapse').onclick=run(reset);
   async function init(){
     detail.replaceChildren();cards.replaceChildren();query.value='';stamp='';view=null;
+    direction.value='both';depth.value='2';selection.value='precise';
     $('panIssues').textContent='架构检查';
     const status=await request('status');online=status.online;
     $('panProject').textContent=status.project;

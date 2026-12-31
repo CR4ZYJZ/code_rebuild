@@ -58,6 +58,9 @@ def dispatch(index, path, args):
         elif run!="primary":
             raise ValueError
         result = evaluate(report["cases"],report["baseline"],report[side])
+        if not result["issues"] and "migration" in report:
+            from .migration import coverage
+            result["coverage"]=coverage(report["crossings"],report["baseline"]["rows"],report[side]["rows"])
         if not result["issues"]:
             result["display"] = {
                 name:[json.dumps(r,ensure_ascii=False,indent=2) for r in report[name]["rows"]]
@@ -80,6 +83,7 @@ def dispatch(index, path, args):
         "/api/focus": lambda **kw: focus.around(index,**kw),
         "/api/panorama": lambda **kw: panorama.view(index, **kw),
         "/api/health": lambda **kw: panorama.health(index, **kw),
+        "/api/diagnose": lambda **kw: panorama.decide(index, **kw),
         "/api/status": status,
         "/api/ask": lambda query: ask(index, query),
         "/api/search": lambda **kw: search(index, **kw),
@@ -156,7 +160,9 @@ def dispatch(index, path, args):
         raise ValueError
     structures = {"/api/registry": {"offset":int},
                   "/api/panorama": {"expanded":dict,"offset":int},
+                  "/api/focus": {"only":bool},
                   "/api/health": {"offset":int},
+                  "/api/diagnose": {"revision":int},
                   "/api/knowledge": {"offset":int},
                   "/api/knowledge_card": {"offset":int},
                   "/api/architecture": {"offset":int},

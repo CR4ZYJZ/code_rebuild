@@ -53,12 +53,18 @@
       <div class="panTabs"><button id="panBook">业务知识库</button><button id="panIssues">架构检查</button></div>
       <form id="panAsk"><input id="panQuery" maxlength="200" aria-label="搜索项目知识" placeholder="业务问题、函数或职责"><button>查找</button></form>
       <div class="panFilters"><select id="panScope" aria-label="条目类别"></select>
+        <select id="panSelection" aria-label="检索范围"><option value="precise">精选</option><option value="all">全部匹配</option></select>
         <button id="panLearn" hidden>模型归纳</button><button id="panVector" hidden>向量查找</button></div>
       <small id="panResults"></small><div id="panCards"></div><div id="panNav"></div>
     </section>
     <div class="panMain">
       <div class="panControls"><button id="panCollapse">全部折叠</button><div id="panPages"></div>
+        <button id="panLens" disabled>业务聚焦</button>
+        <select id="panDirection" aria-label="聚焦方向" hidden><option value="both">上下游</option><option value="out">下游</option><option value="in">上游</option></select>
+        <select id="panDepth" aria-label="聚焦深度" hidden><option value="1">1 跳</option><option value="2" selected>2 跳</option><option value="3">3 跳</option></select>
+        <button id="panPathOnly" hidden>只看路径</button>
         <span></span><button id="panMinus" aria-label="缩小">−</button><button id="panFit" title="适应画布">100%</button><button id="panPlus" aria-label="放大">+</button></div>
+      <div id="panInfo" hidden></div>
       <div id="panRoute" hidden></div>
       <div id="panCanvas" aria-label="模块、功能和函数调用全景" tabindex="0">
         <div id="panWorld"></div><canvas id="panMini" aria-label="点击缩略图定位视口"></canvas>

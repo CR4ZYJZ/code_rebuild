@@ -7,6 +7,14 @@ from .search import INTENT,tokens
 
 def _topics(query):
     words=bilingual.expand(query,INTENT)
+    # A compound may hide a more specific verb, e.g. send + mail.
+    for word in list(words):
+        for split in range(2,len(word)-1):
+            prefix,suffix=word[:split],word[split:]
+            if prefix in INTENT and suffix in INTENT:
+                del words[word]
+                words.update({prefix:INTENT[prefix],suffix:INTENT[suffix]})
+                break
     for word in sorted(tokens(query)):
         if word.isascii():
             words.setdefault(word,{word})
@@ -59,7 +67,16 @@ def rank(graph,query,hits):
                     gain,path=value,steps
         h["terms"]=sorted(direct)
         h["support"]=path
-        h["rank"]+=round(1.6*sum(weights[t] for t in sorted(direct))+gain,4)
+        # Paths supply weaker context than a class or function name.
+        folder=tokens(graph.nodes[key]["path"][:-3])
+        context={t for t in df.keys()-direct if any(
+            v in folder or (len(v)>2 and v+"s" in folder) for v in topics[t])}
+        if context:
+            h["reasons"].insert(0,"文件路径 · "+" / ".join(sorted(context)))
+        public=not h["name"].startswith("_") and h["qual"]==h["name"]
+        bonus=1.25 if direct and public and "." not in query else 0
+        h["rank"]+=round(1.6*sum(weights[t] for t in sorted(direct))+gain+bonus+
+                         sum(weights[t] for t in sorted(context)),4)
         if path:
             h["reasons"].insert(0,f'{len(path)} 跳佐证 · '+path[-1]["target"].split("::")[-1])
     return sorted(hits,key=lambda h:(-h["rank"],h["id"]))

@@ -34,11 +34,15 @@ HITS = []
 def observe(functions, invoke, tables=None):
     ids = {fn.__code__:name for name,fn in functions.items()}
     trace = []
+    direct = []
+    owners = {code:next(iter(lines.values())).split("@")[0] for code,lines in (tables or {}).items() if lines}
     branches = []
 
     def log(frame,event,_arg):
         if event=="call" and frame.f_code in ids:
             trace.append(ids[frame.f_code])
+            if frame.f_back and frame.f_back.f_code in owners:
+                direct.append([owners[frame.f_back.f_code],ids[frame.f_code]])
         if event=="call" and frame.f_code in FORWARDERS:
             HITS.append(FORWARDERS[frame.f_code])
 
@@ -65,7 +69,7 @@ def observe(functions, invoke, tables=None):
             sys.settrace(None)
     data = dict(trace=trace,result=result,exception=error)
     if tables:
-        data.update(branches=branches)
+        data.update(branches=branches,direct=direct)
     return data
 
 

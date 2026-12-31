@@ -561,6 +561,13 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
           if(data[target].forwarding)
             result.append(el('p','转发节点实际调用 '+data[target].forwarding.flat().length+' 次','hint'));
         }
+        if(report.coverage){
+          const c=report.coverage,box=ui('div','proofCoverage','record');
+          box.append(el('b','跨包直接调用 · 基线覆盖 '+c.observed+' / '+c.expected+' 对'));
+          box.append(el('p',c.status==='covered'?'已对照调用顺序和次数':c.status==='different'?'两侧记录不一致':'还有未触发的调用'));
+          for(const p of c.pairs)box.append(el('small',p.source+' → '+p.target+' · '+p.hits+' 次'));
+          result.append(box);
+        }
         const list=ui('div','proofList'),detail=ui('div','proofDetail');
         const diffs=new Map(report.differences.map(d=>[d.case,d.fields]));
         const show=i=>{

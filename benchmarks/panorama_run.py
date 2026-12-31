@@ -108,7 +108,7 @@ def assignments(project):
     return {k:("validation" if k.endswith(".validate_number") else "pagination") for k in spec["keys"]}
 
 
-def trial(project,storage,item):
+def trial(project,storage,item,study=None):
     source=ROOT/"examples/tickets"
     if project=="django":
         source=storage/"django"
@@ -136,11 +136,15 @@ def trial(project,storage,item):
         item["path_sites"]=[e for e in graph.calls if e["source"] in spec["keys"] and e["target"] in spec["keys"]]
         item["proof"]={k:graph_proof(idx,item[k]) for k in ("overview","route")}
         item["report"],item["review_ns"]=timed(panorama.health,idx)
+        if study:
+            study(idx,project,item)
         prior.review_group(idx,project,item)
         item["updated"]=knowledge.search(idx,prior.ALIASES[project])
     with closing(Index(root,cache)) as idx:
         idx.refresh()
         item["warm"],item["warm_ns"]=timed(knowledge.search,idx,prior.ALIASES[project])
+        if study:
+            item["reopened"]=panorama.health(idx)["items"][0]
         parts=assignments(project)
         prior.paired(idx,project,storage,item,layout="flow",parts=parts)
         item["after"]=idx.refresh()["snapshot"]
@@ -193,14 +197,14 @@ def assess(project,item):
                 suite=prior.suite_result(item["suites"]["baseline"]["rows"]))
 
 
-def verify(folder):
+def verify(folder,score=assess,schema="panorama/2"):
     check_files(folder)
     raw=load(folder/"raw.json")
     meta=load(folder/"manifest.json")
-    if (meta["format"]!="panorama/2" or meta["dirty"] or meta["drift"] or raw["requests"] or
+    if (meta["format"]!=schema or meta["dirty"] or meta["drift"] or raw["requests"] or
             meta["wheel"]!=prior.WHEEL_HASH or meta["sdist"]!=prior.SOURCE or meta["deps"]!=prior.DEPS):
         raise ValueError("Wrong inputs")
-    result={p:assess(p,raw[p]) for p in PROJECTS}
+    result={p:score(p,raw[p]) for p in PROJECTS}
     if result!=load(folder/"summary.json") or not all(all(v["checks"].values()) for v in result.values()):
         raise ValueError("Verification failed")
     print(folder.name,result,flush=True)
@@ -211,13 +215,13 @@ def inputs():
     return {p:sha(ROOT/p) for p in tracked.splitlines()}
 
 
-def run():
-    name=datetime.now(timezone.utc).strftime("panorama-%Y%m%dT%H%M%SZ")
+def run(study=None,score=assess,schema="panorama/2"):
+    name=schema.split("/")[0]+datetime.now(timezone.utc).strftime("-%Y%m%dT%H%M%SZ")
     folder,storage=ROOT/"benchmarks/runs"/name,ROOT/".local"/name
     folder.mkdir(parents=True)
     storage.mkdir(parents=True)
     print(name,flush=True)
-    meta=dict(format="panorama/2",start=utc(),revision=git("rev-parse","HEAD"),
+    meta=dict(format=schema,start=utc(),revision=git("rev-parse","HEAD"),
               dirty=bool(git("status","--porcelain")),inputs=inputs(),python=sys.version,
               platform=platform.system(),wheel=prior.WHEEL_HASH,sdist=prior.SOURCE,deps=prior.DEPS)
     raw,summary={},{}
@@ -225,8 +229,8 @@ def run():
         try:
             for project in ("tickets","django"):
                 raw[project]={}
-                trial(project,storage,raw[project])
-                summary[project]=assess(project,raw[project])
+                trial(project,storage,raw[project],study)
+                summary[project]=score(project,raw[project])
                 print(project,summary[project],flush=True)
                 if not all(summary[project]["checks"].values()):
                     raise ValueError("Review trial before continuing")
@@ -237,7 +241,7 @@ def run():
             save(folder/"raw.json",raw)
             save(folder/"summary.json",summary)
             seal(folder)
-    verify(folder)
+    verify(folder,score,schema)
 
 
 if __name__=="__main__":

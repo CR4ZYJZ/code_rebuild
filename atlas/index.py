@@ -104,8 +104,9 @@ class Index:
                                                 snapshot TEXT, utc TEXT DEFAULT CURRENT_TIMESTAMP);
         """)
         self.db.executescript(units.TABLES)
-        from . import knowledge
+        from . import knowledge,panorama
         self.db.executescript(knowledge.TABLES)
+        self.db.executescript(panorama.TABLES)
         self.stats = {}
 
     def close(self):

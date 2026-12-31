@@ -41,13 +41,15 @@ def overview(modules,hidden,links):
 
 
 @consistent
-def around(index,focus,stamp="",target="",direction="both",depth=2,limit=24):
+def around(index,focus,stamp="",target="",direction="both",depth=2,limit=24,only=False):
     graph,overlay=insight.partition(index,stamp)
     if (focus not in graph.adj or (target and target not in graph.adj) or
             direction not in ("in","out","both") or not 1<=depth<=3 or not 3<=limit<=48):
         raise ValueError("Invalid focus")
     trace=context.route(index,focus,target) if target else dict(found=False,edges=[],truncated=False)
     path=trace["edges"]
+    if only and not path:
+        raise ValueError("Choose a valid path")
     nodes=dict.fromkeys([focus,*(e["target"] for e in path)])
     if target:
         nodes[target]=None
@@ -64,7 +66,7 @@ def around(index,focus,stamp="",target="",direction="both",depth=2,limit=24):
     level=[(focus,side) for side in sides]
     seen=set(level)
     bounded=False
-    for _ in range(depth):
+    for _ in range(0 if only else depth):
         new=[]
         for key,side in level:
             for nxt in graph.focus_calls[side][key]:
@@ -87,6 +89,8 @@ def around(index,focus,stamp="",target="",direction="both",depth=2,limit=24):
         if (a in nodes)!=(b in nodes):
             boundary+=1
         if a in nodes and b in nodes:
+            if only and (a,b) not in hot:
+                continue
             pair=a,b
             row=edges.setdefault(pair,dict(source=a,target=b,count=0,highlight=pair in hot,
                                             sample=hot.get(pair,site)))

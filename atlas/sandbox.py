@@ -278,6 +278,9 @@ def _prepare(index,key,keys,module,prior=None,business=None,parts=None):
                 if (target in folders and folders[k]!=folders[target] and call["order"] not in inactive):
                     plan["crossings"].append(dict(source=k,target=target,order=call["order"],
                         before=parts[k],after=parts[target],source_package=folders[k],target_package=folders[target]))
+        if not blocked:
+            from .migration import schedule
+            plan["migration"]=schedule(plan["packages"],plan["crossings"])
     if prior and "arrangement" in prior:
         plan["arrangement"] = prior["arrangement"]
     plan["stamp"] = fingerprint(plan)
