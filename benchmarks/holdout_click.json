@@ -1,0 +1,19 @@
+{
+  "protocol":"architecture-learning/1",
+  "package":"click-8.1.8-py3-none-any.whl",
+  "sha256":"63c132bbbed01578a06712a2d1f497bb62d9c1c0d329b7903a866228027263b2",
+  "questions":[
+    ["向命令组添加子命令","click/core.py::Group.add_command"],
+    ["解析命令的参数","click/core.py::Command.parse_args"],
+    ["通过上下文调用回调函数","click/core.py::Context.invoke"],
+    ["向另一个命令转发当前参数","click/core.py::Context.forward"],
+    ["显示选项的帮助记录","click/core.py::Option.get_help_record"],
+    ["将路径参数转换为文件路径","click/types.py::Path.convert"],
+    ["给命令添加选项装饰器","click/decorators.py::option"],
+    ["在终端提示用户输入","click/termui.py::prompt"],
+    ["让用户确认是否继续","click/termui.py::confirm"],
+    ["输出消息到控制台","click/utils.py::echo"],
+    ["在测试运行器中执行命令","click/testing.py::CliRunner.invoke"],
+    ["为测试创建隔离文件系统","click/testing.py::CliRunner.isolated_filesystem"]
+  ]
+}
