@@ -189,13 +189,16 @@ def infer(graph,key,area,edges):
 @consistent
 def understand(index,key="",query="",stamp="",group="",pinned=None):
     graph,view=partition(index,stamp)
+    choices=[]
     if group:
         key=view["groups"][group]["entry"]
     elif query:
-        choices=boundary.choose(index,query)
+        if len(query)>200:
+            raise ValueError
+        choices=boundary.choose(index,query)[:5]
         key=choices[0]["id"] if choices else None
     if not key:
-        return dict(key=None,stamp=view["stamp"])
+        return dict(key=None,stamp=view["stamp"],candidates=[])
     if key not in graph.adj:
         raise ValueError
     depth,bounded=graph.reach(key)
@@ -226,7 +229,7 @@ def understand(index,key="",query="",stamp="",group="",pinned=None):
         reachable=index.graph(selected["entry"],"both",3,75)["nodes"]
         outside=sorted(set(selected["keys"])-{n["id"] for n in reachable})
     return dict(key=key,functions=functions,stamp=view["stamp"],map=graph.stamp,edges=edges,outside_budget=outside,
-                selection=selection,omitted=omitted,by_group=by_group,
+                selection=selection,omitted=omitted,by_group=by_group,candidates=choices,
                 writes=sorted({w for n in functions for w in n["writes"]}),bounded=bounded,
                 files=len({n["path"] for n in functions}),suggestions=suggestions,group=brief(selected),
                 manual=selected["keys"] if selected["kind"]=="manual" else [])

@@ -68,6 +68,16 @@ async function run() {
     await page.waitForFunction(()=>document.querySelector('.marked')?.textContent.includes('approve_ticket'));
     await $('#mindOpen').click();
     await $('#mindNodes .capNode').nth(7).waitFor();
+    await $('#mindQuestion').fill('工单审核流程');
+    await $('#mindAsk button').click();
+    await $('#mindCandidates summary').click();
+    await $('#mindChoices button').nth(1).click();
+    await page.waitForFunction(()=>document.querySelectorAll('#mindNodes .capNode').length<8);
+    await $('#mindChoices button').first().click();
+    await $('#mindNodes .capNode').nth(7).waitFor();
+    await $('#mindUseQuestion').click();
+    assert.equal(await $('#mindName').inputValue(),'工单审核流程');
+    await $('#mindCandidates summary').click();
     await $('#mindProposals button').filter({hasText:'汇入'}).first().click();
     assert.equal(await $('#mindRoot option').count(),3);
     await $('#mindProposals button').first().click();

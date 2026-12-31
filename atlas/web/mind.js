@@ -119,13 +119,35 @@ export function installMind({el,button,api,download,showSync,focus}){
     $('mindHits').replaceChildren();
     $('mindModel').replaceChildren();
   }
-  async function areaFor(params,extra=''){
+  function alternatives(data,question){
+    const box=$('mindCandidates'),links=$('mindChoices');
+    box.hidden=!data.candidates.length;
+    box.open=false;
+    links.replaceChildren();
+    $('mindUseQuestion').disabled=!question||question.length>60;
+    $('mindUseQuestion').onclick=()=>{
+      name.value=question;
+      update();
+      name.focus();
+      message('已填入本次问题，核对入口和选区后再保存。');
+    };
+    for(const [i,candidate] of data.candidates.entries()){
+      const b=act((i+1)+'　'+candidate.qual,'',()=>areaFor({key:candidate.id},'',true));
+      b.dataset.key=candidate.id;
+      b.append(el('small',candidate.id.split('::')[0]+' · L'+candidate.line+' · '+candidate.calls+' 个下游'),
+        el('small',candidate.reasons.slice(0,3).join('、')||'静态关联'));
+      links.append(b);
+    }
+  }
+  async function areaFor(params,extra='',switching=false){
     const seq=++serial;
     detail++;
     message('');
     const data=await api('understand',{...params,stamp:catalog.stamp});
     if(seq!==serial||!panel.open)return;
+    if(!switching&&!extra)alternatives(data,params.query);
     if(!data.key)return message('没有定位到入口，当前选区未变。');
+    for(const item of $('mindChoices').children)item.setAttribute('aria-current',String(item.dataset.key===data.key));
     area=data;
     draw();
     if(extra){
@@ -316,6 +338,7 @@ export function installMind({el,button,api,download,showSync,focus}){
   });
   const open=safe(async key=>{
     panel.showModal();area=null;catalog=null;mode='all';message('');
+    $('mindCandidates').hidden=true;
     for(const k of ['mindGroups','mindNodes','mindHeader','mindEvidence','mindProposals','mindSaved','mindModel','mindHits','mindRoot'])$(k).replaceChildren();
     for(const k of ['mindQuery','mindQuestion','mindReason','mindName','mindFind'])$(k).value='';
     $('mindPreview').disabled=$('mindHistory').disabled=$('mindExport').disabled=true;

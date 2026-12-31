@@ -55,6 +55,12 @@
     </section>
     <section class="mindWork">
       <form id="mindAsk" class="row"><input id="mindQuestion" placeholder="输入业务问题，定位候选入口" maxlength="200" required aria-label="业务问题"><button class="primary">分析问题</button></form>
+      <details id="mindCandidates" hidden>
+        <summary>其他候选入口与匹配依据</summary>
+        <div id="mindChoices"></div>
+        <button id="mindUseQuestion">用本次问题填写业务名称</button>
+        <small>切换入口会重置选区，需预览并确认后才会记住名称。</small>
+      </details>
       <div class="row"><div id="mindHeader"></div><button id="mindNetwork">分组关系图</button></div>
       <div id="mindBoard"><div id="mindSizer"><div id="mindNodes"></div></div></div>
       <div id="mindLegend">点击节点调整归属　绿色为选中　实线为已解析调用　虚线框为选区外补充</div>

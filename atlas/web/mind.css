@@ -26,6 +26,10 @@
 #mindPreview,#mindPackage{display:block;text-align:center!important;width:100%;margin:5px 0}
 .mindBody .mindWork{display:flex;flex-direction:column;padding:0;border-inline:1px solid var(--rule);min-height:0;overflow:hidden}
 #mindAsk{padding:14px 18px 0}
+#mindCandidates{margin:0 18px;color:#137566;font-size:13px;max-height:24dvh;overflow:auto;flex-shrink:0}
+#mindChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:5px;margin:7px 0}
+#mindChoices button[aria-current=true]{border-color:var(--brand);background:#edf9f6}
+#mindUseQuestion{margin-bottom:4px}
 #mindHeader{padding:10px 18px;overflow-wrap:anywhere}
 #mindNetwork{margin-left:auto;margin-right:14px;flex:none}
 #mindNetworkGraph button{position:absolute;width:220px;height:108px;display:flex;flex-direction:column;justify-content:center;gap:4px}

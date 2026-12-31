@@ -8,6 +8,16 @@ def api(idx,route,**params):
 
 
 class Insight(Fixture):
+    def test_alternative_entries_retain_rank_and_reasons(self):
+        idx=self.index("class Cart:\n def update(self): pass\nclass Ledger:\n def update(self): pass")
+        data=api(idx,"understand",query="更新")
+        first,second=data["candidates"]
+        self.assertEqual(first["id"],data["key"])
+        self.assertTrue(all(e["reasons"] and e["line"] for e in (first,second)))
+        other=api(idx,"understand",key=second["id"],stamp=data["stamp"])
+        self.assertEqual(other["key"],second["id"])
+        self.assertEqual(api(idx,"curations")["groups"],[])
+
     def test_ticket_activity_slices_and_calls(self):
         idx=self.index()
         area=api(idx,"understand",query="工单审核流程")
