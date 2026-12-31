@@ -1,0 +1,53 @@
+#tools #mindOpen{grid-column:1/-1;background:#e0f6ef;color:#07594f;font-weight:600}
+#mind{width:97vw;height:94dvh;max-width:1760px;max-height:96dvh;padding:0;overflow:hidden;color:#193550}
+#mind[open]{display:flex;flex-direction:column}
+#mindStats{margin-right:auto;color:#bed4e3;font-size:13px}
+#mindAlert,.mindWarn{padding:8px;background:#fff5df;color:#804417;font-size:13px}
+.mindBody{flex:1;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr) 317px}
+.mindBody section{padding:16px;overflow:auto}
+#mind h3{font-size:14px;margin:0 0 8px}
+#mind button,#mindSheet button{text-align:left;white-space:normal;overflow-wrap:anywhere}
+#mind small,#mindSheet small{color:#5e738c;overflow-wrap:anywhere}
+#mind input,#mind select,#mind textarea{font-size:13px;padding:7px 8px}
+#mind form{margin:3px 0 8px}
+#mind form input{color:#193550;background:#fff;border-color:#c5d4e1}
+#mind form .primary{background:var(--brand);color:#fff}
+#mindMode,.mindRight label>*,#mindModule{display:block;width:100%;margin:5px 0 9px}
+.mindLeft,.mindRight{font-size:13px}
+#mindGroups button,#mindProposals button,#mindHits button,#mindModel button{display:block;width:100%;margin:6px 0;padding:9px}
+#mindGroups .isHere{background:#e0f4ef;color:#0d6255;border-color:#aedcd3}
+#mindGroups button small:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mindProposals{max-height:31dvh;overflow:auto}
+#mindProposals button{background:#f3f7fb;border:1px solid #e5edf6;font-weight:600}
+#mindProposals button:hover{border-color:var(--brand)}
+#mindProposals button small{font-weight:400}
+#mindSelected,#mindSaved h3{margin-top:18px!important}
+#mindAdd{margin-bottom:9px}
+#mindPreview,#mindPackage{display:block;text-align:center!important;width:100%;margin:5px 0}
+.mindBody .mindWork{display:flex;flex-direction:column;padding:0;border-inline:1px solid var(--rule);min-height:0;overflow:hidden}
+#mindAsk{padding:14px 18px 0}
+#mindHeader{padding:10px 18px;overflow-wrap:anywhere}
+#mindHeader b{font-size:17px}
+#mindBoard{flex:1;display:flex;overflow:auto;background:radial-gradient(#cddce6 1px,transparent 1px) 0 0/17px 17px,#f6f9fc;border-block:1px solid var(--rule)}
+#mindSizer{margin:auto;flex:none}
+#mindNodes{position:relative;transform-origin:0 0}
+#mindNodes svg{position:absolute;inset:0;pointer-events:none}
+#mindNodes .capNode{position:absolute;width:220px;height:108px;display:flex;flex-direction:column;padding:10px 13px;box-shadow:0 3px 7px #1931460c;border-radius:11px;gap:1px}
+#mindNodes .capNode>*{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mindNodes .capNode b{font-size:15px}
+#mindNodes .capNode[aria-pressed=true]{border-color:#11957e;background:#f1fffa}
+#mindNodes .capNode[aria-pressed=true]:after{content:"✓";position:absolute;top:7px;right:10px;font-weight:700;color:#087462}
+#mindNodes .capNode[data-extra=true]{border-style:dashed}
+#mindLegend{font-size:12px;color:#536f8c;padding:7px 18px;border-bottom:1px solid var(--rule)}
+#mindEvidence{height:19dvh;overflow:auto;font-size:13px;padding:10px 18px;overflow-wrap:anywhere}
+#mindSource,#mindDismiss{float:right;color:var(--brand)}
+.mindSite{display:block;width:100%;padding:5px 0;border:0;color:#137464}
+#mindSheet{width:min(736px,92vw);max-height:83dvh}
+#mindSheet h2{font-size:18px;margin-bottom:12px}
+#mindSheet pre{padding:15px;overflow:auto;max-height:49dvh;background:#14283e;color:#eaf6f9;border-radius:9px;margin-top:12px}
+#mindSheet .marked{background:#32576a;color:white}
+#mindSheet input{max-width:100%}
+.mindRecord{padding:12px;background:#f2f7fa;border:1px solid #d7e3ed;margin:9px 0;overflow-wrap:anywhere;border-radius:9px}
+.mindRecord button{margin:4px}
+@media(max-width:1120px){.mindBody{grid-template-columns:183px minmax(0,1fr) 263px}.mindBody .mindRight,.mindBody .mindLeft{padding:10px}}
+@media(max-width:850px){#mind{overflow:auto}.mindBody{display:block}.mindLeft{max-height:240px}.mindWork{height:85dvh}.mindBody .mindRight{overflow:visible}}

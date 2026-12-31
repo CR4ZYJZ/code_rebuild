@@ -164,7 +164,7 @@ def infer(graph,key,area,edges):
 
 
 @consistent
-def understand(index,key="",query="",stamp="",group=""):
+def understand(index,key="",query="",stamp="",group="",pinned=None):
     graph,view=partition(index,stamp)
     if group:
         key=view["groups"][group]["entry"]
@@ -179,7 +179,9 @@ def understand(index,key="",query="",stamp="",group=""):
     selected=view["groups"][view["owner"][key]]
     # Manual selections may also contain disconnected functions. Keep them distinct from reachability.
     extra=[k for k in selected["keys"] if k not in depth] if selected["kind"]=="manual" else []
-    ids=[*depth,*extra]
+    if pinned is not None and (len(pinned)>64 or not all(isinstance(k,str) and k in graph.adj for k in pinned)):
+        raise ValueError("Invalid selection")
+    ids=list(dict.fromkeys([*depth,*extra,*(pinned or [])]))
     included=set(ids)
     edges=[e for k in ids for e in graph.sites[k] if e["source"]==k and e["target"] in included]
     suggestions=infer(graph,key,depth,[e for e in edges if e["source"] in depth and e["target"] in depth])

@@ -9,7 +9,7 @@ const svg=(tag,attrs={})=>{
   return item;
 };
 
-function layout(data){
+export function layout(data,step=141){
   const points=new Map(),depth=new Map(data.nodes.map(n=>[n.id,n.depth||0]));
   if(data.mode!=='flow'){
     for(let i=0;i<data.nodes.length;i++){
@@ -25,14 +25,14 @@ function layout(data){
     const cols=Math.min(4,Math.ceil(Math.sqrt(data.nodes.length)));
     data.nodes.forEach((n,i)=>(stacks[i%cols]??=[]).push(n));
   }
-  const h=Math.max(1,...stacks.map(c=>c.length))*141+40;
+  const h=Math.max(1,...stacks.map(c=>c.length))*step+40;
   stacks.forEach((col,i)=>col.forEach((n,j)=>{
-    points.set(n.id,{x:33+i*301,y:Math.round(h/2+(j-(col.length-1)/2)*141-54)});
+    points.set(n.id,{x:33+i*301,y:Math.round(h/2+(j-(col.length-1)/2)*step-54)});
   }));
   return {points,width:Math.max(310,stacks.length*301-15),height:h};
 }
 
-function connect(board,geometry,data,selected){
+export function connect(board,geometry,data,selected){
   const layer=svg('svg',{width:geometry.width,height:geometry.height});
   const defs=svg('defs');
   const colors={base:'#b1c5d6',focus:'#118473',cycle:'#be7829'};
@@ -80,7 +80,7 @@ function mermaid(data){
     ...data.edges.map(e=>'  '+ids.get(e.source)+' -->|'+e.count+'| '+ids.get(e.target))].join('\n')+'\n';
 }
 
-export function installMap({el,button,api,download,jump}){
+export function installMap({el,button,api,download,jump,understand}){
   const dialog=$('mapPanel'),board=$('mapScene'),stage=$('mapStage'),info=$('mapInspect');
   let state,request=0,selection=0,zoom=1,geometry;
   function warn(text){
@@ -141,6 +141,7 @@ export function installMap({el,button,api,download,jump}){
       else if(n.children)actions.append(button(n.level==='module'?'展开功能组':'展开函数','mapDive',()=>load(n.basis?'business':'group',id),'primary'));
       if(isFn)actions.append(button('业务归属','mapOwner',()=>load('business',n.business)));
       if(n.leader)actions.append(button('追踪业务链','mapFollow',()=>load('flow',n.leader)));
+      if(n.leader)actions.append(button('理解与校正','mapUnderstand',()=>{dialog.close();understand(n.leader)}));
       info.append(actions);
       if(n.ownership){
         const why=el('details');why.id='mapWhy';

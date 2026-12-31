@@ -1,0 +1,268 @@
+import {layout,connect} from './map.js';
+
+const $=id=>document.getElementById(id);
+const short=k=>k.split('::').at(-1);
+const kind={manual:'人工确认',entry:'入口推断',shared:'多入口共享',isolated:'未连接',residual:'待归组',implicit:'装饰器线索'};
+
+export function installMind({el,button,api,download,showSync,focus}){
+  const panel=$('mind'),sheet=$('mindSheet'),paper=$('mindContents'),alert=$('mindAlert');
+  const name=$('mindName'),reason=$('mindReason'),root=$('mindRoot'),board=$('mindNodes');
+  let catalog,area,selected=new Set(),serial=0,detail=0,geometry,scene,mode='all';
+  const message=t=>{alert.textContent=t;alert.hidden=!t};
+  const fail=e=>{
+    if(sheet.open)paper.prepend(el('p',e.message,'mindWarn'));
+    else message(e.message);
+  };
+  const safe=fn=>async(...args)=>{try{await fn(...args)}catch(e){fail(e)}};
+  const act=(label,id,fn,cls)=>button(label,id,safe(fn),cls);
+  const form=(id,fn)=>$(id).onsubmit=e=>{e.preventDefault();safe(fn)()};
+  const show=title=>{
+    paper.replaceChildren(el('h2',title));
+    if(!sheet.open)sheet.showModal();
+    sheet.scrollTop=0;
+  };
+  $('mindDismiss').onclick=()=>sheet.close();
+  $('mindClose').onclick=()=>panel.close();
+  panel.onclose=()=>{serial++;detail++};
+  sheet.onclose=()=>{detail++};
+
+  async function source(key,line){
+    const seq=++detail;
+    const n=await api('architecture_source',{key,stamp:area.map});
+    if(seq!==detail||!panel.open)return;
+    show(n.qual);
+    paper.append(el('p',n.path+' · L'+line));
+    const code=el('pre');
+    n.source.split('\n').forEach((s,i)=>{
+      const row=el('div',(i+n.start)+'   '+s);
+      if(i+n.start===line)row.className='marked';
+      code.append(row);
+    });
+    paper.append(code);
+    code.querySelector('.marked')?.scrollIntoView({block:'nearest'});
+  }
+  function evidence(k){
+    const n=area.functions.find(f=>f.id===k),view=$('mindEvidence');
+    connect(board,geometry,scene,k);
+    view.replaceChildren(act(n.path+' · L'+n.line+' ↗','mindSource',()=>source(k,n.line)),
+      el('b',n.name+' · '+n.title),el('small',kind[n.kind]+' / '+n.owner+'　'+n.unresolved+' 处未解析调用'));
+    if(n.writes.length)view.append(el('p','写入　'+n.writes.join('、')));
+    if(n.raises.length)view.append(el('p','异常　'+n.raises.join('、')));
+    if(n.callers.length)view.append(el('p','范围外的调用方　'+n.callers.join('、'),'mindWarn'));
+    for(const e of area.edges.filter(e=>e.source===k||e.target===k)){
+      view.append(act('L'+e.line+' #'+e.order+'　'+short(e.source)+' → '+short(e.target)+(e.condition?'　· '+e.condition:''),
+        '',()=>source(e.source,e.line),'mindSite'));
+    }
+    view.scrollTop=0;
+  }
+  function update(entry=root.value){
+    root.replaceChildren();
+    for(const k of selected)root.add(new Option(short(k)+' · '+k.split('::')[0],k));
+    if(selected.has(entry))root.value=entry;
+    $('mindSelected').textContent='校正选区 · '+selected.size+' 个函数';
+    $('mindPreview').disabled=!selected.size||selected.size>64;
+    for(const b of board.querySelectorAll('button'))b.setAttribute('aria-pressed',selected.has(b.dataset.id));
+    const saved=$('mindSaved');
+    saved.replaceChildren();
+    const g=area.group;
+    if(g.kind==='manual'&&name.value===g.label&&root.value===g.entry&&area.manual.length===selected.size&&area.manual.every(k=>selected.has(k))){
+      const field=el('input');field.id='mindModule';field.maxLength=40;field.placeholder='英文模块名，如 billing';
+      saved.append(el('h3','已确认 · v'+g.version),field,act('预览隔离提取','mindPackage',()=>packagePlan(g,field.value.trim())));
+    }
+  }
+  function choose(g){
+    selected=new Set(g.keys);name.value=g.label;update(g.entry);
+    const claims=$('mindModel');claims.replaceChildren();
+    for(const c of g.claims||[])claims.append(act(short(c.id)+' · '+c.summary,'',()=>source(c.id,c.line)));
+  }
+  function offer(g){
+    const b=act(g.label+' · '+g.keys.length,'',async()=>{
+      if(g.keys.some(k=>!area.functions.some(n=>n.id===k))){
+        await areaFor({key:area.key,pinned:g.keys},g.entry);
+        if(!g.keys.every(k=>area.functions.some(n=>n.id===k)))return;
+      }
+      choose(g);
+    });
+    b.append(el('small',g.why));return b;
+  }
+  function draw(){
+    const data=area,st=$('mindBoard');
+    scene={mode:'flow',nodes:data.functions.map(n=>({...n,depth:n.depth??1})),edges:data.edges.map(e=>({...e,count:1}))};
+    geometry=layout(scene,119);
+    const scale=Math.max(.67,Math.min(1,(st.clientWidth-12)/geometry.width,(st.clientHeight-8)/geometry.height));
+    Object.assign($('mindSizer').style,{width:Math.ceil(geometry.width*scale)+'px',height:Math.ceil(geometry.height*scale)+'px'});
+    board.replaceChildren();
+    Object.assign(board.style,{width:geometry.width+'px',height:geometry.height+'px',transform:'scale('+scale+')'});
+    for(const n of data.functions){
+      const pos=geometry.points.get(n.id),b=button('','',()=>{
+        if(selected.has(n.id))selected.delete(n.id);else selected.add(n.id);
+        update();evidence(n.id);
+      },'capNode');
+      b.dataset.id=n.id;b.dataset.extra=n.depth===null;
+      b.title=n.id+' · '+n.title;
+      b.append(el('small',n.depth===null?'补充函数':!n.depth?'分析起点':n.shared?'多入口共享':'第 '+n.depth+' 跳'),
+               el('b',n.name),el('span',n.title),el('small',n.path+' · L'+n.line));
+      Object.assign(b.style,{left:pos.x+'px',top:pos.y+'px'});
+      board.append(b);
+    }
+    st.scrollTop=st.scrollLeft=0;
+    $('mindHeader').replaceChildren(el('b',data.group.label),el('small',data.files+' 文件 · '+data.functions.length+
+      ' 函数 · '+data.edges.length+' 调用点'+(data.bounded?' · 已达调用预算':'')+'　'+data.writes.slice(0,4).join('、')));
+    $('mindProposals').replaceChildren(...data.suggestions.map(offer));
+    $('mindSuggest').hidden=!catalog.model;
+    $('mindHits').replaceChildren();
+    $('mindModel').replaceChildren();
+  }
+  async function areaFor(params,extra=''){
+    const seq=++serial;
+    detail++;
+    message('');
+    const data=await api('understand',{...params,stamp:catalog.stamp});
+    if(seq!==serial||!panel.open)return;
+    if(!data.key)return message('没有定位到入口，当前选区未变。');
+    area=data;
+    draw();
+    if(extra){
+      selected.add(extra);update();evidence(extra);
+    }else{
+      reason.value='';
+      choose(data.manual.length?{keys:data.manual,label:data.group.label,entry:data.group.entry}:data.suggestions[0]);
+      evidence(data.key);
+    }
+    for(const b of $('mindGroups').children)b.classList.toggle('isHere',b.dataset.group===data.group.id);
+  }
+  async function browse(offset=0,key='',fresh=false){
+    const seq=++serial;
+    const data=await api('business_catalog',{offset,mode,query:$('mindQuery').value.trim(),stamp:fresh?'':catalog?.stamp||''});
+    if(seq!==serial||!panel.open)return;
+    catalog=data;
+    const c=data.counts,choices=$('mindMode'),rows=$('mindGroups'),pages=$('mindPages');
+    choices.replaceChildren(new Option('校正后分组 · '+c.all,'all'),new Option('人工确认 · '+c.manual,'manual'),
+      new Option('隐式入口线索 · '+c.implicit,'implicit'));
+    choices.value=mode;
+    $('mindStats').textContent='v'+data.revision+'　'+c.manual+' 已确认　'+data.pending+' 待复核　'+data.crossing+' 跨组调用';
+    $('mindHistory').textContent='校正历史'+(data.pending?' · '+data.pending+' 待复核':'');
+    rows.replaceChildren();pages.replaceChildren();
+    for(const g of data.groups){
+      const b=act(g.label,'',()=>areaFor(g.kind==='implicit'?{key:g.entry}:{group:g.id}));
+      b.dataset.group=g.id;
+      b.append(el('small',kind[g.kind]+' · '+g.size+' 函数 · '+g.files+' 文件'),
+        el('small',short(g.entry)+(g.line?' L'+g.line:'')));
+      b.title=g.entry;rows.append(b);
+    }
+    if(!data.total)rows.append(el('small','没有匹配分组'));
+    if(offset)pages.append(act('上一页','',()=>browse(offset-18)));
+    pages.append(el('small',data.total+' 组'));
+    if(offset+data.groups.length<data.total)pages.append(act('下一页','',()=>browse(offset+18)));
+    if(key||(!area&&data.groups.length))await areaFor({key:key||data.groups[0].entry});
+  }
+  function summary(g){
+    const block=el('div','','mindRecord');
+    block.append(el('b',g.label+' · '+g.keys.length+' 函数'),el('p','入口　'+g.entry));
+    for(const key of g.keys)block.append(el('small',key));
+    return block;
+  }
+  async function review(args){
+    const seq=++detail;
+    const plan=await api('curation_preview',{...args,stamp:catalog.stamp});
+    if(seq!==detail||!panel.open)return;
+    show('核对校正 · v'+plan.revision);
+    paper.append(el('p',plan.input.reason),el('h3','原人工分组'));
+    if(!plan.before.length)paper.append(el('small','从自动分组中选取，原始调用图保持不变。'));
+    paper.append(...plan.before.map(summary),el('h3','确认后的人工分组'),...plan.after.map(summary));
+    if(!plan.after.length)paper.append(el('small','撤销校正后恢复为自动推断。'));
+    const commit=act('确认并保存','mindCommit',async()=>{
+      commit.disabled=true;
+      const next=await api('curation_apply',{...plan.input,preview:plan.preview});
+      sheet.close();mode='all';$('mindQuery').value='';
+      if(!panel.open)return;
+      area=null;
+      await browse(0,plan.input.entry||'',true);
+      message('已记录校正 v'+next.revision+'，原始代码与调用关系未改动。');
+    },'primary');
+    paper.append(commit);
+  }
+  async function history(offset=0){
+    const seq=++detail;
+    const data=await api('curations',{offset});
+    if(seq!==detail||!panel.open)return;
+    show('校正历史 · v'+data.revision);
+    if(data.stamp!==catalog.stamp)return paper.append(el('p','版本已变化，请重新打开业务理解。'));
+    paper.append(el('h3','当前分组'));
+    if(!data.groups.length)paper.append(el('p','无人工校正。'));
+    for(const g of data.groups){
+      const part=summary(g),note=el('input');
+      note.placeholder='复核或撤销原因';note.maxLength=300;
+      const decision=action=>review({action,group:g.id,reason:note.value.trim()});
+      part.append(el('p',g.active?'沿用中':'待复核 · '+(g.changes.join('、')||'存在解析错误'),g.active?'':'mindWarn'),note);
+      if(!g.active)part.append(act('按当前证据确认','',()=>decision('renew')));
+      part.append(act('撤销校正','',()=>decision('retire')));
+      paper.append(part);
+    }
+    paper.append(el('h3','操作记录'));
+    for(const r of data.history){
+      const part=el('div','','mindRecord');
+      part.append(el('b','v'+r.revision+' · '+({assign:'分组',retire:'撤销',renew:'复核'})[r.action]+'　'+r.reason),
+        el('small',r.created+' UTC · '+r.actor+' · '+r.snapshot.slice(0,10)));
+      if(r.removed.length)part.append(el('small','覆盖组号　'+r.removed.join('、')));
+      for(const g of r.updated)part.append(el('small','#'+g.id+' '+g.label+'　'+g.keys.join('、')));
+      paper.append(part);
+    }
+    if(offset)paper.append(act('上一页','',()=>history(offset-20)));
+    if(offset+20<data.revision)paper.append(act('下一页','',()=>history(offset+20)));
+  }
+  async function packagePlan(group,module){
+    if(!/^[a-z][a-z0-9_]{0,39}$/.test(module))return message('请输入小写英文模块名，可包含数字和下划线。');
+    const args={group:Number(group.id.split('-')[1]),stamp:catalog.stamp,module};
+    const seq=++detail;
+    const plan=await api('reviewed_plan',args);
+    if(seq!==detail||!panel.open)return;
+    show('隔离重构 · '+group.label);
+    if(plan.blocked.length)return paper.append(...plan.blocked.map(r=>el('p',r.id+' · '+r.reason)));
+    const make=act('确认生成隔离副本','mindMake',async()=>{
+      make.disabled=true;
+      const job=await api('reviewed_create',{...args,preview:plan.stamp});
+      if(!sheet.open)return;
+      sheet.close();panel.close();await showSync(job.job);
+    },'primary');
+    paper.append(el('p',plan.keys.length+' 个函数 · 保留原入口 · 未运行行为验证'),make,el('pre',plan.diff));
+  }
+  $('mindSuggest').onclick=safe(async()=>{
+    const seq=++detail;
+    message('正在读取公开工单的模型建议…');
+    const result=await api('architecture_suggest',{stamp:catalog.stamp});
+    if(seq!==detail||!panel.open)return;
+    message(result.suggestions.length?'模型建议仅供选择，请核对函数证据。':'模型暂不可用，本地推断仍可使用。');
+    $('mindProposals').append(...result.suggestions.map(offer));
+    $('mindSuggest').hidden=true;
+  });
+  $('mindHistory').onclick=safe(()=>history());
+  $('mindExport').onclick=safe(async()=>download('reviewed.json',JSON.stringify(await api('business_export',{stamp:catalog.stamp}),null,2)));
+  $('mindMode').onchange=safe(()=>{mode=$('mindMode').value;return browse()});
+  $('mindPreview').onclick=safe(()=>{
+    if(!name.value.trim()||!reason.value.trim())return message('请填写业务名称和校正依据。');
+    return review({action:'assign',label:name.value.trim(),reason:reason.value.trim(),keys:[...selected],entry:root.value});
+  });
+  name.oninput=root.onchange=()=>update();
+  form('mindFilter',()=>browse());
+  form('mindAsk',()=>areaFor({query:$('mindQuestion').value.trim()}));
+  form('mindAdd',async()=>{
+    if(!area)return;
+    const seq=++detail;
+    const hits=await api('search',{query:$('mindFind').value.trim(),mode:'bilingual',k:8});
+    if(seq!==detail||!panel.open)return;
+    $('mindHits').replaceChildren(...hits.map(h=>act('+ '+h.id,'',()=>areaFor({key:area.key,pinned:[...new Set([...selected,h.id])]},h.id))));
+    if(!hits.length)message('没有匹配的函数。');
+  });
+  const open=safe(async key=>{
+    panel.showModal();area=null;catalog=null;mode='all';message('');
+    for(const k of ['mindGroups','mindNodes','mindHeader','mindEvidence','mindProposals','mindSaved','mindModel','mindHits','mindRoot'])$(k).replaceChildren();
+    for(const k of ['mindQuery','mindQuestion','mindReason','mindName','mindFind'])$(k).value='';
+    $('mindPreview').disabled=$('mindHistory').disabled=$('mindExport').disabled=true;
+    $('mindSuggest').hidden=true;
+    await browse(0,key,true);
+    $('mindHistory').disabled=$('mindExport').disabled=!catalog;
+  });
+  $('mindOpen').onclick=()=>open(focus()||'');
+  return open;
+}

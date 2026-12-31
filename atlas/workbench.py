@@ -19,6 +19,7 @@ from . import operations, registry, versions, units, context
 WEB = Path(__file__).with_name("web")
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/map.js": ("map.js", "text/javascript"), "/map.css": ("map.css", "text/css"),
+          "/mind.js": ("mind.js", "text/javascript"), "/mind.css": ("mind.css", "text/css"),
           "/checks.js": ("checks.js", "text/javascript"),
           "/flow.js": ("flow.js", "text/javascript"),
           "/workspace.js": ("workspace.js", "text/javascript"),
@@ -144,6 +145,7 @@ def dispatch(index, path, args):
                   "/api/architecture": {"offset":int},
                   "/api/curations": {"offset":int},
                   "/api/business_catalog": {"offset":int},
+                  "/api/understand": {"pinned":list},
                   "/api/reviewed_plan": {"group":int},
                   "/api/reviewed_create": {"group":int},
                   "/api/curation_preview": {"keys":list,"group":int},

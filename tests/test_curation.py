@@ -36,6 +36,16 @@ class Calibration(Fixture):
         self.assertEqual(self.read(other)["groups"],[])
         self.assertFalse(search(other,name,"bilingual"))
 
+    def test_approved_alias_answers_locally_even_when_online(self):
+        from unittest.mock import patch
+        idx=self.index()
+        self.commit(idx,self.plan(idx,"DeskIntake",[ROOT]))
+        idx.online=True
+        with patch("atlas.providers.post",side_effect=AssertionError("private name")):
+            answer=dispatch(idx,"/api/ask",{"query":"DeskIntake"})
+        self.assertEqual(answer["hits"][0]["id"],ROOT)
+        self.assertEqual(answer["models"],[])
+
     def test_reusable_and_transitive_drift(self):
         idx=self.index("def issue(): start()\ndef start(): end()\ndef end(): return 1")
         key="a.py::issue"

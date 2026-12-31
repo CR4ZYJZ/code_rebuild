@@ -159,6 +159,13 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
     view.append(el('h3',data.module+' · v'+data.revision+' · '+Object.keys(nodes).length+' 个函数'+
       (data.blocked.length?' · 已阻断':data.dirty?' · 有待确认改动':' · 已同步')));
     view.firstChild.id='syncStatus';
+    if(data.business){
+      const title=ui('div','syncBusiness','record'),edge=data.boundary;
+      title.append(el('b',data.business.label+' · 校正 v'+data.business.version));
+      if(edge)title.append(el('p',edge.internal.length+' 内部调用 · '+edge.outside.length+' 跨界调用 · '+edge.unresolved.length+' 未解析'));
+      if(changed.length)for(const d of changed)title.append(el('small',d.key+' · '+d.fields.join(' / ')));
+      view.append(title);
+    }
     if(data.blocked.length) return warn(data.blocked.join(' / '));
     const left=ui('div','syncGraph'),right=el('div'),details=el('div');
     const choice=ui('select','syncNode');
@@ -208,7 +215,7 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
         const block=el('div','','linkRow');
         block.append(line);
         const existing=data.links.find(e=>e.source===key&&e.order===call.order);
-        if(!data.dirty && nodes[call.target] && key!==call.target){
+        if(!data.business && !data.dirty && nodes[call.target] && key!==call.target){
           block.append(action(existing?'拔除':'插入','link'+call.order,()=>review(key,call,existing)));
         }
         details.append(block);
@@ -261,7 +268,7 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
     }
     const changesPanel=el('div');
     changesPanel.append(right,linkPanel);
-    view.append(cols(left,changesPanel),el('p',data.links.length?
+    view.append(cols(left,changesPanel),el('p',data.business?'已校正的业务包只接受实现语法树未变的编辑。行为仍需另行核验。':data.links.length?
       '当前副本含转发节点，已锁定实现。先拔除全部转发节点再编辑源码。':
       '可在本机编辑 handler.py 后重新读取。插入只转发选中的原调用，生成独立副本，行为待验证。','hint'));
   }
@@ -654,4 +661,5 @@ export function installEngineering({el,button,api,toast,download,selection,jump}
     body.append(el('p',key+'　·　'+data.modules.length+' 个模块　'+data.links.length+' 处调用'+(data.truncated?' · 已截断':''),'hint'),cols(left,right));
     redraw();
   };
+  return showSync;
 }

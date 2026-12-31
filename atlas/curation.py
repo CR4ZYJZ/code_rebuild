@@ -37,6 +37,7 @@ def state(index):
     if getattr(index,"_curation_key",None)==pointer:
         return index._curation_state
     groups={}
+    labels=set()
     if rev:
         for raw, in index.db.execute("SELECT delta FROM engineering.curations ORDER BY revision"):
             delta=json.loads(raw)
@@ -44,13 +45,14 @@ def state(index):
                 groups.pop(number)
             for item in delta["updated"]:
                 groups[item["id"]]=item
+                labels.add(item["label"].casefold())
         graph=projection(index)
         for item in groups.values():
             checked=evidence(index,graph,item["keys"])
             item["changes"]=changes(item["evidence"],checked)
             item["active"]=not item["changes"] and not index.stats["warnings"]
     stamp=fingerprint([pointer,[(n,item["active"],item["keys"],item["label"]) for n,item in groups.items()]])
-    index._curation_state=dict(revision=rev,stamp=stamp,groups=groups)
+    index._curation_state=dict(revision=rev,stamp=stamp,groups=groups,labels=labels)
     index._curation_key=pointer
     return index._curation_state
 
@@ -147,6 +149,11 @@ def matches(index,query):
     for g in state(index)["groups"].values():
         if g["active"] and g["label"].casefold() in query.casefold():
             yield g
+
+
+@consistent
+def local_query(index,query):
+    return any(title in query.casefold() for title in state(index)["labels"])
 
 
 def approved(index,number):

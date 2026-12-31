@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/flow.css">
   <link rel="stylesheet" href="/engineering.css">
   <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/mind.css">
   <link rel="icon" href="data:,">
   <script type="module" src="/app.js"></script>
 </head>
@@ -17,6 +18,7 @@
   <div class="project"><strong id="project"></strong><button id="refresh" title="重新扫描源目录">↻ 更新索引</button></div>
   <p id="stats"></p>
   <div id="tools"><button id="mapOpen">项目业务架构图</button>
+    <button id="mindOpen">业务理解与校正</button>
     <button id="projectTree">项目结构</button><button id="taskContext">任务上下文</button>
     <button id="memoryCenter">工程记忆</button><button id="domainLab">跨模块与沙箱</button>
     <button id="syncCenter">副本同步</button><button id="proofCenter">行为核验</button>
@@ -39,6 +41,43 @@
   <h2 id="count">候选函数</h2><div id="hits"></div>
   <footer><button id="log">核验历史</button>　● 源码只读</footer>
 </aside>
+<dialog id="mind" aria-label="业务理解与校正">
+  <div class="mapTop"><b>业务理解与校正</b><span id="mindStats"></span>
+    <button id="mindHistory">校正历史</button><button id="mindExport">导出校正图</button>
+    <button id="mindClose" aria-label="关闭业务理解">×</button></div>
+  <div id="mindAlert" role="status" hidden></div>
+  <div class="mindBody">
+    <section class="mindLeft">
+      <h3>业务目录</h3>
+      <select id="mindMode" aria-label="目录视角"></select>
+      <form id="mindFilter" class="row"><input id="mindQuery" placeholder="业务名称或函数" maxlength="200" aria-label="筛选目录"><button>筛选</button></form>
+      <div id="mindGroups"></div><div id="mindPages" class="row"></div>
+    </section>
+    <section class="mindWork">
+      <form id="mindAsk" class="row"><input id="mindQuestion" placeholder="输入业务问题，定位候选入口" maxlength="200" required aria-label="业务问题"><button class="primary">分析问题</button></form>
+      <div id="mindHeader"></div>
+      <div id="mindBoard"><div id="mindSizer"><div id="mindNodes"></div></div></div>
+      <div id="mindLegend">点击节点调整归属　绿色为选中　实线为已解析调用　虚线框为选区外补充</div>
+      <div id="mindEvidence"></div>
+    </section>
+    <section class="mindRight">
+      <h3>按证据选取职责</h3>
+      <div id="mindProposals"></div>
+      <button id="mindSuggest" hidden>DeepSeek 建议 · 仅公开工单</button>
+      <div id="mindModel"></div>
+      <h3 id="mindSelected">校正选区</h3>
+      <form class="row" id="mindAdd"><input id="mindFind" placeholder="查找并合入其他函数" required maxlength="160" aria-label="合入函数"><button>查找</button></form>
+      <div id="mindHits"></div>
+      <label>业务名称<input id="mindName" maxlength="60"></label>
+      <label>检索入口<select id="mindRoot"></select></label>
+      <label>校正依据<textarea id="mindReason" rows="2" maxlength="300" placeholder="说明为什么合并、拆分或改名"></textarea></label>
+      <button id="mindPreview" class="primary">预览校正</button>
+      <small>仅对本项目生效。依据变化后须重新核验。</small>
+      <div id="mindSaved"></div>
+    </section>
+  </div>
+</dialog>
+<dialog id="mindSheet" aria-label="核对业务证据"><button id="mindDismiss">关闭</button><div id="mindContents"></div></dialog>
 <dialog id="mapPanel" aria-label="项目业务架构图">
   <div class="mapTop"><b>项目业务架构</b><span id="mapStats"></span>
     <button id="mapMermaid">导出本图</button><button id="mapExport">完整 JSON</button>
