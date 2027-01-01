@@ -2,6 +2,14 @@
 
 [简体中文](README.md) · English quick start and interface overview. The full design and pilot notes are in Chinese.
 
+## Compare branches and edit an architecture draft
+
+Look up “工单审核流程” in **项目全景与知识库**. Select **分支对照** to compare approval, rejection and permission failure. Click any step to inspect its source. Choose `set_status` as a destination in the focused graph to compare different call chains to the same function.
+
+Open **编辑画布** to select, move, group and ungroup modules or functions. Save a local layout or send a function selection to **带入业务校正** for human review. Saving a draft leaves the source and approved boundaries unchanged. Paths are bounded static candidates. [Guide](docs/adr/0016-branches.md) · [Trials and held-out pandas results](evidence/branches.md)
+
+![Selecting approval and rejection as one group](docs/images/architecture-draft.png)
+
 ## Focus on one workflow
 
 In **项目全景与知识库**, search for “工单审核流程”, set the entry as the starting point (**设为起点**) and click **业务聚焦**. Select `set_status` to inspect one path. The graph lets you change direction and depth or return to the project map. Switch from **精选** to **全部匹配** to review the wider candidate set. The workbench stores local diagnostic decisions and flags changed evidence for review. [Guide](docs/adr/0015-focus.md) · [Paired trials](evidence/focus.md)

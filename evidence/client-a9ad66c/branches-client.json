@@ -1,0 +1,118 @@
+{
+  "rawSHA256": "cd3ae4853dce67c0fde258635bcd3322ea6c58ae00917181850e391e1bc36ca3",
+  "version": "159.0.4402.78",
+  "results": [
+    {
+      "endings": 3,
+      "alternatives": 2,
+      "source": "review.py · L16",
+      "stepCounts": [
+        4,
+        4
+      ],
+      "group": "0 处内部调用 · 2 组传入 · 2 组传出actions.py::approve_ticketactions.py::reject_ticket当前图内的边界调用review.py::review_ticket L10 → actions.py::approve_ticket　× 1review.py::review_ticket L12 → actions.py::reject_ticket　× 1actions.py::approve_ticket L3 → actions.py::set_status　× 1actions.py::reject_ticket L8 → actions.py::set_status　× 1",
+      "query": "工单审核流程",
+      "primary": "review_ticket",
+      "nodes": [
+        "review_ticket",
+        "approve_ticket",
+        "set_status"
+      ],
+      "info": "review_ticket 的调用邻域　·　8 个函数　·　0 处跨界调用",
+      "functions": [
+        "review_ticket",
+        "approve_ticket",
+        "check_permission",
+        "reject_ticket",
+        "record_review",
+        "notify",
+        "set_status",
+        "read_roles"
+      ],
+      "controls": [
+        [
+          "panScope",
+          124,
+          124
+        ],
+        [
+          "panSelection",
+          124,
+          124
+        ],
+        [
+          "panLearn",
+          124,
+          124
+        ],
+        [
+          "panVector",
+          124,
+          124
+        ]
+      ],
+      "coverage": "跨包直接调用 · 基线覆盖 5 / 5 对",
+      "status": "3 模块　8 函数　8 处调用",
+      "cards": "4 张知识卡 · 精选 1 / 1 · 8 条模型证据 · 已复用",
+      "findings": "架构检查 1",
+      "sites": [
+        "1 处调用 · review.py::review_ticket L10 → actions.py::approve_ticket check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "1 处调用 · actions.py::approve_ticket L3 → actions.py::set_status "
+      ],
+      "edges": "已绘 8 / 8 组连线 · 8 处调用",
+      "observations": 33,
+      "errors": []
+    },
+    {
+      "endings": 4,
+      "alternatives": 6,
+      "source": "django/core/paginator.py · L83",
+      "stepCounts": [
+        8,
+        9,
+        10,
+        11,
+        11,
+        12
+      ],
+      "group": "1 处内部调用 · 0 组传入 · 3 组传出django/core/paginator.py::Paginator.get_pagedjango/core/paginator.py::Paginator.page当前图内的边界调用django/core/paginator.py::Paginator.get_page L80 → django/core/paginator.py::Paginator.validate_number　× 1django/core/paginator.py::Paginator.page L89 → django/core/paginator.py::Paginator.validate_number　× 1django/core/paginator.py::Paginator.page L94 → django/core/paginator.py::Paginator._get_page　× 1",
+      "query": "分页获取指定页面，页码超出范围时怎么办",
+      "primary": "Paginator.get_page",
+      "nodes": [
+        "Paginator.get_page",
+        "Paginator.page",
+        "Paginator._get_page"
+      ],
+      "info": "Paginator.get_page 的调用邻域　·　4 个函数　·　2 处跨界调用",
+      "functions": [
+        "Paginator.get_page",
+        "Paginator.page",
+        "Paginator._get_page",
+        "Paginator.validate_number"
+      ],
+      "controls": [
+        [
+          "panScope",
+          124,
+          124
+        ],
+        [
+          "panSelection",
+          124,
+          124
+        ]
+      ],
+      "coverage": "跨包直接调用 · 基线覆盖 2 / 2 对",
+      "status": "18 模块　9,122 函数　6,067 处调用",
+      "cards": "4204 张知识卡 · 精选 8 / 2051 · 已复用",
+      "findings": "架构检查 706",
+      "sites": [
+        "1 处调用 · django/core/paginator.py::Paginator.page L94 → django/core/paginator.py::Paginator._get_page ",
+        "1 处调用 · django/core/paginator.py::Paginator.get_page L85 → django/core/paginator.py::Paginator.page "
+      ],
+      "edges": "已绘 4 / 4 组连线 · 4 处调用",
+      "observations": 88,
+      "errors": []
+    }
+  ]
+}

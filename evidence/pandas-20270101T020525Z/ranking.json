@@ -1,0 +1,184 @@
+[
+  {
+    "query": "读取 CSV 文件",
+    "expected": "pandas/io/parsers/readers.py::read_csv",
+    "present": true,
+    "hits": [
+      "pandas/io/parsers/readers.py::TextFileReader.read",
+      "pandas/io/html.py::read_html",
+      "pandas/io/parsers/readers.py::read_csv",
+      "pandas/io/parsers/readers.py::read_csv@880",
+      "pandas/io/stata.py::StataReader._open_file"
+    ],
+    "total": 10,
+    "ns": 1614848200,
+    "cached": false
+  },
+  {
+    "query": "读取 Excel 工作表",
+    "expected": "pandas/io/excel/_base.py::read_excel",
+    "present": true,
+    "hits": [
+      "pandas/io/excel/_base.py::read_excel",
+      "pandas/io/excel/_base.py::read_excel@453",
+      "pandas/io/excel/_base.py::BaseExcelReader.load_workbook",
+      "pandas/io/excel/_odfreader.py::ODFReader.load_workbook",
+      "pandas/io/excel/_xlrd.py::XlrdReader.load_workbook"
+    ],
+    "total": 73,
+    "ns": 178739100,
+    "cached": false
+  },
+  {
+    "query": "读取 JSON 数据",
+    "expected": "pandas/io/json/_json.py::read_json",
+    "present": true,
+    "hits": [
+      "pandas/io/json/_json.py::read_json",
+      "pandas/io/json/_json.py::read_json@509",
+      "pandas/io/json/_json.py::JsonReader.read@991",
+      "pandas/io/json/_json.py::JsonReader.read",
+      "pandas/io/stata.py::StataReader.read"
+    ],
+    "total": 42,
+    "ns": 752991600,
+    "cached": false
+  },
+  {
+    "query": "读取 Parquet 文件",
+    "expected": "pandas/io/parquet.py::read_parquet",
+    "present": true,
+    "hits": [
+      "pandas/io/parsers/readers.py::TextFileReader.read",
+      "pandas/io/parquet.py::read_parquet",
+      "pandas/io/parquet.py::FastParquetImpl.read",
+      "pandas/io/html.py::read_html",
+      "pandas/io/stata.py::StataReader._open_file"
+    ],
+    "total": 11,
+    "ns": 270493900,
+    "cached": false
+  },
+  {
+    "query": "解析 HTML 表格",
+    "expected": "pandas/io/html.py::read_html",
+    "present": true,
+    "hits": [
+      "pandas/io/json/_table_schema.py::parse_table_schema",
+      "pandas/io/html.py::_HtmlFrameParser.parse_tables",
+      "pandas/io/formats/style_render.py::_parse_latex_table_styles",
+      "pandas/io/html.py::_BeautifulSoupHtml5LibFrameParser._parse_tables",
+      "pandas/io/html.py::_LxmlFrameParser._parse_tables"
+    ],
+    "total": 11,
+    "ns": 325531800,
+    "cached": false
+  },
+  {
+    "query": "合并两个数据表",
+    "expected": "pandas/core/reshape/merge.py::merge",
+    "present": true,
+    "hits": [
+      "pandas/core/frame.py::DataFrame.combine",
+      "pandas/core/frame.py::DataFrame.merge",
+      "pandas/core/frame.py::DataFrame._combine_frame",
+      "pandas/core/frame.py::DataFrame.combine_first.<locals>.combiner",
+      "pandas/core/reshape/merge.py::merge_ordered"
+    ],
+    "total": 9,
+    "ns": 752200500,
+    "cached": false
+  },
+  {
+    "query": "拼接多个数据表",
+    "expected": "pandas/core/reshape/concat.py::concat",
+    "present": true,
+    "hits": [
+      "pandas/io/xml.py::preprocess_data",
+      "pandas/core/internals/construction.py::nested_data_to_arrays",
+      "pandas/io/xml.py::get_data_from_filepath",
+      "pandas/conftest.py::strict_data_files",
+      "pandas/core/_numba/extensions.py::set_numba_data"
+    ],
+    "total": 210,
+    "ns": 947560700,
+    "cached": false
+  },
+  {
+    "query": "转换日期时间",
+    "expected": "pandas/core/tools/datetimes.py::to_datetime",
+    "present": true,
+    "hits": [
+      "pandas/io/stata.py::_stata_elapsed_date_to_datetime_vec.<locals>.convert_delta_safe",
+      "pandas/io/stata.py::_stata_elapsed_date_to_datetime_vec",
+      "pandas/core/arrays/datetimes.py::DatetimeArray.to_julian_date",
+      "pandas/core/arrays/datetimes.py::DatetimeArray.date",
+      "pandas/core/indexes/datetimes.py::DatetimeIndex.to_julian_date"
+    ],
+    "total": 25,
+    "ns": 603716100,
+    "cached": false
+  },
+  {
+    "query": "数据透视表",
+    "expected": "pandas/core/reshape/pivot.py::pivot_table",
+    "present": true,
+    "hits": [
+      "pandas/io/xml.py::preprocess_data",
+      "pandas/core/internals/construction.py::nested_data_to_arrays",
+      "pandas/io/xml.py::get_data_from_filepath",
+      "pandas/conftest.py::strict_data_files",
+      "pandas/core/_numba/extensions.py::set_numba_data"
+    ],
+    "total": 210,
+    "ns": 877573200,
+    "cached": false
+  },
+  {
+    "query": "生成日期范围",
+    "expected": "pandas/core/indexes/datetimes.py::date_range",
+    "present": true,
+    "hits": [
+      "pandas/core/indexes/datetimes.py::date_range",
+      "pandas/core/indexes/datetimes.py::bdate_range",
+      "pandas/core/indexes/interval.py::interval_range",
+      "pandas/core/indexes/datetimelike.py::DatetimeIndexOpsMixin._partial_date_slice"
+    ],
+    "total": 4,
+    "ns": 452729900,
+    "cached": false
+  },
+  {
+    "query": "删除重复行",
+    "expected": "pandas/core/frame.py::DataFrame.drop_duplicates",
+    "present": true,
+    "hits": [
+      "pandas/core/_numba/kernels/mean_.py::remove_mean",
+      "pandas/core/_numba/kernels/sum_.py::remove_sum",
+      "pandas/core/_numba/kernels/var_.py::remove_var",
+      "pandas/core/dtypes/missing.py::remove_na_arraylike",
+      "pandas/core/indexes/range.py::RangeIndex.delete"
+    ],
+    "total": 25,
+    "ns": 115712700,
+    "cached": false
+  },
+  {
+    "query": "填充缺失值",
+    "expected": "pandas/core/generic.py::NDFrame.fillna",
+    "present": true,
+    "hits": [],
+    "total": 0,
+    "ns": 88760600,
+    "cached": false
+  },
+  {
+    "query": "量子天文台",
+    "expected": null,
+    "present": false,
+    "hits": [],
+    "total": 0,
+    "ns": 110597200,
+    "cached": false
+  }
+]

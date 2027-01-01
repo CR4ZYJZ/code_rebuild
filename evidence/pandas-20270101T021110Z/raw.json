@@ -1,0 +1,391 @@
+{
+  "snapshot": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+  "index_ns": 22885165700,
+  "functions": 7097,
+  "calls": 7766,
+  "edit": {
+    "status": "tested",
+    "mapping": {
+      "pandas/io/common.py::_expand_user": "pandas/io/_atlas_path_norm/handler.py::privateExpandUser_common",
+      "pandas/io/common.py::stringify_path": "pandas/io/_atlas_path_norm/handler.py::stringifyPath_common"
+    },
+    "hashes": {
+      "baseline": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+      "candidate": "0048464fecbc4bf48a60e53d2198b7329b2609dcfbbd3afe9a76bddaa361cf3b"
+    },
+    "sync_clean": true,
+    "baseline": {
+      "ns": 3226228700,
+      "exit": 0,
+      "unchanged": true,
+      "rows": [
+        {
+          "key": "pandas/io/common.py::stringify_path",
+          "case": "text",
+          "signature": "102e710109fc866af10783aeba4d9c733665816d38cbab76414a368969aeed9d",
+          "type": "str",
+          "identity": true,
+          "value": "'files/data.csv'",
+          "trace": [
+            "pandas/io/common.py::stringify_path",
+            "pandas/io/common.py::_expand_user"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::stringify_path",
+          "case": "path",
+          "signature": "102e710109fc866af10783aeba4d9c733665816d38cbab76414a368969aeed9d",
+          "type": "str",
+          "identity": false,
+          "value": "'sample.csv'",
+          "trace": [
+            "pandas/io/common.py::stringify_path",
+            "pandas/io/common.py::_expand_user"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::stringify_path",
+          "case": "bytes",
+          "signature": "102e710109fc866af10783aeba4d9c733665816d38cbab76414a368969aeed9d",
+          "type": "bytes",
+          "identity": true,
+          "value": "b'abc'",
+          "trace": [
+            "pandas/io/common.py::stringify_path",
+            "pandas/io/common.py::_expand_user"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::stringify_path",
+          "case": "filelike",
+          "signature": "102e710109fc866af10783aeba4d9c733665816d38cbab76414a368969aeed9d",
+          "type": "StringIO",
+          "identity": true,
+          "value": "untouched",
+          "stream": [
+            "untouched",
+            0
+          ],
+          "trace": [
+            "pandas/io/common.py::stringify_path"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::stringify_path",
+          "case": "integer",
+          "signature": "102e710109fc866af10783aeba4d9c733665816d38cbab76414a368969aeed9d",
+          "type": "int",
+          "identity": true,
+          "value": "7",
+          "trace": [
+            "pandas/io/common.py::stringify_path",
+            "pandas/io/common.py::_expand_user"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::stringify_path",
+          "case": "none",
+          "signature": "102e710109fc866af10783aeba4d9c733665816d38cbab76414a368969aeed9d",
+          "type": "NoneType",
+          "identity": true,
+          "value": "None",
+          "trace": [
+            "pandas/io/common.py::stringify_path",
+            "pandas/io/common.py::_expand_user"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::_expand_user",
+          "case": "text",
+          "signature": "ad8085e0fc8bab4425a40393103f792ed916bff994fbaf35f64d0d43ad2289f5",
+          "type": "str",
+          "identity": true,
+          "value": "'files/data.csv'",
+          "trace": [
+            "pandas/io/common.py::_expand_user"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::_expand_user",
+          "case": "path",
+          "signature": "ad8085e0fc8bab4425a40393103f792ed916bff994fbaf35f64d0d43ad2289f5",
+          "type": "WindowsPath",
+          "identity": true,
+          "value": "WindowsPath('sample.csv')",
+          "trace": [
+            "pandas/io/common.py::_expand_user"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::_expand_user",
+          "case": "bytes",
+          "signature": "ad8085e0fc8bab4425a40393103f792ed916bff994fbaf35f64d0d43ad2289f5",
+          "type": "bytes",
+          "identity": true,
+          "value": "b'abc'",
+          "trace": [
+            "pandas/io/common.py::_expand_user"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::_expand_user",
+          "case": "filelike",
+          "signature": "ad8085e0fc8bab4425a40393103f792ed916bff994fbaf35f64d0d43ad2289f5",
+          "type": "StringIO",
+          "identity": true,
+          "value": "untouched",
+          "stream": [
+            "untouched",
+            0
+          ],
+          "trace": [
+            "pandas/io/common.py::_expand_user"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::_expand_user",
+          "case": "integer",
+          "signature": "ad8085e0fc8bab4425a40393103f792ed916bff994fbaf35f64d0d43ad2289f5",
+          "type": "int",
+          "identity": true,
+          "value": "7",
+          "trace": [
+            "pandas/io/common.py::_expand_user"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::_expand_user",
+          "case": "none",
+          "signature": "ad8085e0fc8bab4425a40393103f792ed916bff994fbaf35f64d0d43ad2289f5",
+          "type": "NoneType",
+          "identity": true,
+          "value": "None",
+          "trace": [
+            "pandas/io/common.py::_expand_user"
+          ]
+        }
+      ]
+    },
+    "candidate": {
+      "ns": 1058590600,
+      "exit": 0,
+      "unchanged": true,
+      "rows": [
+        {
+          "key": "pandas/io/common.py::stringify_path",
+          "case": "text",
+          "signature": "102e710109fc866af10783aeba4d9c733665816d38cbab76414a368969aeed9d",
+          "type": "str",
+          "identity": true,
+          "value": "'files/data.csv'",
+          "trace": [
+            "pandas/io/common.py::stringify_path",
+            "pandas/io/_atlas_path_norm/__init__.py::<module>",
+            "pandas/io/_atlas_path_norm/handler.py::<module>",
+            "pandas/io/_atlas_path_norm/handler.py::stringifyPath_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::_expand_user",
+            "pandas/io/_atlas_path_norm/handler.py::privateExpandUser_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::stringify_path",
+          "case": "path",
+          "signature": "102e710109fc866af10783aeba4d9c733665816d38cbab76414a368969aeed9d",
+          "type": "str",
+          "identity": false,
+          "value": "'sample.csv'",
+          "trace": [
+            "pandas/io/common.py::stringify_path",
+            "pandas/io/_atlas_path_norm/handler.py::stringifyPath_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::_expand_user",
+            "pandas/io/_atlas_path_norm/handler.py::privateExpandUser_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::stringify_path",
+          "case": "bytes",
+          "signature": "102e710109fc866af10783aeba4d9c733665816d38cbab76414a368969aeed9d",
+          "type": "bytes",
+          "identity": true,
+          "value": "b'abc'",
+          "trace": [
+            "pandas/io/common.py::stringify_path",
+            "pandas/io/_atlas_path_norm/handler.py::stringifyPath_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::_expand_user",
+            "pandas/io/_atlas_path_norm/handler.py::privateExpandUser_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::stringify_path",
+          "case": "filelike",
+          "signature": "102e710109fc866af10783aeba4d9c733665816d38cbab76414a368969aeed9d",
+          "type": "StringIO",
+          "identity": true,
+          "value": "untouched",
+          "stream": [
+            "untouched",
+            0
+          ],
+          "trace": [
+            "pandas/io/common.py::stringify_path",
+            "pandas/io/_atlas_path_norm/handler.py::stringifyPath_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::stringify_path",
+          "case": "integer",
+          "signature": "102e710109fc866af10783aeba4d9c733665816d38cbab76414a368969aeed9d",
+          "type": "int",
+          "identity": true,
+          "value": "7",
+          "trace": [
+            "pandas/io/common.py::stringify_path",
+            "pandas/io/_atlas_path_norm/handler.py::stringifyPath_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::_expand_user",
+            "pandas/io/_atlas_path_norm/handler.py::privateExpandUser_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::stringify_path",
+          "case": "none",
+          "signature": "102e710109fc866af10783aeba4d9c733665816d38cbab76414a368969aeed9d",
+          "type": "NoneType",
+          "identity": true,
+          "value": "None",
+          "trace": [
+            "pandas/io/common.py::stringify_path",
+            "pandas/io/_atlas_path_norm/handler.py::stringifyPath_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::_expand_user",
+            "pandas/io/_atlas_path_norm/handler.py::privateExpandUser_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::_expand_user",
+          "case": "text",
+          "signature": "ad8085e0fc8bab4425a40393103f792ed916bff994fbaf35f64d0d43ad2289f5",
+          "type": "str",
+          "identity": true,
+          "value": "'files/data.csv'",
+          "trace": [
+            "pandas/io/common.py::_expand_user",
+            "pandas/io/_atlas_path_norm/handler.py::privateExpandUser_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::_expand_user",
+          "case": "path",
+          "signature": "ad8085e0fc8bab4425a40393103f792ed916bff994fbaf35f64d0d43ad2289f5",
+          "type": "WindowsPath",
+          "identity": true,
+          "value": "WindowsPath('sample.csv')",
+          "trace": [
+            "pandas/io/common.py::_expand_user",
+            "pandas/io/_atlas_path_norm/handler.py::privateExpandUser_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::_expand_user",
+          "case": "bytes",
+          "signature": "ad8085e0fc8bab4425a40393103f792ed916bff994fbaf35f64d0d43ad2289f5",
+          "type": "bytes",
+          "identity": true,
+          "value": "b'abc'",
+          "trace": [
+            "pandas/io/common.py::_expand_user",
+            "pandas/io/_atlas_path_norm/handler.py::privateExpandUser_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::_expand_user",
+          "case": "filelike",
+          "signature": "ad8085e0fc8bab4425a40393103f792ed916bff994fbaf35f64d0d43ad2289f5",
+          "type": "StringIO",
+          "identity": true,
+          "value": "untouched",
+          "stream": [
+            "untouched",
+            0
+          ],
+          "trace": [
+            "pandas/io/common.py::_expand_user",
+            "pandas/io/_atlas_path_norm/handler.py::privateExpandUser_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::_expand_user",
+          "case": "integer",
+          "signature": "ad8085e0fc8bab4425a40393103f792ed916bff994fbaf35f64d0d43ad2289f5",
+          "type": "int",
+          "identity": true,
+          "value": "7",
+          "trace": [
+            "pandas/io/common.py::_expand_user",
+            "pandas/io/_atlas_path_norm/handler.py::privateExpandUser_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>"
+          ]
+        },
+        {
+          "key": "pandas/io/common.py::_expand_user",
+          "case": "none",
+          "signature": "ad8085e0fc8bab4425a40393103f792ed916bff994fbaf35f64d0d43ad2289f5",
+          "type": "NoneType",
+          "identity": true,
+          "value": "None",
+          "trace": [
+            "pandas/io/common.py::_expand_user",
+            "pandas/io/_atlas_path_norm/handler.py::privateExpandUser_common",
+            "pandas/io/common.py::<lambda>",
+            "pandas/io/common.py::<lambda>"
+          ]
+        }
+      ]
+    }
+  },
+  "after": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+  "requests": 0
+}

@@ -1,0 +1,19 @@
+{
+  "first": 3,
+  "top5": 5,
+  "positive": 12,
+  "negative_ok": 1,
+  "negative": 1,
+  "functions": 7097,
+  "calls": 7766,
+  "present": 12,
+  "status": "tested",
+  "observed": 12,
+  "matched": 12,
+  "sync_clean": true,
+  "exits": [
+    0,
+    0
+  ],
+  "cases": 12
+}
