@@ -63,6 +63,9 @@ def test_copy(root,tmp,spec,expected):
 def extract(idx,storage,spec):
     keys=spec["keys"]
     args=(idx,keys[0],keys,"path_norm")
+    available={n["id"] for n in idx.graph(keys[0],"both",3,75)["nodes"]}
+    if idx.matches_disk() and not set(keys)<=available:
+        return dict(status="blocked",reasons=["Unconnected selection in indexed neighborhood"])
     plan=sandbox.preview(*args)
     if plan["blocked"]:
         return dict(status="blocked",reasons=plan["blocked"])
@@ -75,10 +78,14 @@ def extract(idx,storage,spec):
     return data
 
 
-def assess(raw,ranking,spec):
+def verify_questions(ranking,spec):
     if [[r["query"],r["expected"]] for r in ranking]!=spec["queries"] or any(
         len(r["hits"])!=min(5,r["total"]) or r["cached"] for r in ranking):
         raise ValueError("Missing or repeated query")
+
+
+def assess(raw,ranking,spec):
+    verify_questions(ranking,spec)
     if raw["snapshot"]!=spec["digest"] or raw["after"]!=raw["snapshot"] or raw["requests"]:
         raise ValueError("Source drift or remote request")
     result=dict(score(ranking),functions=raw["functions"],calls=raw["calls"],
@@ -111,12 +118,19 @@ def assess(raw,ranking,spec):
     return result
 
 
-def verify(folder):
+def verify(folder,ranking_only=False):
     check_files(folder)
     meta=load(folder/"manifest.json")
     if meta["dirty"] or meta["drift"] or meta["spec"]!=sha(SPEC) or meta["ranking"]!=sha(folder/"ranking.json"):
         raise ValueError("Wrong inputs")
-    summary=assess(load(folder/"raw.json"),load(folder/"ranking.json"),load(SPEC))
+    raw,ranking,spec=load(folder/"raw.json"),load(folder/"ranking.json"),load(SPEC)
+    if ranking_only:
+        verify_questions(ranking,spec)
+        if raw["snapshot"]!=spec["digest"] or raw["requests"] or not raw.get("error") or "edit" in raw:
+            raise ValueError("Unexpected previous trial")
+        print(folder.name,"Ranking only, extraction failed",score(ranking),flush=True)
+        return
+    summary=assess(raw,ranking,spec)
     if summary!=load(folder/"summary.json"):
         raise ValueError("Summary drift")
     print(folder.name,summary,flush=True)
@@ -171,5 +185,8 @@ def run():
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--verify",type=Path)
+    parser.add_argument("--ranking-only",action="store_true",help="Recount a ranking archived before an extraction failure")
     args=parser.parse_args()
-    verify(args.verify) if args.verify else run()
+    if args.ranking_only and not args.verify:
+        parser.error("--ranking-only requires --verify")
+    verify(args.verify,args.ranking_only) if args.verify else run()

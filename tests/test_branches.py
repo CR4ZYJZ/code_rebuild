@@ -132,6 +132,37 @@ class Workspace(Fixture):
         self.assertIn("L12",doc["text"])
         self.assertLessEqual(len(doc["text"]),3000)
 
+class OverloadResolution(Fixture):
+    def test_only_implementation_runs_and_stub_lines_are_preserved(self):
+        from atlas import sandbox,sync
+        from pathlib import Path
+        declarations=("from typing import overload\n"
+                      "@overload\ndef read(x: str) -> str: ...\n"
+                      "@overload\ndef read(x: bytes) -> bytes: ...\n")
+        code=declarations+"def read(x): return normalize(x.__fspath__())\ndef normalize(x): return x\n"
+        idx=self.index(code)
+        keys=["a.py::read","a.py::normalize"]
+        self.assertEqual(idx.node(keys[0])["line"],6)
+        self.assertEqual(len(idx.node(keys[0])["contract"]["overloads"]),2)
+        paths=api(idx,"branches",key=keys[0],target=keys[1])["paths"]
+        self.assertEqual([p["chain"][0]["line"] for p in paths],[6])
+        args=(idx,keys[0],keys,"norm")
+        plan=sandbox.preview(*args)
+        self.assertFalse(plan["blocked"])
+        draft=sandbox.create(*args,plan["stamp"])
+        self.assertTrue((Path(draft["directory"])/"candidate/a.py").read_text().startswith(declarations))
+        check=sync.scan(idx,draft["job"])
+        self.assertFalse(check["blocked"] or check["dirty"])
+        self.assertEqual((idx.root/"a.py").read_text(),code)
+
+    def test_ambiguous_and_rebound_decorators_stay_blocked(self):
+        from atlas import sandbox
+        idx=self.index("from typing import overload\noverload = log\n"
+                       "@overload\ndef read(x): ...\n@overload\ndef read(x): ...\n"
+                       "def read(x): return x\ndef other(x): return x.__dict__")
+        for key in ("a.py::read","a.py::other"):
+            self.assertTrue(sandbox.preview(idx,key,[key],"norm")["blocked"])
+
 class Archives(Fixture):
     def test_paths_bound_to_distinct_evidence(self):
         from benchmarks.branches_run import valid

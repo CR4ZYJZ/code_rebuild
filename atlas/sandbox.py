@@ -12,6 +12,7 @@ import textwrap
 
 from . import features, memory, versions
 from .index import digest, is_link
+from .parser import overload_groups
 from .registry import fingerprint
 from .snapshot import consistent, current
 
@@ -61,6 +62,8 @@ def locate(path,source,node):
     owner = module
     for part in name:
         found = [s for s in owner.body if getattr(s,"name",None)==part]
+        if len(found)>1 and owner is module and found[-1] in overload_groups(module.body):
+            found=found[-1:]
         if len(found)!=1:
             raise Unsupported("同名或条件定义需要核验")
         owner = found[0]
@@ -75,8 +78,15 @@ def locate(path,source,node):
         raise Unsupported("不支持装饰器、异步函数或重复定义")
     if fn.name.startswith("__") or getattr(fn,"type_params",None) or table.get_frees():
         raise Unsupported("特殊方法、泛型或闭包")
+    # Allow the path protocol only as a direct zero-argument call on a parameter.
+    paths={call.func for call in ast.walk(fn) if isinstance(call,ast.Call)
+           and isinstance(call.func,ast.Attribute) and call.func.attr=="__fspath__"
+           and isinstance(call.func.value,ast.Name) and call.func.value.id in table.get_parameters()
+           and not call.args and not call.keywords}
     for stmt in fn.body:
         for item in ast.walk(stmt):
+            if item in paths:
+                continue
             identifier = getattr(item,"id",getattr(item,"attr",""))
             if (isinstance(item,FORBIDDEN) or identifier in REFLECTIVE
                     or identifier.startswith(("__","_atlas_"))):

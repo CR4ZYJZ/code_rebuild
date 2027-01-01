@@ -187,6 +187,47 @@ class Calls(ast.NodeVisitor):
         self.branch(node.body, "except " + (ast.unparse(node.type) if node.type else "*"))
 
 
+def overload_groups(body):
+    """Recognize consecutive, unambiguous module-level typing overload stubs."""
+    if not any(isinstance(stmt,ast.ImportFrom) and stmt.module=="typing"
+               and any(alias.name=="overload" for alias in stmt.names) for stmt in body):
+        return {}
+    imports_at={}
+    counts=Counter()
+    names={}
+    for i,stmt in enumerate(body):
+        bindings=Assignments()
+        bindings.visit(stmt)
+        if "*" in bindings.names:
+            return {}
+        counts.update(bindings.names)
+        if isinstance(stmt,ast.ImportFrom) and not stmt.level and stmt.module=="typing":
+            for name in stmt.names:
+                if name.name=="overload" and not name.asname:
+                    imports_at["overload"]=i
+        if isinstance(stmt,ast.FunctionDef):
+            names.setdefault(stmt.name,[]).append(i)
+    if counts["overload"]!=1 or "overload" not in imports_at:
+        return {}
+
+    def stub(n):
+        return (len(n.decorator_list)==1 and isinstance(n.decorator_list[0],ast.Name)
+                and n.decorator_list[0].id=="overload" and len(n.body)==1
+                and isinstance(n.body[0],ast.Expr) and isinstance(n.body[0].value,ast.Constant)
+                and n.body[0].value.value is Ellipsis)
+
+    result={}
+    for name,ids in names.items():
+        if (len(ids)<3 or counts[name]!=len(ids) or ids[0]<=imports_at["overload"]
+                or ids[-1]-ids[0]+1!=len(ids)):
+            continue
+        actual=body[ids[-1]]
+        declarations=[body[i] for i in ids[:-1]]
+        if not actual.decorator_list and all(map(stub,declarations)):
+            result[actual]=declarations
+    return result
+
+
 def extract(path, text, definitions=None):
     """Call order is syntax traversal order, not a runtime timeline."""
     tree = ast.parse(text, filename=path)
@@ -195,6 +236,8 @@ def extract(path, text, definitions=None):
     package = module if path.endswith("__init__.py") else module.rpartition(".")[0]
     found = []
     occurrences = Counter()
+    overloads = overload_groups(tree.body)
+    declarations = {fn for rows in overloads.values() for fn in rows}
     aliases = imports(tree.body, package)
     if definitions is not None:
         for stmt in tree.body:
@@ -210,6 +253,8 @@ def extract(path, text, definitions=None):
                 qual = join(prefix, item.name)
                 scan(item.body, qual, qual, local)
             elif isinstance(item, FUNCTIONS):
+                if item in declarations:
+                    continue
                 qual = join(prefix, item.name)
                 occurrences[qual] += 1
                 suffix = "" if occurrences[qual] == 1 else f"@{item.lineno}"
@@ -245,6 +290,9 @@ def extract(path, text, definitions=None):
                                   contract=extract_contract(item, owner), calls=visitor.calls,
                                   control=control, references=sorted(references),
                                   terms=visitor.terms, forwarder=simple))
+                if item in overloads:
+                    found[-1]["contract"]["overloads"]=[
+                        dict(line=stub.lineno,signature=ast.unparse(stub)) for stub in overloads[item]]
                 scan(item.body, qual + ".<locals>", "", visitor.aliases)
 
     scan(tree.body, "", "", bindings(tree.body, {}, module, "", package))
