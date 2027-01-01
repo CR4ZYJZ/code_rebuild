@@ -6,7 +6,30 @@ const negatives=new Set(['不成立','不匹配','正常结束']);
 
 export function branches({el,act,request}){
   const panel=$('branchDialog'),filter=$('branchFilter'),lanes=$('branchLanes'),code=$('branchCode');
-  let result,key,target,stamp,token=0,version=0;
+  let result,key,target,stamp,token=0,version=0,record,observed;
+  const file=$('branchRaw'),status=$('branchObserved');
+  $('branchAttach').onclick=()=>file.click();
+  file.onchange=async()=>{
+    const f=file.files[0],id=version;file.value='';
+    if(!f)return;
+    try{
+      if(f.size>8388608)throw Error('仅支持 8 MB 以内的 raw.json');
+      const data=JSON.parse(await f.text());
+      if(id!==version)return;
+      const run=[data,...Object.values(data)].find(d=>d?.snapshot===result.snapshot&&d?.baseline?.rows);
+      if(!run)throw Error('找不到当前源码快照的基线记录。');
+      record=run.baseline.rows.map(r=>({trace:r.trace,direct:r.direct,branches:r.branches,raised:r.exception!=null}));
+      await compare();
+    }catch(e){if(id===version){record=observed=null;status.textContent=e?.message||'轨迹不可用';await draw();}}
+  };
+  async function compare(){
+    const id=version;
+    const data=await request('correlate',{key,target:result.target,stamp,snapshot:result.snapshot,rows:record});
+    if(id!==version)return;
+    observed=new Map(data.paths.map(p=>[p.id,p.cases]));
+    status.textContent='基线 '+data.total+' 例 · 未匹配 '+data.unmatched.length+' · 歧义 '+data.ambiguous.length;
+    await draw();
+  }
   async function inspect(s,path,b){
     const seq=++token;
     for(const item of lanes.querySelectorAll('.brStep'))item.classList.toggle('brSelected',item===b);
@@ -47,6 +70,11 @@ export function branches({el,act,request}){
       head.append(el('b',String(result.paths.indexOf(p)+1).padStart(2,'0')+'　'+p.category),
         el('small',p.conditions.length+' 条条件'+(p.uncertain?' · 待核实':'')));
       lane.append(head);
+      if(observed){
+        const cases=observed.get(p.id)||[];
+        const mark=el('div',cases.length?'轨迹吻合 · '+cases.length+' 例':'本次未观测','brActual');
+        mark.title='基线用例序号 '+cases.join('、');lane.append(mark);
+      }
       let caller='';
       for(const s of p.steps){
         if(caller!==s.key){lane.append(el('div',short(s.key),'brCaller'));caller=s.key;}
@@ -73,7 +101,7 @@ export function branches({el,act,request}){
     const seq=++version;
     const data=await request('branches',{key,target:dest,stamp});
     if(!panel.open||seq!==version)return;
-    result=data;
+    result=data;observed=null;status.textContent='';
     $('branchTitle').textContent=short(key)+(dest?'　→　'+short(dest):'　·　入口控制流');
     $('branchMode').hidden=!target;
     $('branchMode').textContent=dest?'入口全部分支':'追踪到目标';
@@ -85,6 +113,7 @@ export function branches({el,act,request}){
         filter.add(new Option(options[value],value));
     }
     await draw();
+    if(record)await compare();
   }
   $('branchClose').onclick=()=>panel.close();
   panel.onclose=()=>{token++;version++;};
@@ -92,7 +121,7 @@ export function branches({el,act,request}){
   filter.onchange=run(draw);
   $('branchMode').onclick=run(()=>load(result.target?'':target));
   return async (source,dest,version)=>{
-    key=source;target=dest;stamp=version;
+    key=source;target=dest;stamp=version;record=observed=null;status.textContent="";
     await loadBeforeOpening();
   };
   async function loadBeforeOpening(){

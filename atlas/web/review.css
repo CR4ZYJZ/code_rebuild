@@ -50,6 +50,21 @@
 .shBox{position:absolute;background:#11a08114;border:1px dashed #087766;pointer-events:none}
 #sheetName{margin:12px 0;width:100%}
 .shActions button{font-size:13px}
+#shPhysical{margin:14px 0;padding:12px 0;border-block:1px solid #dbe6ef;display:grid;gap:9px}
+#shPhysical h4{margin:0}
+#shPhysical :is(input,select){width:100%;min-width:0;font-size:13px;padding:7px;box-sizing:border-box}
+#shPhysical .shActions{display:grid;grid-template-columns:1fr auto}
+#shPhysical button{font-size:13px}
+#shReviewed{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#shApproval{grid-column:1/-1}
+#shReviewBody{padding:24px;flex:1;min-height:0;overflow:auto;overflow-wrap:anywhere}
+#shReviewBody pre{max-height:none;white-space:pre-wrap;padding:18px;background:#13243a;color:#eef5fa;border-radius:10px}
+.shMapping{display:grid;grid-template-columns:1fr .4fr 1.5fr;gap:12px;padding:12px;background:white;border-bottom:1px solid #dce7f0;font-size:13px}
+.shMapping span{color:#007565}
+#shConfirm{margin-left:auto;background:#00796c;color:white}
+.brActual{font-size:12px;color:#154885;background:#d8e8ff;border-radius:6px;padding:5px 10px;margin-bottom:10px}
+#branchObserved{font-size:12px;color:#155f5d}
+.panRationale p{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 .shMember,.rvAside .shSite{padding:8px 10px;background:#f1f6fa;overflow-wrap:anywhere;font:13px/1.4 Consolas,monospace;margin:5px 0;border-radius:6px}
 @media(max-width:850px){
  .rvBody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,63%) minmax(0,37%)}

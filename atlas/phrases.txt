@@ -1,0 +1,50 @@
+合并 合入 merge join combine
+拼接 连接串联 concatenate concat append
+关联 连接 join relate
+数据表 表格 table tables frame dataframe tabular
+工作表 电子表格 worksheet sheet excel spreadsheet
+解析 parse parser read extract
+读取 读入 打开 read load open import
+写入 导出 写出 write save export dump
+透视 透视表 pivot pivoted
+转置 transpose
+重塑 reshape
+删除 删掉 丢弃 drop remove delete discard
+重复 重复行 重复项 重复值 duplicate duplicates duplicated
+填充 补全 fill fillna impute
+缺失 缺失值 空缺 missing null nan na fillna
+日期时间 时间戳 datetime timestamp
+日期 date dates
+转换 转换为 convert transform cast to
+范围 区间 range bounds
+截取 切片 slice subset
+过滤 筛选 select filter
+拆分 分割 split
+空白 strip trim
+转义 escape escaping
+去重 distinct unique duplicates
+排序 sort sorted order
+列名 字段名 column columns fields
+行号 row rows index
+类型 type dtype types
+统计 汇总 aggregate summary statistics
+校验 验证 validate check verify
+获取 取回 get fetch
+发送 send deliver
+压缩 compress compression gzip zip
+解压 decompress extract unzip
+加总 求和 sum total
+归一化 标准化 normalize standardize
+定位 索引 index locate
+匹配 match search
+构造 创建 build create make
+缓存 cache memoize
+路径 path paths
+批量 batch bulk
+重命名 rename
+复制 copy clone
+空页 empty
+回退 fallback default
+过期 expire expired
+失败 failure failed error
+拒绝 驳回 reject deny refuse

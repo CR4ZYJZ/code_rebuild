@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from .search import search
-from . import panorama, knowledge, focus, branches, sheets
+from . import panorama, knowledge, focus, branches, sheets, observations
 from .flow import diagram
 from .regions import inspect_flow
 from .equivalence import evaluate
@@ -47,7 +47,7 @@ def graph_evidence(index, **params):
 
 
 def dispatch(index, path, args):
-    def observations(raw,side="candidate",project="",run="primary"):
+    def compare_observations(raw,side="candidate",project="",run="primary"):
         report = json.loads(raw)
         if project:
             if not isinstance(report,dict) or project not in ("tickets","django"):
@@ -85,6 +85,10 @@ def dispatch(index, path, args):
         "/api/branches": lambda **kw: branches.analyze(index,**kw),
         "/api/sheet": lambda **kw: sheets.load(index,**kw),
         "/api/save_sheet": lambda **kw: sheets.save(index,**kw),
+        "/api/sheet_plan": lambda keys,stamp,revision,group,module: sheets.package(index,keys,stamp,revision,group,module),
+        "/api/sheet_create": lambda keys,stamp,revision,group,module,preview: sheets.package(index,keys,stamp,revision,group,module,preview),
+        "/api/evolution": lambda **kw: observations.evolution(index,**kw),
+        "/api/correlate": lambda **kw: observations.correlate(index,**kw),
         "/api/focus": lambda **kw: focus.around(index,**kw),
         "/api/panorama": lambda **kw: panorama.view(index, **kw),
         "/api/health": lambda **kw: panorama.health(index, **kw),
@@ -129,7 +133,7 @@ def dispatch(index, path, args):
         "/api/skill_decide": lambda **kw: learning.decide(index,**kw),
         "/api/link_preview": lambda **kw: links.propose(index,**kw),
         "/api/link_apply": lambda **kw: links.apply(index,**kw),
-        "/api/compare_observations": observations,
+        "/api/compare_observations": compare_observations,
         "/api/sync_scan": lambda job: sync.scan(index,job),
         "/api/sync_accept": lambda job,stamp: sync.accept(index,job,stamp),
         "/api/sync_plan": lambda **kw: sync.plan(index, **kw),
@@ -167,6 +171,9 @@ def dispatch(index, path, args):
                   "/api/panorama": {"expanded":dict,"offset":int},
                   "/api/focus": {"only":bool},
                   "/api/sheet": {"keys":list},
+                  "/api/sheet_plan": {"keys":list,"revision":int,"group":int},
+                  "/api/sheet_create": {"keys":list,"revision":int,"group":int},
+                  "/api/correlate": {"rows":list},
                   "/api/save_sheet": {"keys":list,"revision":int,"drawing":dict},
                   "/api/health": {"offset":int},
                   "/api/diagnose": {"revision":int},
@@ -255,7 +262,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", 0))
             maximum = 262144 if self.path in ("/api/impact","/api/replay","/api/save") else 32768
-            if self.path=="/api/compare_observations":
+            if self.path in ("/api/compare_observations","/api/correlate"):
                 maximum = 8388608
             if not 0 < length <= maximum:
                 raise ValueError

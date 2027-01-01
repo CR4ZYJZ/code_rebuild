@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 from hashlib import sha256
 
-from . import curation, insight, reasoning, precision
+from . import curation, insight, reasoning, precision, hybrid
 from .contracts import TICKETS
 from .providers import Session
 from .registry import fingerprint
@@ -16,7 +16,7 @@ VERSION = "knowledge/2"
 RANKING = fingerprint([sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
                        for name in ("precision.py","reasoning.py","bilingual.py","search.py","units.py",
                                     "knowledge.py","intent.txt","glossary.txt","concepts.txt")])
-TABLES = """
+TABLES = hybrid.TABLES + """
 CREATE TABLE IF NOT EXISTS knowledge(id TEXT PRIMARY KEY, digest TEXT, data TEXT);
 CREATE TABLE IF NOT EXISTS knowledge_models(snapshot TEXT PRIMARY KEY, data TEXT);
 CREATE TABLE IF NOT EXISTS local_answers(token TEXT PRIMARY KEY, data TEXT NOT NULL);
@@ -120,7 +120,7 @@ def _cosine(a,b):
 
 
 def search(index,query="",scope="business",offset=0,stamp="",mode="local",selection="all"):
-    if selection not in ("all","precise"):
+    if selection not in ("all","precise","hybrid","names","summary"):
         raise ValueError("Invalid result selection")
     if scope not in ("business","module") or offset<0 or len(query)>200 or mode not in ("local","models"):
         raise ValueError("Bad knowledge search")
@@ -146,11 +146,17 @@ def _search(index,query,scope,offset,stamp,vector,records,selection):
     graph,view,built=_book(index,stamp)
     profiles = _models(index)
     token=None
-    if query and selection=="precise" and not records and vector is None:
-        token=fingerprint([RANKING,VERSION,graph.stamp,view["stamp"],query,scope,offset,profiles])
+    if query and selection!="all" and not records and vector is None:
+        token=fingerprint([RANKING,VERSION,hybrid.VERSION,selection,graph.stamp,view["stamp"],query,scope,offset,profiles])
         row=index.db.execute("SELECT data FROM local_answers WHERE token=?",(token,)).fetchone()
         if row:
-            return dict(json.loads(row[0]),cached=True,built=built)
+            return dict(json.loads(row[0]),cached=True,built=built,documents=0)
+    if query and selection in ("hybrid","names","summary"):
+        result=hybrid.search(index,graph,view,query,scope,profiles,vector,selection,offset)
+        result.update(stamp=view["stamp"],count=index.db.execute("SELECT count(*) FROM knowledge").fetchone()[0],
+                      built=built,offset=offset,cached=False,records=records,claims=len(profiles),
+                      vectorized=any(p["vector"] for p in profiles.values()))
+        return _cache(index,token,result)
     model_rows = defaultdict(list)
     scores = {}
     def owner(k):
@@ -202,6 +208,10 @@ def _search(index,query,scope,offset,stamp,vector,records,selection):
     result=dict(stamp=view["stamp"],count=total,built=built,offset=offset,total=len(hits),candidates=candidates,cached=False,
                 hits=hits[offset:offset+15],records=records,claims=len(profiles),
                 vectorized=any(p["vector"] for p in profiles.values()))
+    return _cache(index,token,result)
+
+
+def _cache(index,token,result):
     if token:
         index.db.execute("INSERT OR REPLACE INTO local_answers VALUES(?,?)",(token,json.dumps(result)))
         index.db.execute("DELETE FROM local_answers WHERE rowid NOT IN (SELECT rowid FROM local_answers ORDER BY rowid DESC LIMIT 128)")

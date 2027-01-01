@@ -57,6 +57,7 @@ async function run() {
     await $('#panQuery').fill('工单审核流程');
     await $('#panAsk button').first().click();
     await $('#panWorld .panFunction').filter({hasText:'review_ticket'}).waitFor();
+    await $('.panRationale').filter({hasText:'概念相似度'}).waitFor();
     await $('#branchOpen').click();
     await $('#branchLanes .brLane').nth(2).waitFor();
     assert.equal(await $('#branchLanes .brLane').count(),3);
@@ -64,6 +65,10 @@ async function run() {
     await $('#branchCode .brHot').filter({hasText:'PermissionError'}).waitFor();
     if(process.env.BRANCH_SCREEN)await page.screenshot({path:process.env.BRANCH_SCREEN});
     assert.ok(await $('#branchFunction').evaluate(n=>Number(getComputedStyle(n).color.match(/\d+/)[0])<110));
+    await $('#branchRaw').setInputFiles('evidence/branches-20270101T020848Z/raw.json');
+    await $('#branchObserved').filter({hasText:'基线 33 例'}).waitFor();
+    assert.equal(await $('.brActual').filter({hasText:'轨迹吻合'}).count(),3);
+    if(process.env.TRACE_SCREEN)await page.screenshot({path:process.env.TRACE_SCREEN});
     await $('#branchFilter').selectOption('raise');
     assert.equal(await $('#branchLanes .brLane').count(),1);
     await $('#branchClose').click();
@@ -82,7 +87,7 @@ async function run() {
     });
     await page.mouse.click(...xy);
     await $('#panSource .panCurrent').filter({hasText:'approve_ticket'}).waitFor();
-    assert.equal(await $('#panSelection').inputValue(),'precise');
+    assert.equal(await $('#panSelection').inputValue(),'hybrid');
     await $('#panLens').click();
     await $('#panWorld .panUnit').nth(7).waitFor();
     if(process.env.FOCUS_SCREEN)await page.screenshot({path:process.env.FOCUS_SCREEN});
@@ -278,6 +283,34 @@ async function run() {
     await $('#mindSheet').getByText(/审核入口及两条/).first().waitFor();
     await $('#mindDismiss').click();
     await $('#mindClose').click();
+    await $('#panOpen').click();
+    await $('#panIssues').filter({hasText:/[0-9]+/}).waitFor();
+    await $('#panEvolution').click();
+    await $('#panDetail').getByText(/已保存首个/).waitFor();
+    await $('#panQuery').fill('受理中心');
+    await $('#panAsk button').click();
+    await $('#panWorld .panFunction').filter({hasText:'review_ticket'}).waitFor();
+    await $('#panLens').click();
+    await $('#panWorld .panUnit').nth(7).waitFor();
+    await $('#sheetOpen').click();
+    await $('#shApproval').waitFor();
+    await pack.click();await $('#sheetSplit').click();
+    for(const [i,k] of ['review_ticket','check_permission','read_roles','approve_ticket','reject_ticket','record_review','notify','set_status'].entries()){
+      await piece(k).click({modifiers:i?['Shift']:[]});
+    }
+    await $('#shPart').fill('actions');await $('#shAssign').click();
+    await piece('review_ticket').click();
+    await $('#shPart').fill('entry');await $('#shAssign').click();
+    await $('#sheetSave').click();await $('#sheetNotice').filter({hasText:/已保存/}).waitFor();
+    if(process.env.PART_SCREEN)await page.screenshot({path:process.env.PART_SCREEN});
+    await $('#shPreview').click();
+    await $('#shReviewBody pre').filter({hasText:'reviewTicket_review'}).waitFor();
+    assert.equal(await $('.shMapping').count(),8);
+    await $('#shConfirm').click();
+    await $('#shState').filter({hasText:/与登记图一致/}).waitFor();
+    await $('#shDone').click();await $('#sheetClose').click();await $('#sheetOpen').click();
+    await $('#shRead').click();await $('#shState').filter({hasText:/与登记图一致/}).waitFor();
+    await $('#shDone').click();await $('#sheetClose').click();await $('#panClose').click();
     await $('#boundaryCenter').click();
     await $('#boundaryQuestion').fill('工单审核流程');
     await $('#boundarySearch').click();
@@ -330,7 +363,8 @@ async function run() {
     await $('#labClose').click();
     await $('#syncCenter').click();
     await $('#syncGraph').waitFor();
-    assert.equal(await $('#syncJob option').count(),3);
+    assert.equal(await $('#syncJob option').count(),4);
+    assert.equal(await $('#syncJob option').filter({hasText:'feature-'}).count(),1);
     assert.equal(await $('#syncJob option').filter({hasText:'reviewed-'}).count(),1);
     await $('#link2').click();
     await $('#linkApply').waitFor();

@@ -69,12 +69,13 @@ def review_group(index,project,item):
     return approved
 
 
-def paired(index,project,storage,item,layout="keep",parts=None):
+def paired(index,project,storage,item,layout="keep",parts=None,first=None):
     spec=specification(project)
     stamp=curation.read(index)["stamp"]
     args=(index,1,stamp,spec["module"])
-    plan=curation.package(*args,parts=parts)
-    first=curation.package(*args,plan["stamp"],parts=parts)
+    if first is None:
+        plan=curation.package(*args,parts=parts)
+        first=curation.package(*args,plan["stamp"],parts=parts)
     job=first["job"]
     old=sync.scan(index,job)
     item["parent_hashes"]=first["hashes"]

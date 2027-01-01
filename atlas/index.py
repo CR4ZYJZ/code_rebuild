@@ -104,7 +104,8 @@ class Index:
                                                 snapshot TEXT, utc TEXT DEFAULT CURRENT_TIMESTAMP);
         """)
         self.db.executescript(units.TABLES)
-        from . import knowledge,panorama,branches,sheets
+        from . import knowledge,panorama,branches,sheets,observations
+        self.db.executescript(observations.TABLES)
         self.db.executescript(sheets.TABLES)
         self.db.executescript(branches.TABLES)
         self.db.executescript(knowledge.TABLES)

@@ -1,10 +1,12 @@
 """Project-local view drafts with optimistic versions, separate from business approvals."""
 import json
+import re
 from . import curation,insight,focus
 from .registry import fingerprint
 from .snapshot import consistent
 
 TABLES="""
+CREATE TABLE IF NOT EXISTS sheet_jobs(scope TEXT,revision INTEGER,job TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS engineering.sheets(
  scope TEXT, revision INTEGER, evidence TEXT, snapshot TEXT, drawing TEXT,
  created TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(scope,revision));
@@ -45,7 +47,12 @@ def _scope(index,keys,stamp):
     row=index.db.execute("SELECT * FROM engineering.sheets WHERE scope=? ORDER BY revision DESC LIMIT 1",
                          (scope,)).fetchone()
     stale=bool(row and row["evidence"]!=evidence)
+    approved=[dict(id=int(g["id"].split("-")[1]),label=g["label"],keys=g["keys"],version=g["version"])
+              for g in view["groups"].values() if g["kind"]=="manual" and set(g["keys"])<=owner.keys()
+              and level=="function" and 2<=len(g["keys"])<=24]
+    job=index.db.execute("SELECT job FROM sheet_jobs WHERE scope=? ORDER BY rowid DESC LIMIT 1",(scope,)).fetchone()
     return dict(scope=scope,stamp=view["stamp"],evidence=evidence,level=level,layout=layout,nodes=rows,
+                approved=approved,job=job[0] if job else "",
                 edges=list(edges.values()),outside=outside,revision=row["revision"] if row else 0,stale=stale,
                 drawing=json.loads(row["drawing"]) if row and not stale else None)
 
@@ -56,7 +63,11 @@ def load(index,keys,stamp):
 
 
 def _validate(drawing,keys):
-    if set(drawing)!={"positions","groups"} or not isinstance(drawing["positions"],dict):
+    parts=drawing.get("parts",{})
+    if not isinstance(parts,dict) or not set(parts)<=set(keys) or any(
+            not isinstance(v,str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,29}",v) for v in parts.values()):
+        raise ValueError("Invalid package assignment")
+    if set(drawing)-{"parts"}!={"positions","groups"} or not isinstance(drawing["positions"],dict):
         raise ValueError
     coords,groups=drawing["positions"],drawing["groups"]
     if not isinstance(groups,list) or set(coords)!=set(keys):
@@ -86,3 +97,29 @@ def save(index,keys,stamp,revision,drawing):
                             VALUES(?,?,?,?,?)""",(scope["scope"],revision+1,scope["evidence"],
                             index.stats["snapshot"],json.dumps(drawing,ensure_ascii=False)))
         return dict(revision=revision+1,stamp=stamp)
+
+
+def package(index,keys,stamp,revision,group,module,preview=None):
+    """A saved layout proposes physical destinations, never approval or changed business edges."""
+    from . import sandbox
+    with index.db:
+        index.db.execute("BEGIN IMMEDIATE" if preview is not None else "BEGIN")
+        scope=_scope(index,keys,stamp)
+        if (scope["revision"]!=revision or not scope["drawing"] or scope["stale"]
+                or not any(g["id"]==group for g in scope["approved"])):
+            raise ValueError("Save and approve this scope first")
+        item=curation.approved(index,group)
+        assignments=scope["drawing"].get("parts",{})
+        if not set(item["keys"])<=assignments.keys():
+            raise ValueError("Assign each approved function")
+        parts={k:assignments[k] for k in item["keys"]}
+        args=(index,item["entry"],item["keys"],module)
+        plan=sandbox._prepare(*args,business=item,parts=parts)[0]
+        token=fingerprint([stamp,revision,scope["scope"],scope["evidence"],plan["stamp"]])
+        if preview is None:
+            return dict(plan,preview=token)
+        if preview!=token or plan["blocked"]:
+            raise ValueError("Stale or blocked plan")
+        result=sandbox._create(*args,plan["stamp"],business=item,parts=parts)
+        index.db.execute("INSERT INTO sheet_jobs VALUES(?,?,?)",(scope["scope"],revision,result["job"]))
+        return result

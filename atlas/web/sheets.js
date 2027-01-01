@@ -49,6 +49,12 @@ export function sheetEditor({el,api,review}){
     $('sheetAlign').disabled=rows.length<2;
     $('sheetReview').hidden=sheet.level!=='function';
     $('sheetReview').disabled=!ids.length;
+    $('shAssign').disabled=!ids.length||saving;
+    $('shPreview').disabled=dirty()||!sheet.revision||sheet.stale||saving;
+    $('shRead').hidden=!sheet.job;
+    const assigned=new Set(ids.map(k=>state.parts?.[k]||'未分配'));
+    $('shHint').textContent=(ids.length?'选区 · '+[...assigned].join('、')+'。':'')+
+      (sheet.approved.length?'分配后保存草稿，再核对已确认组。':'请先确认业务组并显示全部成员。');
     $('sheetUndo').disabled=!undo.length;$('sheetRedo').disabled=!redo.length;
     $('sheetSave').disabled=saving||!dirty();
     const inside=sheet.edges.filter(e=>current.has(e.target)&&current.has(e.source))
@@ -122,7 +128,9 @@ export function sheetEditor({el,api,review}){
       const grouped=u.keys.length>1;
       card.classList.toggle('shGroup',grouped);
       card.title=u.name+' · '+u.keys.join('、');
-      card.append(el('small',grouped?'组合 · '+u.keys.length+' 个节点':sheet.level==='function'?'函数':'模块'),
+      const parts=[...new Set(u.keys.map(k=>state.parts?.[k]||''))];
+      const label=parts.length>1?'多项职责':parts[0]?'包 · '+parts[0]:'';
+      card.append(el('small',label||(grouped?'组合 · '+u.keys.length+' 个节点':sheet.level==='function'?'函数':'模块')),
         el('b',u.name),el('span',u.size+' 个函数　·　'+u.inside+' 处内部调用'));
       card.onclick=e=>{if(!e.detail){pick(u.id,e.shiftKey);draw();}};
       plane.append(card);
@@ -209,11 +217,80 @@ export function sheetEditor({el,api,review}){
     try{
       const result=await api('save_sheet',{keys,stamp:sheet.stamp,drawing:state,revision:sheet.revision});
       if(session!==id)return;
-      sheet.revision=result.revision;base=snapshot;
+      sheet.revision=result.revision;sheet.stale=false;base=snapshot;details();
       message('已保存 v'+sheet.revision+(dirty()?'，仍有后续修改':''));
     }catch(e){if(session===id)message(e.message);}
-    finally{if(session===id){saving=false;$('sheetSave').disabled=!dirty();}}
+    finally{if(session===id){
+      const previous=notice.textContent;saving=false;details();message(previous);
+    }}
   };
+  $('shAssign').onclick=()=>{
+    const value=$('shPart').value.trim(),ids=members();
+    if(!/^[a-z][a-z0-9_]{0,29}$/.test(value))return message('职责名使用小写字母开头，可含数字和下划线。');
+    apply(()=>{state.parts||={};for(const k of ids)state.parts[k]=value;});
+  };
+  const check=$('shDialog'),paper=$('shReviewBody'),confirmBtn=$('shConfirm'),feedback=$('shFeedback');
+  let busy=false;
+  function show(title,status){
+    $('shTitle').textContent=title;$('shState').textContent=status;paper.replaceChildren();feedback.textContent='';
+    confirmBtn.hidden=true;
+    if(!check.open)check.showModal();
+  }
+  const safely=fn=>async()=>{
+    if(busy)return;
+    busy=true;confirmBtn.disabled=true;
+    try{await fn();}catch(e){feedback.textContent=e?.message||'核验失败，请重新打开画布。';}
+    finally{busy=false;confirmBtn.disabled=false;}
+  };
+  $('shDone').onclick=()=>{if(!busy)check.close();};
+  check.oncancel=e=>{if(busy)e.preventDefault();};
+  function confirmAction(label,fn){
+    confirmBtn.textContent=label;confirmBtn.hidden=false;confirmBtn.onclick=safely(fn);
+  }
+  function mapping(data){
+    for(const [key,dest] of Object.entries(data.mapping)){
+      const line=el('div','','shMapping');
+      line.append(el('b',key),el('span',data.parts?.[key]||''),el('code',dest));paper.append(line);
+    }
+  }
+  async function read(){
+    const job=sheet.job;
+    show('副本回读',job);
+    const data=await api('sync_scan',{job});
+    $('shState').textContent='v'+data.revision+'　'+(data.blocked.length?'同步受阻':data.dirty?'有变化待核验':'与登记图一致');
+    mapping(data);
+    for(const change of data.changed){
+      paper.append(el('h3',change.key+' · '+change.fields.join(' / ')),
+        el('p','登记版本'),el('pre',change.before.source),el('p','副本当前版本'),el('pre',data.nodes[change.key].source));
+    }
+    for(const reason of data.blocked)paper.append(el('p',reason,'brCaution'));
+    feedback.textContent='仅接受符合契约且实现语法树未变的编辑。同步更新副本登记，原工程保持只读。';
+    if(data.dirty&&!data.blocked.length)confirmAction('同步到副本图',async()=>{
+      await api('sync_accept',{job,stamp:data.stamp});await read();
+    });
+  }
+  $('shRead').onclick=safely(read);
+  $('shPreview').onclick=safely(async()=>{
+    const group=Number($('shApproval').value),module=$('shModule').value.trim();
+    const approved=sheet.approved.find(g=>g.id===group);
+    if(dirty()||!approved)return message('请先保存草稿并选择已确认业务组。');
+    const parts=approved.keys.map(k=>state.parts?.[k]);
+    if(parts.some(p=>!p)||new Set(parts).size<2)return message('请为组内每个函数分配职责，至少两个不同的包。');
+    if(!/^[a-z][a-z0-9_]{0,39}$/.test(module))return message('请填写小写字母开头的模块前缀。');
+    const args={keys,revision:sheet.revision,group,module,stamp:sheet.stamp};
+    show('隔离分包预览',approved.label+' · 草稿 v'+sheet.revision);
+    const plan=await api('sheet_plan',args);
+    mapping(plan);
+    for(const b of plan.blocked)paper.append(el('p',b.id+'　'+b.reason,'brCaution'));
+    if(plan.blocked.length)return;
+    paper.append(el('h3','源文件差异'),el('pre',plan.diff));
+    feedback.textContent=plan.packages.length+' 个包 · '+plan.crossings.length+' 处跨包调用 · 只生成隔离副本，不运行代码';
+    confirmAction('确认生成副本',async()=>{
+      const created=await api('sheet_create',{...args,preview:plan.preview});
+      sheet.job=created.job;details();await read();
+      paper.prepend(el('p','副本目录 · '+created.directory));
+    });
+  });
   $('sheetReview').onclick=()=>{
     const ids=members(),entry=ids.includes(focus)?focus:ids[0];
     if(!entry||saving)return;
@@ -239,6 +316,10 @@ export function sheetEditor({el,api,review}){
     if(session!==id||!$('panorama').open)return;
     sheet=data;keys=ids;focus=entry;selected=new Set();undo=[];redo=[];saving=false;field.value='';
     state=data.drawing||initial();base=JSON.stringify(state);
+    $('shPhysical').hidden=sheet.level!=='function';
+    $('shReviewed').hidden=!sheet.approved.length;
+    $('shApproval').replaceChildren(...sheet.approved.map(g=>new Option(g.label+' · '+g.keys.length+' 个函数',g.id)));
+    $('shPart').value='';$('shModule').value='feature';
     $('sheetTitle').textContent=(sheet.level==='function'?'函数邻域':'项目模块')+'　·　'+sheet.nodes.length+' 个节点';
     panel.showModal();draw();fit();
     if(data.stale)message('旧稿证据已变化，请按当前架构重新核对。');

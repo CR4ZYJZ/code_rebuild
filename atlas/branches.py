@@ -156,6 +156,6 @@ def analyze(index,key,target="",stamp="",depth=5,limit=12):
                     break
             else:
                 todo.append((child,prefix,route,seen|{child}))
-    return dict(key=key,target=target,stamp=overlay["stamp"],paths=list(results.values())[:limit],
+    return dict(key=key,target=target,stamp=overlay["stamp"],snapshot=graph.snapshot,paths=list(results.values())[:limit],
                 bounded=bool(bounded or todo),cache=cache,depth=depth,limit=limit,
                 label=overlay["groups"][overlay["owner"][key]]["label"])

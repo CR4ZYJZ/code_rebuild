@@ -325,9 +325,13 @@ export function installPanorama({el,button,api,understand}){
   async function openHit(row){
     await loadCard(row.id);
     if(row.match)await choose(row.match);
-    if(row.terms?.length){
+    if(row.terms?.length||row.description){
       const why=el('div','','panRationale');
       why.append(el('small',short(row.match)+' 命中　'+row.terms.join(' · ')));
+      if(row.description){
+        why.append(el('p',row.description),el('small','概念相似度 '+row.similarity.toFixed(2)+' · '+row.why.join(' / ')));
+        for(const line of row.lines)why.append(act('L'+line,()=>inspect(row.match,line),'panRow'));
+      }
       for(const e of row.support)why.append(act(short(e.source)+' L'+e.line+' → '+short(e.target),
         ()=>inspect(e.source,e.line),'panRow'));
       detail.querySelector('.panInspect').after(why);
@@ -342,6 +346,9 @@ export function installPanorama({el,button,api,understand}){
     $('panResults').textContent=issues?'共 '+data.total+' 条建议 · 待复核 '+(data.states.stale||0):
       data.count+' 张知识卡 · '+(selection.value==='precise'&&query.value.trim()?'精选 '+data.total+' / '+data.candidates:'匹配 '+data.total)+
       (data.claims?' · '+data.claims+' 条模型证据':'');
+    if(!issues&&selection.value==='hybrid'&&query.value.trim())
+      $('panResults').textContent='混合 · '+data.total+' 张卡 / '+data.candidates+' 个函数'+(data.limited?' · 精排前 160':'')+
+        (data.documents?' · 新建 '+data.documents+' 条摘要':'');
     if(data.cached)$('panResults').textContent+=' · 已复用';
     $('panVector').hidden=issues||!online||!data.vectorized;
     cards.replaceChildren();
@@ -399,7 +406,7 @@ export function installPanorama({el,button,api,understand}){
   $('panCollapse').onclick=run(reset);
   async function init(){
     detail.replaceChildren();cards.replaceChildren();query.value='';stamp='';view=null;
-    direction.value='both';depth.value='2';selection.value='precise';
+    direction.value='both';depth.value='2';selection.value='hybrid';
     $('panIssues').textContent='架构检查';
     const status=await request('status');online=status.online;
     $('panProject').textContent=status.project;
@@ -412,6 +419,22 @@ export function installPanorama({el,button,api,understand}){
   $('panOpen').onclick=run(()=>{panel.showModal();return init();});
   $('panClose').onclick=()=>panel.close();
   $('panReload').onclick=run(init);
+  $('panEvolution').onclick=run(async()=>{
+    const data=await request('evolution',{stamp});
+    const text=data.previous?'从 '+data.previous.slice(0,10)+' 到 '+data.snapshot.slice(0,10):'已保存首个架构快照';
+    detail.replaceChildren(el('h2','架构演化'),el('p',text),el('small',data.count+' 个函数 · 与上次查看时的快照对照'));
+    if(data.warnings)detail.append(el('p','存在未解析的文件，请核对变化。'));
+    for(const [key,title] of Object.entries({added:'新增函数',changed:'实现或契约变化',removed:'移除函数',edges_in:'新增调用点',edges_out:'移除调用点'})){
+      const changes=data[key];
+      detail.append(el('h3',title+'　'+changes.total));
+      for(const item of changes.items){
+        const edge=Array.isArray(item),id=edge?item[0]:item;
+        const msg=edge?id+' L'+item[3]+' → '+item[1]:item;
+        detail.append(['removed','edges_out'].includes(key)?el('p',msg,'shMember'):act(msg,()=>choose(id,edge?item[3]:undefined),'panRow'));
+      }
+      if(changes.total>40)detail.append(el('small','仅列前 40 项'));
+    }
+  });
   const showPaths=branches({el,act,request});
   const edit=sheetEditor({el,api,review:proposal=>{panel.close();understand(proposal.entry,proposal);}});
   $('branchOpen').onclick=run(()=>showPaths(view.focus,view.target,stamp));

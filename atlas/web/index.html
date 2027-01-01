@@ -47,14 +47,14 @@
 </aside>
 <dialog id="panorama" aria-label="项目全景与知识库">
   <div class="panTop"><strong>◇　项目全景</strong><span id="panProject"></span><small id="panCount"></small>
-    <button id="panReload">刷新视图</button><button id="panClose" aria-label="关闭全景">×</button></div>
+    <button id="panEvolution">架构演化</button><button id="panReload">刷新视图</button><button id="panClose" aria-label="关闭全景">×</button></div>
   <div id="panMsg" role="status" hidden></div>
   <div class="panBody">
     <section class="panRail">
       <div class="panTabs"><button id="panBook">业务知识库</button><button id="panIssues">架构检查</button></div>
       <form id="panAsk"><input id="panQuery" maxlength="200" aria-label="搜索项目知识" placeholder="业务问题、函数或职责"><button>查找</button></form>
       <div class="panFilters"><select id="panScope" aria-label="条目类别"></select>
-        <select id="panSelection" aria-label="检索范围"><option value="precise">精选</option><option value="all">全部匹配</option></select>
+        <select id="panSelection" aria-label="检索范围"><option value="hybrid">混合检索</option><option value="precise">精选</option><option value="all">全部匹配</option></select>
         <button id="panLearn" hidden>模型归纳</button><button id="panVector" hidden>向量查找</button></div>
       <small id="panResults"></small><div id="panCards"></div><div id="panNav"></div>
     </section>
@@ -80,6 +80,7 @@
   <div class="rvHead"><strong>分支对照</strong><b id="branchTitle"></b>
     <button id="branchMode">入口全部分支</button><button id="branchClose">返回画布</button></div>
   <div class="rvBar"><select id="branchFilter" aria-label="分支类型"></select>
+    <button id="branchAttach">对照运行轨迹</button><input id="branchRaw" type="file" accept=".json" hidden><small id="branchObserved"></small>
     <span id="branchCount"></span><span id="branchCache"></span></div>
   <div class="rvBody"><div id="branchLanes"></div>
     <aside class="rvAside"><small>源码证据</small><h3 id="branchFunction"></h3>
@@ -100,9 +101,23 @@
       <input id="sheetName" aria-label="组合名称" placeholder="功能名称" maxlength="60">
       <div class="shActions"><button id="sheetGroup">组合节点</button>
       <button id="sheetReview">带入业务校正</button></div>
+      <section id="shPhysical">
+        <h4>物理分包</h4>
+        <div class="shActions"><input id="shPart" maxlength="30" placeholder="职责名，如 review" aria-label="职责包名">
+        <button id="shAssign">分配选区</button></div>
+        <small id="shHint"></small>
+        <div id="shReviewed"><select id="shApproval" aria-label="已确认业务组"></select>
+        <input id="shModule" placeholder="模块名前缀" aria-label="模块前缀" value="feature" maxlength="40">
+        <button id="shPreview">预览隔离分包</button></div>
+        <button id="shRead" hidden>回读副本</button>
+      </section>
       <div id="sheetDetails"></div></aside>
   </div>
   <div class="rvFoot">拖动空白框选 · Shift 多选 · 拖动节点移动 · Ctrl + Z 撤销 · 仅保存本地布局，业务校正需另行确认</div>
+</dialog>
+<dialog id="shDialog" class="reviewDialog" aria-label="架构核验">
+  <div class="rvHead"><strong id="shTitle"></strong><b id="shState"></b><button id="shDone">关闭</button></div>
+  <div id="shReviewBody"></div><div class="rvFoot"><span id="shFeedback" role="status"></span><button id="shConfirm" hidden></button></div>
 </dialog>
 <dialog id="explorer" aria-label="架构探索">
   <div class="xpTop">
