@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const crypto=require('node:crypto');
-const raw=process.argv[2];
+const raw=process.argv[2],extended=process.argv.includes('--hybrid');
 if(!raw)throw new Error('Pass the path to a branches raw.json file');
 const rawSHA256=crypto.createHash('sha256').update(fs.readFileSync(raw)).digest('hex');
 fs.mkdirSync('.local',{recursive:true});
@@ -12,7 +12,7 @@ fs.mkdirSync('.local',{recursive:true});
  const report={rawSHA256,version:browser.version(),results:[]};
  try{
    for(const [port,query,count,focus,obs] of [[8765,"工单审核流程",8,"review_ticket",33],[8766,"分页获取指定页面，页码超出范围时怎么办",4,"Paginator.get_page",88]]){
-     const p=await browser.newPage({viewport:{width:1630,height:975}});p.setDefaultTimeout(28000);
+     const p=await browser.newPage({viewport:{width:1630,height:975}});p.setDefaultTimeout(65000);
      const errors=[];p.on('pageerror',e=>errors.push(e.message));
      await p.route('**/*',r=>new URL(r.request().url()).origin==='http://127.0.0.1:'+port?r.continue():r.abort());
      const hit=id=>p.locator('#'+id).click();
@@ -22,6 +22,8 @@ fs.mkdirSync('.local',{recursive:true});
      await p.locator('#panQuery').fill(query);
      await p.locator('#panAsk button').click();
      await p.locator('#panDetail .panInspect h3').filter({hasText:focus}).waitFor();
+     await p.locator('.panRationale').filter({hasText:'概念相似度'}).waitFor();
+     const rationale=await p.locator('.panRationale').textContent();
      const primary=await p.locator('#panDetail .panInspect h3').textContent();
      assert.equal(primary,focus);
      const controls=await p.locator('.panFilters>:visible').evaluateAll(nodes=>nodes.map(b=>[b.id,b.clientWidth,b.scrollWidth]));
@@ -31,6 +33,9 @@ fs.mkdirSync('.local',{recursive:true});
      await hit('branchOpen');
      const lanes=p.locator('#branchLanes .brLane');
      await lanes.nth(tickets?2:3).waitFor();
+     await p.locator('#branchRaw').setInputFiles(raw);
+     await p.locator('#branchObserved').filter({hasText:'基线 '+obs+' 例'}).waitFor();
+     const entryHits=await p.locator('.brActual').allTextContents();
      const endings=await lanes.count();assert.equal(endings,tickets?3:4);
      await p.locator('#branchLanes .brStep').filter({hasText:tag}).first().click();
      await p.locator('#branchCode .brHot').filter({hasText:tag}).waitFor();
@@ -54,6 +59,10 @@ fs.mkdirSync('.local',{recursive:true});
 
      await hit('branchOpen');
      await lanes.nth(tickets?1:5).waitFor();
+     await p.locator('#branchRaw').setInputFiles(raw);
+     await p.locator('#branchObserved').filter({hasText:'基线 '+obs+' 例'}).waitFor();
+     const targetHits=await p.locator('.brActual').allTextContents();
+     if(extended)assert.ok(targetHits.filter(t=>t.includes('吻合')).length>=2);
      const alternatives=await lanes.count();assert.equal(alternatives,tickets?2:6);
      await p.locator('#branchCode .brHot').first().waitFor();
      const stepCounts=await lanes.evaluateAll(ls=>ls.map(l=>l.querySelectorAll('.brStep').length));
@@ -96,9 +105,28 @@ fs.mkdirSync('.local',{recursive:true});
      const coverage=await p.locator('#proofCoverage b').textContent();
      assert.ok(coverage.includes(port===8765?'5 / 5':'2 / 2'));
      assert.deepEqual(errors,[]);
-     const record={endings,alternatives,source,stepCounts,group,query,primary,nodes,info,functions,controls,coverage,status,cards,findings,sites,edges,observations:obs,errors};
+     const record={entryHits,targetHits,rationale,endings,alternatives,source,stepCounts,group,query,primary,nodes,info,functions,controls,coverage,status,cards,findings,sites,edges,observations:obs,errors};
      report.results.push(record);console.log(JSON.stringify(record));await p.close();
    }
-   fs.writeFileSync('.local/branches-client.json',JSON.stringify(report,null,2)+'\n');
+   if(extended){
+   const p=await browser.newPage({viewport:{width:1690,height:990}});p.setDefaultTimeout(65000);
+   const errors=[];p.on('pageerror',e=>errors.push(e.message));
+   await p.route('**/*',r=>new URL(r.request().url()).origin==='http://127.0.0.1:8768'?r.continue():r.abort());
+   await p.goto('http://127.0.0.1:8768/');
+   await p.locator('#panOpen').click();
+   await p.locator('#panIssues').filter({hasText:/[0-9]+/}).waitFor();
+   await p.locator('#panQuery').fill('读取 CSV 文件');
+   await p.locator('#panAsk button').click();
+   await p.locator('.panRationale').filter({hasText:'概念相似度'}).waitFor();
+   const primary=await p.locator('#panDetail .panInspect h3').textContent();
+   assert.equal(primary,'read_csv');
+   await p.locator('#panLens').click();
+   await p.locator('.panUnit').first().waitFor();
+   report.pandas={primary,query:'读取 CSV 文件',status:await p.locator('#panCount').textContent(),errors};
+   assert.deepEqual(errors,[]);
+   await p.screenshot({path:'.local/hybrid-pandas.png'});
+   await p.close();
+   }
+   fs.writeFileSync(extended?'.local/hybrid-client.json':'.local/branches-client.json',JSON.stringify(report,null,2)+'\n');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -30,6 +30,8 @@ CREATE INDEX IF NOT EXISTS by_description ON description_terms(id);
 
 def terms(text):
     result=tokens(text)
+    if not text.isascii():
+        result.update(bilingual.expand(text,LANG))
     for word in list(result):
         if word.endswith("s") and len(word)>4:
             result.add(word[:-1])
@@ -102,17 +104,22 @@ def topics(query):
     for label in list(groups):
         if len(label)>2 and label.endswith("表") and label[:-1] in LANG and "table" not in groups[label]:
             groups.setdefault("表",{"table","tables"})
-    for word in sorted(tokens(query)):
-        if word.isascii() or word not in groups:
-            groups.setdefault(word,{word})
-        else:
-            groups[word]=groups[word]|{word}
+    # Merge equivalent translations before adding literal Chinese search terms.
     result={}
     for name,options in groups.items():
-        if len(result)>=24:
-            break
         result.setdefault(frozenset(options),name)
-    return {name:options for options,name in result.items()}
+    coords={name:set(options) for options,name in result.items()}
+    for name,options in groups.items():
+        coords[result[frozenset(options)]].add(name)
+    remaining=query
+    for label in groups:
+        remaining=remaining.replace(label,' ')
+    for word in sorted(tokens(remaining)):
+        if len(coords)>=24:
+            break
+        if not any(word in values for values in coords.values()):
+            coords.setdefault(word,{word})
+    return coords
 
 
 def candidates(index,graph,query,lexical=False):

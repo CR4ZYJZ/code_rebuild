@@ -151,3 +151,12 @@ class EvidenceChecks(Fixture):
         self.assertEqual(api(idx,"correlate",**args)["unmatched"],[1])
         del row["sites"]
         self.assertEqual(api(idx,"correlate",**args)["ambiguous"],[1])
+
+    def test_translations_cover_one_concept_once(self):
+        from atlas.hybrid import topics
+        coords=topics("分页获取指定页面，页码超出范围时怎么办")
+        self.assertEqual(sum("page" in options for options in coords.values()),1)
+        self.assertTrue(any("页码" in options and "页面" in options for options in coords.values()))
+        self.assertNotIn("单审",topics("工单审核流程"))
+        self.assertNotIn("范围",coords["超出范围"])
+        self.assertIn("超出范围",coords["超出范围"])
