@@ -20,9 +20,8 @@
 .panTabs .panOn{background:white;color:#136d5e;font-weight:700;box-shadow:0 1px 4px #162e4815}
 #panAsk input{flex:1;background:white;color:inherit;border:1px solid #c5d4dd;font-size:13px}
 #panAsk button{background:#12695e;color:white;border-color:#12695e}
-.panFilters{margin:13px 0;flex-wrap:wrap}
-.panFilters select{flex:1 0 88px}
-.panFilters button{flex:1}
+.panFilters{margin:13px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.panFilters select,.panFilters button{width:100%;box-sizing:border-box}
 .panFilters button,.panFilters select{font-size:12px;padding:6px 7px}
 #panorama small{color:#5a7288;overflow-wrap:anywhere}
 #panorama h3{font-size:14px}

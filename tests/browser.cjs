@@ -39,6 +39,14 @@ async function run() {
     await $('#panOpen').click();
     await $('#panWorld .panModule').nth(2).waitFor();
     await $('#panIssues').filter({hasText:/[0-9]+/}).waitFor();
+    // Check the layout of both optional actions without enabling network access.
+    assert.ok(await $('.panFilters').evaluate(group=>{
+      const hidden=[...group.querySelectorAll('button[hidden]')];
+      for(const b of hidden)b.hidden=false;
+      const fits=[...group.children].every(n=>n.clientWidth>=70&&n.scrollWidth<=n.clientWidth+1);
+      for(const b of hidden)b.hidden=true;
+      return fits;
+    }));
     await $('#panPlus').click();
     const overviewScale=await $('#panFit').textContent();
     await $('#panWorld .panModule').filter({hasText:'review.py'}).locator('.panFold').first().click();
