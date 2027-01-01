@@ -50,9 +50,16 @@ def _scope(index,keys,stamp):
     approved=[dict(id=int(g["id"].split("-")[1]),label=g["label"],keys=g["keys"],version=g["version"])
               for g in view["groups"].values() if g["kind"]=="manual" and set(g["keys"])<=owner.keys()
               and level=="function" and 2<=len(g["keys"])<=24]
-    job=index.db.execute("SELECT job FROM sheet_jobs WHERE scope=? ORDER BY rowid DESC LIMIT 1",(scope,)).fetchone()
+    jobs={}
+    if row and not stale and approved:
+        for job,gid,version in index.db.execute("""
+                SELECT j.job,json_extract(g.record,'$.plan.business.id'),json_extract(g.record,'$.plan.business.version')
+                FROM sheet_jobs j JOIN sandbox_graphs g ON g.job=j.job AND g.revision=1
+                WHERE j.scope=? AND j.revision=? ORDER BY j.rowid""",(scope,row["revision"])):
+            if any(g["id"]==gid and g["version"]==version for g in approved):
+                jobs[str(gid)]=job
     return dict(scope=scope,stamp=view["stamp"],evidence=evidence,level=level,layout=layout,nodes=rows,
-                approved=approved,job=job[0] if job else "",
+                approved=approved,jobs=jobs,job=jobs.get(str(approved[0]["id"]),"") if approved else "",
                 edges=list(edges.values()),outside=outside,revision=row["revision"] if row else 0,stale=stale,
                 drawing=json.loads(row["drawing"]) if row and not stale else None)
 

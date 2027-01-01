@@ -25,14 +25,14 @@ def questions(project):
     return load(pd.SPEC)["queries"] if project=="pandas" else load(QUESTIONS)[project]
 
 
-def measure(idx,project,item):
+def measure(idx,project,item,queries=None):
     graph=architecture.projection(idx)
     item.update(functions=len(graph.adj),calls=len(graph.calls)-len(graph.inactive))
     _,item["cards_ns"]=timed(knowledge.search,idx)
     with idx.db:
         item["built"],item["build_ns"]=timed(hybrid.build,idx,graph.stamp)
     item["ranking"]=[]
-    for q,expected in questions(project):
+    for q,expected in (queries if queries is not None else questions(project)):
         result=dict(query=q,expected=expected,present=expected in graph.adj)
         for mode in MODES:
             data,ns=timed(lambda:knowledge.search(idx,q,selection=mode))
@@ -81,8 +81,8 @@ def pandas(idx,folder,item):
 
 
 def observed(idx,item,project,spec):
-    rows=[dict(trace=r["trace"],branches=r["branches"],direct=r["direct"],raised=r["exception"] is not None)
-          for r in item["baseline"]["rows"]]
+    rows=[dict(trace=r["trace"],branches=r["branches"],direct=r["direct"],raised=r["exception"] is not None,
+               sites=item["baseline"]["sites"][i]) for i,r in enumerate(item["baseline"]["rows"])]
     target=next(k for k in spec["keys"] if k.endswith("::set_status" if project=="tickets" else "._get_page"))
     item["observations"]={k:observations.correlate(idx,spec["key"],item["snapshot"],rows,dst)
                           for k,dst in (("entry",""),("target",target))}
@@ -116,10 +116,15 @@ def trial(project,storage,item):
             first=make(idx,1,parts,spec["module"],item)
             prior.paired(idx,project,folder,item,layout="flow",parts=parts,first=first)
             observed(idx,item,project,spec)
-            candidate=Path(first["directory"])/"candidate"
+            candidates=[d for d in (idx.cache/"sandboxes").iterdir() if sha(d/"change.diff")==item["patch"]]
+            final,=candidates
+            candidate=final/"candidate"
         item["after"]=idx.refresh()["snapshot"]
         if item["after"]!=item["snapshot"]:
             raise ValueError("Analysis input changed")
+        expected=(item["hashes"] if project!="pandas" else item["edit"]["hashes"])["candidate"]
+        if inventory(candidate)!=expected:
+            raise ValueError("Unverified candidate")
         # Only overlay generated Python files in the disposable analysis clone.
         for f in candidate.rglob("*.py"):
             dest=work/f.relative_to(candidate)

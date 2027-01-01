@@ -18,7 +18,8 @@ export function branches({el,act,request}){
       if(id!==version)return;
       const run=[data,...Object.values(data)].find(d=>d?.snapshot===result.snapshot&&d?.baseline?.rows);
       if(!run)throw Error('找不到当前源码快照的基线记录。');
-      record=run.baseline.rows.map(r=>({trace:r.trace,direct:r.direct,branches:r.branches,raised:r.exception!=null}));
+      record=run.baseline.rows.map((r,i)=>({trace:r.trace,direct:r.direct,branches:r.branches,
+        sites:run.baseline.sites?.[i],raised:r.exception!=null}));
       await compare();
     }catch(e){if(id===version){record=observed=null;status.textContent=e?.message||'轨迹不可用';await draw();}}
   };

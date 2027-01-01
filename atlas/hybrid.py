@@ -48,9 +48,10 @@ def document(node,contract):
     calls={}
     for c in node["calls"]:
         if not c.get("inactive"):
-            calls.setdefault(c["expression"][:80],c["line"])
-    for call,n in list(calls.items())[:4]:
-        parts.append("调用 "+call+"（L"+str(n)+"）")
+            calls.setdefault(c["expression"][:80],(c["line"],c["condition"]))
+    for call,(n,guard) in list(calls.items())[:4]:
+        condition=("在 "+guard[:100]+" 时" if guard else "")
+        parts.append(condition+"调用 "+call+"（L"+str(n)+"）")
         lines.append(n)
     for field,label in (("writes","写入"),("raises","抛出")):
         if contract.get(field):
@@ -102,8 +103,10 @@ def topics(query):
         if len(label)>2 and label.endswith("表") and label[:-1] in LANG and "table" not in groups[label]:
             groups.setdefault("表",{"table","tables"})
     for word in sorted(tokens(query)):
-        if word.isascii() or not groups:
+        if word.isascii() or word not in groups:
             groups.setdefault(word,{word})
+        else:
+            groups[word]=groups[word]|{word}
     result={}
     for name,options in groups.items():
         if len(result)>=24:
@@ -183,7 +186,8 @@ def ranked(index,graph,view,query,profiles,vector,mode):
     notes={}
     if mode!="names":
         for k,group in view["groups"].items():
-            if group["kind"]=="manual" and query.casefold() in group["label"].casefold():
+            if group["kind"]=="manual" and (query.casefold() in group["label"].casefold()
+                    or group["label"].casefold() in query.casefold()):
                 entry=group["entry"]
                 scores[entry]=scores.get(entry,0)+500
                 notes[entry]="人工校正"

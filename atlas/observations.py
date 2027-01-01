@@ -25,7 +25,11 @@ def evolution(index,stamp=""):
         raise ValueError("Reindex before comparison")
     db=index.db
     latest=db.execute("SELECT snapshot,stamp,data FROM engineering.observed_graph ORDER BY id DESC LIMIT 2").fetchall()
-    live=dict(nodes=dict(db.execute("SELECT id,stamp FROM units")),
+    # Absolute line shifts belong to navigation, not to the identity of a call.
+    nodes={key:fingerprint([source,contract]) for key,source,contract in db.execute("""
+        SELECT n.id,json_extract(n.data,'$.source'),c.data FROM nodes n
+        JOIN registered r ON r.node=n.id JOIN contracts c ON c.serial=r.serial""")}
+    live=dict(nodes=nodes,
               edges=sorted([e["source"],e["target"],e["order"],e["line"]] for e in graph.calls
                            if (e["source"],e["order"]) not in graph.inactive))
     signature=fingerprint([graph.snapshot,live])
@@ -38,11 +42,13 @@ def evolution(index,stamp=""):
                    "(SELECT id FROM engineering.observed_graph ORDER BY id DESC LIMIT 8)")
     prior=json.loads(latest[0][2]) if latest else live
     a,b=prior["nodes"],live["nodes"]
-    before,after=set(map(tuple,prior["edges"])),set(map(tuple,live["edges"]))
+    before,after=({tuple(e[:3]):e for e in item["edges"]} for item in (prior,live))
+    introduced=[after[k] for k in after.keys()-before.keys()]
+    dropped=[before[k] for k in before.keys()-after.keys()]
     return dict(snapshot=graph.snapshot,previous=latest[0][0] if latest else "",count=len(b),
                 added=_slice(b.keys()-a.keys()),removed=_slice(a.keys()-b.keys()),
                 changed=_slice({k for k in a.keys()&b.keys() if a[k]!=b[k]}),
-                edges_in=_slice(after-before),edges_out=_slice(before-after),warnings=bool(graph.warnings))
+                edges_in=_slice(introduced),edges_out=_slice(dropped),warnings=bool(graph.warnings))
 
 
 def addresses(node):
@@ -83,6 +89,14 @@ def agrees(row,key,path,lookup):
         return expected==observed and (path["outcome"]=="raise")==row["raised"]
     if observed[:len(expected)]!=expected:
         return False
+    trace=row["trace"]
+    expected_calls=[key]+[e["target"] for e in chain]
+    selected=set(expected_calls)
+    if [k for k in trace if k in selected]!=expected_calls:
+        return False
+    if "sites" in row:
+        pairs=iter(zip(row["direct"],row["sites"]))
+        return all(([e["source"],e["target"]],e["line"]) in pairs for e in chain)
     seq=iter(row["direct"])
     return all([e["source"],e["target"]] in seq for e in chain)
 
@@ -102,12 +116,14 @@ def correlate(index,key,snapshot,rows,target="",stamp=""):
         if (not isinstance(row,dict) or not all(type(row.get(k))==list for k in ("trace","branches","direct"))
             or not all(isinstance(t,str) for t in row["trace"]+row["branches"])
             or not all(type(e)==list and len(e)==2 and all(isinstance(t,str) for t in e) for e in row["direct"])
+            or ("sites" in row and (type(row["sites"])!=list or len(row["sites"])!=len(row["direct"])
+                or any(type(n)!=int or n<1 for n in row["sites"])))
             or (not target and type(row.get("raised"))!=bool)):
             raise ValueError("Malformed observation")
         hits=[p for p in paths if agrees(row,key,p,lookup)]
         if not hits:
             unmatched.append(i)
-        elif len(hits)>1 or result["bounded"]:
+        elif len(hits)>1 or result["bounded"] or (target and "sites" not in row):
             ambiguous.append(i)
         else:
             counts[hits[0]["id"]].append(i)

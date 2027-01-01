@@ -1,0 +1,64 @@
+{
+  "version": "3.10.9",
+  "files": 154,
+  "digest": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b",
+  "queries": [
+    [
+      "绘制折线图",
+      "matplotlib/pyplot.py::plot"
+    ],
+    [
+      "绘制散点图",
+      "matplotlib/pyplot.py::scatter"
+    ],
+    [
+      "绘制柱状图",
+      "matplotlib/pyplot.py::bar"
+    ],
+    [
+      "创建一组子图",
+      "matplotlib/pyplot.py::subplots"
+    ],
+    [
+      "保存图像文件",
+      "matplotlib/pyplot.py::savefig"
+    ],
+    [
+      "读取图片",
+      "matplotlib/image.py::imread"
+    ],
+    [
+      "把颜色转为十六进制",
+      "matplotlib/colors.py::to_hex"
+    ],
+    [
+      "关闭图形窗口",
+      "matplotlib/pyplot.py::close"
+    ],
+    [
+      "使用指定绘图后端",
+      "matplotlib/__init__.py::use"
+    ],
+    [
+      "设置图例",
+      "matplotlib/pyplot.py::legend"
+    ],
+    [
+      "量子天文台",
+      null
+    ]
+  ],
+  "english": [
+    "plot a line",
+    "draw a scatter plot",
+    "vertical bar chart",
+    "create subplots",
+    "save a figure",
+    "read an image",
+    "convert color to hex",
+    "close a figure window",
+    "choose a rendering backend",
+    "add a legend",
+    "quantum observatory"
+  ]
+}

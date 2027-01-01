@@ -35,6 +35,7 @@ def observe(functions, invoke, tables=None,observe_direct=False):
     ids = {fn.__code__:name for name,fn in functions.items()}
     trace = []
     direct = []
+    sites = []
     owners = {code:next(iter(lines.values())).split("@")[0] for code,lines in (tables or {}).items()
               if observe_direct and lines}
     branches = []
@@ -44,6 +45,7 @@ def observe(functions, invoke, tables=None,observe_direct=False):
             trace.append(ids[frame.f_code])
             if frame.f_back and frame.f_back.f_code in owners:
                 direct.append([owners[frame.f_back.f_code],ids[frame.f_code]])
+                sites.append(frame.f_back.f_lineno)
         if event=="call" and frame.f_code in FORWARDERS:
             HITS.append(FORWARDERS[frame.f_code])
 
@@ -73,6 +75,7 @@ def observe(functions, invoke, tables=None,observe_direct=False):
         data.update(branches=branches)
         if observe_direct:
             data["direct"]=direct
+            data["sites"]=sites
     return data
 
 
@@ -161,6 +164,8 @@ def main():
         rows.append(probe(functions,case,tables,spec.get("observe_direct",False)))
         hits.append(HITS.copy())
     data = dict(api=api,rows=rows)
+    if spec.get("observe_direct"):
+        data["sites"]=[r.pop("sites",[]) for r in rows]
     if "links" in spec:
         data["forwarding"]=hits
     print(json.dumps(data,ensure_ascii=True))

@@ -51,7 +51,7 @@ export function sheetEditor({el,api,review}){
     $('sheetReview').disabled=!ids.length;
     $('shAssign').disabled=!ids.length||saving;
     $('shPreview').disabled=dirty()||!sheet.revision||sheet.stale||saving;
-    $('shRead').hidden=!sheet.job;
+    $('shRead').hidden=!sheet.job||dirty();
     const assigned=new Set(ids.map(k=>state.parts?.[k]||'未分配'));
     $('shHint').textContent=(ids.length?'选区 · '+[...assigned].join('、')+'。':'')+
       (sheet.approved.length?'分配后保存草稿，再核对已确认组。':'请先确认业务组并显示全部成员。');
@@ -141,7 +141,7 @@ export function sheetEditor({el,api,review}){
     if(!add)selected.clear();
     if(add&&selected.has(id))selected.delete(id);else selected.add(id);
     const group=state.groups.find(g=>g.keys[0]===id);
-    if(group&&!add)field.value=group.name;
+    if(!add)field.value=group?.name||'';
   }
   function point(e){
     const rect=plane.getBoundingClientRect();
@@ -196,7 +196,7 @@ export function sheetEditor({el,api,review}){
   };
   $('sheetSplit').onclick=()=>apply(()=>{
     const ids=members();state.groups=state.groups.filter(g=>!selected.has(g.keys[0]));
-    selected=new Set(ids);
+    selected=new Set(ids);field.value="";
   });
   $('sheetAlign').onclick=()=>apply(()=>{
     const list=chosen(),x=Math.min(...list.map(n=>n.x)),y=Math.min(...list.map(n=>n.y));
@@ -217,7 +217,7 @@ export function sheetEditor({el,api,review}){
     try{
       const result=await api('save_sheet',{keys,stamp:sheet.stamp,drawing:state,revision:sheet.revision});
       if(session!==id)return;
-      sheet.revision=result.revision;sheet.stale=false;base=snapshot;details();
+      sheet.revision=result.revision;sheet.stale=false;sheet.job='';sheet.jobs={};base=snapshot;details();
       message('已保存 v'+sheet.revision+(dirty()?'，仍有后续修改':''));
     }catch(e){if(session===id)message(e.message);}
     finally{if(session===id){
@@ -269,6 +269,7 @@ export function sheetEditor({el,api,review}){
       await api('sync_accept',{job,stamp:data.stamp});await read();
     });
   }
+  $('shApproval').onchange=()=>{sheet.job=sheet.jobs[$('shApproval').value]||'';details();};
   $('shRead').onclick=safely(read);
   $('shPreview').onclick=safely(async()=>{
     const group=Number($('shApproval').value),module=$('shModule').value.trim();
@@ -287,7 +288,7 @@ export function sheetEditor({el,api,review}){
     feedback.textContent=plan.packages.length+' 个包 · '+plan.crossings.length+' 处跨包调用 · 只生成隔离副本，不运行代码';
     confirmAction('确认生成副本',async()=>{
       const created=await api('sheet_create',{...args,preview:plan.preview});
-      sheet.job=created.job;details();await read();
+      sheet.jobs[group]=sheet.job=created.job;details();await read();
       paper.prepend(el('p','副本目录 · '+created.directory));
     });
   });

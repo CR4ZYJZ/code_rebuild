@@ -82,6 +82,8 @@ class Editor(Fixture):
         handler.write_text(txt.replace("return ticket","return 1 # ticket"),encoding="utf8")
         self.assertTrue(api(idx,"sync_scan",**job)["blocked"])
         self.assertTrue(idx.matches_disk())
+        api(idx,"save_sheet",**args,revision=2,drawing=drawing)
+        self.assertFalse(api(idx,"sheet",**args)["job"])
 
     def test_evolution_reuses_snapshots_and_detects_edges(self):
         idx=self.index("def a(): return b()\ndef b(): return 2")
@@ -104,12 +106,48 @@ class Editor(Fixture):
         rows=[dict(trace=[ROOT,"actions.py::approve_ticket", "actions.py::set_status"],
                    branches=[ROOT+"@1.If",ROOT+"@1.body0.If",ROOT+"@1.body0.body0.Expr",
                              "actions.py::approve_ticket@1.Expr"],
-                   direct=[[ROOT,"actions.py::approve_ticket"],["actions.py::approve_ticket","actions.py::set_status"]])]
+                   direct=[[ROOT,"actions.py::approve_ticket"],["actions.py::approve_ticket","actions.py::set_status"]],sites=[10,3])]
         args=dict(key=ROOT,target="actions.py::set_status",snapshot=idx.stats["snapshot"],rows=rows)
         result=api(idx,"correlate",**args)
         self.assertEqual([p["cases"] for p in result["paths"]],[[1],[]])
         rows[0]["direct"]=[]
+        rows[0]["sites"]=[]
         self.assertEqual(api(idx,"correlate",**args)["unmatched"],[1])
         args["snapshot"]="other"
         with self.assertRaises(ValueError):
             api(idx,"correlate",**args)
+
+class EvidenceChecks(Fixture):
+    def test_chinese_source_spans_are_kept_even_when_translation_exists(self):
+        idx=self.index('def f():\n    """删除重复行"""\n    pass\ndef g():\n    """架构词汇获奖通知"""\n    pass')
+        for query,key in [("删除重复行","f"),("火星人获奖","g")]:
+            result=api(idx,"knowledge",query=query,selection="hybrid")
+            self.assertIn("a.py::"+key,[h["match"] for h in result["hits"]])
+
+    def test_shifted_lines_do_not_create_structural_changes(self):
+        idx=self.index("def a(): return b()\ndef b(): return 2")
+        api(idx,"evolution")
+        path=idx.root/"a.py"
+        path.write_text("\n"+path.read_text())
+        idx.refresh()
+        data=api(idx,"evolution")
+        for field in ("changed","edges_in","edges_out"):
+            self.assertEqual(data[field]["total"],0)
+
+    def test_even_a_complete_call_pair_must_be_observed_in_trace(self):
+        idx=self.index()
+        a="actions.py::approve_ticket"
+        b="actions.py::set_status"
+        row=dict(trace=[ROOT,a],branches=[ROOT+"@1.If",ROOT+"@1.body0.If",ROOT+"@1.body0.body0.Expr",a+"@1.Expr"],
+                 direct=[[ROOT,a],[a,b]])
+        result=api(idx,"correlate",key=ROOT,target=b,snapshot=idx.stats["snapshot"],rows=[row])
+        self.assertEqual(result["unmatched"],[1])
+
+    def test_wrong_call_line_is_not_a_match(self):
+        idx=self.index("def a(flag):\n    cb=b\n    flag and b()\n    cb()\ndef b(): pass")
+        row=dict(trace=["a.py::a","a.py::b"],branches=["a.py::a@0.Assign","a.py::a@1.Expr","a.py::a@2.Expr"],
+                 direct=[["a.py::a","a.py::b"]],sites=[4])
+        args=dict(key="a.py::a",target="a.py::b",snapshot=idx.stats["snapshot"],rows=[row])
+        self.assertEqual(api(idx,"correlate",**args)["unmatched"],[1])
+        del row["sites"]
+        self.assertEqual(api(idx,"correlate",**args)["ambiguous"],[1])
