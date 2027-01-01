@@ -1,0 +1,71 @@
+{
+  "version": "2.3.3",
+  "files": 299,
+  "digest": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+  "queries": [
+    [
+      "读取 CSV 文件",
+      "pandas/io/parsers/readers.py::read_csv"
+    ],
+    [
+      "读取 Excel 工作表",
+      "pandas/io/excel/_base.py::read_excel"
+    ],
+    [
+      "读取 JSON 数据",
+      "pandas/io/json/_json.py::read_json"
+    ],
+    [
+      "读取 Parquet 文件",
+      "pandas/io/parquet.py::read_parquet"
+    ],
+    [
+      "解析 HTML 表格",
+      "pandas/io/html.py::read_html"
+    ],
+    [
+      "合并两个数据表",
+      "pandas/core/reshape/merge.py::merge"
+    ],
+    [
+      "拼接多个数据表",
+      "pandas/core/reshape/concat.py::concat"
+    ],
+    [
+      "转换日期时间",
+      "pandas/core/tools/datetimes.py::to_datetime"
+    ],
+    [
+      "数据透视表",
+      "pandas/core/reshape/pivot.py::pivot_table"
+    ],
+    [
+      "生成日期范围",
+      "pandas/core/indexes/datetimes.py::date_range"
+    ],
+    [
+      "删除重复行",
+      "pandas/core/frame.py::DataFrame.drop_duplicates"
+    ],
+    [
+      "填充缺失值",
+      "pandas/core/generic.py::NDFrame.fillna"
+    ],
+    [
+      "量子天文台",
+      null
+    ]
+  ],
+  "keys": [
+    "pandas/io/common.py::stringify_path",
+    "pandas/io/common.py::_expand_user"
+  ],
+  "cases": [
+    "text",
+    "path",
+    "bytes",
+    "filelike",
+    "integer",
+    "none"
+  ]
+}
