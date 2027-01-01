@@ -2,6 +2,12 @@
 
 [简体中文](README.md) · English quick start and interface overview. The full design and pilot notes are in Chinese.
 
+## Find a workflow and review a package split
+
+Search for “工单审核流程” in **项目全景与知识库**. The default hybrid search combines identifiers, local function descriptions and directed calls. Inspect a match at its source or load [recorded observations](evidence/hybrid-20270101T125646Z/raw.json) in **分支对照** to compare static paths with baseline runs.
+
+Assign functions in a confirmed business group to packages in **编辑画布**. Save the draft, preview the diff and create an isolated copy. You can inspect edits in the copy and reconcile supported changes with its graph. The input tree stays read-only. **架构演化** compares indexed snapshots. [Workflow and limits](docs/adr/0017-hybrid.md) · [Results including the held-out Matplotlib trial](evidence/hybrid.md)
+
 ## Compare branches and edit an architecture draft
 
 Look up “工单审核流程” in **项目全景与知识库**. Select **分支对照** to compare approval, rejection and permission failure. Click any step to inspect its source. Choose `set_status` as a destination in the focused graph to compare different call chains to the same function.

@@ -1,0 +1,219 @@
+{
+  "tickets": {
+    "checks": {
+      "queries": true,
+      "cached": true,
+      "snapshots": true,
+      "editor": true,
+      "evolution": true,
+      "behavior": true,
+      "sync": true,
+      "trajectories": true
+    },
+    "queries": {
+      "precise": {
+        "first": 5,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1,
+        "median_ns": 3657400.0
+      },
+      "names": {
+        "first": 0,
+        "top5": 0,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1,
+        "median_ns": 2860800.0
+      },
+      "summary": {
+        "first": 5,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1,
+        "median_ns": 3093700.0
+      },
+      "hybrid": {
+        "first": 5,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1,
+        "median_ns": 3130250.0
+      }
+    },
+    "functions": 8,
+    "build_ns": 2742500,
+    "rebuilt": 16,
+    "incremental_ns": 5099700,
+    "warm_ns": 330650.0,
+    "parts": 3,
+    "changes": {
+      "added": 8,
+      "changed": 8,
+      "removed": 0,
+      "edges_in": 0,
+      "edges_out": 8
+    },
+    "matched": 33,
+    "suite": {
+      "total": 6,
+      "successful": 6,
+      "skipped": 0,
+      "passed": true
+    },
+    "tracks": {
+      "entry": [
+        8,
+        2,
+        7
+      ],
+      "target": [
+        4,
+        13
+      ]
+    }
+  },
+  "django": {
+    "checks": {
+      "queries": true,
+      "cached": true,
+      "snapshots": true,
+      "editor": true,
+      "evolution": true,
+      "behavior": true,
+      "sync": true,
+      "trajectories": true
+    },
+    "queries": {
+      "precise": {
+        "first": 5,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1,
+        "median_ns": 216701050.0
+      },
+      "names": {
+        "first": 1,
+        "top5": 1,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1,
+        "median_ns": 5906700.0
+      },
+      "summary": {
+        "first": 4,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1,
+        "median_ns": 15053750.0
+      },
+      "hybrid": {
+        "first": 4,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1,
+        "median_ns": 17261450.0
+      }
+    },
+    "functions": 9122,
+    "build_ns": 7492673100,
+    "rebuilt": 24,
+    "incremental_ns": 57704400,
+    "warm_ns": 546650.0,
+    "parts": 2,
+    "changes": {
+      "added": 4,
+      "changed": 4,
+      "removed": 0,
+      "edges_in": 0,
+      "edges_out": 4
+    },
+    "matched": 88,
+    "suite": {
+      "total": 62,
+      "successful": 61,
+      "skipped": 1,
+      "passed": true
+    },
+    "tracks": {
+      "entry": [
+        17,
+        0,
+        2,
+        27
+      ],
+      "target": [
+        9,
+        8,
+        2,
+        0,
+        0,
+        27
+      ]
+    }
+  },
+  "pandas": {
+    "checks": {
+      "queries": true,
+      "cached": true,
+      "snapshots": true,
+      "editor": true,
+      "evolution": true,
+      "behavior": true
+    },
+    "queries": {
+      "precise": {
+        "first": 3,
+        "top5": 5,
+        "positive": 12,
+        "negative_ok": 1,
+        "negative": 1,
+        "median_ns": 223849000
+      },
+      "names": {
+        "first": 3,
+        "top5": 5,
+        "positive": 12,
+        "negative_ok": 1,
+        "negative": 1,
+        "median_ns": 4403800
+      },
+      "summary": {
+        "first": 8,
+        "top5": 9,
+        "positive": 12,
+        "negative_ok": 1,
+        "negative": 1,
+        "median_ns": 27158500
+      },
+      "hybrid": {
+        "first": 8,
+        "top5": 9,
+        "positive": 12,
+        "negative_ok": 1,
+        "negative": 1,
+        "median_ns": 37011500
+      }
+    },
+    "functions": 7097,
+    "build_ns": 4470647000,
+    "rebuilt": 39,
+    "incremental_ns": 69293600,
+    "warm_ns": 501800,
+    "parts": 2,
+    "changes": {
+      "added": 5,
+      "changed": 2,
+      "removed": 3,
+      "edges_in": 8,
+      "edges_out": 9
+    },
+    "matched": 12
+  }
+}

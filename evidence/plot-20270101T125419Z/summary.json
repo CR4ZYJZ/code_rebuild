@@ -1,0 +1,70 @@
+{
+  "zh": {
+    "precise": {
+      "first": 0,
+      "top5": 1,
+      "positive": 10,
+      "negative_ok": 1,
+      "negative": 1,
+      "median_ns": 149043900
+    },
+    "names": {
+      "first": 0,
+      "top5": 0,
+      "positive": 10,
+      "negative_ok": 1,
+      "negative": 1,
+      "median_ns": 3695200
+    },
+    "summary": {
+      "first": 1,
+      "top5": 1,
+      "positive": 10,
+      "negative_ok": 1,
+      "negative": 1,
+      "median_ns": 15612700
+    },
+    "hybrid": {
+      "first": 1,
+      "top5": 1,
+      "positive": 10,
+      "negative_ok": 1,
+      "negative": 1,
+      "median_ns": 16460800
+    }
+  },
+  "en": {
+    "precise": {
+      "first": 6,
+      "top5": 7,
+      "positive": 10,
+      "negative_ok": 1,
+      "negative": 1,
+      "median_ns": 163254800
+    },
+    "names": {
+      "first": 6,
+      "top5": 7,
+      "positive": 10,
+      "negative_ok": 1,
+      "negative": 1,
+      "median_ns": 7926700
+    },
+    "summary": {
+      "first": 7,
+      "top5": 9,
+      "positive": 10,
+      "negative_ok": 1,
+      "negative": 1,
+      "median_ns": 14408000
+    },
+    "hybrid": {
+      "first": 6,
+      "top5": 8,
+      "positive": 10,
+      "negative_ok": 1,
+      "negative": 1,
+      "median_ns": 15684200
+    }
+  }
+}

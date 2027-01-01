@@ -1,0 +1,149 @@
+{
+  "rawSHA256": "02d716e5568bd6801e968ae892c356e769f31a3e83145f49f458b3803e32128b",
+  "version": "159.0.4402.78",
+  "results": [
+    {
+      "entryHits": [
+        "轨迹吻合 · 8 例",
+        "轨迹吻合 · 2 例",
+        "轨迹吻合 · 7 例"
+      ],
+      "targetHits": [
+        "轨迹吻合 · 4 例",
+        "轨迹吻合 · 13 例"
+      ],
+      "rationale": "review_ticket 命中　审核 · 工单review_ticket。工单审核流程。调用 check_permission（L8）。在 check_permission(reviewer, ticket) ∧ decision == 'approve' 时调用 approve_ticket（L10）。在 check_permission(reviewer, ticket) ∧ not (decision == 'approve') 时调用 reject_ticket（L12）。在 check_permission(reviewer, ticket) 时调用 record_review（L13）。写入ticket.status、ticket.history、ticket.outbox。抛出PermissionError。概念相似度 0.99 · 模型摘要 L8 / 名称 · 审核 → review / 名称 · 工单 → ticketL6L8L10L12L13",
+      "endings": 3,
+      "alternatives": 2,
+      "source": "review.py · L16",
+      "stepCounts": [
+        4,
+        4
+      ],
+      "group": "0 处内部调用 · 2 组传入 · 2 组传出actions.py::approve_ticketactions.py::reject_ticket当前图内的边界调用review.py::review_ticket L10 → actions.py::approve_ticket　× 1review.py::review_ticket L12 → actions.py::reject_ticket　× 1actions.py::approve_ticket L3 → actions.py::set_status　× 1actions.py::reject_ticket L8 → actions.py::set_status　× 1",
+      "query": "工单审核流程",
+      "primary": "review_ticket",
+      "nodes": [
+        "review_ticket",
+        "approve_ticket",
+        "set_status"
+      ],
+      "info": "review_ticket 的调用邻域　·　8 个函数　·　0 处跨界调用",
+      "functions": [
+        "review_ticket",
+        "approve_ticket",
+        "check_permission",
+        "reject_ticket",
+        "record_review",
+        "notify",
+        "set_status",
+        "read_roles"
+      ],
+      "controls": [
+        [
+          "panScope",
+          124,
+          124
+        ],
+        [
+          "panSelection",
+          124,
+          124
+        ],
+        [
+          "panLearn",
+          124,
+          124
+        ],
+        [
+          "panVector",
+          124,
+          124
+        ]
+      ],
+      "coverage": "跨包直接调用 · 基线覆盖 5 / 5 对",
+      "status": "3 模块　8 函数　8 处调用",
+      "cards": "混合 · 1 张卡 / 7 个函数 · 新建 8 条摘要",
+      "findings": "架构检查 1",
+      "sites": [
+        "1 处调用 · review.py::review_ticket L10 → actions.py::approve_ticket check_permission(reviewer, ticket) ∧ decision == 'approve'",
+        "1 处调用 · actions.py::approve_ticket L3 → actions.py::set_status "
+      ],
+      "edges": "已绘 8 / 8 组连线 · 8 处调用",
+      "observations": 33,
+      "errors": []
+    },
+    {
+      "entryHits": [
+        "轨迹吻合 · 17 例",
+        "本次未观测",
+        "轨迹吻合 · 2 例",
+        "轨迹吻合 · 27 例"
+      ],
+      "targetHits": [
+        "轨迹吻合 · 9 例",
+        "轨迹吻合 · 8 例",
+        "轨迹吻合 · 2 例",
+        "本次未观测",
+        "本次未观测",
+        "轨迹吻合 · 27 例"
+      ],
+      "rationale": "Paginator.get_page 命中　分页 · 获取 · 页面Paginator.get_page（获取）。Return a valid page, even if the page argument isn't a number or isn't。调用 self.validate_number（L80）。调用 self.page（L85）。概念相似度 0.76 · 名称 · 获取 → get / 名称 · 页面 → page / 名称 · 分页 → paginatorL74L80L85",
+      "endings": 4,
+      "alternatives": 6,
+      "source": "django/core/paginator.py · L83",
+      "stepCounts": [
+        8,
+        9,
+        10,
+        11,
+        11,
+        12
+      ],
+      "group": "1 处内部调用 · 0 组传入 · 3 组传出django/core/paginator.py::Paginator.get_pagedjango/core/paginator.py::Paginator.page当前图内的边界调用django/core/paginator.py::Paginator.get_page L80 → django/core/paginator.py::Paginator.validate_number　× 1django/core/paginator.py::Paginator.page L89 → django/core/paginator.py::Paginator.validate_number　× 1django/core/paginator.py::Paginator.page L94 → django/core/paginator.py::Paginator._get_page　× 1",
+      "query": "分页获取指定页面，页码超出范围时怎么办",
+      "primary": "Paginator.get_page",
+      "nodes": [
+        "Paginator.get_page",
+        "Paginator.page",
+        "Paginator._get_page"
+      ],
+      "info": "Paginator.get_page 的调用邻域　·　4 个函数　·　2 处跨界调用",
+      "functions": [
+        "Paginator.get_page",
+        "Paginator.page",
+        "Paginator._get_page",
+        "Paginator.validate_number"
+      ],
+      "controls": [
+        [
+          "panScope",
+          124,
+          124
+        ],
+        [
+          "panSelection",
+          124,
+          124
+        ]
+      ],
+      "coverage": "跨包直接调用 · 基线覆盖 2 / 2 对",
+      "status": "18 模块　9,122 函数　6,067 处调用",
+      "cards": "混合 · 126 张卡 / 3419 个函数 · 精排前 160 · 新建 9122 条摘要",
+      "findings": "架构检查 706",
+      "sites": [
+        "1 处调用 · django/core/paginator.py::Paginator.page L94 → django/core/paginator.py::Paginator._get_page ",
+        "1 处调用 · django/core/paginator.py::Paginator.get_page L85 → django/core/paginator.py::Paginator.page "
+      ],
+      "edges": "已绘 4 / 4 组连线 · 4 处调用",
+      "observations": 88,
+      "errors": []
+    }
+  ],
+  "pandas": {
+    "primary": "read_csv",
+    "query": "读取 CSV 文件",
+    "status": "18 模块　7,097 函数　7,766 处调用",
+    "errors": []
+  }
+}

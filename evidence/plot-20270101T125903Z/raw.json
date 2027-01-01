@@ -1,0 +1,1311 @@
+{
+  "snapshot": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b",
+  "functions": 5652,
+  "calls": 4718,
+  "cards_ns": 485786100,
+  "built": 5652,
+  "build_ns": 4377169500,
+  "ranking": [
+    {
+      "query": "绘制折线图",
+      "expected": "matplotlib/pyplot.py::plot",
+      "present": true,
+      "precise": {
+        "ns": 172107000,
+        "total": 167,
+        "candidates": 326,
+        "hits": [
+          "matplotlib/pyplot.py::draw",
+          "matplotlib/patches.py::draw_bbox",
+          "matplotlib/pyplot.py::draw_if_interactive",
+          "matplotlib/patches.py::Patch.draw",
+          "matplotlib/backends/backend_gtk3.py::FigureCanvasGTK3.draw"
+        ]
+      },
+      "names": {
+        "ns": 3421900,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "summary": {
+        "ns": 16211500,
+        "total": 134,
+        "candidates": 451,
+        "hits": [
+          "matplotlib/pyplot.py::draw",
+          "matplotlib/patches.py::draw_bbox",
+          "matplotlib/pyplot.py::draw_if_interactive",
+          "matplotlib/artist.py::Artist.draw",
+          "matplotlib/axis.py::Axis.draw"
+        ]
+      },
+      "hybrid": {
+        "ns": 17377100,
+        "total": 135,
+        "candidates": 451,
+        "hits": [
+          "matplotlib/pyplot.py::draw",
+          "matplotlib/patches.py::draw_bbox",
+          "matplotlib/pyplot.py::draw_if_interactive",
+          "matplotlib/patches.py::Patch.draw",
+          "matplotlib/collections.py::Collection.draw"
+        ],
+        "warm_ns": 417000,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · 绘制 → draw"
+        ],
+        "lines": [
+          1225,
+          1242
+        ],
+        "similarity": 1.0,
+        "support": []
+      }
+    },
+    {
+      "query": "绘制散点图",
+      "expected": "matplotlib/pyplot.py::scatter",
+      "present": true,
+      "precise": {
+        "ns": 143873700,
+        "total": 167,
+        "candidates": 326,
+        "hits": [
+          "matplotlib/pyplot.py::draw",
+          "matplotlib/patches.py::draw_bbox",
+          "matplotlib/pyplot.py::draw_if_interactive",
+          "matplotlib/patches.py::Patch.draw",
+          "matplotlib/backends/backend_gtk3.py::FigureCanvasGTK3.draw"
+        ]
+      },
+      "names": {
+        "ns": 4016400,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "summary": {
+        "ns": 15747600,
+        "total": 134,
+        "candidates": 451,
+        "hits": [
+          "matplotlib/pyplot.py::draw",
+          "matplotlib/patches.py::draw_bbox",
+          "matplotlib/pyplot.py::draw_if_interactive",
+          "matplotlib/artist.py::Artist.draw",
+          "matplotlib/axis.py::Axis.draw"
+        ]
+      },
+      "hybrid": {
+        "ns": 16714900,
+        "total": 135,
+        "candidates": 451,
+        "hits": [
+          "matplotlib/pyplot.py::draw",
+          "matplotlib/patches.py::draw_bbox",
+          "matplotlib/pyplot.py::draw_if_interactive",
+          "matplotlib/patches.py::Patch.draw",
+          "matplotlib/collections.py::Collection.draw"
+        ],
+        "warm_ns": 584700,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · 绘制 → draw"
+        ],
+        "lines": [
+          1225,
+          1242
+        ],
+        "similarity": 1.0,
+        "support": []
+      }
+    },
+    {
+      "query": "绘制柱状图",
+      "expected": "matplotlib/pyplot.py::bar",
+      "present": true,
+      "precise": {
+        "ns": 142646900,
+        "total": 167,
+        "candidates": 326,
+        "hits": [
+          "matplotlib/pyplot.py::draw",
+          "matplotlib/patches.py::draw_bbox",
+          "matplotlib/pyplot.py::draw_if_interactive",
+          "matplotlib/patches.py::Patch.draw",
+          "matplotlib/backends/backend_gtk3.py::FigureCanvasGTK3.draw"
+        ]
+      },
+      "names": {
+        "ns": 3583800,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "summary": {
+        "ns": 15939200,
+        "total": 134,
+        "candidates": 451,
+        "hits": [
+          "matplotlib/pyplot.py::draw",
+          "matplotlib/patches.py::draw_bbox",
+          "matplotlib/pyplot.py::draw_if_interactive",
+          "matplotlib/artist.py::Artist.draw",
+          "matplotlib/axis.py::Axis.draw"
+        ]
+      },
+      "hybrid": {
+        "ns": 15894500,
+        "total": 135,
+        "candidates": 451,
+        "hits": [
+          "matplotlib/pyplot.py::draw",
+          "matplotlib/patches.py::draw_bbox",
+          "matplotlib/pyplot.py::draw_if_interactive",
+          "matplotlib/patches.py::Patch.draw",
+          "matplotlib/collections.py::Collection.draw"
+        ],
+        "warm_ns": 453400,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · 绘制 → draw"
+        ],
+        "lines": [
+          1225,
+          1242
+        ],
+        "similarity": 1.0,
+        "support": []
+      }
+    },
+    {
+      "query": "创建一组子图",
+      "expected": "matplotlib/pyplot.py::subplots",
+      "present": true,
+      "precise": {
+        "ns": 217179600,
+        "total": 149,
+        "candidates": 545,
+        "hits": [
+          "matplotlib/colorbar.py::make_axes",
+          "matplotlib/backends/_backend_tk.py::add_tooltip",
+          "matplotlib/pyplot.py::new_figure_manager",
+          "matplotlib/figure.py::_AxesStack.add",
+          "matplotlib/cbook.py::_OrderedSet.add"
+        ]
+      },
+      "names": {
+        "ns": 3308400,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "summary": {
+        "ns": 18646100,
+        "total": 134,
+        "candidates": 758,
+        "hits": [
+          "matplotlib/backends/_backend_tk.py::add_tooltip",
+          "matplotlib/colorbar.py::make_axes",
+          "matplotlib/_api/deprecation.py::make_keyword_only",
+          "matplotlib/_constrained_layout.py::make_layoutgrids",
+          "matplotlib/bezier.py::make_wedged_bezier2"
+        ]
+      },
+      "hybrid": {
+        "ns": 18988600,
+        "total": 135,
+        "candidates": 758,
+        "hits": [
+          "matplotlib/backends/_backend_tk.py::add_tooltip",
+          "matplotlib/colorbar.py::make_axes",
+          "matplotlib/bezier.py::make_wedged_bezier2",
+          "matplotlib/_constrained_layout.py::make_layoutgrids",
+          "matplotlib/colors.py::make_norm_from_scale"
+        ],
+        "warm_ns": 649800,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · 创建 → add"
+        ],
+        "lines": [
+          951,
+          981
+        ],
+        "similarity": 1.0,
+        "support": []
+      }
+    },
+    {
+      "query": "保存图像文件",
+      "expected": "matplotlib/pyplot.py::savefig",
+      "present": true,
+      "precise": {
+        "ns": 193041800,
+        "total": 8,
+        "candidates": 388,
+        "hits": [
+          "matplotlib/testing/compare.py::save_diff_image",
+          "matplotlib/backends/backend_pdf.py::PdfFile.write",
+          "matplotlib/backends/backend_pdf.py::PdfFile.writeHatches",
+          "matplotlib/image.py::_ImageBase.write_png",
+          "matplotlib/backends/backend_pdf.py::PdfFile.writePath"
+        ]
+      },
+      "names": {
+        "ns": 4147300,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "summary": {
+        "ns": 17015500,
+        "total": 118,
+        "candidates": 644,
+        "hits": [
+          "matplotlib/testing/compare.py::save_diff_image",
+          "matplotlib/backends/backend_pdf.py::PdfFile.writeImages",
+          "matplotlib/backends/backend_pdf.py::PdfFile.__init__",
+          "matplotlib/testing/compare.py::compare_images",
+          "matplotlib/mathtext.py::math_to_image"
+        ]
+      },
+      "hybrid": {
+        "ns": 17862400,
+        "total": 115,
+        "candidates": 644,
+        "hits": [
+          "matplotlib/testing/compare.py::save_diff_image",
+          "matplotlib/backends/backend_pdf.py::PdfFile.writeImages",
+          "matplotlib/testing/compare.py::compare_images",
+          "matplotlib/backends/backend_pdf.py::PdfFile.__init__",
+          "matplotlib/mathtext.py::math_to_image"
+        ],
+        "warm_ns": 454900,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · 保存 → save",
+          "名称 · 图像 → image",
+          "摘要 · 文件 → file"
+        ],
+        "lines": [
+          497,
+          508,
+          510,
+          512,
+          515
+        ],
+        "similarity": 0.9321,
+        "support": []
+      }
+    },
+    {
+      "query": "读取图片",
+      "expected": "matplotlib/image.py::imread",
+      "present": true,
+      "precise": {
+        "ns": 131261300,
+        "total": 4,
+        "candidates": 266,
+        "hits": [
+          "matplotlib/testing/compare.py::_load_image",
+          "matplotlib/testing/compare.py::save_diff_image",
+          "matplotlib/style/core.py::read_style_directory",
+          "matplotlib/font_manager.py::json_load"
+        ]
+      },
+      "names": {
+        "ns": 3593500,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "summary": {
+        "ns": 16594100,
+        "total": 98,
+        "candidates": 476,
+        "hits": [
+          "matplotlib/testing/compare.py::_load_image",
+          "matplotlib/testing/compare.py::compare_images",
+          "matplotlib/testing/compare.py::save_diff_image",
+          "matplotlib/axes/_base.py::_AxesBase.draw",
+          "matplotlib/backends/backend_webagg.py::WebAggApplication.FavIcon.get"
+        ]
+      },
+      "hybrid": {
+        "ns": 14178000,
+        "total": 98,
+        "candidates": 476,
+        "hits": [
+          "matplotlib/testing/compare.py::_load_image",
+          "matplotlib/testing/compare.py::compare_images",
+          "matplotlib/testing/compare.py::save_diff_image",
+          "matplotlib/axes/_base.py::_AxesBase.draw",
+          "matplotlib/backends/backend_webagg.py::WebAggApplication.FavIcon.get"
+        ],
+        "warm_ns": 461900,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · 图片 → image",
+          "名称 · 读取 → load"
+        ],
+        "lines": [
+          383,
+          384,
+          388,
+          389,
+          390
+        ],
+        "similarity": 0.9976,
+        "support": []
+      }
+    },
+    {
+      "query": "把颜色转为十六进制",
+      "expected": "matplotlib/colors.py::to_hex",
+      "present": true,
+      "precise": {
+        "ns": 273198900,
+        "total": 147,
+        "candidates": 611,
+        "hits": [
+          "matplotlib/colors.py::is_color_like",
+          "matplotlib/rcsetup.py::validate_color",
+          "matplotlib/colors.py::same_color",
+          "matplotlib/rcsetup.py::validate_color_or_auto",
+          "matplotlib/rcsetup.py::validate_color_for_prop_cycle"
+        ]
+      },
+      "names": {
+        "ns": 3984000,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "summary": {
+        "ns": 25901300,
+        "total": 136,
+        "candidates": 1262,
+        "hits": [
+          "matplotlib/axes/_axes.py::Axes.bar",
+          "matplotlib/axes/_axes.py::Axes.hist",
+          "matplotlib/axes/_axes.py::Axes.scatter",
+          "matplotlib/backends/_backend_tk.py::NavigationToolbar2Tk._set_image_for_button",
+          "matplotlib/backends/backend_ps.py::RendererPS.draw_gouraud_triangles"
+        ]
+      },
+      "hybrid": {
+        "ns": 26669000,
+        "total": 134,
+        "candidates": 1262,
+        "hits": [
+          "matplotlib/axes/_axes.py::Axes.bar",
+          "matplotlib/axes/_axes.py::Axes.hist",
+          "matplotlib/axes/_axes.py::Axes.scatter",
+          "matplotlib/backends/_backend_tk.py::NavigationToolbar2Tk._set_image_for_button",
+          "matplotlib/backends/backend_ps.py::RendererPS.draw_gouraud_triangles"
+        ],
+        "warm_ns": 454100,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "摘要 · 转为 → convert",
+          "摘要 · 颜色 → color"
+        ],
+        "lines": [
+          2376,
+          2509,
+          2510,
+          2512,
+          2520
+        ],
+        "similarity": 0.9922,
+        "support": []
+      }
+    },
+    {
+      "query": "关闭图形窗口",
+      "expected": "matplotlib/pyplot.py::close",
+      "present": true,
+      "precise": {
+        "ns": 106463200,
+        "total": 2,
+        "candidates": 189,
+        "hits": [
+          "matplotlib/backends/backend_qt.py::MainWindow.closeEvent",
+          "matplotlib/pyplot.py::close"
+        ]
+      },
+      "names": {
+        "ns": 5249600,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "summary": {
+        "ns": 12077700,
+        "total": 127,
+        "candidates": 253,
+        "hits": [
+          "matplotlib/pyplot.py::close",
+          "matplotlib/backends/backend_qt.py::MainWindow.closeEvent",
+          "matplotlib/mlab.py::window_hanning",
+          "matplotlib/dviread.py::Dvi.close",
+          "matplotlib/backends/backend_pdf.py::PdfFile.close"
+        ]
+      },
+      "hybrid": {
+        "ns": 13428700,
+        "total": 127,
+        "candidates": 253,
+        "hits": [
+          "matplotlib/pyplot.py::close",
+          "matplotlib/backends/backend_qt.py::MainWindow.closeEvent",
+          "matplotlib/mlab.py::window_hanning",
+          "matplotlib/dviread.py::Dvi.close",
+          "matplotlib/backends/backend_pdf.py::PdfFile.close"
+        ],
+        "warm_ns": 432300,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · 关闭 → close",
+          "摘要 · 窗口 → window"
+        ],
+        "lines": [
+          1170,
+          1195,
+          1199,
+          1201,
+          1202
+        ],
+        "similarity": 0.5685,
+        "support": []
+      }
+    },
+    {
+      "query": "使用指定绘图后端",
+      "expected": "matplotlib/__init__.py::use",
+      "present": true,
+      "precise": {
+        "ns": 47786000,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "names": {
+        "ns": 5904400,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "summary": {
+        "ns": 5434400,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "hybrid": {
+        "ns": 3999400,
+        "total": 0,
+        "candidates": 0,
+        "hits": [],
+        "warm_ns": 333800,
+        "same": true
+      }
+    },
+    {
+      "query": "设置图例",
+      "expected": "matplotlib/pyplot.py::legend",
+      "present": true,
+      "precise": {
+        "ns": 43491000,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "names": {
+        "ns": 3584200,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "summary": {
+        "ns": 3360100,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "hybrid": {
+        "ns": 4116500,
+        "total": 0,
+        "candidates": 0,
+        "hits": [],
+        "warm_ns": 437400,
+        "same": true
+      }
+    },
+    {
+      "query": "量子天文台",
+      "expected": null,
+      "present": false,
+      "precise": {
+        "ns": 47183100,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "names": {
+        "ns": 3418200,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "summary": {
+        "ns": 3869300,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "hybrid": {
+        "ns": 4209900,
+        "total": 0,
+        "candidates": 0,
+        "hits": [],
+        "warm_ns": 475700,
+        "same": true
+      }
+    },
+    {
+      "query": "plot a line",
+      "expected": "matplotlib/pyplot.py::plot",
+      "present": true,
+      "precise": {
+        "ns": 117948700,
+        "total": 10,
+        "candidates": 217,
+        "hits": [
+          "matplotlib/pyplot.py::plot",
+          "matplotlib/axes/_base.py::_process_plot_var_args._make_line",
+          "matplotlib/axes/_axes.py::Axes.plot",
+          "matplotlib/sphinxext/plot_directive.py::get_plot_formats",
+          "matplotlib/pyplot.py::get_plot_commands"
+        ]
+      },
+      "names": {
+        "ns": 6204700,
+        "total": 24,
+        "candidates": 25,
+        "hits": [
+          "matplotlib/pyplot.py::plot",
+          "matplotlib/axes/_axes.py::Axes.plot",
+          "matplotlib/_layoutgrid.py::plot_children",
+          "matplotlib/pyplot.py::plot_date",
+          "matplotlib/pyplot.py::get_plot_commands"
+        ]
+      },
+      "summary": {
+        "ns": 11713900,
+        "total": 107,
+        "candidates": 441,
+        "hits": [
+          "matplotlib/pyplot.py::plot",
+          "matplotlib/axes/_axes.py::Axes.plot",
+          "matplotlib/axes/_axes.py::Axes.errorbar",
+          "matplotlib/sphinxext/plot_directive.py::run",
+          "matplotlib/tri/_triplot.py::triplot"
+        ]
+      },
+      "hybrid": {
+        "ns": 13271600,
+        "total": 107,
+        "candidates": 441,
+        "hits": [
+          "matplotlib/axes/_axes.py::Axes.plot",
+          "matplotlib/pyplot.py::plot",
+          "matplotlib/axes/_axes.py::Axes.errorbar",
+          "matplotlib/sphinxext/plot_directive.py::run",
+          "matplotlib/tri/_triplot.py::triplot"
+        ],
+        "warm_ns": 448500,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · plot",
+          "摘要 · line"
+        ],
+        "lines": [
+          1533,
+          1776,
+          1777,
+          1779,
+          1781
+        ],
+        "similarity": 0.9784,
+        "support": []
+      }
+    },
+    {
+      "query": "draw a scatter plot",
+      "expected": "matplotlib/pyplot.py::scatter",
+      "present": true,
+      "precise": {
+        "ns": 155727800,
+        "total": 5,
+        "candidates": 396,
+        "hits": [
+          "matplotlib/pyplot.py::scatter",
+          "matplotlib/axes/_axes.py::Axes.scatter",
+          "matplotlib/pyplot.py::plot",
+          "matplotlib/axes/_axes.py::Axes.plot",
+          "matplotlib/pyplot.py::draw"
+        ]
+      },
+      "names": {
+        "ns": 14136000,
+        "total": 138,
+        "candidates": 221,
+        "hits": [
+          "matplotlib/pyplot.py::scatter",
+          "matplotlib/pyplot.py::plot",
+          "matplotlib/axes/_axes.py::Axes.scatter",
+          "matplotlib/pyplot.py::draw",
+          "matplotlib/axes/_axes.py::Axes.plot"
+        ]
+      },
+      "summary": {
+        "ns": 19445100,
+        "total": 140,
+        "candidates": 564,
+        "hits": [
+          "matplotlib/pyplot.py::scatter",
+          "matplotlib/axes/_axes.py::Axes.scatter",
+          "matplotlib/pyplot.py::plot",
+          "matplotlib/pyplot.py::draw",
+          "matplotlib/axes/_axes.py::Axes.plot"
+        ]
+      },
+      "hybrid": {
+        "ns": 20300100,
+        "total": 139,
+        "candidates": 564,
+        "hits": [
+          "matplotlib/pyplot.py::scatter",
+          "matplotlib/axes/_axes.py::Axes.scatter",
+          "matplotlib/pyplot.py::plot",
+          "matplotlib/pyplot.py::draw",
+          "matplotlib/axes/_axes.py::Axes.plot"
+        ],
+        "warm_ns": 460500,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · scatter"
+        ],
+        "lines": [
+          3929,
+          3948,
+          3966
+        ],
+        "similarity": 0.7829,
+        "support": []
+      }
+    },
+    {
+      "query": "vertical bar chart",
+      "expected": "matplotlib/pyplot.py::bar",
+      "present": true,
+      "precise": {
+        "ns": 69648400,
+        "total": 5,
+        "candidates": 87,
+        "hits": [
+          "matplotlib/pyplot.py::bar",
+          "matplotlib/axes/_axes.py::Axes.bar",
+          "matplotlib/_afm.py::AFM.get_vertical_stem_width",
+          "matplotlib/pyplot.py::bar_label",
+          "matplotlib/hatch.py::VerticalHatch.__init__"
+        ]
+      },
+      "names": {
+        "ns": 4954300,
+        "total": 5,
+        "candidates": 6,
+        "hits": [
+          "matplotlib/pyplot.py::bar",
+          "matplotlib/axes/_axes.py::Axes.bar",
+          "matplotlib/pyplot.py::bar_label",
+          "matplotlib/_afm.py::AFM.get_vertical_stem_width",
+          "matplotlib/axes/_axes.py::Axes.bar_label"
+        ]
+      },
+      "summary": {
+        "ns": 7574500,
+        "total": 87,
+        "candidates": 106,
+        "hits": [
+          "matplotlib/pyplot.py::bar",
+          "matplotlib/axes/_axes.py::Axes.bar",
+          "matplotlib/axes/_axes.py::Axes.bar_label",
+          "matplotlib/pyplot.py::bar_label",
+          "matplotlib/_afm.py::AFM.get_vertical_stem_width"
+        ]
+      },
+      "hybrid": {
+        "ns": 7702100,
+        "total": 87,
+        "candidates": 106,
+        "hits": [
+          "matplotlib/pyplot.py::bar",
+          "matplotlib/axes/_axes.py::Axes.bar",
+          "matplotlib/axes/_axes.py::Axes.bar_label",
+          "matplotlib/pyplot.py::bar_label",
+          "matplotlib/_afm.py::AFM.get_vertical_stem_width"
+        ],
+        "warm_ns": 470300,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · bar"
+        ],
+        "lines": [
+          2979,
+          2989
+        ],
+        "similarity": 0.5299,
+        "support": []
+      }
+    },
+    {
+      "query": "create subplots",
+      "expected": "matplotlib/pyplot.py::subplots",
+      "present": true,
+      "precise": {
+        "ns": 169393700,
+        "total": 5,
+        "candidates": 483,
+        "hits": [
+          "matplotlib/pyplot.py::subplots",
+          "matplotlib/figure.py::FigureBase.subplots",
+          "matplotlib/gridspec.py::GridSpecBase.subplots",
+          "matplotlib/pyplot.py::subplots_adjust",
+          "matplotlib/backend_bases.py::NavigationToolbar2.configure_subplots"
+        ]
+      },
+      "names": {
+        "ns": 6410900,
+        "total": 37,
+        "candidates": 42,
+        "hits": [
+          "matplotlib/pyplot.py::subplots",
+          "matplotlib/pyplot.py::subplots_adjust",
+          "matplotlib/figure.py::FigureBase.subplots",
+          "matplotlib/gridspec.py::GridSpecBase.subplots",
+          "matplotlib/backend_bases.py::NavigationToolbar2.configure_subplots"
+        ]
+      },
+      "summary": {
+        "ns": 9316000,
+        "total": 132,
+        "candidates": 217,
+        "hits": [
+          "matplotlib/pyplot.py::subplots",
+          "matplotlib/figure.py::FigureBase.subplots",
+          "matplotlib/pyplot.py::subplots_adjust",
+          "matplotlib/gridspec.py::GridSpecBase.subplots",
+          "matplotlib/backend_bases.py::NavigationToolbar2.configure_subplots"
+        ]
+      },
+      "hybrid": {
+        "ns": 10526400,
+        "total": 132,
+        "candidates": 217,
+        "hits": [
+          "matplotlib/pyplot.py::subplots",
+          "matplotlib/figure.py::FigureBase.subplots",
+          "matplotlib/pyplot.py::subplots_adjust",
+          "matplotlib/gridspec.py::GridSpecBase.subplots",
+          "matplotlib/backends/backend_qt.py::NavigationToolbar2QT.configure_subplots"
+        ],
+        "warm_ns": 535900,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · subplots",
+          "摘要 · create"
+        ],
+        "lines": [
+          1621,
+          1776,
+          1777
+        ],
+        "similarity": 0.966,
+        "support": []
+      }
+    },
+    {
+      "query": "save a figure",
+      "expected": "matplotlib/pyplot.py::savefig",
+      "present": true,
+      "precise": {
+        "ns": 202981300,
+        "total": 18,
+        "candidates": 559,
+        "hits": [
+          "matplotlib/backends/backend_webagg_core.py::NavigationToolbar2WebAgg.save_figure",
+          "matplotlib/backends/backend_macosx.py::NavigationToolbar2Mac.save_figure",
+          "matplotlib/backends/backend_qt.py::NavigationToolbar2QT.save_figure",
+          "matplotlib/backends/backend_gtk3.py::NavigationToolbar2GTK3.save_figure",
+          "matplotlib/backends/backend_gtk4.py::NavigationToolbar2GTK4.save_figure"
+        ]
+      },
+      "names": {
+        "ns": 7896000,
+        "total": 47,
+        "candidates": 50,
+        "hits": [
+          "matplotlib/backend_bases.py::NavigationToolbar2.save_figure",
+          "matplotlib/backends/_backend_tk.py::NavigationToolbar2Tk.save_figure",
+          "matplotlib/backends/backend_gtk3.py::NavigationToolbar2GTK3.save_figure",
+          "matplotlib/backends/backend_gtk4.py::NavigationToolbar2GTK4.save_figure",
+          "matplotlib/backends/backend_macosx.py::NavigationToolbar2Mac.save_figure"
+        ]
+      },
+      "summary": {
+        "ns": 18789300,
+        "total": 104,
+        "candidates": 890,
+        "hits": [
+          "matplotlib/backend_bases.py::NavigationToolbar2.save_figure",
+          "matplotlib/backends/_backend_tk.py::NavigationToolbar2Tk.save_figure",
+          "matplotlib/backends/backend_gtk3.py::NavigationToolbar2GTK3.save_figure",
+          "matplotlib/backends/backend_gtk4.py::NavigationToolbar2GTK4.save_figure",
+          "matplotlib/backends/backend_macosx.py::NavigationToolbar2Mac.save_figure"
+        ]
+      },
+      "hybrid": {
+        "ns": 18729400,
+        "total": 104,
+        "candidates": 890,
+        "hits": [
+          "matplotlib/backends/_backend_tk.py::NavigationToolbar2Tk.save_figure",
+          "matplotlib/backends/backend_gtk3.py::NavigationToolbar2GTK3.save_figure",
+          "matplotlib/backends/backend_gtk4.py::NavigationToolbar2GTK4.save_figure",
+          "matplotlib/backends/backend_qt.py::NavigationToolbar2QT.save_figure",
+          "matplotlib/backends/backend_wx.py::NavigationToolbar2Wx.save_figure"
+        ],
+        "warm_ns": 477700,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · figure",
+          "名称 · save"
+        ],
+        "lines": [
+          889,
+          890,
+          892,
+          893
+        ],
+        "similarity": 0.957,
+        "support": []
+      }
+    },
+    {
+      "query": "read an image",
+      "expected": "matplotlib/image.py::imread",
+      "present": true,
+      "precise": {
+        "ns": 172267200,
+        "total": 9,
+        "candidates": 509,
+        "hits": [
+          "matplotlib/style/core.py::read_style_directory",
+          "matplotlib/dviread.py::Dvi._read_arg",
+          "matplotlib/backends/registry.py::BackendRegistry._read_entry_points",
+          "matplotlib/testing/compare.py::_Converter._read_until",
+          "matplotlib/dviread.py::Vf._read"
+        ]
+      },
+      "names": {
+        "ns": 7499400,
+        "total": 52,
+        "candidates": 67,
+        "hits": [
+          "matplotlib/style/core.py::read_style_directory",
+          "matplotlib/mathtext.py::math_to_image",
+          "matplotlib/testing/decorators.py::image_comparison",
+          "matplotlib/image.py::composite_images",
+          "matplotlib/testing/compare.py::compare_images"
+        ]
+      },
+      "summary": {
+        "ns": 17210600,
+        "total": 107,
+        "candidates": 701,
+        "hits": [
+          "matplotlib/mathtext.py::math_to_image",
+          "matplotlib/testing/decorators.py::image_comparison",
+          "matplotlib/style/core.py::read_style_directory",
+          "matplotlib/backends/backend_wx.py::NavigationToolbar2Wx._icon",
+          "matplotlib/image.py::imread"
+        ]
+      },
+      "hybrid": {
+        "ns": 17001000,
+        "total": 107,
+        "candidates": 701,
+        "hits": [
+          "matplotlib/mathtext.py::math_to_image",
+          "matplotlib/testing/decorators.py::image_comparison",
+          "matplotlib/style/core.py::read_style_directory",
+          "matplotlib/backends/backend_wx.py::NavigationToolbar2Wx._icon",
+          "matplotlib/image.py::imread"
+        ],
+        "warm_ns": 499200,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · image",
+          "摘要 · an"
+        ],
+        "lines": [
+          108,
+          133,
+          134,
+          136,
+          137
+        ],
+        "similarity": 0.6226,
+        "support": []
+      }
+    },
+    {
+      "query": "convert color to hex",
+      "expected": "matplotlib/colors.py::to_hex",
+      "present": true,
+      "precise": {
+        "ns": 153721100,
+        "total": 12,
+        "candidates": 291,
+        "hits": [
+          "matplotlib/colors.py::to_hex",
+          "matplotlib/testing/compare.py::convert",
+          "matplotlib/testing/jpl_units/EpochConverter.py::EpochConverter.convert",
+          "matplotlib/units.py::ConversionInterface.convert",
+          "matplotlib/testing/jpl_units/StrConverter.py::StrConverter.convert"
+        ]
+      },
+      "names": {
+        "ns": 7431000,
+        "total": 59,
+        "candidates": 66,
+        "hits": [
+          "matplotlib/testing/compare.py::convert",
+          "matplotlib/colors.py::to_hex",
+          "matplotlib/testing/jpl_units/Epoch.py::Epoch.convert",
+          "matplotlib/dates.py::DateConverter.convert",
+          "matplotlib/testing/jpl_units/EpochConverter.py::EpochConverter.convert"
+        ]
+      },
+      "summary": {
+        "ns": 14026300,
+        "total": 123,
+        "candidates": 572,
+        "hits": [
+          "matplotlib/colors.py::to_hex",
+          "matplotlib/backends/qt_editor/figureoptions.py::figure_edit",
+          "matplotlib/testing/compare.py::convert",
+          "matplotlib/testing/jpl_units/Epoch.py::Epoch.convert",
+          "matplotlib/dates.py::DateConverter.convert"
+        ]
+      },
+      "hybrid": {
+        "ns": 15575700,
+        "total": 123,
+        "candidates": 572,
+        "hits": [
+          "matplotlib/colors.py::to_hex",
+          "matplotlib/backends/qt_editor/figureoptions.py::figure_edit",
+          "matplotlib/testing/compare.py::convert",
+          "matplotlib/testing/jpl_units/Epoch.py::Epoch.convert",
+          "matplotlib/testing/jpl_units/EpochConverter.py::EpochConverter.convert"
+        ],
+        "warm_ns": 408700,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · hex",
+          "摘要 · color",
+          "摘要 · convert"
+        ],
+        "lines": [
+          532,
+          548,
+          551
+        ],
+        "similarity": 0.9884,
+        "support": []
+      }
+    },
+    {
+      "query": "close a figure window",
+      "expected": "matplotlib/pyplot.py::close",
+      "present": true,
+      "precise": {
+        "ns": 204011300,
+        "total": 18,
+        "candidates": 582,
+        "hits": [
+          "matplotlib/pyplot.py::close",
+          "matplotlib/backends/backend_qt.py::MainWindow.closeEvent",
+          "matplotlib/dviread.py::Dvi.close",
+          "matplotlib/backends/backend_pgf.py::PdfPages.close",
+          "matplotlib/backends/backend_pdf.py::PdfPages.close"
+        ]
+      },
+      "names": {
+        "ns": 10658700,
+        "total": 87,
+        "candidates": 98,
+        "hits": [
+          "matplotlib/pyplot.py::close",
+          "matplotlib/pyplot.py::figure",
+          "matplotlib/dviread.py::Dvi.close",
+          "matplotlib/backends/backend_pdf.py::PdfFile.close",
+          "matplotlib/backends/backend_svg.py::XMLWriter.close"
+        ]
+      },
+      "summary": {
+        "ns": 22825500,
+        "total": 124,
+        "candidates": 982,
+        "hits": [
+          "matplotlib/pyplot.py::close",
+          "matplotlib/backends/backend_qt.py::FigureManagerQT.destroy",
+          "matplotlib/pyplot.py::figure",
+          "matplotlib/backends/backend_qt.py::MainWindow.closeEvent",
+          "matplotlib/backends/backend_pgf.py::PdfPages.close"
+        ]
+      },
+      "hybrid": {
+        "ns": 22117200,
+        "total": 124,
+        "candidates": 982,
+        "hits": [
+          "matplotlib/pyplot.py::close",
+          "matplotlib/backends/backend_qt.py::FigureManagerQT.destroy",
+          "matplotlib/pyplot.py::figure",
+          "matplotlib/backends/backend_qt.py::MainWindow.closeEvent",
+          "matplotlib/backends/backend_pgf.py::PdfPages.close"
+        ],
+        "warm_ns": 523600,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · close",
+          "摘要 · figure",
+          "摘要 · window"
+        ],
+        "lines": [
+          1170,
+          1195,
+          1199,
+          1201,
+          1202
+        ],
+        "similarity": 0.9497,
+        "support": []
+      }
+    },
+    {
+      "query": "choose a rendering backend",
+      "expected": "matplotlib/__init__.py::use",
+      "present": true,
+      "precise": {
+        "ns": 74478600,
+        "total": 2,
+        "candidates": 140,
+        "hits": [
+          "matplotlib/backends/qt_editor/_formlayout.py::ColorButton.choose_color",
+          "matplotlib/figure.py::Figure.draw_without_rendering"
+        ]
+      },
+      "names": {
+        "ns": 7438300,
+        "total": 13,
+        "candidates": 17,
+        "hits": [
+          "matplotlib/__init__.py::get_backend",
+          "matplotlib/__init__.py::validate_backend",
+          "matplotlib/backend_bases.py::register_backend",
+          "matplotlib/pyplot.py::switch_backend",
+          "matplotlib/rcsetup.py::validate_backend"
+        ]
+      },
+      "summary": {
+        "ns": 22172500,
+        "total": 121,
+        "candidates": 1311,
+        "hits": [
+          "matplotlib/backends/qt_editor/_formlayout.py::ColorButton.choose_color",
+          "matplotlib/backend_bases.py::FigureCanvasBase.draw_idle",
+          "matplotlib/figure.py::Figure.draw_without_rendering",
+          "matplotlib/backends/backend_macosx.py::NavigationToolbar2Mac.save_figure",
+          "matplotlib/__init__.py::use"
+        ]
+      },
+      "hybrid": {
+        "ns": 23309900,
+        "total": 121,
+        "candidates": 1311,
+        "hits": [
+          "matplotlib/backends/qt_editor/_formlayout.py::ColorButton.choose_color",
+          "matplotlib/backend_bases.py::FigureCanvasBase.draw_idle",
+          "matplotlib/figure.py::Figure.draw_without_rendering",
+          "matplotlib/backends/backend_macosx.py::NavigationToolbar2Mac.save_figure",
+          "matplotlib/__init__.py::get_backend"
+        ],
+        "warm_ns": 473500,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · choose",
+          "路径 · backend"
+        ],
+        "lines": [
+          72,
+          73,
+          74,
+          76,
+          77
+        ],
+        "similarity": 0.7697,
+        "support": []
+      }
+    },
+    {
+      "query": "add a legend",
+      "expected": "matplotlib/pyplot.py::legend",
+      "present": true,
+      "precise": {
+        "ns": 185339100,
+        "total": 56,
+        "candidates": 492,
+        "hits": [
+          "matplotlib/figure.py::_AxesStack.add",
+          "matplotlib/cbook.py::_OrderedSet.add",
+          "matplotlib/sankey.py::Sankey.add",
+          "matplotlib/pyplot.py::legend",
+          "matplotlib/axes/_axes.py::Axes.legend"
+        ]
+      },
+      "names": {
+        "ns": 8101700,
+        "total": 62,
+        "candidates": 80,
+        "hits": [
+          "matplotlib/pyplot.py::legend",
+          "matplotlib/axes/_axes.py::Axes.legend",
+          "matplotlib/figure.py::FigureBase.legend",
+          "matplotlib/sankey.py::Sankey.add",
+          "matplotlib/backends/_backend_tk.py::add_tooltip"
+        ]
+      },
+      "summary": {
+        "ns": 11887300,
+        "total": 100,
+        "candidates": 383,
+        "hits": [
+          "matplotlib/pyplot.py::legend",
+          "matplotlib/sankey.py::Sankey.add",
+          "matplotlib/legend_handler.py::HandlerBase.legend_artist",
+          "matplotlib/axes/_axes.py::Axes.legend",
+          "matplotlib/figure.py::FigureBase.legend"
+        ]
+      },
+      "hybrid": {
+        "ns": 13784100,
+        "total": 100,
+        "candidates": 383,
+        "hits": [
+          "matplotlib/pyplot.py::legend",
+          "matplotlib/sankey.py::Sankey.add",
+          "matplotlib/legend_handler.py::HandlerBase.legend_artist",
+          "matplotlib/axes/_axes.py::Axes.legend",
+          "matplotlib/figure.py::FigureBase.legend"
+        ],
+        "warm_ns": 465300,
+        "same": true
+      },
+      "evidence": {
+        "why": [
+          "名称 · legend"
+        ],
+        "lines": [
+          3627,
+          3628
+        ],
+        "similarity": 0.7692,
+        "support": []
+      }
+    },
+    {
+      "query": "quantum observatory",
+      "expected": null,
+      "present": false,
+      "precise": {
+        "ns": 45838100,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "names": {
+        "ns": 3614800,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "summary": {
+        "ns": 3723700,
+        "total": 0,
+        "candidates": 0,
+        "hits": []
+      },
+      "hybrid": {
+        "ns": 3885900,
+        "total": 0,
+        "candidates": 0,
+        "hits": [],
+        "warm_ns": 350600,
+        "same": true
+      }
+    }
+  ],
+  "after": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b"
+}
