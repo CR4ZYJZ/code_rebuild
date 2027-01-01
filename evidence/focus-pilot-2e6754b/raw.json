@@ -1,0 +1,909 @@
+{
+  "tickets": [
+    {
+      "query": "工单审核流程",
+      "expected": "review.py::review_ticket",
+      "all": {
+        "total": 1,
+        "candidates": 1,
+        "ns": 5239200,
+        "hits": [
+          {
+            "match": "review.py::review_ticket",
+            "why": [
+              "流程入口 · 直接调用 5 个函数",
+              "工单 → ticket",
+              "审核 → review",
+              "关键词 单审 审核 工单 核流",
+              "名称匹配"
+            ],
+            "score": 22.25
+          }
+        ]
+      },
+      "precise": {
+        "total": 1,
+        "candidates": 1,
+        "ns": 1575900,
+        "hits": [
+          {
+            "match": "review.py::review_ticket",
+            "why": [
+              "流程入口 · 直接调用 5 个函数",
+              "工单 → ticket",
+              "审核 → review",
+              "关键词 单审 审核 工单 核流",
+              "名称匹配"
+            ],
+            "score": 27.6681,
+            "terms": [
+              "审核",
+              "工单"
+            ],
+            "support": []
+          }
+        ]
+      }
+    },
+    {
+      "query": "审核权限检查",
+      "expected": "access.py::check_permission",
+      "all": {
+        "total": 1,
+        "candidates": 1,
+        "ns": 1094600,
+        "hits": [
+          {
+            "match": "review.py::review_ticket",
+            "why": [
+              "下游 check_permission · 权限 / 检查 L8",
+              "审核 → review",
+              "权限 → permission",
+              "检查 → check"
+            ],
+            "score": 13.7889
+          }
+        ]
+      },
+      "precise": {
+        "total": 1,
+        "candidates": 1,
+        "ns": 1148700,
+        "hits": [
+          {
+            "match": "access.py::check_permission",
+            "why": [
+              "权限 → permission",
+              "检查 → check",
+              "关键词 审核 权限 核权",
+              "概念 审核 · 权限 · 校验"
+            ],
+            "score": 18.9321,
+            "terms": [
+              "权限",
+              "检查"
+            ],
+            "support": []
+          }
+        ]
+      }
+    },
+    {
+      "query": "驳回工单",
+      "expected": "actions.py::reject_ticket",
+      "all": {
+        "total": 1,
+        "candidates": 1,
+        "ns": 1325400,
+        "hits": [
+          {
+            "match": "actions.py::reject_ticket",
+            "why": [
+              "驳回 → reject",
+              "工单 → ticket",
+              "关键词 回工 工单 驳回",
+              "概念 工单 · 驳回"
+            ],
+            "score": 14.5
+          }
+        ]
+      },
+      "precise": {
+        "total": 1,
+        "candidates": 1,
+        "ns": 1629000,
+        "hits": [
+          {
+            "match": "actions.py::reject_ticket",
+            "why": [
+              "驳回 → reject",
+              "工单 → ticket",
+              "关键词 回工 工单 驳回",
+              "概念 工单 · 驳回"
+            ],
+            "score": 21.0271,
+            "terms": [
+              "工单",
+              "驳回"
+            ],
+            "support": []
+          }
+        ]
+      }
+    },
+    {
+      "query": "通知",
+      "expected": "actions.py::notify",
+      "all": {
+        "total": 1,
+        "candidates": 1,
+        "ns": 856700,
+        "hits": [
+          {
+            "match": "actions.py::notify",
+            "why": [
+              "通知 → notify",
+              "关键词 通知",
+              "概念 通知"
+            ],
+            "score": 9.4
+          }
+        ]
+      },
+      "precise": {
+        "total": 1,
+        "candidates": 1,
+        "ns": 1016800,
+        "hits": [
+          {
+            "match": "actions.py::notify",
+            "why": [
+              "通知 → notify",
+              "关键词 通知",
+              "概念 通知"
+            ],
+            "score": 11.6487,
+            "terms": [
+              "通知"
+            ],
+            "support": []
+          }
+        ]
+      }
+    },
+    {
+      "query": "读取角色",
+      "expected": "access.py::read_roles",
+      "all": {
+        "total": 1,
+        "candidates": 1,
+        "ns": 1011300,
+        "hits": [
+          {
+            "match": "access.py::read_roles",
+            "why": [
+              "读取 → read",
+              "角色 → roles",
+              "关键词 角色 读取",
+              "概念 角色 · 读取"
+            ],
+            "score": 13.7997
+          }
+        ]
+      },
+      "precise": {
+        "total": 1,
+        "candidates": 1,
+        "ns": 802500,
+        "hits": [
+          {
+            "match": "access.py::read_roles",
+            "why": [
+              "读取 → read",
+              "角色 → roles",
+              "关键词 角色 读取",
+              "概念 角色 · 读取"
+            ],
+            "score": 18.2972,
+            "terms": [
+              "角色",
+              "读取"
+            ],
+            "support": []
+          }
+        ]
+      }
+    },
+    {
+      "query": "量子天文台",
+      "expected": null,
+      "all": {
+        "total": 0,
+        "candidates": 0,
+        "ns": 431900,
+        "hits": []
+      },
+      "precise": {
+        "total": 0,
+        "candidates": 0,
+        "ns": 408600,
+        "hits": []
+      }
+    }
+  ],
+  "django": [
+    {
+      "query": "分页获取指定页面，页码超出范围时怎么办",
+      "expected": "django/core/paginator.py::Paginator.get_page",
+      "all": {
+        "total": 2051,
+        "candidates": 2051,
+        "ns": 2493526400,
+        "hits": [
+          {
+            "match": "django/core/paginator.py::Paginator.get_page",
+            "why": [
+              "分页 → paginator",
+              "获取 → get",
+              "页面 → page",
+              "页码 → page"
+            ],
+            "score": 19.0
+          },
+          {
+            "match": "django/core/paginator.py::Paginator.get_elided_page_range",
+            "why": [
+              "分页 → paginator",
+              "获取 → get",
+              "页面 → page",
+              "页码 → page"
+            ],
+            "score": 16.6387
+          },
+          {
+            "match": "django/core/paginator.py::Paginator.page",
+            "why": [
+              "下游 Paginator._get_page · 获取 L94",
+              "分页 → paginator",
+              "获取 → get",
+              "页面 → page"
+            ],
+            "score": 15.8
+          },
+          {
+            "match": "django/views/generic/list.py::MultipleObjectMixin.get_paginator",
+            "why": [
+              "分页 → paginator",
+              "获取 → get",
+              "页面 → page",
+              "页码 → page"
+            ],
+            "score": 12.85
+          },
+          {
+            "match": "django/contrib/admin/options.py::ModelAdmin.get_paginator",
+            "why": [
+              "分页 → paginator",
+              "获取 → get",
+              "页面 → page",
+              "页码 → page"
+            ],
+            "score": 12.85
+          }
+        ]
+      },
+      "precise": {
+        "total": 7,
+        "candidates": 2051,
+        "ns": 1127645300,
+        "hits": [
+          {
+            "match": "django/core/paginator.py::Paginator.get_page",
+            "why": [
+              "分页 → paginator",
+              "获取 → get",
+              "页面 → page",
+              "页码 → page"
+            ],
+            "score": 41.0776,
+            "terms": [
+              "分页",
+              "获取",
+              "页面"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/core/paginator.py::Paginator.get_elided_page_range",
+            "why": [
+              "分页 → paginator",
+              "获取 → get",
+              "页面 → page",
+              "页码 → page"
+            ],
+            "score": 38.7163,
+            "terms": [
+              "分页",
+              "获取",
+              "页面"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/core/paginator.py::Paginator._get_page",
+            "why": [
+              "分页 → paginator",
+              "获取 → get",
+              "页面 → page",
+              "页码 → page"
+            ],
+            "score": 37.1736,
+            "terms": [
+              "分页",
+              "获取",
+              "页面"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/core/paginator.py::Paginator.num_pages",
+            "why": [
+              "分页 → paginator",
+              "页面 → pages",
+              "页码 → pages",
+              "对象 paginator · 方法 pages"
+            ],
+            "score": 30.2459,
+            "terms": [
+              "分页",
+              "页面"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/views/generic/list.py::MultipleObjectMixin.get_paginator",
+            "why": [
+              "分页 → paginator",
+              "获取 → get",
+              "页面 → page",
+              "页码 → page"
+            ],
+            "score": 25.5395,
+            "terms": [
+              "分页",
+              "获取"
+            ],
+            "support": []
+          }
+        ]
+      }
+    },
+    {
+      "query": "分页器校验页码",
+      "expected": "django/core/paginator.py::Paginator.validate_number",
+      "all": {
+        "total": 504,
+        "candidates": 504,
+        "ns": 359218500,
+        "hits": [
+          {
+            "match": "django/core/paginator.py::Paginator.validate_number",
+            "why": [
+              "分页器 → paginator",
+              "校验页码 → validate",
+              "对象 paginator · 方法 validate",
+              "概念 校验"
+            ],
+            "score": 12.6679
+          },
+          {
+            "match": "django/core/paginator.py::Paginator.get_page",
+            "why": [
+              "下游 Paginator.validate_number · 校验页码 L80",
+              "分页器 → paginator",
+              "校验页码 → validate",
+              "函数体 校验 L80"
+            ],
+            "score": 7.3323
+          },
+          {
+            "match": "django/contrib/gis/gdal/srs.py::SpatialReference.validate",
+            "why": [
+              "校验页码 → validate",
+              "概念 校验",
+              "函数体 校验 L189"
+            ],
+            "score": 7.1
+          },
+          {
+            "match": "django/db/models/fields/related.py::ForeignKey.validate",
+            "why": [
+              "校验页码 → validate",
+              "概念 校验",
+              "函数体 校验 L1125"
+            ],
+            "score": 7.1
+          },
+          {
+            "match": "django/db/models/fields/json.py::JSONField.validate",
+            "why": [
+              "校验页码 → validate",
+              "概念 校验",
+              "函数体 校验 L127"
+            ],
+            "score": 7.1
+          }
+        ]
+      },
+      "precise": {
+        "total": 3,
+        "candidates": 504,
+        "ns": 326998800,
+        "hits": [
+          {
+            "match": "django/core/paginator.py::Paginator.validate_number",
+            "why": [
+              "分页器 → paginator",
+              "校验页码 → validate",
+              "对象 paginator · 方法 validate",
+              "概念 校验"
+            ],
+            "score": 25.9405,
+            "terms": [
+              "分页器",
+              "校验页码"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/core/paginator.py::Paginator.get_page",
+            "why": [
+              "1 跳佐证 · Paginator.validate_number",
+              "下游 Paginator.validate_number · 校验页码 L80",
+              "分页器 → paginator",
+              "校验页码 → validate"
+            ],
+            "score": 16.7518,
+            "terms": [
+              "分页器"
+            ],
+            "support": [
+              {
+                "source": "django/core/paginator.py::Paginator.get_page",
+                "target": "django/core/paginator.py::Paginator.validate_number",
+                "line": 80,
+                "order": 1,
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "match": "django/core/paginator.py::Paginator.get_elided_page_range",
+            "why": [
+              "1 跳佐证 · Paginator.validate_number",
+              "下游 Paginator.validate_number · 校验页码 L160",
+              "分页器 → paginator",
+              "校验页码 → validate"
+            ],
+            "score": 16.3006,
+            "terms": [
+              "分页器"
+            ],
+            "support": [
+              {
+                "source": "django/core/paginator.py::Paginator.get_elided_page_range",
+                "target": "django/core/paginator.py::Paginator.validate_number",
+                "line": 160,
+                "order": 1,
+                "condition": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "query": "发送邮件",
+      "expected": "django/core/mail/__init__.py::send_mail",
+      "all": {
+        "total": 202,
+        "candidates": 202,
+        "ns": 175708400,
+        "hits": [
+          {
+            "match": "django/contrib/auth/forms.py::PasswordResetForm.send_mail",
+            "why": [
+              "发送邮件 → mail",
+              "概念 邮件",
+              "函数体 邮件 L426"
+            ],
+            "score": 8.025
+          },
+          {
+            "match": "django/utils/html.py::Urlizer.is_email_simple",
+            "why": [
+              "发送邮件 → email",
+              "概念 邮件",
+              "函数体 邮件 L469"
+            ],
+            "score": 8.025
+          },
+          {
+            "match": "django/utils/log.py::AdminEmailHandler.send_mail",
+            "why": [
+              "发送邮件 → mail",
+              "概念 邮件",
+              "函数体 邮件 L138"
+            ],
+            "score": 8.025
+          },
+          {
+            "match": "django/contrib/auth/base_user.py::BaseUserManager.normalize_email",
+            "why": [
+              "发送邮件 → email",
+              "概念 邮件",
+              "函数体 邮件 L27"
+            ],
+            "score": 7.4392
+          },
+          {
+            "match": "django/core/mail/__init__.py::mail_admins",
+            "why": [
+              "发送邮件 → mail",
+              "概念 邮件",
+              "函数体 邮件 L130"
+            ],
+            "score": 7.4392
+          }
+        ]
+      },
+      "precise": {
+        "total": 34,
+        "candidates": 202,
+        "ns": 203672400,
+        "hits": [
+          {
+            "match": "django/contrib/auth/forms.py::PasswordResetForm.send_mail",
+            "why": [
+              "发送邮件 → mail",
+              "概念 邮件",
+              "函数体 邮件 L426"
+            ],
+            "score": 12.1501,
+            "terms": [
+              "发送邮件"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/utils/html.py::Urlizer.is_email_simple",
+            "why": [
+              "发送邮件 → email",
+              "概念 邮件",
+              "函数体 邮件 L469"
+            ],
+            "score": 12.1501,
+            "terms": [
+              "发送邮件"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/utils/log.py::AdminEmailHandler.send_mail",
+            "why": [
+              "发送邮件 → mail",
+              "概念 邮件",
+              "函数体 邮件 L138"
+            ],
+            "score": 12.1501,
+            "terms": [
+              "发送邮件"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/contrib/auth/base_user.py::BaseUserManager.normalize_email",
+            "why": [
+              "发送邮件 → email",
+              "概念 邮件",
+              "函数体 邮件 L27"
+            ],
+            "score": 11.5643,
+            "terms": [
+              "发送邮件"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/core/mail/__init__.py::mail_admins",
+            "why": [
+              "发送邮件 → mail",
+              "概念 邮件",
+              "函数体 邮件 L130"
+            ],
+            "score": 11.5643,
+            "terms": [
+              "发送邮件"
+            ],
+            "support": []
+          }
+        ]
+      }
+    },
+    {
+      "query": "HTML 转义",
+      "expected": "django/utils/html.py::escape",
+      "all": {
+        "total": 153,
+        "candidates": 153,
+        "ns": 131154900,
+        "hits": [
+          {
+            "match": "django/utils/html.py::escape",
+            "why": [
+              "转义 → escape",
+              "关键词 html",
+              "函数体 html L59"
+            ],
+            "score": 6.9
+          },
+          {
+            "match": "django/utils/html.py::conditional_escape",
+            "why": [
+              "转义 → escape",
+              "关键词 html",
+              "函数体 html L123"
+            ],
+            "score": 6.525
+          },
+          {
+            "match": "django/template/defaultfilters.py::force_escape",
+            "why": [
+              "转义 → escape",
+              "关键词 html"
+            ],
+            "score": 6.525
+          },
+          {
+            "match": "django/template/defaultfilters.py::escape_filter",
+            "why": [
+              "转义 → escape"
+            ],
+            "score": 6.025
+          },
+          {
+            "match": "django/utils/html.py::format_html",
+            "why": [
+              "下游 conditional_escape · 转义 L144",
+              "转义 → escape",
+              "关键词 html",
+              "函数体 html L139"
+            ],
+            "score": 5.9887
+          }
+        ]
+      },
+      "precise": {
+        "total": 9,
+        "candidates": 153,
+        "ns": 140632500,
+        "hits": [
+          {
+            "match": "django/utils/html.py::escape",
+            "why": [
+              "转义 → escape",
+              "关键词 html",
+              "函数体 html L59"
+            ],
+            "score": 13.2932,
+            "terms": [
+              "转义"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/utils/html.py::conditional_escape",
+            "why": [
+              "转义 → escape",
+              "关键词 html",
+              "函数体 html L123"
+            ],
+            "score": 12.9182,
+            "terms": [
+              "转义"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/template/defaultfilters.py::force_escape",
+            "why": [
+              "转义 → escape",
+              "关键词 html"
+            ],
+            "score": 12.9182,
+            "terms": [
+              "转义"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/utils/html.py::format_html",
+            "why": [
+              "1 跳佐证 · conditional_escape",
+              "下游 conditional_escape · 转义 L144",
+              "转义 → escape",
+              "关键词 html"
+            ],
+            "score": 12.6823,
+            "terms": [
+              "html"
+            ],
+            "support": [
+              {
+                "source": "django/utils/html.py::format_html",
+                "target": "django/utils/html.py::conditional_escape",
+                "line": 144,
+                "order": 3,
+                "condition": ""
+              }
+            ]
+          },
+          {
+            "match": "django/template/defaultfilters.py::escape_filter",
+            "why": [
+              "转义 → escape"
+            ],
+            "score": 12.4182,
+            "terms": [
+              "转义"
+            ],
+            "support": []
+          }
+        ]
+      }
+    },
+    {
+      "query": "URL reverse",
+      "expected": "django/urls/base.py::reverse",
+      "all": {
+        "total": 303,
+        "candidates": 303,
+        "ns": 196121700,
+        "hits": [
+          {
+            "match": "django/urls/base.py::reverse",
+            "why": [
+              "问题中的标识符",
+              "关键词 reverse",
+              "函数体 reverse · url L53, L98"
+            ],
+            "score": 6.275
+          },
+          {
+            "match": "django/urls/resolvers.py::URLResolver.reverse",
+            "why": [
+              "问题中的标识符",
+              "关键词 reverse url",
+              "函数体 reverse L742"
+            ],
+            "score": 6.0
+          },
+          {
+            "match": "django/db/models/query.py::QuerySet.reverse",
+            "why": [
+              "问题中的标识符",
+              "关键词 reverse",
+              "函数体 reverse L1763"
+            ],
+            "score": 5.5
+          },
+          {
+            "match": "django/contrib/gis/geos/mutable_list.py::ListMixin.reverse",
+            "why": [
+              "问题中的标识符",
+              "关键词 reverse"
+            ],
+            "score": 5.5
+          },
+          {
+            "match": "django/core/files/storage/base.py::Storage.url",
+            "why": [
+              "问题中的标识符",
+              "关键词 url",
+              "函数体 url L179"
+            ],
+            "score": 5.5
+          }
+        ]
+      },
+      "precise": {
+        "total": 13,
+        "candidates": 303,
+        "ns": 203068600,
+        "hits": [
+          {
+            "match": "django/urls/resolvers.py::URLResolver.reverse",
+            "why": [
+              "问题中的标识符",
+              "关键词 reverse url",
+              "函数体 reverse L742"
+            ],
+            "score": 14.6744,
+            "terms": [
+              "reverse",
+              "url"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/urls/base.py::reverse",
+            "why": [
+              "问题中的标识符",
+              "关键词 reverse",
+              "函数体 reverse · url L53, L98"
+            ],
+            "score": 11.0343,
+            "terms": [
+              "reverse"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/urls/resolvers.py::URLResolver.reverse_dict",
+            "why": [
+              "关键词 reverse url",
+              "函数体 reverse L622"
+            ],
+            "score": 10.6744,
+            "terms": [
+              "reverse",
+              "url"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/db/models/query.py::QuerySet.reverse",
+            "why": [
+              "问题中的标识符",
+              "关键词 reverse",
+              "函数体 reverse L1763"
+            ],
+            "score": 10.2593,
+            "terms": [
+              "reverse"
+            ],
+            "support": []
+          },
+          {
+            "match": "django/contrib/gis/geos/mutable_list.py::ListMixin.reverse",
+            "why": [
+              "问题中的标识符",
+              "关键词 reverse"
+            ],
+            "score": 10.2593,
+            "terms": [
+              "reverse"
+            ],
+            "support": []
+          }
+        ]
+      }
+    },
+    {
+      "query": "量子天文台",
+      "expected": null,
+      "all": {
+        "total": 0,
+        "candidates": 0,
+        "ns": 82960900,
+        "hits": []
+      },
+      "precise": {
+        "total": 0,
+        "candidates": 0,
+        "ns": 83553000,
+        "hits": []
+      }
+    }
+  ]
+}

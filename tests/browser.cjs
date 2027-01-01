@@ -75,6 +75,7 @@ async function run() {
     assert.equal(await $('#panSelection').inputValue(),'precise');
     await $('#panLens').click();
     await $('#panWorld .panUnit').nth(7).waitFor();
+    if(process.env.FOCUS_SCREEN)await page.screenshot({path:process.env.FOCUS_SCREEN});
     assert.equal(await $('#panWorld path.panHot').count(),2);
     await $('#panDirection').selectOption('in');
     await page.waitForFunction(()=>document.querySelectorAll('#panWorld .panUnit').length===3);

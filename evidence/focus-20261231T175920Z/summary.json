@@ -1,0 +1,157 @@
+{
+  "tickets": {
+    "checks": {
+      "source": true,
+      "graph": true,
+      "knowledge": true,
+      "diagnostics": true,
+      "parts": true,
+      "sync": true,
+      "behavior": true,
+      "queries": true,
+      "focus": true,
+      "feedback": true,
+      "batches": true,
+      "observed": true
+    },
+    "functions": 8,
+    "calls": 8,
+    "cards": 4,
+    "updated": 1,
+    "issues": {
+      "coupling": 1
+    },
+    "matched": 33,
+    "parts": 3,
+    "crossings": 5,
+    "suite": {
+      "total": 6,
+      "successful": 6,
+      "skipped": 0,
+      "passed": true
+    },
+    "retrieval": {
+      "all": {
+        "first": 4,
+        "top5": 4,
+        "positive": 5,
+        "empty_correct": 1,
+        "negative": 1,
+        "cards": 5
+      },
+      "precise": {
+        "first": 5,
+        "top5": 5,
+        "positive": 5,
+        "empty_correct": 1,
+        "negative": 1,
+        "cards": 5
+      }
+    },
+    "coverage": {
+      "status": "covered",
+      "pairs": [
+        {
+          "source": "review.py::review_ticket",
+          "target": "access.py::check_permission",
+          "hits": 33
+        },
+        {
+          "source": "review.py::review_ticket",
+          "target": "actions.py::approve_ticket",
+          "hits": 4
+        },
+        {
+          "source": "review.py::review_ticket",
+          "target": "actions.py::notify",
+          "hits": 13
+        },
+        {
+          "source": "review.py::review_ticket",
+          "target": "actions.py::record_review",
+          "hits": 17
+        },
+        {
+          "source": "review.py::review_ticket",
+          "target": "actions.py::reject_ticket",
+          "hits": 13
+        }
+      ],
+      "observed": 5,
+      "expected": 5
+    },
+    "focused": 8,
+    "boundary": 0
+  },
+  "django": {
+    "checks": {
+      "source": true,
+      "graph": true,
+      "knowledge": true,
+      "diagnostics": true,
+      "parts": true,
+      "sync": true,
+      "behavior": true,
+      "queries": true,
+      "focus": true,
+      "feedback": true,
+      "batches": true,
+      "observed": true
+    },
+    "functions": 9122,
+    "calls": 6067,
+    "cards": 4204,
+    "updated": 3,
+    "issues": {
+      "coupling": 403,
+      "duplicate": 230,
+      "cycle": 73
+    },
+    "matched": 88,
+    "parts": 2,
+    "crossings": 2,
+    "suite": {
+      "total": 62,
+      "successful": 61,
+      "skipped": 1,
+      "passed": true
+    },
+    "retrieval": {
+      "all": {
+        "first": 4,
+        "top5": 4,
+        "positive": 5,
+        "empty_correct": 1,
+        "negative": 1,
+        "cards": 3213
+      },
+      "precise": {
+        "first": 4,
+        "top5": 4,
+        "positive": 5,
+        "empty_correct": 1,
+        "negative": 1,
+        "cards": 46
+      }
+    },
+    "coverage": {
+      "status": "covered",
+      "pairs": [
+        {
+          "source": "django/core/paginator.py::Paginator.get_page",
+          "target": "django/core/paginator.py::Paginator.validate_number",
+          "hits": 47
+        },
+        {
+          "source": "django/core/paginator.py::Paginator.page",
+          "target": "django/core/paginator.py::Paginator.validate_number",
+          "hits": 88
+        }
+      ],
+      "observed": 2,
+      "expected": 2
+    },
+    "focused": 4,
+    "boundary": 2
+  }
+}

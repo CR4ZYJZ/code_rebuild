@@ -2,6 +2,12 @@
 
 [简体中文](README.md) · English quick start and interface overview. The full design and pilot notes are in Chinese.
 
+## Focus on one workflow
+
+In **项目全景与知识库**, search for “工单审核流程”, set the entry as the starting point (**设为起点**) and click **业务聚焦**. Select `set_status` to inspect one path. The graph lets you change direction and depth or return to the project map. Switch from **精选** to **全部匹配** to review the wider candidate set. The workbench stores local diagnostic decisions and flags changed evidence for review. [Guide](docs/adr/0015-focus.md) · [Paired trials](evidence/focus.md)
+
+![Django pagination call neighborhood](docs/images/focus-django.png)
+
 ## Explore a whole project
 
 Open **项目全景与知识库** and search for “工单审核流程”. Select **设为起点** on the review entry, then choose `set_status` from the members. Click a highlighted edge to inspect the call site. The local knowledge base groups evidence by responsibility or module. **架构检查** lists cycle, fan-out and duplication candidates for human review. Approved groups can be split into packages in an isolated copy. [Design and limits](docs/adr/0014-panorama.md) · [Ticket and Django runs, including the failed check](evidence/panorama.md)
