@@ -2,6 +2,8 @@
 from collections import Counter, defaultdict
 import json
 import math
+from pathlib import Path
+from hashlib import sha256
 
 from . import curation, insight, reasoning, precision
 from .contracts import TICKETS
@@ -10,6 +12,10 @@ from .registry import fingerprint
 from .snapshot import consistent
 
 VERSION = "knowledge/2"
+# Reuse survives restarts but never crosses a ranking or vocabulary upgrade.
+RANKING = fingerprint([sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+                       for name in ("precision.py","reasoning.py","bilingual.py","search.py","units.py",
+                                    "knowledge.py","intent.txt","glossary.txt","concepts.txt")])
 TABLES = """
 CREATE TABLE IF NOT EXISTS knowledge(id TEXT PRIMARY KEY, digest TEXT, data TEXT);
 CREATE TABLE IF NOT EXISTS knowledge_models(snapshot TEXT PRIMARY KEY, data TEXT);
@@ -141,7 +147,7 @@ def _search(index,query,scope,offset,stamp,vector,records,selection):
     profiles = _models(index)
     token=None
     if query and selection=="precise" and not records and vector is None:
-        token=fingerprint(["local-answers/1",VERSION,graph.stamp,view["stamp"],query,scope,offset,profiles])
+        token=fingerprint([RANKING,VERSION,graph.stamp,view["stamp"],query,scope,offset,profiles])
         row=index.db.execute("SELECT data FROM local_answers WHERE token=?",(token,)).fetchone()
         if row:
             return dict(json.loads(row[0]),cached=True,built=built)

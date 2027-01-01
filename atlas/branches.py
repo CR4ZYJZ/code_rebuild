@@ -9,7 +9,7 @@ TABLES="""
 CREATE TABLE IF NOT EXISTS branch_segments(
  key TEXT PRIMARY KEY, digest TEXT NOT NULL, data TEXT NOT NULL);
 """
-VERSION="branch-segments/1"
+VERSION="branch-segments/2"
 CHOICES={"成立","不成立","循环体","正常结束","捕获","其他异常","可能异常","可能抑制异常","匹配","不匹配"}
 
 
@@ -23,14 +23,16 @@ def _segment(index,graph,key,cache):
         cache["reused"]+=1
         return json.loads(hit[0])
     cache["built"]+=1
-    flow=regions.inspect_flow(index,key,32)
+    flow=regions._inspect(index,key,32,128)
     nodes=[]
     for step in flow["nodes"]:
         edges=[outgoing[c["order"]] for c in step["calls"] if c["order"] in outgoing]
         unknown=[c["expression"] for c in step["calls"] if not c["target"]]
         nodes.append(dict(key=key,line=step["line"],text=step["text"],kind=step["kind"],
             calls=edges,unresolved=unknown,omitted=step["omitted"]))
-    record=dict(nodes=nodes,paths=flow["paths"],bounded=flow["bounded"])
+    record=dict(nodes=nodes,paths=flow["paths"],bounded=flow["bounded"],
+                links=[s["links"] for s in flow["nodes"]],entry=flow["entry"],
+                incomplete=flow["truncated"] or any(n["omitted"] or n["kind"]=="unknown" for n in nodes))
     index.db.execute("INSERT OR REPLACE INTO branch_segments VALUES(?,?,?)",
                      (key,digest,json.dumps(record,ensure_ascii=False)))
     return record
@@ -38,6 +40,13 @@ def _segment(index,graph,key,cache):
 
 def _describe(steps,chain,outcome):
     conditions=[{k:s[k] for k in ("key","line","text","label")} for s in steps if s["label"] in CHOICES]
+    # Conditional expressions and boolean short circuits can share a source line.
+    for edge in chain:
+        known={c["text"] if c["label"]!="不成立" else "not ("+c["text"]+")"
+               for c in conditions if c["key"]==edge["source"]}
+        guard=edge["condition"]
+        if guard and not set(guard.split(" ∧ ")).issubset(known):
+            conditions.append(dict(key=edge["source"],line=edge["line"],label="调用条件",text=guard))
     calls=[c for s in steps for c in s["calls"]]
     uncertain=(outcome in ("limit","unknown") or any(
         s["label"] in ("可能异常","可能抑制异常") or s["omitted"] or s["kind"]=="unknown" for s in steps))
@@ -61,6 +70,27 @@ def _ancestors(graph,target,depth):
                 and (e["source"],e["order"]) not in graph.inactive
                 for k in frontier for e in graph.sites[k])
     return reachable,further
+
+
+def _prefixes(block):
+    """Visit a call before exploring the rest of its surrounding function."""
+    queue=deque([(block["entry"],[],[])])
+    visited=0
+    while queue and visited<4096:
+        i,trail,steps=queue.popleft()
+        visited+=1
+        if isinstance(i,str):
+            continue
+        if trail.count(i)>=2 or len(trail)>=96:
+            yield None
+            continue
+        step=block["nodes"][i]
+        for edge in step["calls"]:
+            yield steps,step,edge
+        for link in block["links"][i]:
+            queue.append((link["to"],trail+[i],steps+[dict(step,label=link["label"])]))
+    if queue:
+        yield None
 
 
 @consistent
@@ -87,42 +117,45 @@ def analyze(index,key,target="",stamp="",depth=5,limit=12):
                 break
             segments[here]=_segment(index,graph,here,cache)
         block=segments[here]
-        bounded|=block["bounded"]
-        for path in block["paths"]:
-            steps=list(prior)
-            for i,label in zip(path["nodes"],path["labels"]):
-                step=block["nodes"][i]
-                if target:
-                    for edge in step["calls"]:
-                        child=edge["target"]
-                        if child in seen:
-                            bounded=True
-                            continue
-                        if child not in reachable:
-                            bounded|=further
-                            continue
-                        # Entering a call precedes the result of its containing statement.
-                        prefix=steps+[dict(step,label="调用",calls=[edge])]
-                        route=chain+[edge]
-                        sig=fingerprint([prefix,route])
-                        if sig in queued:
-                            continue
-                        if len(queued)>=512 or len(route)>depth:
-                            bounded=True
-                            continue
-                        queued.add(sig)
-                        if child==target:
-                            match=_describe(prefix,route,"target")
-                            results[match["id"]]=match
-                        else:
-                            todo.append((child,prefix,route,seen|{child}))
-                steps.append(dict(step,label=label))
-            if not target:
+        bounded|=block["incomplete"]
+        if not target:
+            bounded|=block["bounded"]
+            for path in block["paths"]:
+                steps=[dict(block["nodes"][i],label=label)
+                       for i,label in zip(path["nodes"],path["labels"])]
                 match=_describe(steps,[],path["outcome"])
                 results[match["id"]]=match
-            if len(results)>limit:
+            bounded|=len(results)>limit
+            break
+        for item in _prefixes(block):
+            if item is None:
+                bounded=True
+                continue
+            steps,step,edge=item
+            child=edge["target"]
+            if child in seen:
+                bounded=True
+                continue
+            if child not in reachable:
+                bounded|=further
+                continue
+            if len(queued)>=512 or len(chain)>=depth:
                 bounded=True
                 break
+            prefix=prior+steps+[dict(step,line=edge["line"],label="调用",calls=[edge])]
+            route=chain+[edge]
+            sig=fingerprint([prefix,route])
+            if sig in queued:
+                continue
+            queued.add(sig)
+            if child==target:
+                match=_describe(prefix,route,"target")
+                results[match["id"]]=match
+                if len(results)>limit:
+                    bounded=True
+                    break
+            else:
+                todo.append((child,prefix,route,seen|{child}))
     return dict(key=key,target=target,stamp=overlay["stamp"],paths=list(results.values())[:limit],
                 bounded=bool(bounded or todo),cache=cache,depth=depth,limit=limit,
                 label=overlay["groups"][overlay["owner"][key]]["label"])

@@ -216,7 +216,7 @@ export function sheetEditor({el,api,review}){
   };
   $('sheetReview').onclick=()=>{
     const ids=members(),entry=ids.includes(focus)?focus:ids[0];
-    if(!entry)return;
+    if(!entry||saving)return;
     if(dirty())return message('请先保存布局，再带入业务校正。');
     panel.close();review({entry,keys:ids,label:field.value.trim()||entry.split('::')[1],stamp:sheet.stamp});
   };
@@ -226,7 +226,10 @@ export function sheetEditor({el,api,review}){
       e.preventDefault();if(e.shiftKey)restore(redo,undo);else restore(undo,redo);
     }
   };
-  const leave=()=>!dirty()||confirm('放弃未保存的画布修改？');
+  const leave=()=>{
+    if(saving){message('正在保存，请稍候再关闭。');return false;}
+    return !dirty()||confirm('放弃未保存的画布修改？');
+  };
   panel.oncancel=e=>{if(!leave())e.preventDefault();};
   panel.onclose=()=>{session++;drag=null;};
   $('sheetClose').onclick=()=>{if(leave())panel.close();};

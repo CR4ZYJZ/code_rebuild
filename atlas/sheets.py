@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS engineering.sheets(
 
 def _scope(index,keys,stamp):
     graph,view=insight.partition(index,stamp)
-    if (not stamp or not 1<=len(keys)<=48 or not all(type(k)==str and k in graph.nodes for k in keys)
+    if (not stamp or not 1<=len(keys)<=49 or not all(type(k)==str and k in graph.nodes for k in keys)
             or len(set(keys))!=len(keys)):
         raise ValueError("Bad selection")
     level=graph.nodes[keys[0]]["level"]

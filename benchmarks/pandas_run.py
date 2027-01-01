@@ -134,7 +134,7 @@ def run():
     spec=load(SPEC)
     meta=dict(format="pandas/1",start=utc(),revision=git("rev-parse","HEAD"),dirty=False,
               spec=sha(SPEC),inputs=inputs(),python=sys.version,platform=platform.system())
-    raw,ranking,summary={},{},{}
+    raw,ranking,summary={},[],{}
     with patch("atlas.providers.post",side_effect=RuntimeError("Offline")) as guard:
         try:
             stage(root,spec)

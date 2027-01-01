@@ -23,7 +23,7 @@ export function branches({el,act,request}){
     code.scrollTop=current?current.offsetTop-code.clientHeight*.33:0;
     const reasons=$('branchFacts');
     reasons.replaceChildren(el('h4','本条路径的条件'));
-    for(const c of path.conditions)reasons.append(el('p','L'+c.line+'　'+c.label+' · '+c.text));
+    for(const c of path.conditions)reasons.append(el('p',short(c.key)+' L'+c.line+'　'+c.label+' · '+c.text));
     if(!path.conditions.length)reasons.append(el('p','当前范围内没有显式分支。'));
     if(path.unresolved)reasons.append(el('small',path.unresolved+' 个调用未解析，可能包含外部依赖。'));
     if(path.uncertain)reasons.append(el('p','存在推断的异常转移或未展开语句，请核对源码。','brCaution'));
@@ -97,6 +97,8 @@ export function branches({el,act,request}){
   };
   async function loadBeforeOpening(){
     panel.showModal();
+    $('branchTitle').textContent=short(key);$('branchCache').textContent='';$('branchCount').textContent='';
+    $('branchFunction').textContent='';$('branchLocation').textContent='';
     $('branchMode').hidden=true;filter.replaceChildren();
     lanes.replaceChildren();code.replaceChildren();$('branchFacts').replaceChildren();
     $('branchNotice').textContent='正在读取调用与分支证据…';

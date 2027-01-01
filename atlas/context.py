@@ -159,15 +159,19 @@ def pack(index, key, pin="", budget=3000):
             blocks.append(line)
             transfers.append(number)
     alternatives=[]
-    partial_routes=False
+    partial_routes=bool(pin and pin!=key and budget<1200)
     if pin and pin!=key and budget>=1200:
         from .branches import analyze
         result=analyze(index,key,pin,limit=4)
         partial_routes=result["bounded"]
         for path in result["paths"]:
-            guards="、".join(c["text"][:40]+" "+c["label"] for c in path["conditions"][:3])
-            calls=" → ".join(e["source"].split("::")[-1]+" L"+str(e["line"]) for e in path["chain"])
-            note=" · 未穷尽" if result["bounded"] else ""
+            conditions=path["conditions"]
+            shortened=len(conditions)>6 or any(len(c["text"])>80 for c in conditions)
+            partial_routes|=shortened
+            guards="、".join(c["text"][:80]+" "+c["label"] for c in conditions[:6])
+            calls=" → ".join(e["source"].split("::")[-1]+" L"+str(e["line"])+"#"+str(e["order"])
+                             for e in path["chain"])
+            note=" · 未穷尽" if result["bounded"] or shortened else ""
             line=f'[静态候选路径{note}] {calls} → {pin.split("::")[-1]}　{guards}'
             if len("\n\n".join(blocks+[line]))<=budget//2:
                 alternatives.append(path["id"])

@@ -59,6 +59,25 @@ class Branches(Fixture):
         hit=api(idx,"branches",key="a.py::a",target="a.py::b")["paths"][0]
         self.assertTrue(hit["uncertain"] or hit["chain"][0]["condition"])
 
+    def test_call_prefix_does_not_need_a_complete_suffix(self):
+        idx=self.index("def a():\n    b()\n"+"    pass\n"*100+"def b(): pass")
+        paths=api(idx,"branches",key="a.py::a",target="a.py::b")["paths"]
+        self.assertEqual([p["chain"][0]["line"] for p in paths],[2])
+
+    def test_large_statement_and_multiline_actual_call(self):
+        idx=self.index("def a():\n    return ("+"b(),"*16+"\n            c())\ndef b(): pass\ndef c(): pass")
+        found=api(idx,"branches",key="a.py::a",target="a.py::c")
+        self.assertEqual([p["steps"][0]["line"] for p in found["paths"]],[3])
+
+    def test_conditional_expressions_are_distinguishable_in_context(self):
+        idx=self.index("def a(x): return b() if x else b()\ndef b(): pass")
+        paths=api(idx,"branches",key="a.py::a",target="a.py::b")["paths"]
+        self.assertEqual([p["conditions"][0]["text"] for p in paths],["x","not (x)"])
+        doc=api(idx,"context",key="a.py::a",pin="a.py::b",budget=1800)
+        rows=[line for line in doc["text"].splitlines() if "静态候选路径" in line]
+        self.assertEqual(len(set(rows)),2)
+        self.assertIn("not (x)",rows[1])
+
 class Workspace(Fixture):
     def test_layout_is_a_draft_bound_to_current_nodes_and_revision(self):
         idx=self.index()
@@ -90,6 +109,9 @@ class Workspace(Fixture):
         a=api(idx,"knowledge",**args)
         self.assertFalse(a["cached"])
         self.assertTrue(api(idx,"knowledge",**args)["cached"])
+        from unittest.mock import patch
+        with patch("atlas.knowledge.RANKING","another vocabulary"):
+            self.assertFalse(api(idx,"knowledge",**args)["cached"])
         mod=api(idx,"panorama")["modules"][0]["id"]
         api(idx,"save_sheet",keys=[mod],stamp=a["stamp"],revision=0,drawing=dict(positions={mod:[3,4]},groups=[]))
         (self.base/"project"/"a.py").write_text("def go(): return 2")
@@ -124,6 +146,25 @@ class Archives(Fixture):
         rows=[dict(expected="x",hits=["y","x"]),dict(expected="z",hits=[]),dict(expected=None,hits=[])]
         data=score(rows)
         self.assertEqual((data["first"],data["top5"],data["positive"],data["negative_ok"]),(0,1,2,1))
+
+    def test_first_ranking_is_written_before_extraction(self):
+        from unittest.mock import patch
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from benchmarks import pandas_run as trial
+        spec=trial.load(trial.SPEC)
+        idx=self.index()
+        fixtures=dict(ROOT=self.base,stage=lambda *args:None,git=lambda *args:"",inputs=lambda:{},
+                      Index=lambda *args:idx)
+        def observe(*args):
+            rank=next((self.base/"benchmarks/runs").glob("*/ranking.json"))
+            self.assertEqual(len(trial.load(rank)),len(spec["queries"]))
+            return dict(status="blocked",reasons=["test"])
+        with patch.multiple(trial,**fixtures),patch.object(idx,"refresh",return_value=dict(snapshot=spec["digest"])), \
+                patch.object(trial,"inventory",return_value=spec["digest"]),patch.object(trial,"extract",observe), \
+                patch.object(trial.knowledge,"search",return_value=dict(hits=[],total=0,cached=False)), \
+                redirect_stdout(StringIO()):
+            trial.run()
 
     def test_depth_boundary_never_claims_no_path(self):
         idx=self.index("def a(): b()\ndef b(): c()\ndef c(): d()\ndef d(): pass")

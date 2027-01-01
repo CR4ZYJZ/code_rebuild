@@ -13,7 +13,8 @@ END = {"return":"return", "raise":"raise", "break":"unknown", "continue":"unknow
 
 
 class Builder:
-    def __init__(self, fn, targets):
+    def __init__(self, fn, targets, call_cap=16):
+        self.call_cap = call_cap
         self.rows = []
         self.fn = fn
         self.targets = targets
@@ -37,9 +38,9 @@ class Builder:
         i = len(self.rows)
         orders = sorted({self.sites[n] for part in parts for n in ast.walk(part) if n in self.sites})
         calls = [dict(order=k,line=self.fn["calls"][k-1]["line"],target=self.targets.get(k),
-                      expression=self.fn["calls"][k-1]["expression"][:120]) for k in orders[:16]]
+                      expression=self.fn["calls"][k-1]["expression"][:120]) for k in orders[:self.call_cap]]
         self.rows.append(dict(id=i,kind=kind,text=text[:300],line=stmt.lineno,
-                              links=links,calls=calls,omitted=len(orders[16:])))
+                              links=links,calls=calls,omitted=max(0,len(orders)-self.call_cap)))
         return i
 
     def block(self, stmts, tail, exits):
@@ -155,10 +156,14 @@ class Builder:
 def inspect_flow(index,key,limit=32):
     if not 1<=limit<=64:
         raise ValueError
+    return _inspect(index,key,limit,16)
+
+
+def _inspect(index,key,limit,call_cap):
     fn = index.node(key)
     targets = {json.loads(site)["order"]:target for site,target in index.db.execute(
         "SELECT site,dst FROM edges WHERE src=?",(key,))}
-    builder = Builder(fn,targets)
+    builder = Builder(fn,targets,call_cap)
     nodes, head = builder.build()
     todo = deque([(head,[],[])])
     bounded = builder.truncated
