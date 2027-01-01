@@ -158,6 +158,22 @@ def pack(index, key, pin="", budget=3000):
         if len("\n\n".join(blocks+[line]))<=budget//3:
             blocks.append(line)
             transfers.append(number)
+    alternatives=[]
+    partial_routes=False
+    if pin and pin!=key and budget>=1200:
+        from .branches import analyze
+        result=analyze(index,key,pin,limit=4)
+        partial_routes=result["bounded"]
+        for path in result["paths"]:
+            guards="、".join(c["text"][:40]+" "+c["label"] for c in path["conditions"][:3])
+            calls=" → ".join(e["source"].split("::")[-1]+" L"+str(e["line"]) for e in path["chain"])
+            note=" · 未穷尽" if result["bounded"] else ""
+            line=f'[静态候选路径{note}] {calls} → {pin.split("::")[-1]}　{guards}'
+            if len("\n\n".join(blocks+[line]))<=budget//2:
+                alternatives.append(path["id"])
+                blocks.append(line)
+            else:
+                partial_routes=True
     # Reserve space for the root and the requested route before including snippets.
     for item,reason in order.items():
         n = index.node(item)
@@ -167,7 +183,7 @@ def pack(index, key, pin="", budget=3000):
             continue
         blocks.append(block)
         items.append(dict(id=item,reason=reason,line=n["line"],precision="reference"))
-    for i,entry in enumerate(items,len(reviews)+len(included)+len(skills)+len(transfers)):
+    for i,entry in enumerate(items,len(reviews)+len(included)+len(skills)+len(transfers)+len(alternatives)):
         n = index.node(entry["id"])
         remaining = budget-len("\n\n".join(blocks))
         full = "\n" + n["source"]
@@ -180,7 +196,8 @@ def pack(index, key, pin="", budget=3000):
             blocks[i] += hint
     text = "\n\n".join(blocks)
     state = dict(key=key,pin=pin,budget=budget,text=text,used=len(text),items=items,route=chain,
-                 reviews=reviews,memory=included,memory_omitted=len(notes)-len(included),skills=skills,transfers=transfers,
+                 partial_routes=partial_routes,
+                 alternatives=alternatives,reviews=reviews,memory=included,memory_omitted=len(notes)-len(included),skills=skills,transfers=transfers,
                  memory_version=fingerprint([r["id"] for r in notes]),
                  snapshot=index.stats["snapshot"],epoch=index.stats["epoch"],
                  omitted=len(order)-len(items),truncated=nearby["truncated"])

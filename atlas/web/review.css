@@ -1,0 +1,60 @@
+.reviewDialog{width:97vw;height:94dvh;max-width:none;max-height:none;padding:0;overflow:hidden;background:#f6f9fc;color:#1a334e;border:none;border-radius:15px}
+.reviewDialog[open]{display:flex;flex-direction:column}
+.reviewDialog [hidden]{display:none}
+.rvHead,.rvBar,.rvFoot,.brHead,.shActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rvHead{background:#112c44;color:white;padding:13px 22px;gap:16px}
+.rvHead strong{color:#8ef1d9;font-size:18px}
+.rvHead b{flex:1;font:600 15px Consolas,monospace;overflow-wrap:anywhere}
+.rvHead button{background:#24425c;color:#eef8fa;border:1px solid #4f687d}
+.rvHead #sheetSave,#sheetGroup{background:#0c7666;color:white;border-color:#0c7666}
+.rvBar,.rvFoot{background:white;color:#49647e;padding:11px 20px;border-bottom:1px solid #dae4ec;font-size:13px}
+.rvBar button,.rvBar select{width:auto;padding:5px 11px;font-size:13px}
+.rvBar span:last-child{margin-left:auto}
+.rvFoot{border-top:1px solid #d8e2ec}
+.rvBody{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,27vw,490px);flex:1;min-height:0}
+.rvAside{grid-row:auto;position:static;max-height:none;color:#1a334e;display:block;border-left:1px solid #dce6ef;background:white;overflow:auto;padding:22px 19px;overflow-wrap:anywhere}
+.rvAside h3{font-size:18px;line-height:1.35;margin:7px 0}
+.rvAside small{color:#59748f}
+.rvAside p{font-size:13px;line-height:1.6}
+#branchLanes,#sheetViewport{overflow:auto;position:relative;background:radial-gradient(#d5e1ea 1px,transparent 1px) 0 0/17px 17px;min-width:0}
+#branchLanes{display:flex;gap:16px;align-items:flex-start;padding:20px}
+.brLane{flex:1 0 245px;min-width:0;max-width:440px;padding:0 12px 16px;background:#eef4f9eb;border:1px solid #d7e4ef;border-radius:12px;--tone:#087667;--tint:#ddf5ee}
+.brLane[data-tone=danger]{--tone:#ab4435;--tint:#feece8}
+.brLane[data-tone=caution]{--tone:#966119;--tint:#fff1db}
+.brHead{margin:0 -12px 12px;padding:13px;border-radius:12px 12px 0 0;color:var(--tone);background:var(--tint);justify-content:space-between;border-top:3px solid var(--tone)}
+.brHead small{font-size:12px;color:inherit}
+.brCaller{color:#274364;font:600 13px Consolas,monospace;padding:3px 6px 10px;overflow-wrap:anywhere}
+.brStep,.brEnd{display:block;position:relative;background:white;color:#1b3853;border:1px solid #cfdeea;white-space:normal;border-radius:9px;width:100%;margin:0 0 22px;text-align:left;padding:9px 12px}
+.brStep::after{content:"↓";position:absolute;left:50%;top:100%;font:17px/22px Arial;color:#6a859d}
+.brStep b{display:block;font:600 13px/1.4 Consolas,monospace;overflow-wrap:anywhere;margin-top:4px}
+.brStep small{font:12px/1.4 system-ui;color:#147766}
+.brStep.brDecision{border-left:4px solid #4783b4;background:#f9fcff}
+.brStep.brSelected,.brStep:hover{outline:2px solid var(--tone);background:var(--tint)}
+.brStep .brRisk,.brCaution{color:#97560e}
+.brStep .brFalse{color:#ac4437}
+.brEnd{margin:0;background:var(--tint);color:var(--tone);font-weight:bold;text-align:center;overflow-wrap:anywhere}
+#branchCode{position:relative;display:grid;grid-template-columns:max-content;overflow:auto;max-height:42vh;line-height:1.7;padding:14px 0;margin-top:14px}
+#branchCode div{padding:0 10px 0 2px}
+#branchCode .brHot{background:#235953;color:#ddfff4}
+#branchFacts p{background:#f2f7fb;padding:8px 12px;border-radius:6px;margin:7px 0}
+#sheetViewport{touch-action:none;user-select:none;cursor:crosshair}
+#sheetPlane{position:relative;transform-origin:0 0}
+#sheetPlane svg{position:absolute;pointer-events:none;overflow:visible}
+#sheetPlane .shCard{position:absolute;display:grid;gap:4px;width:206px;height:84px;padding:10px 14px;text-align:left;box-sizing:border-box;background:white;border-radius:10px;border:1px solid #c3d5e5;box-shadow:0 4px 12px #23486710;color:#173650;cursor:move}
+.shCard>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shCard small,.shCard span{font-size:12px;color:#5c758d}
+.shCard b{font-size:14px}
+#sheetPlane .shGroup{background:#203e58;color:white;box-shadow:5px 5px 0 #9cb7ca}
+.shGroup small,.shGroup span{color:#b7dfe9}
+#sheetPlane [aria-pressed=true]{outline:3px solid #09a587;outline-offset:2px}
+.shBox{position:absolute;background:#11a08114;border:1px dashed #087766;pointer-events:none}
+#sheetName{margin:12px 0;width:100%}
+.shActions button{font-size:13px}
+.shMember,.rvAside .shSite{padding:8px 10px;background:#f1f6fa;overflow-wrap:anywhere;font:13px/1.4 Consolas,monospace;margin:5px 0;border-radius:6px}
+@media(max-width:850px){
+ .rvBody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,63%) minmax(0,37%)}
+ .rvAside{border-top:1px solid #dce6ef;padding:10px 16px}
+ .rvHead,.rvBar,.rvFoot{gap:6px;padding:7px 10px}
+ .rvHead b{font-size:12px}
+ .rvBar button,.rvHead button{font-size:12px;padding:4px 7px}
+}

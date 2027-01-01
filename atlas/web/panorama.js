@@ -1,3 +1,5 @@
+import { branches } from './branchmap.js';
+import { sheetEditor } from './sheets.js';
 const $=id=>document.getElementById(id);
 const short=k=>k.split('::').at(-1);
 const names={manual:'已校正',entry:'入口',residual:'剩余职责',shared:'共享',isolated:'独立',module:'模块',
@@ -96,7 +98,8 @@ export function installPanorama({el,button,api,understand}){
     const data=lens?await request('focus',{...args,direction:direction.value,depth:Number(depth.value),only}):
       await request('panorama',{...args,expanded,offset});
     stamp=data.stamp;view=data;
-    $('panLens').disabled=!args.focus;
+    $('panLens').disabled=$('branchOpen').disabled=!args.focus;
+    $('sheetOpen').disabled=!(data.nodes||data.modules).length;
     $('panLens').textContent=lens?'返回全景':'业务聚焦';
     $('panLens').classList.toggle('primary',lens);
     direction.hidden=depth.hidden=!lens||only;
@@ -339,6 +342,7 @@ export function installPanorama({el,button,api,understand}){
     $('panResults').textContent=issues?'共 '+data.total+' 条建议 · 待复核 '+(data.states.stale||0):
       data.count+' 张知识卡 · '+(selection.value==='precise'&&query.value.trim()?'精选 '+data.total+' / '+data.candidates:'匹配 '+data.total)+
       (data.claims?' · '+data.claims+' 条模型证据':'');
+    if(data.cached)$('panResults').textContent+=' · 已复用';
     $('panVector').hidden=issues||!online||!data.vectorized;
     cards.replaceChildren();
     for(const row of issues?data.items:data.hits){
@@ -408,5 +412,9 @@ export function installPanorama({el,button,api,understand}){
   $('panOpen').onclick=run(()=>{panel.showModal();return init();});
   $('panClose').onclick=()=>panel.close();
   $('panReload').onclick=run(init);
+  const showPaths=branches({el,act,request});
+  const edit=sheetEditor({el,api,review:proposal=>{panel.close();understand(proposal.entry,proposal);}});
+  $('branchOpen').onclick=run(()=>showPaths(view.focus,view.target,stamp));
+  $('sheetOpen').onclick=run(()=>edit((view.nodes||view.modules).map(n=>n.id),stamp,view.focus));
   panel.onclose=()=>{serial++;};
 }

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/mind.css">
   <link rel="stylesheet" href="/explorer.css">
   <link rel="stylesheet" href="/panorama.css">
+  <link rel="stylesheet" href="/review.css">
   <link rel="icon" href="data:,">
   <script type="module" src="/app.js"></script>
 </head>
@@ -60,6 +61,7 @@
     <div class="panMain">
       <div class="panControls"><button id="panCollapse">全部折叠</button><div id="panPages"></div>
         <button id="panLens" disabled>业务聚焦</button>
+        <button id="branchOpen" disabled>分支对照</button><button id="sheetOpen" disabled>编辑画布</button>
         <select id="panDirection" aria-label="聚焦方向" hidden><option value="both">上下游</option><option value="out">下游</option><option value="in">上游</option></select>
         <select id="panDepth" aria-label="聚焦深度" hidden><option value="1">1 跳</option><option value="2" selected>2 跳</option><option value="3">3 跳</option></select>
         <button id="panPathOnly" hidden>只看路径</button>
@@ -73,6 +75,34 @@
     </div>
     <section id="panDetail"></section>
   </div>
+</dialog>
+<dialog id="branchDialog" class="reviewDialog" aria-label="业务分支对照">
+  <div class="rvHead"><strong>分支对照</strong><b id="branchTitle"></b>
+    <button id="branchMode">入口全部分支</button><button id="branchClose">返回画布</button></div>
+  <div class="rvBar"><select id="branchFilter" aria-label="分支类型"></select>
+    <span id="branchCount"></span><span id="branchCache"></span></div>
+  <div class="rvBody"><div id="branchLanes"></div>
+    <aside class="rvAside"><small>源码证据</small><h3 id="branchFunction"></h3>
+      <small id="branchLocation"></small><pre id="branchCode"></pre><div id="branchFacts"></div></aside></div>
+  <div class="rvFoot" id="branchNotice"></div>
+</dialog>
+<dialog id="sheetDialog" class="reviewDialog" aria-label="架构草稿">
+  <div class="rvHead"><strong>架构草稿</strong><b id="sheetTitle"></b>
+    <button id="sheetSave">保存草稿</button><button id="sheetClose">返回画布</button></div>
+  <div class="rvBar" id="sheetBar">
+    <button id="sheetUndo">撤销</button><button id="sheetRedo">重做</button>
+    <button id="sheetAlign">整理选区</button><button id="sheetReset">自动排布</button>
+    <button id="sheetSplit">拆分组合</button>
+    <button id="sheetMinus" aria-label="缩小草稿">−</button><button id="sheetFit">适应</button>
+    <button id="sheetPlus" aria-label="放大草稿">＋</button><span id="sheetNotice" role="status"></span></div>
+  <div class="rvBody"><div id="sheetViewport" tabindex="0"><div id="sheetPlane"></div></div>
+    <aside class="rvAside"><small>当前选区</small><h3 id="sheetSelected"></h3>
+      <input id="sheetName" aria-label="组合名称" placeholder="功能名称" maxlength="60">
+      <div class="shActions"><button id="sheetGroup">组合节点</button>
+      <button id="sheetReview">带入业务校正</button></div>
+      <div id="sheetDetails"></div></aside>
+  </div>
+  <div class="rvFoot">拖动空白框选 · Shift 多选 · 拖动节点移动 · Ctrl + Z 撤销 · 仅保存本地布局，业务校正需另行确认</div>
 </dialog>
 <dialog id="explorer" aria-label="架构探索">
   <div class="xpTop">

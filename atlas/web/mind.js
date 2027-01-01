@@ -374,7 +374,7 @@ export function installMind({el,button,api,download,showSync,focus}){
     $('mindHits').replaceChildren(...hits.map(h=>act('+ '+h.id,'',()=>areaFor({key:area.key,pinned:[...new Set([...selected,h.id])]},h.id))));
     if(!hits.length)message('没有匹配的函数。');
   });
-  const open=safe(async key=>{
+  const open=safe(async (key,proposal)=>{
     panel.showModal();area=null;catalog=null;mode='all';message('');
     $('mindCandidates').hidden=true;
     for(const k of ['mindGroups','mindNodes','mindHeader','mindEvidence','mindProposals','mindSaved','mindModel','mindHits','mindRoot'])$(k).replaceChildren();
@@ -382,6 +382,11 @@ export function installMind({el,button,api,download,showSync,focus}){
     $('mindPreview').disabled=$('mindHistory').disabled=$('mindExport').disabled=true;
     $('mindSuggest').hidden=true;
     await browse(0,key,true);
+    if(proposal&&panel.open){
+      if(proposal.stamp!==catalog.stamp)return message('证据已变化，请重新打开画布。');
+      await areaFor({key,pinned:proposal.keys});
+      if(panel.open&&proposal.keys.every(k=>area.functions.some(n=>n.id===k)))choose(proposal);
+    }
     $('mindHistory').disabled=$('mindExport').disabled=!catalog;
   });
   $('mindOpen').onclick=()=>open(focus()||'');

@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from .search import search
-from . import panorama, knowledge, focus
+from . import panorama, knowledge, focus, branches, sheets
 from .flow import diagram
 from .regions import inspect_flow
 from .equivalence import evaluate
@@ -23,6 +23,8 @@ ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascri
           "/mind.js": ("mind.js", "text/javascript"), "/mind.css": ("mind.css", "text/css"),
           "/explorer.js": ("explorer.js", "text/javascript"), "/explorer.css": ("explorer.css", "text/css"),
           "/panorama.js": ("panorama.js", "text/javascript"), "/panorama.css": ("panorama.css", "text/css"),
+          "/branchmap.js": ("branchmap.js","text/javascript"), "/sheets.js": ("sheets.js","text/javascript"),
+          "/review.css": ("review.css","text/css"),
           "/checks.js": ("checks.js", "text/javascript"),
           "/flow.js": ("flow.js", "text/javascript"),
           "/workspace.js": ("workspace.js", "text/javascript"),
@@ -80,6 +82,9 @@ def dispatch(index, path, args):
         "/api/knowledge": lambda **kw: knowledge.search(index,**kw),
         "/api/knowledge_card": lambda **kw: knowledge.detail(index,**kw),
         "/api/knowledge_enrich": lambda stamp: knowledge.enrich(index,stamp),
+        "/api/branches": lambda **kw: branches.analyze(index,**kw),
+        "/api/sheet": lambda **kw: sheets.load(index,**kw),
+        "/api/save_sheet": lambda **kw: sheets.save(index,**kw),
         "/api/focus": lambda **kw: focus.around(index,**kw),
         "/api/panorama": lambda **kw: panorama.view(index, **kw),
         "/api/health": lambda **kw: panorama.health(index, **kw),
@@ -161,6 +166,8 @@ def dispatch(index, path, args):
     structures = {"/api/registry": {"offset":int},
                   "/api/panorama": {"expanded":dict,"offset":int},
                   "/api/focus": {"only":bool},
+                  "/api/sheet": {"keys":list},
+                  "/api/save_sheet": {"keys":list,"revision":int,"drawing":dict},
                   "/api/health": {"offset":int},
                   "/api/diagnose": {"revision":int},
                   "/api/knowledge": {"offset":int},
