@@ -1,0 +1,220 @@
+{
+  "scikit-learn": {
+    "files": 322,
+    "functions": 3961,
+    "calls": 4588,
+    "layers": {
+      "project": 1,
+      "module": 49,
+      "file": 322,
+      "business": 2356,
+      "function": 3961
+    },
+    "indexBytes": 118026240,
+    "gates": {
+      "snapshot": true,
+      "full": true,
+      "restart": true,
+      "incremental": true,
+      "witness": true,
+      "cache": true,
+      "local": true,
+      "no_replay": true
+    },
+    "scores": {
+      "zh": {
+        "names": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 0,
+          "top5": 0,
+          "mrr5": 0.0,
+          "negative": 2,
+          "abstained": 2,
+          "medianMs": 0.4221,
+          "warmMs": null
+        },
+        "hybrid": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 1,
+          "top5": 3,
+          "mrr5": 0.145,
+          "negative": 2,
+          "abstained": 2,
+          "medianMs": 10.7891,
+          "warmMs": null
+        },
+        "agent": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 1,
+          "top5": 3,
+          "mrr5": 0.145,
+          "negative": 2,
+          "abstained": 2,
+          "medianMs": 29.5284,
+          "warmMs": 7.3918
+        }
+      },
+      "en": {
+        "names": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 8,
+          "top5": 9,
+          "mrr5": 0.85,
+          "negative": 2,
+          "abstained": 1,
+          "medianMs": 4.6335,
+          "warmMs": null
+        },
+        "hybrid": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 9,
+          "top5": 9,
+          "mrr5": 0.9,
+          "negative": 2,
+          "abstained": 1,
+          "medianMs": 21.3821,
+          "warmMs": null
+        },
+        "agent": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 9,
+          "top5": 9,
+          "mrr5": 0.9,
+          "negative": 2,
+          "abstained": 1,
+          "medianMs": 48.1452,
+          "warmMs": 7.7349
+        }
+      }
+    },
+    "ms": {
+      "cold": 36208.98,
+      "warm": 1823.68,
+      "incremental": 3127.55
+    },
+    "rebuilt": {
+      "project": 1,
+      "module": 1,
+      "file": 1,
+      "business": 1,
+      "function": 1
+    },
+    "reused": 6684,
+    "warnings": 0
+  },
+  "SQLAlchemy": {
+    "files": 218,
+    "functions": 8953,
+    "calls": 3913,
+    "layers": {
+      "project": 1,
+      "module": 18,
+      "file": 218,
+      "business": 3621,
+      "function": 8953
+    },
+    "indexBytes": 169480192,
+    "gates": {
+      "snapshot": true,
+      "full": true,
+      "restart": true,
+      "incremental": true,
+      "witness": true,
+      "cache": true,
+      "local": true,
+      "no_replay": true
+    },
+    "scores": {
+      "zh": {
+        "names": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 0,
+          "top5": 0,
+          "mrr5": 0.0,
+          "negative": 2,
+          "abstained": 2,
+          "medianMs": 0.7862,
+          "warmMs": null
+        },
+        "hybrid": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 3,
+          "top5": 4,
+          "mrr5": 0.35,
+          "negative": 2,
+          "abstained": 2,
+          "medianMs": 36.928,
+          "warmMs": null
+        },
+        "agent": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 3,
+          "top5": 4,
+          "mrr5": 0.35,
+          "negative": 2,
+          "abstained": 2,
+          "medianMs": 71.133,
+          "warmMs": 12.2554
+        }
+      },
+      "en": {
+        "names": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 2,
+          "top5": 5,
+          "mrr5": 0.308333,
+          "negative": 2,
+          "abstained": 2,
+          "medianMs": 11.9091,
+          "warmMs": null
+        },
+        "hybrid": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 6,
+          "top5": 8,
+          "mrr5": 0.7,
+          "negative": 2,
+          "abstained": 2,
+          "medianMs": 38.822,
+          "warmMs": null
+        },
+        "agent": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 6,
+          "top5": 8,
+          "mrr5": 0.7,
+          "negative": 2,
+          "abstained": 2,
+          "medianMs": 74.6941,
+          "warmMs": 12.4909
+        }
+      }
+    },
+    "ms": {
+      "cold": 47881.84,
+      "warm": 2063.43,
+      "incremental": 6422.4
+    },
+    "rebuilt": {
+      "project": 1,
+      "module": 1,
+      "file": 1,
+      "business": 1,
+      "function": 1
+    },
+    "reused": 12806,
+    "warnings": 0
+  }
+}
