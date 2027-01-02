@@ -1,0 +1,146 @@
+{
+  "snapshot": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+  "entry": "pandas/io/common.py::stringify_path",
+  "rows": [
+    {
+      "trace": [
+        "pandas/io/common.py::stringify_path",
+        "pandas/io/common.py::_expand_user"
+      ],
+      "branches": [
+        "pandas/io/common.py::stringify_path@1.If",
+        "pandas/io/common.py::stringify_path@2.If",
+        "pandas/io/common.py::stringify_path@3.Return",
+        "pandas/io/common.py::_expand_user@1.If",
+        "pandas/io/common.py::_expand_user@1.body0.Return"
+      ],
+      "direct": [
+        [
+          "pandas/io/common.py::stringify_path",
+          "pandas/io/common.py::_expand_user"
+        ]
+      ],
+      "sites": [
+        279
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "pandas/io/common.py::stringify_path",
+        "pandas/io/common.py::_expand_user"
+      ],
+      "branches": [
+        "pandas/io/common.py::stringify_path@1.If",
+        "pandas/io/common.py::stringify_path@2.If",
+        "pandas/io/common.py::stringify_path@2.body0.Assign",
+        "pandas/io/common.py::stringify_path@3.Return",
+        "pandas/io/common.py::_expand_user@1.If",
+        "pandas/io/common.py::_expand_user@1.body0.Return"
+      ],
+      "direct": [
+        [
+          "pandas/io/common.py::stringify_path",
+          "pandas/io/common.py::_expand_user"
+        ]
+      ],
+      "sites": [
+        279
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "pandas/io/common.py::stringify_path",
+        "pandas/io/common.py::_expand_user"
+      ],
+      "branches": [
+        "pandas/io/common.py::stringify_path@1.If",
+        "pandas/io/common.py::stringify_path@2.If",
+        "pandas/io/common.py::stringify_path@3.Return",
+        "pandas/io/common.py::_expand_user@1.If",
+        "pandas/io/common.py::_expand_user@2.Return"
+      ],
+      "direct": [
+        [
+          "pandas/io/common.py::stringify_path",
+          "pandas/io/common.py::_expand_user"
+        ]
+      ],
+      "sites": [
+        279
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "pandas/io/common.py::stringify_path",
+        "pandas/io/common.py::_expand_user"
+      ],
+      "branches": [
+        "pandas/io/common.py::stringify_path@1.If",
+        "pandas/io/common.py::stringify_path@2.If",
+        "pandas/io/common.py::stringify_path@3.Return",
+        "pandas/io/common.py::_expand_user@1.If",
+        "pandas/io/common.py::_expand_user@2.Return"
+      ],
+      "direct": [
+        [
+          "pandas/io/common.py::stringify_path",
+          "pandas/io/common.py::_expand_user"
+        ]
+      ],
+      "sites": [
+        279
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "pandas/io/common.py::stringify_path",
+        "pandas/io/common.py::_expand_user"
+      ],
+      "branches": [
+        "pandas/io/common.py::stringify_path@1.If",
+        "pandas/io/common.py::stringify_path@2.If",
+        "pandas/io/common.py::stringify_path@3.Return",
+        "pandas/io/common.py::_expand_user@1.If",
+        "pandas/io/common.py::_expand_user@2.Return"
+      ],
+      "direct": [
+        [
+          "pandas/io/common.py::stringify_path",
+          "pandas/io/common.py::_expand_user"
+        ]
+      ],
+      "sites": [
+        279
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "pandas/io/common.py::stringify_path",
+        "pandas/io/common.py::_expand_user"
+      ],
+      "branches": [
+        "pandas/io/common.py::stringify_path@1.If",
+        "pandas/io/common.py::stringify_path@2.If",
+        "pandas/io/common.py::stringify_path@3.Return",
+        "pandas/io/common.py::_expand_user@1.If",
+        "pandas/io/common.py::_expand_user@1.body0.Return"
+      ],
+      "direct": [
+        [
+          "pandas/io/common.py::stringify_path",
+          "pandas/io/common.py::_expand_user"
+        ]
+      ],
+      "sites": [
+        279
+      ],
+      "raised": false
+    }
+  ],
+  "dropped": 0
+}

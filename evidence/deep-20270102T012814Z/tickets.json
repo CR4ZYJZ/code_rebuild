@@ -1,0 +1,121 @@
+{
+  "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+  "questions": [
+    {
+      "query": "工单审核流程",
+      "rewrite": "工单审核流程",
+      "scores": {
+        "actions.py::approve_ticket": 0.625318,
+        "access.py::check_permission": 0.495016,
+        "actions.py::reject_ticket": 0.572317,
+        "actions.py::notify": 0.333477,
+        "access.py::read_roles": 0.230296
+      }
+    },
+    {
+      "query": "审核权限检查",
+      "rewrite": "审核权限检查",
+      "scores": {
+        "actions.py::approve_ticket": 0.542475,
+        "access.py::check_permission": 0.854889,
+        "actions.py::reject_ticket": 0.498093,
+        "actions.py::notify": 0.366769,
+        "access.py::read_roles": 0.548539
+      }
+    },
+    {
+      "query": "驳回工单",
+      "rewrite": "驳回工单",
+      "scores": {
+        "actions.py::approve_ticket": 0.66519,
+        "access.py::check_permission": 0.386212,
+        "actions.py::reject_ticket": 0.754755,
+        "actions.py::notify": 0.409546,
+        "access.py::read_roles": 0.245326
+      }
+    },
+    {
+      "query": "通知",
+      "rewrite": "通知",
+      "scores": {
+        "actions.py::approve_ticket": 0.503102,
+        "access.py::check_permission": 0.355917,
+        "actions.py::reject_ticket": 0.457189,
+        "actions.py::notify": 0.677789,
+        "access.py::read_roles": 0.288698
+      }
+    },
+    {
+      "query": "读取角色",
+      "rewrite": "读取角色",
+      "scores": {
+        "actions.py::approve_ticket": 0.266215,
+        "access.py::check_permission": 0.391593,
+        "actions.py::reject_ticket": 0.232984,
+        "actions.py::notify": 0.341105,
+        "access.py::read_roles": 0.745637
+      }
+    },
+    {
+      "query": "量子天文台",
+      "rewrite": "量子天文台",
+      "scores": {
+        "actions.py::approve_ticket": 0.198412,
+        "access.py::check_permission": 0.175823,
+        "actions.py::reject_ticket": 0.218331,
+        "actions.py::notify": 0.24175,
+        "access.py::read_roles": 0.128634
+      }
+    }
+  ],
+  "summaries": {},
+  "selected": [
+    "actions.py::approve_ticket",
+    "access.py::check_permission",
+    "actions.py::reject_ticket",
+    "actions.py::notify",
+    "access.py::read_roles"
+  ],
+  "records": [
+    {
+      "stage": "rewrite",
+      "model": "deepseek-flash",
+      "digest": "b3549f5502c532e1c0d6844bd790a9798d10ce1dd8ec4a5cbb27995f092ae115",
+      "state": "http_402",
+      "elapsed_ns": 500314500
+    },
+    {
+      "stage": "describe",
+      "model": "deepseek-flash",
+      "digest": "f8352f1b5cbbc0cb1c15c1708d34daa6bb53f55c0b69473ee2ef9ab60fa690d5",
+      "state": "http_402",
+      "elapsed_ns": 509568600
+    },
+    {
+      "stage": "documents",
+      "model": "text-embedding-v4",
+      "digest": "65b378998f08854829a49177fd24370cc9b66a45a9ca9752352a937cc26a15bf",
+      "state": "live",
+      "reported": "text-embedding-v4",
+      "tokens": {
+        "prompt_tokens": 37,
+        "total_tokens": 37
+      },
+      "elapsed_ns": 542545000,
+      "reused": 0,
+      "requested": 5
+    },
+    {
+      "stage": "query",
+      "model": "text-embedding-v4",
+      "digest": "50488237cda4d1cc683a09c7f4536edd41a93e012d69fcf9d71d92b32f3d79cf",
+      "state": "live",
+      "reported": "text-embedding-v4",
+      "tokens": {
+        "prompt_tokens": 24,
+        "total_tokens": 24
+      },
+      "elapsed_ns": 411055500
+    }
+  ]
+}

@@ -1,0 +1,1913 @@
+{
+  "tickets": {
+    "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+    "entry": "review.py::review_ticket",
+    "initial": {
+      "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+      "previous": "",
+      "count": 8,
+      "timeline": [
+        {
+          "id": 1,
+          "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+          "created": "2027-01-02T01:28:34+00:00",
+          "count": 8
+        }
+      ],
+      "impact": {
+        "total": 0,
+        "items": [],
+        "depth": 3
+      },
+      "added": {
+        "total": 0,
+        "items": []
+      },
+      "removed": {
+        "total": 0,
+        "items": []
+      },
+      "changed": {
+        "total": 0,
+        "items": []
+      },
+      "edges_in": {
+        "total": 0,
+        "items": []
+      },
+      "edges_out": {
+        "total": 0,
+        "items": []
+      },
+      "warnings": false
+    },
+    "sheet": {
+      "revision": 1,
+      "parts": {
+        "review.py::review_ticket": "workflow",
+        "access.py::check_permission": "permissions",
+        "access.py::read_roles": "permissions",
+        "actions.py::approve_ticket": "decisions",
+        "actions.py::reject_ticket": "decisions",
+        "actions.py::set_status": "decisions",
+        "actions.py::record_review": "decisions",
+        "actions.py::notify": "decisions"
+      },
+      "mapping": {
+        "access.py::check_permission": "_atlas_original__permissions/handler.py::checkPermission_access",
+        "access.py::read_roles": "_atlas_original__permissions/handler.py::readRoles_access",
+        "actions.py::approve_ticket": "_atlas_original__decisions/handler.py::approveTicket_actions",
+        "actions.py::notify": "_atlas_original__decisions/handler.py::notify_actions",
+        "actions.py::record_review": "_atlas_original__decisions/handler.py::recordReview_actions",
+        "actions.py::reject_ticket": "_atlas_original__decisions/handler.py::rejectTicket_actions",
+        "actions.py::set_status": "_atlas_original__decisions/handler.py::setStatus_actions",
+        "review.py::review_ticket": "_atlas_original__workflow/handler.py::reviewTicket_review"
+      },
+      "preview": "c07592db3645f3aa52fef45da7b64e2ae9fbeb38dbf4dacf60bf382afda00284",
+      "patch": "c6c71175ed9780d2e9ee6f13575b26405df308c97de90439928beaa529c8bc79",
+      "hashes": {
+        "baseline": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+        "candidate": "a58ed7556751e35600d62da21b7c24ebe2af72f8bd75e54ec1124e6162ed70bf"
+      },
+      "clean": true
+    },
+    "blocked": true,
+    "accepted": 2,
+    "moves": [
+      "review.py::review_ticket"
+    ],
+    "parent_revision": 2,
+    "parent_hash": "d3cd55e14b55b0b09a565e37c7e48958855626f8e6f3e65e2a9951c8bb7e40c9",
+    "parent_after": "d3cd55e14b55b0b09a565e37c7e48958855626f8e6f3e65e2a9951c8bb7e40c9",
+    "retained": true,
+    "hashes": {
+      "baseline": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+      "candidate": "ed5618e50e3966e2da1f0e95a660ea3d051e853d4bbb5b9a26e894ace69dce06"
+    },
+    "mapping": {
+      "access.py::check_permission": "_atlas_revised__permissions/handler.py::checkPermission_access",
+      "access.py::read_roles": "_atlas_revised__permissions/handler.py::readRoles_access",
+      "actions.py::approve_ticket": "_atlas_revised__decisions/handler.py::approveTicket_actions",
+      "actions.py::notify": "_atlas_revised__decisions/handler.py::notify_actions",
+      "actions.py::record_review": "_atlas_revised__decisions/handler.py::recordReview_actions",
+      "actions.py::reject_ticket": "_atlas_revised__decisions/handler.py::rejectTicket_actions",
+      "actions.py::set_status": "_atlas_revised__decisions/handler.py::setStatus_actions",
+      "review.py::review_ticket": "_atlas_revised__gateway/handler.py::reviewTicket_review"
+    },
+    "patch": "f6ae157877ebe6e7148d9775eaa50730b39ec819b408e37480cebc0f317cb008",
+    "clean": true,
+    "paths": {
+      "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+      "paths": [
+        {
+          "id": "2b9f64b1ab50463ded675956",
+          "cases": [
+            3
+          ]
+        },
+        {
+          "id": "d8ff15d0736a0a66385bffdc",
+          "cases": [
+            1
+          ]
+        },
+        {
+          "id": "8168327a318a09035ec9008b",
+          "cases": [
+            2
+          ]
+        }
+      ],
+      "total": 3,
+      "ambiguous": [],
+      "unmatched": [],
+      "coverage": {
+        "hit": 3,
+        "enumerated": 3,
+        "bounded": false
+      }
+    },
+    "baseline": {
+      "outputs": [
+        [
+          "list",
+          "['approved', {'team': 1, 'history': [(2, 'approved')], 'outbox': ['approved'], 'status': 'approved'}]"
+        ],
+        [
+          "list",
+          "['rejected', {'team': 1, 'history': [(2, 'rejected')], 'outbox': ['rejected'], 'status': 'rejected'}]"
+        ],
+        [
+          "raises",
+          "PermissionError"
+        ]
+      ],
+      "signature": "(ticket, reviewer, decision)",
+      "frames": []
+    },
+    "candidate": {
+      "outputs": [
+        [
+          "list",
+          "['approved', {'team': 1, 'history': [(2, 'approved')], 'outbox': ['approved'], 'status': 'approved'}]"
+        ],
+        [
+          "list",
+          "['rejected', {'team': 1, 'history': [(2, 'rejected')], 'outbox': ['rejected'], 'status': 'rejected'}]"
+        ],
+        [
+          "raises",
+          "PermissionError"
+        ]
+      ],
+      "signature": "(ticket, reviewer, decision)",
+      "frames": [
+        "_atlas_revised__decisions/handler.py::<module>",
+        "_atlas_revised__decisions/handler.py::approveTicket_actions",
+        "_atlas_revised__decisions/handler.py::notify_actions",
+        "_atlas_revised__decisions/handler.py::recordReview_actions",
+        "_atlas_revised__decisions/handler.py::rejectTicket_actions",
+        "_atlas_revised__decisions/handler.py::setStatus_actions",
+        "_atlas_revised__gateway/handler.py::<module>",
+        "_atlas_revised__gateway/handler.py::reviewTicket_review",
+        "_atlas_revised__permissions/handler.py::<module>",
+        "_atlas_revised__permissions/handler.py::checkPermission_access",
+        "_atlas_revised__permissions/handler.py::readRoles_access"
+      ]
+    },
+    "evolution": {
+      "snapshot": "002e2a0e07c0700079568d40864713528dbef0de47caa0316d818c597d1ee841",
+      "previous": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+      "count": 16,
+      "timeline": [
+        {
+          "id": 2,
+          "snapshot": "002e2a0e07c0700079568d40864713528dbef0de47caa0316d818c597d1ee841",
+          "created": "2027-01-02T01:28:36+00:00",
+          "count": 16
+        },
+        {
+          "id": 1,
+          "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+          "created": "2027-01-02T01:28:34+00:00",
+          "count": 8
+        }
+      ],
+      "impact": {
+        "total": 0,
+        "items": [],
+        "depth": 3
+      },
+      "added": {
+        "total": 8,
+        "items": [
+          "_atlas_revised__decisions/handler.py::approveTicket_actions",
+          "_atlas_revised__decisions/handler.py::notify_actions",
+          "_atlas_revised__decisions/handler.py::recordReview_actions",
+          "_atlas_revised__decisions/handler.py::rejectTicket_actions",
+          "_atlas_revised__decisions/handler.py::setStatus_actions",
+          "_atlas_revised__gateway/handler.py::reviewTicket_review",
+          "_atlas_revised__permissions/handler.py::checkPermission_access",
+          "_atlas_revised__permissions/handler.py::readRoles_access"
+        ]
+      },
+      "removed": {
+        "total": 0,
+        "items": []
+      },
+      "changed": {
+        "total": 8,
+        "items": [
+          "access.py::check_permission",
+          "access.py::read_roles",
+          "actions.py::approve_ticket",
+          "actions.py::notify",
+          "actions.py::record_review",
+          "actions.py::reject_ticket",
+          "actions.py::set_status",
+          "review.py::review_ticket"
+        ]
+      },
+      "edges_in": {
+        "total": 0,
+        "items": []
+      },
+      "edges_out": {
+        "total": 8,
+        "items": [
+          [
+            "access.py::check_permission",
+            "access.py::read_roles",
+            1,
+            3
+          ],
+          [
+            "actions.py::approve_ticket",
+            "actions.py::set_status",
+            1,
+            3
+          ],
+          [
+            "actions.py::reject_ticket",
+            "actions.py::set_status",
+            1,
+            8
+          ],
+          [
+            "review.py::review_ticket",
+            "access.py::check_permission",
+            1,
+            8
+          ],
+          [
+            "review.py::review_ticket",
+            "actions.py::approve_ticket",
+            2,
+            10
+          ],
+          [
+            "review.py::review_ticket",
+            "actions.py::notify",
+            5,
+            14
+          ],
+          [
+            "review.py::review_ticket",
+            "actions.py::record_review",
+            4,
+            13
+          ],
+          [
+            "review.py::review_ticket",
+            "actions.py::reject_ticket",
+            3,
+            12
+          ]
+        ]
+      },
+      "warnings": false
+    },
+    "unchanged": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa"
+  },
+  "django": {
+    "snapshot": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+    "entry": "django/core/paginator.py::Paginator.get_page",
+    "initial": {
+      "snapshot": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+      "previous": "",
+      "count": 9122,
+      "timeline": [
+        {
+          "id": 1,
+          "snapshot": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+          "created": "2027-01-02T01:29:19+00:00",
+          "count": 9122
+        }
+      ],
+      "impact": {
+        "total": 0,
+        "items": [],
+        "depth": 3
+      },
+      "added": {
+        "total": 0,
+        "items": []
+      },
+      "removed": {
+        "total": 0,
+        "items": []
+      },
+      "changed": {
+        "total": 0,
+        "items": []
+      },
+      "edges_in": {
+        "total": 0,
+        "items": []
+      },
+      "edges_out": {
+        "total": 0,
+        "items": []
+      },
+      "warnings": false
+    },
+    "sheet": {
+      "revision": 1,
+      "parts": {
+        "django/core/paginator.py::Paginator.get_page": "pagination",
+        "django/core/paginator.py::Paginator.validate_number": "validation",
+        "django/core/paginator.py::Paginator.page": "pagination",
+        "django/core/paginator.py::Paginator._get_page": "pagination"
+      },
+      "mapping": {
+        "django/core/paginator.py::Paginator._get_page": "django/core/_atlas_original__pagination/handler.py::privateGetPage_paginator",
+        "django/core/paginator.py::Paginator.get_page": "django/core/_atlas_original__pagination/handler.py::getPage_paginator",
+        "django/core/paginator.py::Paginator.page": "django/core/_atlas_original__pagination/handler.py::page_paginator",
+        "django/core/paginator.py::Paginator.validate_number": "django/core/_atlas_original__validation/handler.py::validateNumber_paginator"
+      },
+      "preview": "102f2e50b4f91d2eccb8e64235cc8780abbbe8db801244fb9be48ed295a79b25",
+      "patch": "3dbe907d02b2be748c54d49ffc95da023ae3e25fb5531e1622d47e8554bc392d",
+      "hashes": {
+        "baseline": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+        "candidate": "7ccd3825d192fe0eca2a16f7726d165faa8e961ff3ad8876cc708707aa22c716"
+      },
+      "clean": true
+    },
+    "blocked": true,
+    "accepted": 2,
+    "moves": [
+      "django/core/paginator.py::Paginator.get_page"
+    ],
+    "parent_revision": 2,
+    "parent_hash": "67c17ff5c4a0c19d43bdba8dd8a935e02b6c21e6082cb2e168368ea48dcde736",
+    "parent_after": "67c17ff5c4a0c19d43bdba8dd8a935e02b6c21e6082cb2e168368ea48dcde736",
+    "retained": true,
+    "hashes": {
+      "baseline": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+      "candidate": "fa3ba265eee7397b2e4dcbf23204216a312d136b153a6cb4f8290a8a5ed61d14"
+    },
+    "mapping": {
+      "django/core/paginator.py::Paginator._get_page": "django/core/_atlas_revised__pagination/handler.py::privateGetPage_paginator",
+      "django/core/paginator.py::Paginator.get_page": "django/core/_atlas_revised__gateway/handler.py::getPage_paginator",
+      "django/core/paginator.py::Paginator.page": "django/core/_atlas_revised__pagination/handler.py::page_paginator",
+      "django/core/paginator.py::Paginator.validate_number": "django/core/_atlas_revised__validation/handler.py::validateNumber_paginator"
+    },
+    "patch": "5ba6c075c12da9f4985b3efaed41d9463f54e9e067059ce8517e8b50b468b949",
+    "clean": true,
+    "paths": {
+      "snapshot": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+      "paths": [
+        {
+          "id": "c53f72454b80267ba89265ed",
+          "cases": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "ec11cb5af3e406b4e119812c",
+          "cases": []
+        },
+        {
+          "id": "23c00348504efd866b918c29",
+          "cases": [
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "id": "33bdcd981d3f030643a6db33",
+          "cases": [
+            4,
+            5
+          ]
+        }
+      ],
+      "total": 8,
+      "ambiguous": [],
+      "unmatched": [],
+      "coverage": {
+        "hit": 3,
+        "enumerated": 4,
+        "bounded": false
+      }
+    },
+    "baseline": {
+      "outputs": [
+        [
+          "list",
+          "[1, [0, 1, 2]]"
+        ],
+        [
+          "list",
+          "[2, [3, 4, 5]]"
+        ],
+        [
+          "list",
+          "[3, [6]]"
+        ],
+        [
+          "list",
+          "[3, [6]]"
+        ],
+        [
+          "list",
+          "[3, [6]]"
+        ],
+        [
+          "list",
+          "[1, [0, 1, 2]]"
+        ],
+        [
+          "list",
+          "[1, [0, 1, 2]]"
+        ],
+        [
+          "list",
+          "[1, [0, 1, 2]]"
+        ]
+      ],
+      "signature": "(self, number)",
+      "frames": []
+    },
+    "candidate": {
+      "outputs": [
+        [
+          "list",
+          "[1, [0, 1, 2]]"
+        ],
+        [
+          "list",
+          "[2, [3, 4, 5]]"
+        ],
+        [
+          "list",
+          "[3, [6]]"
+        ],
+        [
+          "list",
+          "[3, [6]]"
+        ],
+        [
+          "list",
+          "[3, [6]]"
+        ],
+        [
+          "list",
+          "[1, [0, 1, 2]]"
+        ],
+        [
+          "list",
+          "[1, [0, 1, 2]]"
+        ],
+        [
+          "list",
+          "[1, [0, 1, 2]]"
+        ]
+      ],
+      "signature": "(self, number)",
+      "frames": [
+        "django/core/_atlas_revised__gateway/handler.py::<module>",
+        "django/core/_atlas_revised__gateway/handler.py::getPage_paginator",
+        "django/core/_atlas_revised__pagination/handler.py::<module>",
+        "django/core/_atlas_revised__pagination/handler.py::page_paginator",
+        "django/core/_atlas_revised__pagination/handler.py::privateGetPage_paginator",
+        "django/core/_atlas_revised__validation/handler.py::<module>",
+        "django/core/_atlas_revised__validation/handler.py::validateNumber_paginator"
+      ]
+    },
+    "evolution": {
+      "snapshot": "d510184083d673e99e58f2a1016cb960a1768492c2c6fabb4cf800ac3da7a0e9",
+      "previous": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+      "count": 9126,
+      "timeline": [
+        {
+          "id": 2,
+          "snapshot": "d510184083d673e99e58f2a1016cb960a1768492c2c6fabb4cf800ac3da7a0e9",
+          "created": "2027-01-02T01:30:31+00:00",
+          "count": 9126
+        },
+        {
+          "id": 1,
+          "snapshot": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+          "created": "2027-01-02T01:29:19+00:00",
+          "count": 9122
+        }
+      ],
+      "impact": {
+        "total": 2,
+        "items": [
+          {
+            "path": [
+              "django/core/paginator.py::Paginator.__iter__",
+              "django/core/paginator.py::Paginator.page"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "django/core/paginator.py::Paginator.get_elided_page_range",
+              "django/core/paginator.py::Paginator.validate_number"
+            ],
+            "graph": "current"
+          }
+        ],
+        "depth": 3
+      },
+      "added": {
+        "total": 4,
+        "items": [
+          "django/core/_atlas_revised__gateway/handler.py::getPage_paginator",
+          "django/core/_atlas_revised__pagination/handler.py::page_paginator",
+          "django/core/_atlas_revised__pagination/handler.py::privateGetPage_paginator",
+          "django/core/_atlas_revised__validation/handler.py::validateNumber_paginator"
+        ]
+      },
+      "removed": {
+        "total": 0,
+        "items": []
+      },
+      "changed": {
+        "total": 4,
+        "items": [
+          "django/core/paginator.py::Paginator._get_page",
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ]
+      },
+      "edges_in": {
+        "total": 0,
+        "items": []
+      },
+      "edges_out": {
+        "total": 4,
+        "items": [
+          [
+            "django/core/paginator.py::Paginator.get_page",
+            "django/core/paginator.py::Paginator.page",
+            2,
+            85
+          ],
+          [
+            "django/core/paginator.py::Paginator.get_page",
+            "django/core/paginator.py::Paginator.validate_number",
+            1,
+            80
+          ],
+          [
+            "django/core/paginator.py::Paginator.page",
+            "django/core/paginator.py::Paginator._get_page",
+            2,
+            94
+          ],
+          [
+            "django/core/paginator.py::Paginator.page",
+            "django/core/paginator.py::Paginator.validate_number",
+            1,
+            89
+          ]
+        ]
+      },
+      "warnings": false
+    },
+    "unchanged": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe"
+  },
+  "pandas": {
+    "snapshot": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+    "entry": "pandas/io/common.py::stringify_path",
+    "initial": {
+      "snapshot": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+      "previous": "",
+      "count": 7097,
+      "timeline": [
+        {
+          "id": 1,
+          "snapshot": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+          "created": "2027-01-02T01:30:53+00:00",
+          "count": 7097
+        }
+      ],
+      "impact": {
+        "total": 0,
+        "items": [],
+        "depth": 3
+      },
+      "added": {
+        "total": 0,
+        "items": []
+      },
+      "removed": {
+        "total": 0,
+        "items": []
+      },
+      "changed": {
+        "total": 0,
+        "items": []
+      },
+      "edges_in": {
+        "total": 0,
+        "items": []
+      },
+      "edges_out": {
+        "total": 0,
+        "items": []
+      },
+      "warnings": false
+    },
+    "sheet": {
+      "revision": 1,
+      "parts": {
+        "pandas/io/common.py::stringify_path": "entry",
+        "pandas/io/common.py::_expand_user": "support"
+      },
+      "mapping": {
+        "pandas/io/common.py::_expand_user": "pandas/io/_atlas_original__support/handler.py::privateExpandUser_common",
+        "pandas/io/common.py::stringify_path": "pandas/io/_atlas_original__entry/handler.py::stringifyPath_common"
+      },
+      "preview": "1238673d6749d9e655aa3b7876d27fcbedd835c35e675889aec4fb73ec070582",
+      "patch": "c8466946dfd65138d17f2f1dd29aeab105f975d680d7d1860ed18e37a1f5699f",
+      "hashes": {
+        "baseline": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+        "candidate": "7f824a3deada6a60ef461ac5dd93aad483531b815b188e6d36e97ba6abebee23"
+      },
+      "clean": true
+    },
+    "blocked": true,
+    "accepted": 2,
+    "moves": [
+      "pandas/io/common.py::stringify_path"
+    ],
+    "parent_revision": 2,
+    "parent_hash": "d06898c2c3ff68a3ad29741b3c64bda36cb3d60dff5b0496eb5a9eed39b67ddc",
+    "parent_after": "d06898c2c3ff68a3ad29741b3c64bda36cb3d60dff5b0496eb5a9eed39b67ddc",
+    "retained": true,
+    "hashes": {
+      "baseline": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+      "candidate": "41f8e7c84ca66c643038cc2ccc7e5297a6a30c1ac9dbc19dd7db39959cc4430d"
+    },
+    "mapping": {
+      "pandas/io/common.py::_expand_user": "pandas/io/_atlas_revised__support/handler.py::privateExpandUser_common",
+      "pandas/io/common.py::stringify_path": "pandas/io/_atlas_revised__gateway/handler.py::stringifyPath_common"
+    },
+    "patch": "33c64c3fd6038395b8d33f5bd35dd110c8389d511d3fd2d93f42d1d94bb1b9b0",
+    "clean": true,
+    "paths": {
+      "snapshot": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+      "paths": [
+        {
+          "id": "c6707660bc153bc72c219530",
+          "cases": []
+        },
+        {
+          "id": "47ddbf24f1befd7b76f5d0ee",
+          "cases": [
+            1,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "id": "bb67d54baf3c05ac758e0665",
+          "cases": [
+            2
+          ]
+        }
+      ],
+      "total": 6,
+      "ambiguous": [],
+      "unmatched": [],
+      "coverage": {
+        "hit": 2,
+        "enumerated": 3,
+        "bounded": false
+      }
+    },
+    "baseline": {
+      "outputs": [
+        [
+          "str",
+          "'dir/book'"
+        ],
+        [
+          "str",
+          "'data.csv'"
+        ],
+        [
+          "int",
+          "7"
+        ],
+        [
+          "bytes",
+          "b'path'"
+        ],
+        [
+          "NoneType",
+          "None"
+        ],
+        [
+          "str",
+          "''"
+        ]
+      ],
+      "signature": "(filepath_or_buffer: 'FilePath | BaseBufferT', convert_file_like: 'bool' = False) -> 'str | BaseBufferT'",
+      "frames": []
+    },
+    "candidate": {
+      "outputs": [
+        [
+          "str",
+          "'dir/book'"
+        ],
+        [
+          "str",
+          "'data.csv'"
+        ],
+        [
+          "int",
+          "7"
+        ],
+        [
+          "bytes",
+          "b'path'"
+        ],
+        [
+          "NoneType",
+          "None"
+        ],
+        [
+          "str",
+          "''"
+        ]
+      ],
+      "signature": "(filepath_or_buffer: 'FilePath | BaseBufferT', convert_file_like: 'bool' = False) -> 'str | BaseBufferT'",
+      "frames": [
+        "pandas/io/_atlas_revised__gateway/handler.py::<module>",
+        "pandas/io/_atlas_revised__gateway/handler.py::stringifyPath_common",
+        "pandas/io/_atlas_revised__support/handler.py::<module>",
+        "pandas/io/_atlas_revised__support/handler.py::privateExpandUser_common"
+      ]
+    },
+    "evolution": {
+      "snapshot": "1f63cec8c0b53b400fcfe6e2770fc882930b8489637b828f94253c1bcd19c496",
+      "previous": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+      "count": 7099,
+      "timeline": [
+        {
+          "id": 2,
+          "snapshot": "1f63cec8c0b53b400fcfe6e2770fc882930b8489637b828f94253c1bcd19c496",
+          "created": "2027-01-02T01:31:35+00:00",
+          "count": 7099
+        },
+        {
+          "id": 1,
+          "snapshot": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+          "created": "2027-01-02T01:30:53+00:00",
+          "count": 7097
+        }
+      ],
+      "impact": {
+        "total": 39,
+        "items": [
+          {
+            "path": [
+              "pandas/io/common.py::_get_filepath_or_buffer",
+              "pandas/io/common.py::_expand_user"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/common.py::file_exists",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/common.py::infer_compression",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/excel/_base.py::ExcelFile.__init__",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/formats/format.py::_get_buffer",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/html.py::read_html",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/json/_json.py::JsonReader._get_data_from_filepath",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/parquet.py::FastParquetImpl.read",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/parquet.py::FastParquetImpl.write",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/parquet.py::_get_path_or_handle",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/parsers/readers.py::TextFileReader._make_engine",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/pytables.py::HDFStore.__init__",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/pytables.py::read_hdf",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/pytables.py::to_hdf",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/sas/sasreader.py::read_sas@89",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/spss.py::read_spss",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/xml.py::get_data_from_filepath",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/core/generic.py::NDFrame.to_hdf",
+              "pandas/io/pytables.py::to_hdf",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/formats/format.py::save_to_buffer",
+              "pandas/io/formats/format.py::_get_buffer",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/formats/xml.py::LxmlXMLFormatter._transform_doc",
+              "pandas/io/xml.py::get_data_from_filepath",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/html.py::_read",
+              "pandas/io/common.py::file_exists",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/json/_json.py::JsonReader.__init__",
+              "pandas/io/json/_json.py::JsonReader._get_data_from_filepath",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/parquet.py::PyArrowImpl.read",
+              "pandas/io/parquet.py::_get_path_or_handle",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/parquet.py::PyArrowImpl.write",
+              "pandas/io/parquet.py::_get_path_or_handle",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/parsers/readers.py::TextFileReader.__init__",
+              "pandas/io/parsers/readers.py::TextFileReader._make_engine",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/xml.py::_EtreeFrameParser._parse_doc",
+              "pandas/io/xml.py::get_data_from_filepath",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/xml.py::_LxmlFrameParser._parse_doc",
+              "pandas/io/xml.py::get_data_from_filepath",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/xml.py::_XMLFrameParser._iterparse_nodes",
+              "pandas/io/common.py::infer_compression",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/xml.py::_parse",
+              "pandas/io/common.py::file_exists",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/formats/format.py::DataFrameRenderer.to_html",
+              "pandas/io/formats/format.py::save_to_buffer",
+              "pandas/io/formats/format.py::_get_buffer",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/formats/format.py::DataFrameRenderer.to_string",
+              "pandas/io/formats/format.py::save_to_buffer",
+              "pandas/io/formats/format.py::_get_buffer",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/formats/style.py::Styler.to_html@1215",
+              "pandas/io/formats/format.py::save_to_buffer",
+              "pandas/io/formats/format.py::_get_buffer",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/formats/style.py::Styler.to_latex@604",
+              "pandas/io/formats/format.py::save_to_buffer",
+              "pandas/io/formats/format.py::_get_buffer",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/formats/style.py::Styler.to_string@1389",
+              "pandas/io/formats/format.py::save_to_buffer",
+              "pandas/io/formats/format.py::_get_buffer",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/formats/xml.py::LxmlXMLFormatter._build_tree",
+              "pandas/io/formats/xml.py::LxmlXMLFormatter._transform_doc",
+              "pandas/io/xml.py::get_data_from_filepath",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/html.py::_BeautifulSoupHtml5LibFrameParser._setup_build_doc",
+              "pandas/io/html.py::_read",
+              "pandas/io/common.py::file_exists",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/xml.py::_EtreeFrameParser.parse_data",
+              "pandas/io/xml.py::_EtreeFrameParser._parse_doc",
+              "pandas/io/xml.py::get_data_from_filepath",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/xml.py::_LxmlFrameParser.parse_data",
+              "pandas/io/xml.py::_LxmlFrameParser._parse_doc",
+              "pandas/io/xml.py::get_data_from_filepath",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "pandas/io/xml.py::read_xml",
+              "pandas/io/xml.py::_parse",
+              "pandas/io/common.py::file_exists",
+              "pandas/io/common.py::stringify_path"
+            ],
+            "graph": "current"
+          }
+        ],
+        "depth": 3
+      },
+      "added": {
+        "total": 5,
+        "items": [
+          "pandas/io/_atlas_revised__gateway/handler.py::stringifyPath_common",
+          "pandas/io/_atlas_revised__support/handler.py::privateExpandUser_common",
+          "pandas/io/common.py::get_handle@647",
+          "pandas/io/common.py::get_handle@662",
+          "pandas/io/common.py::get_handle@677"
+        ]
+      },
+      "removed": {
+        "total": 3,
+        "items": [
+          "pandas/io/common.py::get_handle@635",
+          "pandas/io/common.py::get_handle@650",
+          "pandas/io/common.py::get_handle@665"
+        ]
+      },
+      "changed": {
+        "total": 2,
+        "items": [
+          "pandas/io/common.py::_expand_user",
+          "pandas/io/common.py::stringify_path"
+        ]
+      },
+      "edges_in": {
+        "total": 8,
+        "items": [
+          [
+            "pandas/io/common.py::get_handle@677",
+            "pandas/compat/__init__.py::get_bz2_file",
+            16,
+            795
+          ],
+          [
+            "pandas/io/common.py::get_handle@677",
+            "pandas/compat/__init__.py::get_lzma_file",
+            37,
+            855
+          ],
+          [
+            "pandas/io/common.py::get_handle@677",
+            "pandas/compat/_optional.py::import_optional_dependency",
+            39,
+            861
+          ],
+          [
+            "pandas/io/common.py::get_handle@677",
+            "pandas/io/common.py::_get_filepath_or_buffer",
+            5,
+            740
+          ],
+          [
+            "pandas/io/common.py::get_handle@677",
+            "pandas/io/common.py::_is_binary_mode",
+            1,
+            731
+          ],
+          [
+            "pandas/io/common.py::get_handle@677",
+            "pandas/io/common.py::_is_binary_mode",
+            52,
+            906
+          ],
+          [
+            "pandas/io/common.py::get_handle@677",
+            "pandas/io/common.py::_maybe_memory_map",
+            6,
+            753
+          ],
+          [
+            "pandas/io/common.py::get_handle@677",
+            "pandas/io/common.py::check_parent_directory",
+            11,
+            761
+          ]
+        ]
+      },
+      "edges_out": {
+        "total": 9,
+        "items": [
+          [
+            "pandas/io/common.py::get_handle@665",
+            "pandas/compat/__init__.py::get_bz2_file",
+            16,
+            783
+          ],
+          [
+            "pandas/io/common.py::get_handle@665",
+            "pandas/compat/__init__.py::get_lzma_file",
+            37,
+            843
+          ],
+          [
+            "pandas/io/common.py::get_handle@665",
+            "pandas/compat/_optional.py::import_optional_dependency",
+            39,
+            849
+          ],
+          [
+            "pandas/io/common.py::get_handle@665",
+            "pandas/io/common.py::_get_filepath_or_buffer",
+            5,
+            728
+          ],
+          [
+            "pandas/io/common.py::get_handle@665",
+            "pandas/io/common.py::_is_binary_mode",
+            1,
+            719
+          ],
+          [
+            "pandas/io/common.py::get_handle@665",
+            "pandas/io/common.py::_is_binary_mode",
+            52,
+            894
+          ],
+          [
+            "pandas/io/common.py::get_handle@665",
+            "pandas/io/common.py::_maybe_memory_map",
+            6,
+            741
+          ],
+          [
+            "pandas/io/common.py::get_handle@665",
+            "pandas/io/common.py::check_parent_directory",
+            11,
+            749
+          ],
+          [
+            "pandas/io/common.py::stringify_path",
+            "pandas/io/common.py::_expand_user",
+            5,
+            279
+          ]
+        ]
+      },
+      "warnings": false
+    },
+    "unchanged": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5"
+  },
+  "plot": {
+    "snapshot": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b",
+    "entry": "matplotlib/colors.py::is_color_like",
+    "initial": {
+      "snapshot": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b",
+      "previous": "",
+      "count": 5652,
+      "timeline": [
+        {
+          "id": 1,
+          "snapshot": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b",
+          "created": "2027-01-02T01:31:50+00:00",
+          "count": 5652
+        }
+      ],
+      "impact": {
+        "total": 0,
+        "items": [],
+        "depth": 3
+      },
+      "added": {
+        "total": 0,
+        "items": []
+      },
+      "removed": {
+        "total": 0,
+        "items": []
+      },
+      "changed": {
+        "total": 0,
+        "items": []
+      },
+      "edges_in": {
+        "total": 0,
+        "items": []
+      },
+      "edges_out": {
+        "total": 0,
+        "items": []
+      },
+      "warnings": false
+    },
+    "sheet": {
+      "revision": 1,
+      "parts": {
+        "matplotlib/colors.py::is_color_like": "entry",
+        "matplotlib/colors.py::_is_nth_color": "support"
+      },
+      "mapping": {
+        "matplotlib/colors.py::_is_nth_color": "matplotlib/_atlas_original__support/handler.py::privateIsNthColor_colors",
+        "matplotlib/colors.py::is_color_like": "matplotlib/_atlas_original__entry/handler.py::isColorLike_colors"
+      },
+      "preview": "0d92dfecc5c5e4d2c2b8f5270f8372839fbd7b1de85884409f84952f55c3b198",
+      "patch": "98b0ae419c87e35abaf2e58b6399f21b05069b95ff314d3c100a24e308ff6a51",
+      "hashes": {
+        "baseline": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b",
+        "candidate": "69dff409e8ea48844950f955ac50eca7e41e2e2375f551c92a81221fb389b12e"
+      },
+      "clean": true
+    },
+    "blocked": true,
+    "accepted": 2,
+    "moves": [
+      "matplotlib/colors.py::is_color_like"
+    ],
+    "parent_revision": 2,
+    "parent_hash": "eeb4980a67227bff449d78f0ffa63cc679d3945940c7169b859b2197dc1998a0",
+    "parent_after": "eeb4980a67227bff449d78f0ffa63cc679d3945940c7169b859b2197dc1998a0",
+    "retained": true,
+    "hashes": {
+      "baseline": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b",
+      "candidate": "45a7edd78aa03e66b0ad6d119942503910364b437c186a644c81142f765d8237"
+    },
+    "mapping": {
+      "matplotlib/colors.py::_is_nth_color": "matplotlib/_atlas_revised__support/handler.py::privateIsNthColor_colors",
+      "matplotlib/colors.py::is_color_like": "matplotlib/_atlas_revised__gateway/handler.py::isColorLike_colors"
+    },
+    "patch": "2864da3e9e84896c0b7993a37fe9802162408d095ae5a175ab02196f2d463663",
+    "clean": true,
+    "paths": {
+      "snapshot": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b",
+      "paths": [
+        {
+          "id": "d5e2894b2dbe63a7cac2b631",
+          "cases": [
+            1
+          ]
+        },
+        {
+          "id": "22236331108423148870cf97",
+          "cases": [
+            2,
+            3,
+            6
+          ]
+        },
+        {
+          "id": "a91223ba909eb7ada3b77765",
+          "cases": []
+        },
+        {
+          "id": "56ea476cbfa1b30903b30ef7",
+          "cases": [
+            4,
+            5
+          ]
+        }
+      ],
+      "total": 6,
+      "ambiguous": [],
+      "unmatched": [],
+      "coverage": {
+        "hit": 3,
+        "enumerated": 4,
+        "bounded": false
+      }
+    },
+    "baseline": {
+      "outputs": [
+        [
+          "bool",
+          "True"
+        ],
+        [
+          "bool",
+          "True"
+        ],
+        [
+          "bool",
+          "True"
+        ],
+        [
+          "bool",
+          "False"
+        ],
+        [
+          "bool",
+          "False"
+        ],
+        [
+          "bool",
+          "True"
+        ]
+      ],
+      "signature": "(c)",
+      "frames": []
+    },
+    "candidate": {
+      "outputs": [
+        [
+          "bool",
+          "True"
+        ],
+        [
+          "bool",
+          "True"
+        ],
+        [
+          "bool",
+          "True"
+        ],
+        [
+          "bool",
+          "False"
+        ],
+        [
+          "bool",
+          "False"
+        ],
+        [
+          "bool",
+          "True"
+        ]
+      ],
+      "signature": "(c)",
+      "frames": [
+        "matplotlib/_atlas_revised__gateway/handler.py::<module>",
+        "matplotlib/_atlas_revised__gateway/handler.py::isColorLike_colors",
+        "matplotlib/_atlas_revised__support/handler.py::<module>",
+        "matplotlib/_atlas_revised__support/handler.py::privateIsNthColor_colors"
+      ]
+    },
+    "evolution": {
+      "snapshot": "d6a62c21597ff491090eb02453af1b8b80f346dba9367b65e4ab8b12444b4eaa",
+      "previous": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b",
+      "count": 5654,
+      "timeline": [
+        {
+          "id": 2,
+          "snapshot": "d6a62c21597ff491090eb02453af1b8b80f346dba9367b65e4ab8b12444b4eaa",
+          "created": "2027-01-02T01:32:21+00:00",
+          "count": 5654
+        },
+        {
+          "id": 1,
+          "snapshot": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b",
+          "created": "2027-01-02T01:31:50+00:00",
+          "count": 5652
+        }
+      ],
+      "impact": {
+        "total": 84,
+        "items": [
+          {
+            "path": [
+              "matplotlib/backends/qt_editor/_formlayout.py::FormWidget.get",
+              "matplotlib/colors.py::is_color_like"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/backends/qt_editor/_formlayout.py::FormWidget.setup",
+              "matplotlib/colors.py::is_color_like"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/colors.py::_check_color_like",
+              "matplotlib/colors.py::is_color_like"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/contour.py::ContourSet.__init__",
+              "matplotlib/colors.py::is_color_like"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/rcsetup.py::_validate_color_or_linecolor",
+              "matplotlib/colors.py::is_color_like"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/rcsetup.py::validate_color",
+              "matplotlib/colors.py::is_color_like"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/animation.py::Animation.save.<locals>._pre_composite_to_white",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/axes/_base.py::_process_plot_format",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/backend_bases.py::GraphicsContextBase.__init__",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/backend_bases.py::GraphicsContextBase.set_foreground",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/backends/qt_editor/_formlayout.py::to_qcolor",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/backends/qt_editor/figureoptions.py::figure_edit",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/backends/qt_editor/figureoptions.py::figure_edit.<locals>.apply_callback",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/collections.py::Collection.__init__",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/collections.py::Collection.draw",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/colors.py::BivarColormap.with_extremes",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/colors.py::ColorSequenceRegistry.register",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/colors.py::Colormap.set_bad",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/colors.py::Colormap.set_over",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/colors.py::Colormap.set_under",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/colors.py::MultivarColormap.with_extremes",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/colors.py::to_hex",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/colors.py::to_rgb",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/colors.py::to_rgba_array",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/image.py::PcolorImage.make_image",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/lines.py::Line2D.draw",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/lines.py::Line2D.set_color",
+              "matplotlib/colors.py::_check_color_like",
+              "matplotlib/colors.py::is_color_like"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/lines.py::Line2D.set_gapcolor",
+              "matplotlib/colors.py::_check_color_like",
+              "matplotlib/colors.py::is_color_like"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/patches.py::Patch.__init__",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/patches.py::Patch._set_edgecolor",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/patches.py::Patch._set_facecolor",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/patheffects.py::SimpleLineShadow.__init__",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/patheffects.py::SimplePatchShadow.__init__",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/rcsetup.py::validate_color_for_prop_cycle",
+              "matplotlib/rcsetup.py::validate_color",
+              "matplotlib/colors.py::is_color_like"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/rcsetup.py::validate_color_or_auto",
+              "matplotlib/rcsetup.py::validate_color",
+              "matplotlib/colors.py::is_color_like"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/rcsetup.py::validate_color_or_inherit",
+              "matplotlib/rcsetup.py::validate_color",
+              "matplotlib/colors.py::is_color_like"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/text.py::Text.set_color",
+              "matplotlib/colors.py::_check_color_like",
+              "matplotlib/colors.py::is_color_like"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/widgets.py::CheckButtons.get_status",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          },
+          {
+            "path": [
+              "matplotlib/widgets.py::CheckButtons.set_active",
+              "matplotlib/colors.py::to_rgba",
+              "matplotlib/colors.py::_is_nth_color"
+            ],
+            "graph": "current"
+          }
+        ],
+        "depth": 3
+      },
+      "added": {
+        "total": 12,
+        "items": [
+          "matplotlib/_atlas_revised__gateway/handler.py::isColorLike_colors",
+          "matplotlib/_atlas_revised__support/handler.py::privateIsNthColor_colors",
+          "matplotlib/colors.py::AsinhNorm.linear_width@2850",
+          "matplotlib/colors.py::CenteredNorm.halfrange@2566",
+          "matplotlib/colors.py::CenteredNorm.vcenter@2552",
+          "matplotlib/colors.py::CenteredNorm.vmax@2540",
+          "matplotlib/colors.py::CenteredNorm.vmin@2528",
+          "matplotlib/colors.py::Normalize.clip@2214",
+          "matplotlib/colors.py::Normalize.vmax@2203",
+          "matplotlib/colors.py::Normalize.vmin@2192",
+          "matplotlib/colors.py::SymLogNorm.linthresh@2818",
+          "matplotlib/colors.py::TwoSlopeNorm.vcenter@2409"
+        ]
+      },
+      "removed": {
+        "total": 10,
+        "items": [
+          "matplotlib/colors.py::AsinhNorm.linear_width@2838",
+          "matplotlib/colors.py::CenteredNorm.halfrange@2554",
+          "matplotlib/colors.py::CenteredNorm.vcenter@2540",
+          "matplotlib/colors.py::CenteredNorm.vmax@2528",
+          "matplotlib/colors.py::CenteredNorm.vmin@2516",
+          "matplotlib/colors.py::Normalize.clip@2202",
+          "matplotlib/colors.py::Normalize.vmax@2191",
+          "matplotlib/colors.py::Normalize.vmin@2180",
+          "matplotlib/colors.py::SymLogNorm.linthresh@2806",
+          "matplotlib/colors.py::TwoSlopeNorm.vcenter@2397"
+        ]
+      },
+      "changed": {
+        "total": 2,
+        "items": [
+          "matplotlib/colors.py::_is_nth_color",
+          "matplotlib/colors.py::is_color_like"
+        ]
+      },
+      "edges_in": {
+        "total": 7,
+        "items": [
+          [
+            "matplotlib/colors.py::CenteredNorm.vmax@2540",
+            "matplotlib/colors.py::_sanitize_extrema",
+            1,
+            2541
+          ],
+          [
+            "matplotlib/colors.py::CenteredNorm.vmin@2528",
+            "matplotlib/colors.py::_sanitize_extrema",
+            1,
+            2529
+          ],
+          [
+            "matplotlib/colors.py::Normalize.clip@2214",
+            "matplotlib/colors.py::Normalize._changed",
+            1,
+            2217
+          ],
+          [
+            "matplotlib/colors.py::Normalize.vmax@2203",
+            "matplotlib/colors.py::Normalize._changed",
+            2,
+            2207
+          ],
+          [
+            "matplotlib/colors.py::Normalize.vmax@2203",
+            "matplotlib/colors.py::_sanitize_extrema",
+            1,
+            2204
+          ],
+          [
+            "matplotlib/colors.py::Normalize.vmin@2192",
+            "matplotlib/colors.py::Normalize._changed",
+            2,
+            2196
+          ],
+          [
+            "matplotlib/colors.py::Normalize.vmin@2192",
+            "matplotlib/colors.py::_sanitize_extrema",
+            1,
+            2193
+          ]
+        ]
+      },
+      "edges_out": {
+        "total": 9,
+        "items": [
+          [
+            "matplotlib/colors.py::CenteredNorm.vmax@2528",
+            "matplotlib/colors.py::_sanitize_extrema",
+            1,
+            2529
+          ],
+          [
+            "matplotlib/colors.py::CenteredNorm.vmin@2516",
+            "matplotlib/colors.py::_sanitize_extrema",
+            1,
+            2517
+          ],
+          [
+            "matplotlib/colors.py::Normalize.clip@2202",
+            "matplotlib/colors.py::Normalize._changed",
+            1,
+            2205
+          ],
+          [
+            "matplotlib/colors.py::Normalize.vmax@2191",
+            "matplotlib/colors.py::Normalize._changed",
+            2,
+            2195
+          ],
+          [
+            "matplotlib/colors.py::Normalize.vmax@2191",
+            "matplotlib/colors.py::_sanitize_extrema",
+            1,
+            2192
+          ],
+          [
+            "matplotlib/colors.py::Normalize.vmin@2180",
+            "matplotlib/colors.py::Normalize._changed",
+            2,
+            2184
+          ],
+          [
+            "matplotlib/colors.py::Normalize.vmin@2180",
+            "matplotlib/colors.py::_sanitize_extrema",
+            1,
+            2181
+          ],
+          [
+            "matplotlib/colors.py::is_color_like",
+            "matplotlib/colors.py::_is_nth_color",
+            1,
+            227
+          ],
+          [
+            "matplotlib/colors.py::is_color_like",
+            "matplotlib/colors.py::to_rgba",
+            2,
+            230
+          ]
+        ]
+      },
+      "warnings": false
+    },
+    "unchanged": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b"
+  }
+}

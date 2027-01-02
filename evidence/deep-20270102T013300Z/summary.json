@@ -1,0 +1,162 @@
+{
+  "tickets": {
+    "scores": {
+      "local": {
+        "first": 5,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "rewrite": {
+        "first": 3,
+        "top5": 3,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "without_vectors": {
+        "first": 4,
+        "top5": 4,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "fusion": {
+        "first": 4,
+        "top5": 4,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      }
+    },
+    "candidates": 5,
+    "summarized": 5,
+    "similarities": 30,
+    "states": {
+      "live": 3,
+      "cache": 1
+    },
+    "tokens": 468
+  },
+  "django": {
+    "scores": {
+      "local": {
+        "first": 5,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "rewrite": {
+        "first": 3,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "without_vectors": {
+        "first": 4,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "fusion": {
+        "first": 5,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      }
+    },
+    "candidates": 10,
+    "summarized": 10,
+    "similarities": 60,
+    "states": {
+      "live": 3,
+      "cache": 1
+    },
+    "tokens": 917
+  },
+  "pandas": {
+    "scores": {
+      "local": {
+        "first": 9,
+        "top5": 10,
+        "positive": 12,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "rewrite": {
+        "first": 10,
+        "top5": 11,
+        "positive": 12,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "without_vectors": {
+        "first": 10,
+        "top5": 11,
+        "positive": 12,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "fusion": {
+        "first": 10,
+        "top5": 11,
+        "positive": 12,
+        "negative_ok": 1,
+        "negative": 1
+      }
+    },
+    "candidates": 10,
+    "summarized": 10,
+    "similarities": 130,
+    "states": {
+      "live": 3,
+      "cache": 2
+    },
+    "tokens": 829
+  },
+  "plot": {
+    "scores": {
+      "local": {
+        "first": 1,
+        "top5": 1,
+        "positive": 10,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "rewrite": {
+        "first": 8,
+        "top5": 8,
+        "positive": 10,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "without_vectors": {
+        "first": 8,
+        "top5": 8,
+        "positive": 10,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "fusion": {
+        "first": 8,
+        "top5": 8,
+        "positive": 10,
+        "negative_ok": 1,
+        "negative": 1
+      }
+    },
+    "candidates": 10,
+    "summarized": 10,
+    "similarities": 110,
+    "states": {
+      "live": 3,
+      "cache": 2
+    },
+    "tokens": 840
+  }
+}

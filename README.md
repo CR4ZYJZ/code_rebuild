@@ -23,6 +23,14 @@ python -m atlas
 python -m atlas "/path/to/python-source" --port 0
 ```
 
+### 用工单试一次审查
+
+1. 在 **项目全景与知识库** 点击 **载入证据**，选择仓库中的 [tickets.json](evidence/deep-20270102T013300Z/tickets.json)。查看“工单审核流程”的模型检索词、源码描述与审核入口。
+2. 打开 **分支对照 → 对照运行轨迹**，选择 [tickets-trace.json](evidence/replay-20270102T013304Z/tickets-trace.json)。也可以在仓库根目录运行 `python -B -m benchmarks.capture_tickets`，在 `.local` 生成新的轨迹。
+3. 确认业务组后在画布分包。回读并确认人工编辑，再分配职责，点 **继承副本再分包**。检查移动清单，再生成子副本。
+
+以上回放无需模型密钥。支持的改动、保留父版本的方式与限制见[操作手册](docs/adr/0018-evidence.md)。[四项目实测与原始数据](evidence/replay.md) · [市场与研究问题](docs/research-direction.md)
+
 ### 从业务问题到隔离分包
 
 在 **项目全景与知识库** 输入“工单审核流程”，默认的 **混合检索** 会列出命中词、函数描述、调用依据与源码行。可以在 **分支对照** 导入[实测数据](evidence/hybrid-20270101T125646Z/raw.json)，查看哪些用例走到了每条路径。

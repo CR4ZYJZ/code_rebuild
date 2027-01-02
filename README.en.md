@@ -2,6 +2,12 @@
 
 [简体中文](README.md) · English quick start and interface overview. The full design and pilot notes are in Chinese.
 
+## Replay a real review without API keys
+
+Run `python -m atlas` in the checkout. In **项目全景与知识库**, use **载入证据** to load the [ticket model packet](evidence/deep-20270102T013300Z/tickets.json). Open **分支对照** and use **对照运行轨迹** to compare the [three recorded cases](evidence/replay-20270102T013304Z/tickets-trace.json) with candidate paths. To regenerate that trace in a disposable copy, run `python -B -m benchmarks.capture_tickets`.
+
+A saved diagram can now move approved functions between packages while retaining reviewed edits in a new isolated copy. [Guide](docs/adr/0018-evidence.md) · [Model ablation and four-project trials](evidence/replay.md)
+
 ## Find a workflow and review a package split
 
 Search for “工单审核流程” in **项目全景与知识库**. The default hybrid search combines identifiers, local function descriptions and directed calls. Inspect a match at its source or load [recorded observations](evidence/hybrid-20270101T125646Z/raw.json) in **分支对照** to compare static paths with baseline runs.

@@ -1,0 +1,280 @@
+{
+  "snapshot": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+  "questions": [
+    {
+      "query": "读取 CSV 文件",
+      "rewrite": "读取 CSV 文件",
+      "scores": {
+        "pandas/io/parsers/readers.py::read_csv": 0.773571,
+        "pandas/io/excel/_base.py::read_excel": 0.561101,
+        "pandas/io/json/_json.py::read_json": 0.494999,
+        "pandas/io/parquet.py::read_parquet": 0.451646,
+        "pandas/io/html.py::read_html": 0.483491,
+        "pandas/core/frame.py::DataFrame.combine": 0.27759,
+        "pandas/core/reshape/concat.py::concat": 0.235908,
+        "pandas/core/tools/datetimes.py::to_datetime": 0.234229,
+        "pandas/core/reshape/pivot.py::pivot_table": 0.289165,
+        "pandas/core/indexes/datetimes.py::date_range": 0.136488
+      }
+    },
+    {
+      "query": "读取 Excel 工作表",
+      "rewrite": "读取 Excel 工作表",
+      "scores": {
+        "pandas/io/parsers/readers.py::read_csv": 0.505182,
+        "pandas/io/excel/_base.py::read_excel": 0.810079,
+        "pandas/io/json/_json.py::read_json": 0.460397,
+        "pandas/io/parquet.py::read_parquet": 0.416731,
+        "pandas/io/html.py::read_html": 0.525113,
+        "pandas/core/frame.py::DataFrame.combine": 0.284843,
+        "pandas/core/reshape/concat.py::concat": 0.279934,
+        "pandas/core/tools/datetimes.py::to_datetime": 0.224002,
+        "pandas/core/reshape/pivot.py::pivot_table": 0.359844,
+        "pandas/core/indexes/datetimes.py::date_range": 0.178602
+      }
+    },
+    {
+      "query": "读取 JSON 数据",
+      "rewrite": "读取 JSON 数据",
+      "scores": {
+        "pandas/io/parsers/readers.py::read_csv": 0.40525,
+        "pandas/io/excel/_base.py::read_excel": 0.410825,
+        "pandas/io/json/_json.py::read_json": 0.760103,
+        "pandas/io/parquet.py::read_parquet": 0.338072,
+        "pandas/io/html.py::read_html": 0.391155,
+        "pandas/core/frame.py::DataFrame.combine": 0.154606,
+        "pandas/core/reshape/concat.py::concat": 0.167198,
+        "pandas/core/tools/datetimes.py::to_datetime": 0.287916,
+        "pandas/core/reshape/pivot.py::pivot_table": 0.223206,
+        "pandas/core/indexes/datetimes.py::date_range": 0.157651
+      }
+    },
+    {
+      "query": "读取 Parquet 文件",
+      "rewrite": "读取 Parquet 文件",
+      "scores": {
+        "pandas/io/parsers/readers.py::read_csv": 0.544894,
+        "pandas/io/excel/_base.py::read_excel": 0.518583,
+        "pandas/io/json/_json.py::read_json": 0.453296,
+        "pandas/io/parquet.py::read_parquet": 0.811425,
+        "pandas/io/html.py::read_html": 0.495177,
+        "pandas/core/frame.py::DataFrame.combine": 0.338935,
+        "pandas/core/reshape/concat.py::concat": 0.323254,
+        "pandas/core/tools/datetimes.py::to_datetime": 0.277914,
+        "pandas/core/reshape/pivot.py::pivot_table": 0.382206,
+        "pandas/core/indexes/datetimes.py::date_range": 0.24733
+      }
+    },
+    {
+      "query": "解析 HTML 表格",
+      "rewrite": "解析 HTML 表格",
+      "scores": {
+        "pandas/io/parsers/readers.py::read_csv": 0.335437,
+        "pandas/io/excel/_base.py::read_excel": 0.378842,
+        "pandas/io/json/_json.py::read_json": 0.317028,
+        "pandas/io/parquet.py::read_parquet": 0.244389,
+        "pandas/io/html.py::read_html": 0.576703,
+        "pandas/core/frame.py::DataFrame.combine": 0.277101,
+        "pandas/core/reshape/concat.py::concat": 0.201221,
+        "pandas/core/tools/datetimes.py::to_datetime": 0.181156,
+        "pandas/core/reshape/pivot.py::pivot_table": 0.331599,
+        "pandas/core/indexes/datetimes.py::date_range": 0.139435
+      }
+    },
+    {
+      "query": "合并两个数据表",
+      "rewrite": "合并两个数据表",
+      "scores": {
+        "pandas/io/parsers/readers.py::read_csv": 0.296158,
+        "pandas/io/excel/_base.py::read_excel": 0.344722,
+        "pandas/io/json/_json.py::read_json": 0.271827,
+        "pandas/io/parquet.py::read_parquet": 0.254622,
+        "pandas/io/html.py::read_html": 0.359046,
+        "pandas/core/frame.py::DataFrame.combine": 0.565378,
+        "pandas/core/reshape/concat.py::concat": 0.456785,
+        "pandas/core/tools/datetimes.py::to_datetime": 0.201803,
+        "pandas/core/reshape/pivot.py::pivot_table": 0.36745,
+        "pandas/core/indexes/datetimes.py::date_range": 0.170192
+      }
+    },
+    {
+      "query": "拼接多个数据表",
+      "rewrite": "拼接多个数据表",
+      "scores": {
+        "pandas/io/parsers/readers.py::read_csv": 0.265834,
+        "pandas/io/excel/_base.py::read_excel": 0.352651,
+        "pandas/io/json/_json.py::read_json": 0.272009,
+        "pandas/io/parquet.py::read_parquet": 0.326729,
+        "pandas/io/html.py::read_html": 0.373769,
+        "pandas/core/frame.py::DataFrame.combine": 0.506315,
+        "pandas/core/reshape/concat.py::concat": 0.491141,
+        "pandas/core/tools/datetimes.py::to_datetime": 0.170998,
+        "pandas/core/reshape/pivot.py::pivot_table": 0.459721,
+        "pandas/core/indexes/datetimes.py::date_range": 0.204458
+      }
+    },
+    {
+      "query": "转换日期时间",
+      "rewrite": "转换日期时间",
+      "scores": {
+        "pandas/io/parsers/readers.py::read_csv": 0.213732,
+        "pandas/io/excel/_base.py::read_excel": 0.212312,
+        "pandas/io/json/_json.py::read_json": 0.255654,
+        "pandas/io/parquet.py::read_parquet": 0.202228,
+        "pandas/io/html.py::read_html": 0.185728,
+        "pandas/core/frame.py::DataFrame.combine": 0.235334,
+        "pandas/core/reshape/concat.py::concat": 0.241972,
+        "pandas/core/tools/datetimes.py::to_datetime": 0.551046,
+        "pandas/core/reshape/pivot.py::pivot_table": 0.211047,
+        "pandas/core/indexes/datetimes.py::date_range": 0.37432
+      }
+    },
+    {
+      "query": "数据透视表",
+      "rewrite": "数据透视表",
+      "scores": {
+        "pandas/io/parsers/readers.py::read_csv": 0.320119,
+        "pandas/io/excel/_base.py::read_excel": 0.430483,
+        "pandas/io/json/_json.py::read_json": 0.176432,
+        "pandas/io/parquet.py::read_parquet": 0.336588,
+        "pandas/io/html.py::read_html": 0.378662,
+        "pandas/core/frame.py::DataFrame.combine": 0.362566,
+        "pandas/core/reshape/concat.py::concat": 0.319725,
+        "pandas/core/tools/datetimes.py::to_datetime": 0.145776,
+        "pandas/core/reshape/pivot.py::pivot_table": 0.684326,
+        "pandas/core/indexes/datetimes.py::date_range": 0.183433
+      }
+    },
+    {
+      "query": "生成日期范围",
+      "rewrite": "生成日期范围",
+      "scores": {
+        "pandas/io/parsers/readers.py::read_csv": 0.244809,
+        "pandas/io/excel/_base.py::read_excel": 0.253719,
+        "pandas/io/json/_json.py::read_json": 0.218441,
+        "pandas/io/parquet.py::read_parquet": 0.191104,
+        "pandas/io/html.py::read_html": 0.205399,
+        "pandas/core/frame.py::DataFrame.combine": 0.253123,
+        "pandas/core/reshape/concat.py::concat": 0.228017,
+        "pandas/core/tools/datetimes.py::to_datetime": 0.356741,
+        "pandas/core/reshape/pivot.py::pivot_table": 0.243877,
+        "pandas/core/indexes/datetimes.py::date_range": 0.509249
+      }
+    },
+    {
+      "query": "删除重复行",
+      "rewrite": "删除重复行",
+      "scores": {
+        "pandas/io/parsers/readers.py::read_csv": 0.322613,
+        "pandas/io/excel/_base.py::read_excel": 0.356818,
+        "pandas/io/json/_json.py::read_json": 0.312076,
+        "pandas/io/parquet.py::read_parquet": 0.214622,
+        "pandas/io/html.py::read_html": 0.303217,
+        "pandas/core/frame.py::DataFrame.combine": 0.320777,
+        "pandas/core/reshape/concat.py::concat": 0.293746,
+        "pandas/core/tools/datetimes.py::to_datetime": 0.158717,
+        "pandas/core/reshape/pivot.py::pivot_table": 0.280306,
+        "pandas/core/indexes/datetimes.py::date_range": 0.154041
+      }
+    },
+    {
+      "query": "填充缺失值",
+      "rewrite": "填充缺失值",
+      "scores": {
+        "pandas/io/parsers/readers.py::read_csv": 0.312859,
+        "pandas/io/excel/_base.py::read_excel": 0.323865,
+        "pandas/io/json/_json.py::read_json": 0.26878,
+        "pandas/io/parquet.py::read_parquet": 0.264813,
+        "pandas/io/html.py::read_html": 0.278551,
+        "pandas/core/frame.py::DataFrame.combine": 0.368491,
+        "pandas/core/reshape/concat.py::concat": 0.358176,
+        "pandas/core/tools/datetimes.py::to_datetime": 0.264841,
+        "pandas/core/reshape/pivot.py::pivot_table": 0.336512,
+        "pandas/core/indexes/datetimes.py::date_range": 0.204237
+      }
+    },
+    {
+      "query": "量子天文台",
+      "rewrite": "量子天文台",
+      "scores": {
+        "pandas/io/parsers/readers.py::read_csv": 0.123251,
+        "pandas/io/excel/_base.py::read_excel": 0.085404,
+        "pandas/io/json/_json.py::read_json": 0.088962,
+        "pandas/io/parquet.py::read_parquet": 0.107561,
+        "pandas/io/html.py::read_html": 0.077661,
+        "pandas/core/frame.py::DataFrame.combine": 0.074668,
+        "pandas/core/reshape/concat.py::concat": 0.104859,
+        "pandas/core/tools/datetimes.py::to_datetime": 0.157084,
+        "pandas/core/reshape/pivot.py::pivot_table": 0.080348,
+        "pandas/core/indexes/datetimes.py::date_range": 0.16157
+      }
+    }
+  ],
+  "summaries": {},
+  "selected": [
+    "pandas/io/parsers/readers.py::read_csv",
+    "pandas/io/excel/_base.py::read_excel",
+    "pandas/io/json/_json.py::read_json",
+    "pandas/io/parquet.py::read_parquet",
+    "pandas/io/html.py::read_html",
+    "pandas/core/frame.py::DataFrame.combine",
+    "pandas/core/reshape/concat.py::concat",
+    "pandas/core/tools/datetimes.py::to_datetime",
+    "pandas/core/reshape/pivot.py::pivot_table",
+    "pandas/core/indexes/datetimes.py::date_range"
+  ],
+  "records": [
+    {
+      "stage": "rewrite",
+      "model": "deepseek-flash",
+      "digest": "ae0ae8e4a2ff700a7f691a5d9903fb63b2b0e94e4dcf0ffcd3af9b75432fc240",
+      "state": "http_402",
+      "elapsed_ns": 483715500
+    },
+    {
+      "stage": "describe",
+      "model": "deepseek-flash",
+      "digest": "64bd636f2868d79e57fa8c77772b758e0bc53fd7ecdb3538aa4ed041fadf8e10",
+      "state": "http_402",
+      "elapsed_ns": 498626400
+    },
+    {
+      "stage": "documents",
+      "model": "text-embedding-v4",
+      "digest": "eac696425e5eceb91d14ce9971d5e0826aa195741d026b5ed3405b7cc66203e5",
+      "state": "live",
+      "reported": "text-embedding-v4",
+      "tokens": {
+        "prompt_tokens": 92,
+        "total_tokens": 92
+      },
+      "elapsed_ns": 588320500,
+      "reused": 0,
+      "requested": 10
+    },
+    {
+      "stage": "query",
+      "model": "text-embedding-v4",
+      "digest": "0d780a2044a9e79476a1441f8b169f8da945f36fbe2146dc76234040b327fec3",
+      "state": "live",
+      "reported": "text-embedding-v4",
+      "tokens": {
+        "prompt_tokens": 53,
+        "total_tokens": 53
+      },
+      "elapsed_ns": 467453700
+    },
+    {
+      "stage": "query",
+      "model": "text-embedding-v4",
+      "digest": "f6ed2931b7f4b71bfaeea2af1af40354efc0ee7e62c27be3b3b5481992b79c33",
+      "state": "live",
+      "reported": "text-embedding-v4",
+      "tokens": {
+        "prompt_tokens": 12,
+        "total_tokens": 12
+      },
+      "elapsed_ns": 329665200
+    }
+  ]
+}

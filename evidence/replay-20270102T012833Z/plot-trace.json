@@ -1,0 +1,155 @@
+{
+  "snapshot": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b",
+  "entry": "matplotlib/colors.py::is_color_like",
+  "rows": [
+    {
+      "trace": [
+        "matplotlib/colors.py::is_color_like",
+        "matplotlib/colors.py::_is_nth_color"
+      ],
+      "branches": [
+        "matplotlib/colors.py::is_color_like@1.If",
+        "matplotlib/colors.py::_is_nth_color@1.Return",
+        "matplotlib/colors.py::is_color_like@1.body0.Return"
+      ],
+      "direct": [
+        [
+          "matplotlib/colors.py::is_color_like",
+          "matplotlib/colors.py::_is_nth_color"
+        ]
+      ],
+      "sites": [
+        227
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "matplotlib/colors.py::is_color_like",
+        "matplotlib/colors.py::_is_nth_color",
+        "matplotlib/colors.py::_is_nth_color"
+      ],
+      "branches": [
+        "matplotlib/colors.py::is_color_like@1.If",
+        "matplotlib/colors.py::_is_nth_color@1.Return",
+        "matplotlib/colors.py::is_color_like@2.Try",
+        "matplotlib/colors.py::is_color_like@2.body0.Expr",
+        "matplotlib/colors.py::_is_nth_color@1.Return",
+        "matplotlib/colors.py::is_color_like@2.orelse0.Return"
+      ],
+      "direct": [
+        [
+          "matplotlib/colors.py::is_color_like",
+          "matplotlib/colors.py::_is_nth_color"
+        ]
+      ],
+      "sites": [
+        227
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "matplotlib/colors.py::is_color_like",
+        "matplotlib/colors.py::_is_nth_color",
+        "matplotlib/colors.py::_is_nth_color"
+      ],
+      "branches": [
+        "matplotlib/colors.py::is_color_like@1.If",
+        "matplotlib/colors.py::_is_nth_color@1.Return",
+        "matplotlib/colors.py::is_color_like@2.Try",
+        "matplotlib/colors.py::is_color_like@2.body0.Expr",
+        "matplotlib/colors.py::_is_nth_color@1.Return",
+        "matplotlib/colors.py::is_color_like@2.orelse0.Return"
+      ],
+      "direct": [
+        [
+          "matplotlib/colors.py::is_color_like",
+          "matplotlib/colors.py::_is_nth_color"
+        ]
+      ],
+      "sites": [
+        227
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "matplotlib/colors.py::is_color_like",
+        "matplotlib/colors.py::_is_nth_color",
+        "matplotlib/colors.py::_is_nth_color"
+      ],
+      "branches": [
+        "matplotlib/colors.py::is_color_like@1.If",
+        "matplotlib/colors.py::_is_nth_color@1.Return",
+        "matplotlib/colors.py::is_color_like@2.Try",
+        "matplotlib/colors.py::is_color_like@2.body0.Expr",
+        "matplotlib/colors.py::_is_nth_color@1.Return",
+        "matplotlib/colors.py::is_color_like@2.handlers0.ExceptHandler",
+        "matplotlib/colors.py::is_color_like@2.handlers0.body0.Return"
+      ],
+      "direct": [
+        [
+          "matplotlib/colors.py::is_color_like",
+          "matplotlib/colors.py::_is_nth_color"
+        ]
+      ],
+      "sites": [
+        227
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "matplotlib/colors.py::is_color_like",
+        "matplotlib/colors.py::_is_nth_color",
+        "matplotlib/colors.py::_is_nth_color"
+      ],
+      "branches": [
+        "matplotlib/colors.py::is_color_like@1.If",
+        "matplotlib/colors.py::_is_nth_color@1.Return",
+        "matplotlib/colors.py::is_color_like@2.Try",
+        "matplotlib/colors.py::is_color_like@2.body0.Expr",
+        "matplotlib/colors.py::_is_nth_color@1.Return",
+        "matplotlib/colors.py::is_color_like@2.handlers0.ExceptHandler",
+        "matplotlib/colors.py::is_color_like@2.handlers0.body0.Return"
+      ],
+      "direct": [
+        [
+          "matplotlib/colors.py::is_color_like",
+          "matplotlib/colors.py::_is_nth_color"
+        ]
+      ],
+      "sites": [
+        227
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "matplotlib/colors.py::is_color_like",
+        "matplotlib/colors.py::_is_nth_color",
+        "matplotlib/colors.py::_is_nth_color"
+      ],
+      "branches": [
+        "matplotlib/colors.py::is_color_like@1.If",
+        "matplotlib/colors.py::_is_nth_color@1.Return",
+        "matplotlib/colors.py::is_color_like@2.Try",
+        "matplotlib/colors.py::is_color_like@2.body0.Expr",
+        "matplotlib/colors.py::_is_nth_color@1.Return",
+        "matplotlib/colors.py::is_color_like@2.orelse0.Return"
+      ],
+      "direct": [
+        [
+          "matplotlib/colors.py::is_color_like",
+          "matplotlib/colors.py::_is_nth_color"
+        ]
+      ],
+      "sites": [
+        227
+      ],
+      "raised": false
+    }
+  ],
+  "dropped": 0
+}

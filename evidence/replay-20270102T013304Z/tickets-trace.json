@@ -1,0 +1,155 @@
+{
+  "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+  "entry": "review.py::review_ticket",
+  "rows": [
+    {
+      "trace": [
+        "review.py::review_ticket",
+        "access.py::check_permission",
+        "access.py::read_roles",
+        "actions.py::approve_ticket",
+        "actions.py::set_status",
+        "actions.py::record_review",
+        "actions.py::notify"
+      ],
+      "branches": [
+        "review.py::review_ticket@1.If",
+        "access.py::check_permission@1.Return",
+        "access.py::read_roles@1.Return",
+        "review.py::review_ticket@1.body0.If",
+        "review.py::review_ticket@1.body0.body0.Expr",
+        "actions.py::approve_ticket@1.Expr",
+        "actions.py::set_status@1.Assign",
+        "review.py::review_ticket@1.body1.Expr",
+        "actions.py::record_review@1.Expr",
+        "review.py::review_ticket@1.body2.Expr",
+        "actions.py::notify@1.Expr",
+        "review.py::review_ticket@2.Return"
+      ],
+      "direct": [
+        [
+          "review.py::review_ticket",
+          "access.py::check_permission"
+        ],
+        [
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        [
+          "review.py::review_ticket",
+          "actions.py::approve_ticket"
+        ],
+        [
+          "actions.py::approve_ticket",
+          "actions.py::set_status"
+        ],
+        [
+          "review.py::review_ticket",
+          "actions.py::record_review"
+        ],
+        [
+          "review.py::review_ticket",
+          "actions.py::notify"
+        ]
+      ],
+      "sites": [
+        8,
+        3,
+        10,
+        3,
+        13,
+        14
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "review.py::review_ticket",
+        "access.py::check_permission",
+        "access.py::read_roles",
+        "actions.py::reject_ticket",
+        "actions.py::set_status",
+        "actions.py::record_review",
+        "actions.py::notify"
+      ],
+      "branches": [
+        "review.py::review_ticket@1.If",
+        "access.py::check_permission@1.Return",
+        "access.py::read_roles@1.Return",
+        "review.py::review_ticket@1.body0.If",
+        "review.py::review_ticket@1.body0.orelse0.Expr",
+        "actions.py::reject_ticket@1.Expr",
+        "actions.py::set_status@1.Assign",
+        "review.py::review_ticket@1.body1.Expr",
+        "actions.py::record_review@1.Expr",
+        "review.py::review_ticket@1.body2.Expr",
+        "actions.py::notify@1.Expr",
+        "review.py::review_ticket@2.Return"
+      ],
+      "direct": [
+        [
+          "review.py::review_ticket",
+          "access.py::check_permission"
+        ],
+        [
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ],
+        [
+          "review.py::review_ticket",
+          "actions.py::reject_ticket"
+        ],
+        [
+          "actions.py::reject_ticket",
+          "actions.py::set_status"
+        ],
+        [
+          "review.py::review_ticket",
+          "actions.py::record_review"
+        ],
+        [
+          "review.py::review_ticket",
+          "actions.py::notify"
+        ]
+      ],
+      "sites": [
+        8,
+        3,
+        12,
+        8,
+        13,
+        14
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "review.py::review_ticket",
+        "access.py::check_permission",
+        "access.py::read_roles"
+      ],
+      "branches": [
+        "review.py::review_ticket@1.If",
+        "access.py::check_permission@1.Return",
+        "access.py::read_roles@1.Return",
+        "review.py::review_ticket@1.orelse0.Raise"
+      ],
+      "direct": [
+        [
+          "review.py::review_ticket",
+          "access.py::check_permission"
+        ],
+        [
+          "access.py::check_permission",
+          "access.py::read_roles"
+        ]
+      ],
+      "sites": [
+        8,
+        3
+      ],
+      "raised": true
+    }
+  ],
+  "dropped": 0
+}

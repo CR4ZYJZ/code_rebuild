@@ -1,0 +1,162 @@
+{
+  "tickets": {
+    "scores": {
+      "local": {
+        "first": 5,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "rewrite": {
+        "first": 4,
+        "top5": 4,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "without_vectors": {
+        "first": 4,
+        "top5": 4,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "fusion": {
+        "first": 4,
+        "top5": 4,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      }
+    },
+    "candidates": 5,
+    "summarized": 0,
+    "similarities": 30,
+    "states": {
+      "http_402": 2,
+      "live": 2
+    },
+    "tokens": 61
+  },
+  "django": {
+    "scores": {
+      "local": {
+        "first": 5,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "rewrite": {
+        "first": 5,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "without_vectors": {
+        "first": 5,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "fusion": {
+        "first": 5,
+        "top5": 5,
+        "positive": 5,
+        "negative_ok": 1,
+        "negative": 1
+      }
+    },
+    "candidates": 10,
+    "summarized": 0,
+    "similarities": 60,
+    "states": {
+      "http_402": 2,
+      "live": 2
+    },
+    "tokens": 172
+  },
+  "pandas": {
+    "scores": {
+      "local": {
+        "first": 9,
+        "top5": 10,
+        "positive": 12,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "rewrite": {
+        "first": 9,
+        "top5": 10,
+        "positive": 12,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "without_vectors": {
+        "first": 9,
+        "top5": 10,
+        "positive": 12,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "fusion": {
+        "first": 9,
+        "top5": 10,
+        "positive": 12,
+        "negative_ok": 1,
+        "negative": 1
+      }
+    },
+    "candidates": 10,
+    "summarized": 0,
+    "similarities": 130,
+    "states": {
+      "http_402": 2,
+      "live": 3
+    },
+    "tokens": 157
+  },
+  "plot": {
+    "scores": {
+      "local": {
+        "first": 1,
+        "top5": 1,
+        "positive": 10,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "rewrite": {
+        "first": 1,
+        "top5": 1,
+        "positive": 10,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "without_vectors": {
+        "first": 1,
+        "top5": 1,
+        "positive": 10,
+        "negative_ok": 1,
+        "negative": 1
+      },
+      "fusion": {
+        "first": 1,
+        "top5": 1,
+        "positive": 10,
+        "negative_ok": 1,
+        "negative": 1
+      }
+    },
+    "candidates": 10,
+    "summarized": 0,
+    "similarities": 110,
+    "states": {
+      "http_402": 2,
+      "live": 3
+    },
+    "tokens": 149
+  }
+}

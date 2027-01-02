@@ -1,0 +1,474 @@
+{
+  "snapshot": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+  "entry": "django/core/paginator.py::Paginator.get_page",
+  "rows": [
+    {
+      "trace": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator.page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator._get_page"
+      ],
+      "branches": [
+        "django/core/paginator.py::Paginator.get_page@1.Try",
+        "django/core/paginator.py::Paginator.get_page@1.body0.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@2.If",
+        "django/core/paginator.py::Paginator.validate_number@3.If",
+        "django/core/paginator.py::Paginator.validate_number@4.Return",
+        "django/core/paginator.py::Paginator.get_page@2.Return",
+        "django/core/paginator.py::Paginator.page@1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@2.If",
+        "django/core/paginator.py::Paginator.validate_number@3.If",
+        "django/core/paginator.py::Paginator.validate_number@4.Return",
+        "django/core/paginator.py::Paginator.page@2.Assign",
+        "django/core/paginator.py::Paginator.page@3.Assign",
+        "django/core/paginator.py::Paginator.page@4.If",
+        "django/core/paginator.py::Paginator.page@5.Return",
+        "django/core/paginator.py::Paginator._get_page@1.Return"
+      ],
+      "direct": [
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.page"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator._get_page"
+        ]
+      ],
+      "sites": [
+        80,
+        85,
+        89,
+        94
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator.page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator._get_page"
+      ],
+      "branches": [
+        "django/core/paginator.py::Paginator.get_page@1.Try",
+        "django/core/paginator.py::Paginator.get_page@1.body0.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@2.If",
+        "django/core/paginator.py::Paginator.validate_number@3.If",
+        "django/core/paginator.py::Paginator.validate_number@4.Return",
+        "django/core/paginator.py::Paginator.get_page@2.Return",
+        "django/core/paginator.py::Paginator.page@1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@2.If",
+        "django/core/paginator.py::Paginator.validate_number@3.If",
+        "django/core/paginator.py::Paginator.validate_number@4.Return",
+        "django/core/paginator.py::Paginator.page@2.Assign",
+        "django/core/paginator.py::Paginator.page@3.Assign",
+        "django/core/paginator.py::Paginator.page@4.If",
+        "django/core/paginator.py::Paginator.page@5.Return",
+        "django/core/paginator.py::Paginator._get_page@1.Return"
+      ],
+      "direct": [
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.page"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator._get_page"
+        ]
+      ],
+      "sites": [
+        80,
+        85,
+        89,
+        94
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator.page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator._get_page"
+      ],
+      "branches": [
+        "django/core/paginator.py::Paginator.get_page@1.Try",
+        "django/core/paginator.py::Paginator.get_page@1.body0.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@2.If",
+        "django/core/paginator.py::Paginator.validate_number@3.If",
+        "django/core/paginator.py::Paginator.validate_number@4.Return",
+        "django/core/paginator.py::Paginator.get_page@2.Return",
+        "django/core/paginator.py::Paginator.page@1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@2.If",
+        "django/core/paginator.py::Paginator.validate_number@3.If",
+        "django/core/paginator.py::Paginator.validate_number@4.Return",
+        "django/core/paginator.py::Paginator.page@2.Assign",
+        "django/core/paginator.py::Paginator.page@3.Assign",
+        "django/core/paginator.py::Paginator.page@4.If",
+        "django/core/paginator.py::Paginator.page@4.body0.Assign",
+        "django/core/paginator.py::Paginator.page@5.Return",
+        "django/core/paginator.py::Paginator._get_page@1.Return"
+      ],
+      "direct": [
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.page"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator._get_page"
+        ]
+      ],
+      "sites": [
+        80,
+        85,
+        89,
+        94
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator.page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator._get_page"
+      ],
+      "branches": [
+        "django/core/paginator.py::Paginator.get_page@1.Try",
+        "django/core/paginator.py::Paginator.get_page@1.body0.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@2.If",
+        "django/core/paginator.py::Paginator.validate_number@2.body0.Raise",
+        "django/core/paginator.py::Paginator.get_page@1.handlers0.ExceptHandler",
+        "django/core/paginator.py::Paginator.get_page@1.handlers1.ExceptHandler",
+        "django/core/paginator.py::Paginator.get_page@1.handlers1.body0.Assign",
+        "django/core/paginator.py::Paginator.get_page@2.Return",
+        "django/core/paginator.py::Paginator.page@1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@2.If",
+        "django/core/paginator.py::Paginator.validate_number@3.If",
+        "django/core/paginator.py::Paginator.validate_number@4.Return",
+        "django/core/paginator.py::Paginator.page@2.Assign",
+        "django/core/paginator.py::Paginator.page@3.Assign",
+        "django/core/paginator.py::Paginator.page@4.If",
+        "django/core/paginator.py::Paginator.page@4.body0.Assign",
+        "django/core/paginator.py::Paginator.page@5.Return",
+        "django/core/paginator.py::Paginator._get_page@1.Return"
+      ],
+      "direct": [
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.page"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator._get_page"
+        ]
+      ],
+      "sites": [
+        80,
+        85,
+        89,
+        94
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator.page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator._get_page"
+      ],
+      "branches": [
+        "django/core/paginator.py::Paginator.get_page@1.Try",
+        "django/core/paginator.py::Paginator.get_page@1.body0.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@2.If",
+        "django/core/paginator.py::Paginator.validate_number@3.If",
+        "django/core/paginator.py::Paginator.validate_number@3.body0.Raise",
+        "django/core/paginator.py::Paginator.get_page@1.handlers0.ExceptHandler",
+        "django/core/paginator.py::Paginator.get_page@1.handlers1.ExceptHandler",
+        "django/core/paginator.py::Paginator.get_page@1.handlers1.body0.Assign",
+        "django/core/paginator.py::Paginator.get_page@2.Return",
+        "django/core/paginator.py::Paginator.page@1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@2.If",
+        "django/core/paginator.py::Paginator.validate_number@3.If",
+        "django/core/paginator.py::Paginator.validate_number@4.Return",
+        "django/core/paginator.py::Paginator.page@2.Assign",
+        "django/core/paginator.py::Paginator.page@3.Assign",
+        "django/core/paginator.py::Paginator.page@4.If",
+        "django/core/paginator.py::Paginator.page@4.body0.Assign",
+        "django/core/paginator.py::Paginator.page@5.Return",
+        "django/core/paginator.py::Paginator._get_page@1.Return"
+      ],
+      "direct": [
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.page"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator._get_page"
+        ]
+      ],
+      "sites": [
+        80,
+        85,
+        89,
+        94
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator.page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator._get_page"
+      ],
+      "branches": [
+        "django/core/paginator.py::Paginator.get_page@1.Try",
+        "django/core/paginator.py::Paginator.get_page@1.body0.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.handlers0.ExceptHandler",
+        "django/core/paginator.py::Paginator.validate_number@1.handlers0.body0.Raise",
+        "django/core/paginator.py::Paginator.get_page@1.handlers0.ExceptHandler",
+        "django/core/paginator.py::Paginator.get_page@1.handlers0.body0.Assign",
+        "django/core/paginator.py::Paginator.get_page@2.Return",
+        "django/core/paginator.py::Paginator.page@1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@2.If",
+        "django/core/paginator.py::Paginator.validate_number@3.If",
+        "django/core/paginator.py::Paginator.validate_number@4.Return",
+        "django/core/paginator.py::Paginator.page@2.Assign",
+        "django/core/paginator.py::Paginator.page@3.Assign",
+        "django/core/paginator.py::Paginator.page@4.If",
+        "django/core/paginator.py::Paginator.page@5.Return",
+        "django/core/paginator.py::Paginator._get_page@1.Return"
+      ],
+      "direct": [
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.page"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator._get_page"
+        ]
+      ],
+      "sites": [
+        80,
+        85,
+        89,
+        94
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator.page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator._get_page"
+      ],
+      "branches": [
+        "django/core/paginator.py::Paginator.get_page@1.Try",
+        "django/core/paginator.py::Paginator.get_page@1.body0.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.handlers0.ExceptHandler",
+        "django/core/paginator.py::Paginator.validate_number@1.handlers0.body0.Raise",
+        "django/core/paginator.py::Paginator.get_page@1.handlers0.ExceptHandler",
+        "django/core/paginator.py::Paginator.get_page@1.handlers0.body0.Assign",
+        "django/core/paginator.py::Paginator.get_page@2.Return",
+        "django/core/paginator.py::Paginator.page@1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@2.If",
+        "django/core/paginator.py::Paginator.validate_number@3.If",
+        "django/core/paginator.py::Paginator.validate_number@4.Return",
+        "django/core/paginator.py::Paginator.page@2.Assign",
+        "django/core/paginator.py::Paginator.page@3.Assign",
+        "django/core/paginator.py::Paginator.page@4.If",
+        "django/core/paginator.py::Paginator.page@5.Return",
+        "django/core/paginator.py::Paginator._get_page@1.Return"
+      ],
+      "direct": [
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.page"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator._get_page"
+        ]
+      ],
+      "sites": [
+        80,
+        85,
+        89,
+        94
+      ],
+      "raised": false
+    },
+    {
+      "trace": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator.page",
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator._get_page"
+      ],
+      "branches": [
+        "django/core/paginator.py::Paginator.get_page@1.Try",
+        "django/core/paginator.py::Paginator.get_page@1.body0.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.body0.Raise",
+        "django/core/paginator.py::Paginator.validate_number@1.handlers0.ExceptHandler",
+        "django/core/paginator.py::Paginator.validate_number@1.handlers0.body0.Raise",
+        "django/core/paginator.py::Paginator.get_page@1.handlers0.ExceptHandler",
+        "django/core/paginator.py::Paginator.get_page@1.handlers0.body0.Assign",
+        "django/core/paginator.py::Paginator.get_page@2.Return",
+        "django/core/paginator.py::Paginator.page@1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@1.Try",
+        "django/core/paginator.py::Paginator.validate_number@1.body0.If",
+        "django/core/paginator.py::Paginator.validate_number@1.body1.Assign",
+        "django/core/paginator.py::Paginator.validate_number@2.If",
+        "django/core/paginator.py::Paginator.validate_number@3.If",
+        "django/core/paginator.py::Paginator.validate_number@4.Return",
+        "django/core/paginator.py::Paginator.page@2.Assign",
+        "django/core/paginator.py::Paginator.page@3.Assign",
+        "django/core/paginator.py::Paginator.page@4.If",
+        "django/core/paginator.py::Paginator.page@5.Return",
+        "django/core/paginator.py::Paginator._get_page@1.Return"
+      ],
+      "direct": [
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.get_page",
+          "django/core/paginator.py::Paginator.page"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator.validate_number"
+        ],
+        [
+          "django/core/paginator.py::Paginator.page",
+          "django/core/paginator.py::Paginator._get_page"
+        ]
+      ],
+      "sites": [
+        80,
+        85,
+        89,
+        94
+      ],
+      "raised": false
+    }
+  ],
+  "dropped": 0
+}

@@ -1,0 +1,174 @@
+{
+  "snapshot": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+  "questions": [
+    {
+      "query": "分页获取指定页面，页码超出范围时怎么办",
+      "rewrite": "paginate_page_out_of_range",
+      "scores": {
+        "django/core/paginator.py::Paginator.get_page": 0.838349,
+        "django/core/paginator.py::Paginator.validate_number": 0.745977,
+        "django/core/mail/__init__.py::send_mail": 0.368904,
+        "django/utils/html.py::escape": 0.416304,
+        "django/urls/base.py::reverse": 0.500985,
+        "django/contrib/admin/templatetags/admin_list.py::pagination": 0.739616,
+        "django/core/paginator.py::Paginator.get_elided_page_range": 0.735349,
+        "django/core/mail/__init__.py::mail_admins": 0.224162,
+        "django/utils/html.py::conditional_escape": 0.375677,
+        "django/urls/resolvers.py::URLResolver.reverse": 0.458645
+      }
+    },
+    {
+      "query": "分页器校验页码",
+      "rewrite": "paginator_validate_page_number",
+      "scores": {
+        "django/core/paginator.py::Paginator.get_page": 0.729705,
+        "django/core/paginator.py::Paginator.validate_number": 0.753015,
+        "django/core/mail/__init__.py::send_mail": 0.298549,
+        "django/utils/html.py::escape": 0.350489,
+        "django/urls/base.py::reverse": 0.425838,
+        "django/contrib/admin/templatetags/admin_list.py::pagination": 0.672201,
+        "django/core/paginator.py::Paginator.get_elided_page_range": 0.651391,
+        "django/core/mail/__init__.py::mail_admins": 0.196407,
+        "django/utils/html.py::conditional_escape": 0.340965,
+        "django/urls/resolvers.py::URLResolver.reverse": 0.426687
+      }
+    },
+    {
+      "query": "发送邮件",
+      "rewrite": "send_email",
+      "scores": {
+        "django/core/paginator.py::Paginator.get_page": 0.194001,
+        "django/core/paginator.py::Paginator.validate_number": 0.215552,
+        "django/core/mail/__init__.py::send_mail": 0.737018,
+        "django/utils/html.py::escape": 0.384958,
+        "django/urls/base.py::reverse": 0.223772,
+        "django/contrib/admin/templatetags/admin_list.py::pagination": 0.264748,
+        "django/core/paginator.py::Paginator.get_elided_page_range": 0.203691,
+        "django/core/mail/__init__.py::mail_admins": 0.559915,
+        "django/utils/html.py::conditional_escape": 0.316044,
+        "django/urls/resolvers.py::URLResolver.reverse": 0.232905
+      }
+    },
+    {
+      "query": "HTML 转义",
+      "rewrite": "html_escape",
+      "scores": {
+        "django/core/paginator.py::Paginator.get_page": 0.361282,
+        "django/core/paginator.py::Paginator.validate_number": 0.370733,
+        "django/core/mail/__init__.py::send_mail": 0.355045,
+        "django/utils/html.py::escape": 0.772079,
+        "django/urls/base.py::reverse": 0.409351,
+        "django/contrib/admin/templatetags/admin_list.py::pagination": 0.389642,
+        "django/core/paginator.py::Paginator.get_elided_page_range": 0.323869,
+        "django/core/mail/__init__.py::mail_admins": 0.227748,
+        "django/utils/html.py::conditional_escape": 0.72666,
+        "django/urls/resolvers.py::URLResolver.reverse": 0.382988
+      }
+    },
+    {
+      "query": "URL reverse",
+      "rewrite": "url_reverse",
+      "scores": {
+        "django/core/paginator.py::Paginator.get_page": 0.37822,
+        "django/core/paginator.py::Paginator.validate_number": 0.291662,
+        "django/core/mail/__init__.py::send_mail": 0.259878,
+        "django/utils/html.py::escape": 0.412513,
+        "django/urls/base.py::reverse": 0.656593,
+        "django/contrib/admin/templatetags/admin_list.py::pagination": 0.453083,
+        "django/core/paginator.py::Paginator.get_elided_page_range": 0.386056,
+        "django/core/mail/__init__.py::mail_admins": 0.195832,
+        "django/utils/html.py::conditional_escape": 0.333559,
+        "django/urls/resolvers.py::URLResolver.reverse": 0.712669
+      }
+    },
+    {
+      "query": "量子天文台",
+      "rewrite": "quantum_observatory",
+      "scores": {
+        "django/core/paginator.py::Paginator.get_page": 0.127268,
+        "django/core/paginator.py::Paginator.validate_number": 0.14435,
+        "django/core/mail/__init__.py::send_mail": 0.159595,
+        "django/utils/html.py::escape": 0.246535,
+        "django/urls/base.py::reverse": 0.213128,
+        "django/contrib/admin/templatetags/admin_list.py::pagination": 0.182404,
+        "django/core/paginator.py::Paginator.get_elided_page_range": 0.1518,
+        "django/core/mail/__init__.py::mail_admins": 0.242349,
+        "django/utils/html.py::conditional_escape": 0.184128,
+        "django/urls/resolvers.py::URLResolver.reverse": 0.201611
+      }
+    }
+  ],
+  "summaries": {
+    "django/core/paginator.py::Paginator.get_page": "返回有效页面，容忍非数字页码参数",
+    "django/core/paginator.py::Paginator.validate_number": "校验从1开始的页码，可能抛出异常",
+    "django/core/mail/__init__.py::send_mail": "向收件人列表发送单封邮件的便捷封装",
+    "django/utils/html.py::escape": "转义文本中的&、引号和尖括号",
+    "django/urls/base.py::reverse": "根据名称反向解析URL，可能抛异常并写入",
+    "django/contrib/admin/templatetags/admin_list.py::pagination": "生成分页列表的页码链接序列",
+    "django/core/paginator.py::Paginator.get_elided_page_range": "返回省略部分值的从1开始页码范围",
+    "django/core/mail/__init__.py::mail_admins": "按ADMINS设置向管理员发送消息",
+    "django/utils/html.py::conditional_escape": "对文本进行条件转义",
+    "django/urls/resolvers.py::URLResolver.reverse": "反向解析URL，无异常无写入"
+  },
+  "selected": [
+    "django/core/paginator.py::Paginator.get_page",
+    "django/core/paginator.py::Paginator.validate_number",
+    "django/core/mail/__init__.py::send_mail",
+    "django/utils/html.py::escape",
+    "django/urls/base.py::reverse",
+    "django/contrib/admin/templatetags/admin_list.py::pagination",
+    "django/core/paginator.py::Paginator.get_elided_page_range",
+    "django/core/mail/__init__.py::mail_admins",
+    "django/utils/html.py::conditional_escape",
+    "django/urls/resolvers.py::URLResolver.reverse"
+  ],
+  "records": [
+    {
+      "stage": "rewrite",
+      "model": "deepseek-flash",
+      "digest": "3fec1d5e94e3e8b06da9f9656d7d62028307718212aeec045771dacf3a07eef1",
+      "state": "live",
+      "reported": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 118,
+        "completion_tokens": 36,
+        "total_tokens": 154
+      },
+      "elapsed_ns": 551859000
+    },
+    {
+      "stage": "describe",
+      "model": "deepseek-flash",
+      "digest": "4e717dbe9e4b26ecbba3b92182b09c4b6dc749b65275c8eef07a3dc3b5a6234d",
+      "state": "live",
+      "reported": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 508,
+        "completion_tokens": 105,
+        "total_tokens": 613
+      },
+      "elapsed_ns": 899821000
+    },
+    {
+      "stage": "documents",
+      "model": "text-embedding-v4",
+      "digest": "e10bb1fbcd65a52b448553efb0b74ce976785e33233d500236f0acecff5fa7e7",
+      "state": "live",
+      "reported": "text-embedding-v4",
+      "tokens": {
+        "prompt_tokens": 150,
+        "total_tokens": 150
+      },
+      "elapsed_ns": 550208600,
+      "reused": 0,
+      "requested": 10
+    },
+    {
+      "stage": "query",
+      "model": "text-embedding-v4",
+      "digest": "8888d857051742c070f4ffd0d0fe8fe0999b78c7485fb7810d136b66ff4a4e94",
+      "state": "cache",
+      "elapsed_ns": 3857000
+    }
+  ]
+}

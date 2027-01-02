@@ -1,0 +1,82 @@
+{
+  "tickets": {
+    "gates": {
+      "snapshot": true,
+      "edited": true,
+      "moved": true,
+      "executed": true,
+      "matched": true,
+      "captured": true,
+      "evolved": true
+    },
+    "cases": 3,
+    "observed": 3,
+    "coverage": {
+      "hit": 3,
+      "enumerated": 3,
+      "bounded": false
+    },
+    "handlers": 8,
+    "impact": 0
+  },
+  "django": {
+    "gates": {
+      "snapshot": true,
+      "edited": true,
+      "moved": true,
+      "executed": true,
+      "matched": true,
+      "captured": true,
+      "evolved": true
+    },
+    "cases": 8,
+    "observed": 8,
+    "coverage": {
+      "hit": 3,
+      "enumerated": 4,
+      "bounded": false
+    },
+    "handlers": 4,
+    "impact": 2
+  },
+  "pandas": {
+    "gates": {
+      "snapshot": true,
+      "edited": true,
+      "moved": true,
+      "executed": true,
+      "matched": true,
+      "captured": true,
+      "evolved": true
+    },
+    "cases": 6,
+    "observed": 6,
+    "coverage": {
+      "hit": 2,
+      "enumerated": 3,
+      "bounded": false
+    },
+    "handlers": 2,
+    "impact": 39
+  },
+  "plot": {
+    "gates": {
+      "snapshot": true,
+      "edited": true,
+      "moved": true,
+      "executed": true,
+      "matched": true,
+      "captured": true,
+      "evolved": true
+    },
+    "cases": 6,
+    "observed": 6,
+    "coverage": {
+      "hit": 3,
+      "enumerated": 4,
+      "bounded": false
+    },
+    "handlers": 2,
+    "impact": 84
+  }
+}

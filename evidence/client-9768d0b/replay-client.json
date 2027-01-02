@@ -1,0 +1,45 @@
+{
+  "browser": "159.0.4402.78",
+  "runs": [
+    {
+      "project": "tickets",
+      "query": "工单审核流程",
+      "primary": "review_ticket",
+      "entry": "review_ticket",
+      "observed": "基线 3 例 · 未匹配 0 · 歧义 0 · 已观测路径 3/3",
+      "packet": "ec8fc14107869815b38779e1b5c1184f5b45b7e5906447dd1e4da2f30d716e5e",
+      "trace": "479890dd1e01932dde825893e2cb0408d0a5ebc2fb199939a6cd946baa982776",
+      "errors": []
+    },
+    {
+      "project": "django",
+      "query": "分页获取指定页面，页码超出范围时怎么办",
+      "primary": "Paginator.get_page",
+      "entry": "Paginator.get_page",
+      "observed": "基线 8 例 · 未匹配 0 · 歧义 0 · 已观测路径 3/4",
+      "packet": "468139bcb8efe9adebf3188b24b1d76751d3fa25470cf9ed4f689a638e7da70b",
+      "trace": "452edba7cda112b2443e5b424e7a7a66ecf3c9903abeae68d2d6584da8fdcf83",
+      "errors": []
+    },
+    {
+      "project": "pandas",
+      "query": "读取 CSV 文件",
+      "primary": "read_csv",
+      "entry": "stringify_path",
+      "observed": "基线 6 例 · 未匹配 0 · 歧义 0 · 已观测路径 2/3",
+      "packet": "67b7456c71ff59a8a03698902eee376c765600f736275c406384d57482191885",
+      "trace": "2d0c0ed41f651cc3e514516742b90eb0716ba947615c26f2eb1060ad05bd7ade",
+      "errors": []
+    },
+    {
+      "project": "plot",
+      "query": "绘制折线图",
+      "primary": "plot",
+      "entry": "is_color_like",
+      "observed": "基线 6 例 · 未匹配 0 · 歧义 0 · 已观测路径 3/4",
+      "packet": "f930022b9297395d5e974baf68d8c0371144445e77c24affb0caa9d9917f9329",
+      "trace": "9ecc55d0a39682924bf4b1d15865d2069144634ceb660b4d591f031b3a07bfd6",
+      "errors": []
+    }
+  ]
+}

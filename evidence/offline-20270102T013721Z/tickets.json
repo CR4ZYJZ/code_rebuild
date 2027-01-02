@@ -1,0 +1,134 @@
+{
+  "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+  "questions": [
+    {
+      "query": "工单审核流程",
+      "rewrite": "workflow_approve",
+      "scores": {
+        "actions.py::approve_ticket": 0.61148,
+        "access.py::check_permission": 0.495016,
+        "actions.py::reject_ticket": 0.570874,
+        "actions.py::notify": 0.326801,
+        "access.py::read_roles": 0.230296
+      }
+    },
+    {
+      "query": "审核权限检查",
+      "rewrite": "check_approval_permission",
+      "scores": {
+        "actions.py::approve_ticket": 0.55051,
+        "access.py::check_permission": 0.854889,
+        "actions.py::reject_ticket": 0.498496,
+        "actions.py::notify": 0.360196,
+        "access.py::read_roles": 0.548539
+      }
+    },
+    {
+      "query": "驳回工单",
+      "rewrite": "reject_ticket",
+      "scores": {
+        "actions.py::approve_ticket": 0.623971,
+        "access.py::check_permission": 0.386212,
+        "actions.py::reject_ticket": 0.721715,
+        "actions.py::notify": 0.377988,
+        "access.py::read_roles": 0.245326
+      }
+    },
+    {
+      "query": "通知",
+      "rewrite": "send_notification",
+      "scores": {
+        "actions.py::approve_ticket": 0.482971,
+        "access.py::check_permission": 0.355917,
+        "actions.py::reject_ticket": 0.454056,
+        "actions.py::notify": 0.614812,
+        "access.py::read_roles": 0.288698
+      }
+    },
+    {
+      "query": "读取角色",
+      "rewrite": "get_role",
+      "scores": {
+        "actions.py::approve_ticket": 0.279466,
+        "access.py::check_permission": 0.391593,
+        "actions.py::reject_ticket": 0.239743,
+        "actions.py::notify": 0.313661,
+        "access.py::read_roles": 0.745637
+      }
+    },
+    {
+      "query": "量子天文台",
+      "rewrite": "quantum_observatory",
+      "scores": {
+        "actions.py::approve_ticket": 0.205923,
+        "access.py::check_permission": 0.175823,
+        "actions.py::reject_ticket": 0.224461,
+        "actions.py::notify": 0.233756,
+        "access.py::read_roles": 0.128634
+      }
+    }
+  ],
+  "summaries": {
+    "actions.py::approve_ticket": "通过工单并写入数据",
+    "access.py::check_permission": "校验审核权限",
+    "actions.py::reject_ticket": "驳回工单并写入数据",
+    "actions.py::notify": "发送通知并写入数据",
+    "access.py::read_roles": "读取用户角色"
+  },
+  "selected": [
+    "actions.py::approve_ticket",
+    "access.py::check_permission",
+    "actions.py::reject_ticket",
+    "actions.py::notify",
+    "access.py::read_roles"
+  ],
+  "records": [
+    {
+      "stage": "rewrite",
+      "model": "deepseek-flash",
+      "digest": "b3549f5502c532e1c0d6844bd790a9798d10ce1dd8ec4a5cbb27995f092ae115",
+      "state": "live",
+      "reported": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 107,
+        "completion_tokens": 36,
+        "total_tokens": 143
+      },
+      "elapsed_ns": 611256100
+    },
+    {
+      "stage": "describe",
+      "model": "deepseek-flash",
+      "digest": "f8352f1b5cbbc0cb1c15c1708d34daa6bb53f55c0b69473ee2ef9ab60fa690d5",
+      "state": "live",
+      "reported": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 259,
+        "completion_tokens": 33,
+        "total_tokens": 292
+      },
+      "elapsed_ns": 415558900
+    },
+    {
+      "stage": "documents",
+      "model": "text-embedding-v4",
+      "digest": "2fbb5ebadb941735e2e37d100d46e45c1c27c99c401a200c02fc05bd07daa35b",
+      "state": "live",
+      "reported": "text-embedding-v4",
+      "tokens": {
+        "prompt_tokens": 33,
+        "total_tokens": 33
+      },
+      "elapsed_ns": 358315500,
+      "reused": 2,
+      "requested": 3
+    },
+    {
+      "stage": "query",
+      "model": "text-embedding-v4",
+      "digest": "50488237cda4d1cc683a09c7f4536edd41a93e012d69fcf9d71d92b32f3d79cf",
+      "state": "cache",
+      "elapsed_ns": 4609300
+    }
+  ]
+}

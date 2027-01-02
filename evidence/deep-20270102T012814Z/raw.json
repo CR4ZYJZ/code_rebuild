@@ -1,0 +1,902 @@
+{
+  "tickets": [
+    {
+      "query": "工单审核流程",
+      "local": [
+        "review.py::review_ticket"
+      ],
+      "rewrite": [
+        "actions.py::approve_ticket"
+      ],
+      "without_vectors": [
+        "actions.py::approve_ticket"
+      ],
+      "fusion": [
+        "actions.py::approve_ticket"
+      ]
+    },
+    {
+      "query": "审核权限检查",
+      "local": [
+        "access.py::check_permission"
+      ],
+      "rewrite": [
+        "access.py::check_permission"
+      ],
+      "without_vectors": [
+        "access.py::check_permission"
+      ],
+      "fusion": [
+        "access.py::check_permission"
+      ]
+    },
+    {
+      "query": "驳回工单",
+      "local": [
+        "actions.py::reject_ticket"
+      ],
+      "rewrite": [
+        "actions.py::reject_ticket"
+      ],
+      "without_vectors": [
+        "actions.py::reject_ticket"
+      ],
+      "fusion": [
+        "actions.py::reject_ticket"
+      ]
+    },
+    {
+      "query": "通知",
+      "local": [
+        "actions.py::notify"
+      ],
+      "rewrite": [
+        "actions.py::notify"
+      ],
+      "without_vectors": [
+        "actions.py::notify"
+      ],
+      "fusion": [
+        "actions.py::notify"
+      ]
+    },
+    {
+      "query": "读取角色",
+      "local": [
+        "access.py::read_roles"
+      ],
+      "rewrite": [
+        "access.py::read_roles"
+      ],
+      "without_vectors": [
+        "access.py::read_roles"
+      ],
+      "fusion": [
+        "access.py::read_roles"
+      ]
+    },
+    {
+      "query": "量子天文台",
+      "local": [],
+      "rewrite": [],
+      "without_vectors": [],
+      "fusion": []
+    }
+  ],
+  "django": [
+    {
+      "query": "分页获取指定页面，页码超出范围时怎么办",
+      "local": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/contrib/admin/templatetags/admin_list.py::pagination",
+        "django/core/paginator.py::Paginator.get_elided_page_range",
+        "django/core/paginator.py::Paginator.page",
+        "django/contrib/admin/templatetags/admin_list.py::paginator_number"
+      ],
+      "rewrite": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/contrib/admin/templatetags/admin_list.py::pagination",
+        "django/core/paginator.py::Paginator.get_elided_page_range",
+        "django/core/paginator.py::Paginator.page",
+        "django/contrib/admin/templatetags/admin_list.py::paginator_number"
+      ],
+      "without_vectors": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/contrib/admin/templatetags/admin_list.py::pagination",
+        "django/core/paginator.py::Paginator.get_elided_page_range",
+        "django/core/paginator.py::Paginator.page",
+        "django/contrib/admin/templatetags/admin_list.py::paginator_number"
+      ],
+      "fusion": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/contrib/admin/templatetags/admin_list.py::pagination",
+        "django/core/paginator.py::Paginator.get_elided_page_range",
+        "django/core/paginator.py::Paginator.page",
+        "django/contrib/admin/templatetags/admin_list.py::paginator_number"
+      ]
+    },
+    {
+      "query": "分页器校验页码",
+      "local": [
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator.get_elided_page_range",
+        "django/core/paginator.py::Paginator.get_page",
+        "django/contrib/admin/templatetags/admin_list.py::pagination",
+        "django/core/paginator.py::Page.next_page_number"
+      ],
+      "rewrite": [
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator.get_elided_page_range",
+        "django/core/paginator.py::Paginator.get_page",
+        "django/contrib/admin/templatetags/admin_list.py::pagination",
+        "django/core/paginator.py::Page.next_page_number"
+      ],
+      "without_vectors": [
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator.get_elided_page_range",
+        "django/core/paginator.py::Paginator.get_page",
+        "django/contrib/admin/templatetags/admin_list.py::pagination",
+        "django/core/paginator.py::Page.next_page_number"
+      ],
+      "fusion": [
+        "django/core/paginator.py::Paginator.validate_number",
+        "django/core/paginator.py::Paginator.get_elided_page_range",
+        "django/core/paginator.py::Paginator.get_page",
+        "django/contrib/admin/templatetags/admin_list.py::pagination",
+        "django/core/paginator.py::Page.next_page_number"
+      ]
+    },
+    {
+      "query": "发送邮件",
+      "local": [
+        "django/core/mail/__init__.py::send_mail",
+        "django/core/mail/__init__.py::mail_admins",
+        "django/core/mail/__init__.py::send_mass_mail",
+        "django/utils/html.py::Urlizer.is_email_simple",
+        "django/contrib/auth/models.py::AbstractUser.email_user"
+      ],
+      "rewrite": [
+        "django/core/mail/__init__.py::send_mail",
+        "django/core/mail/__init__.py::mail_admins",
+        "django/core/mail/__init__.py::send_mass_mail",
+        "django/utils/html.py::Urlizer.is_email_simple",
+        "django/contrib/auth/models.py::AbstractUser.email_user"
+      ],
+      "without_vectors": [
+        "django/core/mail/__init__.py::send_mail",
+        "django/core/mail/__init__.py::mail_admins",
+        "django/core/mail/__init__.py::send_mass_mail",
+        "django/utils/html.py::Urlizer.is_email_simple",
+        "django/contrib/auth/models.py::AbstractUser.email_user"
+      ],
+      "fusion": [
+        "django/core/mail/__init__.py::send_mail",
+        "django/core/mail/__init__.py::mail_admins",
+        "django/core/mail/__init__.py::send_mass_mail",
+        "django/utils/html.py::Urlizer.is_email_simple",
+        "django/contrib/auth/models.py::AbstractUser.email_user"
+      ]
+    },
+    {
+      "query": "HTML 转义",
+      "local": [
+        "django/utils/html.py::escape",
+        "django/utils/html.py::conditional_escape",
+        "django/utils/html.py::format_html",
+        "django/template/defaultfilters.py::force_escape",
+        "django/utils/text.py::TruncateCharsHTMLParser.process"
+      ],
+      "rewrite": [
+        "django/utils/html.py::escape",
+        "django/utils/html.py::conditional_escape",
+        "django/template/defaultfilters.py::force_escape",
+        "django/utils/html.py::format_html",
+        "django/utils/text.py::TruncateCharsHTMLParser.process"
+      ],
+      "without_vectors": [
+        "django/utils/html.py::escape",
+        "django/utils/html.py::conditional_escape",
+        "django/template/defaultfilters.py::force_escape",
+        "django/utils/html.py::format_html",
+        "django/utils/text.py::TruncateCharsHTMLParser.process"
+      ],
+      "fusion": [
+        "django/utils/html.py::escape",
+        "django/utils/html.py::conditional_escape",
+        "django/template/defaultfilters.py::force_escape",
+        "django/utils/html.py::format_html",
+        "django/utils/text.py::TruncateCharsHTMLParser.process"
+      ]
+    },
+    {
+      "query": "URL reverse",
+      "local": [
+        "django/urls/base.py::reverse",
+        "django/urls/resolvers.py::URLResolver.reverse",
+        "django/shortcuts.py::resolve_url",
+        "django/template/defaulttags.py::url",
+        "django/urls/resolvers.py::URLResolver.reverse_dict"
+      ],
+      "rewrite": [
+        "django/urls/base.py::reverse",
+        "django/urls/resolvers.py::URLResolver.reverse",
+        "django/shortcuts.py::resolve_url",
+        "django/template/defaulttags.py::url",
+        "django/urls/resolvers.py::URLResolver.reverse_dict"
+      ],
+      "without_vectors": [
+        "django/urls/base.py::reverse",
+        "django/urls/resolvers.py::URLResolver.reverse",
+        "django/shortcuts.py::resolve_url",
+        "django/template/defaulttags.py::url",
+        "django/urls/resolvers.py::URLResolver.reverse_dict"
+      ],
+      "fusion": [
+        "django/urls/base.py::reverse",
+        "django/urls/resolvers.py::URLResolver.reverse",
+        "django/shortcuts.py::resolve_url",
+        "django/template/defaulttags.py::url",
+        "django/urls/resolvers.py::URLResolver.reverse_dict"
+      ]
+    },
+    {
+      "query": "量子天文台",
+      "local": [],
+      "rewrite": [],
+      "without_vectors": [],
+      "fusion": []
+    }
+  ],
+  "pandas": [
+    {
+      "query": "读取 CSV 文件",
+      "local": [
+        "pandas/io/parsers/readers.py::read_csv",
+        "pandas/io/parsers/readers.py::read_csv@880",
+        "pandas/io/clipboards.py::read_clipboard",
+        "pandas/io/parsers/arrow_parser_wrapper.py::ArrowParserWrapper.read",
+        "pandas/io/parsers/readers.py::TextFileReader.read"
+      ],
+      "rewrite": [
+        "pandas/io/parsers/readers.py::read_csv",
+        "pandas/io/parsers/readers.py::read_csv@880",
+        "pandas/io/clipboards.py::read_clipboard",
+        "pandas/io/parsers/arrow_parser_wrapper.py::ArrowParserWrapper.read",
+        "pandas/io/parsers/readers.py::TextFileReader.read"
+      ],
+      "without_vectors": [
+        "pandas/io/parsers/readers.py::read_csv",
+        "pandas/io/parsers/readers.py::read_csv@880",
+        "pandas/io/clipboards.py::read_clipboard",
+        "pandas/io/parsers/arrow_parser_wrapper.py::ArrowParserWrapper.read",
+        "pandas/io/parsers/readers.py::TextFileReader.read"
+      ],
+      "fusion": [
+        "pandas/io/parsers/readers.py::read_csv",
+        "pandas/io/parsers/readers.py::read_csv@880",
+        "pandas/io/clipboards.py::read_clipboard",
+        "pandas/io/parsers/arrow_parser_wrapper.py::ArrowParserWrapper.read",
+        "pandas/io/html.py::read_html"
+      ]
+    },
+    {
+      "query": "读取 Excel 工作表",
+      "local": [
+        "pandas/io/excel/_base.py::read_excel",
+        "pandas/io/excel/_base.py::read_excel@453",
+        "pandas/io/excel/_base.py::inspect_excel_format",
+        "pandas/io/excel/_base.py::BaseExcelReader.load_workbook",
+        "pandas/io/excel/_base.py::BaseExcelReader.parse"
+      ],
+      "rewrite": [
+        "pandas/io/excel/_base.py::read_excel",
+        "pandas/io/excel/_base.py::read_excel@453",
+        "pandas/io/excel/_base.py::inspect_excel_format",
+        "pandas/io/excel/_base.py::BaseExcelReader.__init__",
+        "pandas/io/excel/_base.py::BaseExcelReader.parse"
+      ],
+      "without_vectors": [
+        "pandas/io/excel/_base.py::read_excel",
+        "pandas/io/excel/_base.py::read_excel@453",
+        "pandas/io/excel/_base.py::inspect_excel_format",
+        "pandas/io/excel/_base.py::BaseExcelReader.parse",
+        "pandas/io/excel/_odswriter.py::ODSWriter.__init__"
+      ],
+      "fusion": [
+        "pandas/io/excel/_base.py::read_excel",
+        "pandas/io/excel/_base.py::read_excel@453",
+        "pandas/io/excel/_base.py::inspect_excel_format",
+        "pandas/io/excel/_base.py::BaseExcelReader.parse",
+        "pandas/io/excel/_odswriter.py::ODSWriter.__init__"
+      ]
+    },
+    {
+      "query": "读取 JSON 数据",
+      "local": [
+        "pandas/io/json/_json.py::read_json",
+        "pandas/io/json/_json.py::read_json@509",
+        "pandas/io/json/_json.py::JsonReader.read@991",
+        "pandas/io/json/_json.py::to_json",
+        "pandas/io/json/_json.py::JsonReader.read"
+      ],
+      "rewrite": [
+        "pandas/io/json/_json.py::read_json",
+        "pandas/io/json/_json.py::read_json@509",
+        "pandas/io/json/_json.py::JsonReader.read@991",
+        "pandas/io/json/_json.py::to_json",
+        "pandas/io/json/_json.py::JsonReader.read"
+      ],
+      "without_vectors": [
+        "pandas/io/json/_json.py::read_json",
+        "pandas/io/json/_json.py::read_json@509",
+        "pandas/io/json/_json.py::JsonReader.read@991",
+        "pandas/io/json/_json.py::to_json",
+        "pandas/io/json/_json.py::JsonReader.read"
+      ],
+      "fusion": [
+        "pandas/io/json/_json.py::read_json",
+        "pandas/io/json/_json.py::read_json@509",
+        "pandas/io/json/_json.py::JsonReader.read@991",
+        "pandas/io/json/_json.py::to_json",
+        "pandas/io/json/_json.py::JsonReader.read"
+      ]
+    },
+    {
+      "query": "读取 Parquet 文件",
+      "local": [
+        "pandas/io/parquet.py::read_parquet",
+        "pandas/io/parquet.py::FastParquetImpl.read",
+        "pandas/io/parquet.py::to_parquet",
+        "pandas/io/parsers/readers.py::TextFileReader.read",
+        "pandas/io/html.py::read_html"
+      ],
+      "rewrite": [
+        "pandas/io/parquet.py::read_parquet",
+        "pandas/io/parquet.py::FastParquetImpl.read",
+        "pandas/io/parquet.py::to_parquet",
+        "pandas/io/parsers/readers.py::TextFileReader.read",
+        "pandas/io/html.py::read_html"
+      ],
+      "without_vectors": [
+        "pandas/io/parquet.py::read_parquet",
+        "pandas/io/parquet.py::FastParquetImpl.read",
+        "pandas/io/parquet.py::to_parquet",
+        "pandas/io/parsers/readers.py::TextFileReader.read",
+        "pandas/io/html.py::read_html"
+      ],
+      "fusion": [
+        "pandas/io/parquet.py::read_parquet",
+        "pandas/io/parquet.py::FastParquetImpl.read",
+        "pandas/io/parquet.py::to_parquet",
+        "pandas/io/html.py::read_html",
+        "pandas/io/parsers/readers.py::TextFileReader.read"
+      ]
+    },
+    {
+      "query": "解析 HTML 表格",
+      "local": [
+        "pandas/io/html.py::read_html",
+        "pandas/io/html.py::_HtmlFrameParser.__init__",
+        "pandas/io/html.py::_HtmlFrameParser._attr_getter",
+        "pandas/io/parsers/readers.py::read_table",
+        "pandas/io/html.py::_LxmlFrameParser._build_doc"
+      ],
+      "rewrite": [
+        "pandas/io/html.py::read_html",
+        "pandas/io/html.py::_HtmlFrameParser.__init__",
+        "pandas/io/html.py::_HtmlFrameParser._attr_getter",
+        "pandas/io/parsers/readers.py::read_table",
+        "pandas/io/html.py::_LxmlFrameParser._build_doc"
+      ],
+      "without_vectors": [
+        "pandas/io/html.py::read_html",
+        "pandas/io/html.py::_HtmlFrameParser.__init__",
+        "pandas/io/html.py::_HtmlFrameParser._attr_getter",
+        "pandas/io/parsers/readers.py::read_table",
+        "pandas/io/html.py::_LxmlFrameParser._build_doc"
+      ],
+      "fusion": [
+        "pandas/io/html.py::read_html",
+        "pandas/io/html.py::_HtmlFrameParser.__init__",
+        "pandas/io/html.py::_HtmlFrameParser._attr_getter",
+        "pandas/io/parsers/readers.py::read_table",
+        "pandas/io/html.py::_LxmlFrameParser._build_doc"
+      ]
+    },
+    {
+      "query": "合并两个数据表",
+      "local": [
+        "pandas/core/frame.py::DataFrame.combine",
+        "pandas/core/frame.py::DataFrame.join",
+        "pandas/core/frame.py::DataFrame.merge",
+        "pandas/core/reshape/merge.py::merge_asof",
+        "pandas/core/reshape/merge.py::merge_ordered"
+      ],
+      "rewrite": [
+        "pandas/core/frame.py::DataFrame.combine",
+        "pandas/core/frame.py::DataFrame.join",
+        "pandas/core/frame.py::DataFrame.merge",
+        "pandas/core/reshape/merge.py::merge_asof",
+        "pandas/core/reshape/merge.py::merge_ordered"
+      ],
+      "without_vectors": [
+        "pandas/core/frame.py::DataFrame.combine",
+        "pandas/core/frame.py::DataFrame.join",
+        "pandas/core/frame.py::DataFrame.merge",
+        "pandas/core/reshape/merge.py::merge_asof",
+        "pandas/core/reshape/merge.py::merge_ordered"
+      ],
+      "fusion": [
+        "pandas/core/frame.py::DataFrame.combine",
+        "pandas/core/frame.py::DataFrame.join",
+        "pandas/core/frame.py::DataFrame.merge",
+        "pandas/core/reshape/merge.py::merge_asof",
+        "pandas/core/reshape/merge.py::merge_ordered"
+      ]
+    },
+    {
+      "query": "拼接多个数据表",
+      "local": [
+        "pandas/core/reshape/concat.py::concat",
+        "pandas/core/reshape/pivot.py::pivot_table",
+        "pandas/io/json/_table_schema.py::build_table_schema",
+        "pandas/io/formats/style.py::Styler.concat",
+        "pandas/io/pytables.py::HDFStore.append"
+      ],
+      "rewrite": [
+        "pandas/core/reshape/concat.py::concat",
+        "pandas/core/reshape/pivot.py::pivot_table",
+        "pandas/io/formats/style.py::Styler.concat",
+        "pandas/io/json/_table_schema.py::build_table_schema",
+        "pandas/plotting/_matplotlib/boxplot.py::boxplot_frame_groupby"
+      ],
+      "without_vectors": [
+        "pandas/core/reshape/concat.py::concat",
+        "pandas/core/reshape/pivot.py::pivot_table",
+        "pandas/io/formats/style.py::Styler.concat",
+        "pandas/io/json/_table_schema.py::build_table_schema",
+        "pandas/plotting/_matplotlib/boxplot.py::boxplot_frame_groupby"
+      ],
+      "fusion": [
+        "pandas/core/reshape/concat.py::concat",
+        "pandas/core/reshape/pivot.py::pivot_table",
+        "pandas/io/formats/style.py::Styler.concat",
+        "pandas/io/json/_table_schema.py::build_table_schema",
+        "pandas/plotting/_matplotlib/boxplot.py::boxplot_frame_groupby"
+      ]
+    },
+    {
+      "query": "转换日期时间",
+      "local": [
+        "pandas/core/tools/datetimes.py::to_datetime",
+        "pandas/core/dtypes/cast.py::maybe_cast_to_datetime",
+        "pandas/core/interchange/from_dataframe.py::datetime_column_to_ndarray",
+        "pandas/core/arrays/period.py::PeriodArray.to_timestamp",
+        "pandas/core/frame.py::DataFrame.to_timestamp"
+      ],
+      "rewrite": [
+        "pandas/core/tools/datetimes.py::to_datetime",
+        "pandas/core/dtypes/cast.py::maybe_cast_to_datetime",
+        "pandas/core/interchange/from_dataframe.py::datetime_column_to_ndarray",
+        "pandas/core/arrays/period.py::PeriodArray.to_timestamp",
+        "pandas/core/frame.py::DataFrame.to_timestamp"
+      ],
+      "without_vectors": [
+        "pandas/core/tools/datetimes.py::to_datetime",
+        "pandas/core/dtypes/cast.py::maybe_cast_to_datetime",
+        "pandas/core/interchange/from_dataframe.py::datetime_column_to_ndarray",
+        "pandas/core/arrays/period.py::PeriodArray.to_timestamp",
+        "pandas/core/frame.py::DataFrame.to_timestamp"
+      ],
+      "fusion": [
+        "pandas/core/tools/datetimes.py::to_datetime",
+        "pandas/core/dtypes/cast.py::maybe_cast_to_datetime",
+        "pandas/core/interchange/from_dataframe.py::datetime_column_to_ndarray",
+        "pandas/core/arrays/period.py::PeriodArray.to_timestamp",
+        "pandas/core/frame.py::DataFrame.to_timestamp"
+      ]
+    },
+    {
+      "query": "数据透视表",
+      "local": [
+        "pandas/core/reshape/pivot.py::pivot_table",
+        "pandas/core/reshape/pivot.py::pivot",
+        "pandas/core/reshape/pivot.py::crosstab",
+        "pandas/plotting/_matplotlib/tools.py::table",
+        "pandas/plotting/_misc.py::table"
+      ],
+      "rewrite": [
+        "pandas/core/reshape/pivot.py::pivot_table",
+        "pandas/core/reshape/pivot.py::pivot",
+        "pandas/core/reshape/pivot.py::crosstab",
+        "pandas/plotting/_matplotlib/tools.py::table",
+        "pandas/plotting/_misc.py::table"
+      ],
+      "without_vectors": [
+        "pandas/core/reshape/pivot.py::pivot_table",
+        "pandas/core/reshape/pivot.py::pivot",
+        "pandas/core/reshape/pivot.py::crosstab",
+        "pandas/plotting/_matplotlib/tools.py::table",
+        "pandas/plotting/_misc.py::table"
+      ],
+      "fusion": [
+        "pandas/core/reshape/pivot.py::pivot_table",
+        "pandas/core/reshape/pivot.py::pivot",
+        "pandas/core/reshape/pivot.py::crosstab",
+        "pandas/plotting/_matplotlib/tools.py::table",
+        "pandas/plotting/_misc.py::table"
+      ]
+    },
+    {
+      "query": "生成日期范围",
+      "local": [
+        "pandas/core/indexes/datetimes.py::date_range",
+        "pandas/core/indexes/datetimes.py::bdate_range",
+        "pandas/core/indexes/interval.py::interval_range",
+        "pandas/core/indexes/period.py::period_range",
+        "pandas/core/indexes/timedeltas.py::timedelta_range"
+      ],
+      "rewrite": [
+        "pandas/core/indexes/datetimes.py::date_range",
+        "pandas/core/indexes/datetimes.py::bdate_range",
+        "pandas/core/indexes/interval.py::interval_range",
+        "pandas/core/indexes/period.py::period_range",
+        "pandas/core/indexes/timedeltas.py::timedelta_range"
+      ],
+      "without_vectors": [
+        "pandas/core/indexes/datetimes.py::date_range",
+        "pandas/core/indexes/datetimes.py::bdate_range",
+        "pandas/core/indexes/interval.py::interval_range",
+        "pandas/core/indexes/period.py::period_range",
+        "pandas/core/indexes/timedeltas.py::timedelta_range"
+      ],
+      "fusion": [
+        "pandas/core/indexes/datetimes.py::date_range",
+        "pandas/core/indexes/datetimes.py::bdate_range",
+        "pandas/core/indexes/interval.py::interval_range",
+        "pandas/core/indexes/period.py::period_range",
+        "pandas/core/indexes/timedeltas.py::timedelta_range"
+      ]
+    },
+    {
+      "query": "删除重复行",
+      "local": [
+        "pandas/core/indexes/base.py::Index.drop_duplicates",
+        "pandas/core/frame.py::DataFrame.drop_duplicates",
+        "pandas/core/series.py::Series.drop_duplicates",
+        "pandas/core/frame.py::DataFrame.drop_duplicates@6753",
+        "pandas/core/series.py::Series.drop_duplicates@2443"
+      ],
+      "rewrite": [
+        "pandas/core/indexes/base.py::Index.drop_duplicates",
+        "pandas/core/frame.py::DataFrame.drop_duplicates",
+        "pandas/core/series.py::Series.drop_duplicates",
+        "pandas/core/frame.py::DataFrame.drop_duplicates@6753",
+        "pandas/core/series.py::Series.drop_duplicates@2443"
+      ],
+      "without_vectors": [
+        "pandas/core/indexes/base.py::Index.drop_duplicates",
+        "pandas/core/frame.py::DataFrame.drop_duplicates",
+        "pandas/core/series.py::Series.drop_duplicates",
+        "pandas/core/frame.py::DataFrame.drop_duplicates@6753",
+        "pandas/core/series.py::Series.drop_duplicates@2443"
+      ],
+      "fusion": [
+        "pandas/core/indexes/base.py::Index.drop_duplicates",
+        "pandas/core/frame.py::DataFrame.drop_duplicates",
+        "pandas/core/series.py::Series.drop_duplicates",
+        "pandas/core/frame.py::DataFrame.drop_duplicates@6753",
+        "pandas/core/series.py::Series.drop_duplicates@2443"
+      ]
+    },
+    {
+      "query": "填充缺失值",
+      "local": [
+        "pandas/core/common.py::fill_missing_names",
+        "pandas/util/_validators.py::validate_fillna_kwargs",
+        "pandas/core/indexes/base.py::Index.fillna",
+        "pandas/core/internals/blocks.py::Block.fillna",
+        "pandas/core/resample.py::Resampler.fillna"
+      ],
+      "rewrite": [
+        "pandas/core/common.py::fill_missing_names",
+        "pandas/util/_validators.py::validate_fillna_kwargs",
+        "pandas/core/indexes/base.py::Index.fillna",
+        "pandas/core/internals/blocks.py::Block.fillna",
+        "pandas/core/resample.py::Resampler.fillna"
+      ],
+      "without_vectors": [
+        "pandas/core/common.py::fill_missing_names",
+        "pandas/util/_validators.py::validate_fillna_kwargs",
+        "pandas/core/indexes/base.py::Index.fillna",
+        "pandas/core/internals/blocks.py::Block.fillna",
+        "pandas/core/resample.py::Resampler.fillna"
+      ],
+      "fusion": [
+        "pandas/core/common.py::fill_missing_names",
+        "pandas/util/_validators.py::validate_fillna_kwargs",
+        "pandas/core/indexes/base.py::Index.fillna",
+        "pandas/core/internals/blocks.py::Block.fillna",
+        "pandas/core/resample.py::Resampler.fillna"
+      ]
+    },
+    {
+      "query": "量子天文台",
+      "local": [],
+      "rewrite": [],
+      "without_vectors": [],
+      "fusion": []
+    }
+  ],
+  "plot": [
+    {
+      "query": "绘制折线图",
+      "local": [
+        "matplotlib/pyplot.py::draw",
+        "matplotlib/patches.py::draw_bbox",
+        "matplotlib/pyplot.py::draw_if_interactive",
+        "matplotlib/patches.py::Patch.draw",
+        "matplotlib/collections.py::Collection.draw"
+      ],
+      "rewrite": [
+        "matplotlib/pyplot.py::draw",
+        "matplotlib/patches.py::draw_bbox",
+        "matplotlib/pyplot.py::draw_if_interactive",
+        "matplotlib/artist.py::Artist.draw",
+        "matplotlib/axis.py::Axis.draw"
+      ],
+      "without_vectors": [
+        "matplotlib/pyplot.py::draw",
+        "matplotlib/patches.py::draw_bbox",
+        "matplotlib/pyplot.py::draw_if_interactive",
+        "matplotlib/artist.py::Artist.draw",
+        "matplotlib/collections.py::Collection.draw"
+      ],
+      "fusion": [
+        "matplotlib/pyplot.py::draw",
+        "matplotlib/patches.py::draw_bbox",
+        "matplotlib/pyplot.py::draw_if_interactive",
+        "matplotlib/artist.py::Artist.draw",
+        "matplotlib/collections.py::Collection.draw"
+      ]
+    },
+    {
+      "query": "绘制散点图",
+      "local": [
+        "matplotlib/pyplot.py::draw",
+        "matplotlib/patches.py::draw_bbox",
+        "matplotlib/pyplot.py::draw_if_interactive",
+        "matplotlib/patches.py::Patch.draw",
+        "matplotlib/collections.py::Collection.draw"
+      ],
+      "rewrite": [
+        "matplotlib/pyplot.py::draw",
+        "matplotlib/patches.py::draw_bbox",
+        "matplotlib/pyplot.py::draw_if_interactive",
+        "matplotlib/artist.py::Artist.draw",
+        "matplotlib/axis.py::Axis.draw"
+      ],
+      "without_vectors": [
+        "matplotlib/pyplot.py::draw",
+        "matplotlib/patches.py::draw_bbox",
+        "matplotlib/pyplot.py::draw_if_interactive",
+        "matplotlib/artist.py::Artist.draw",
+        "matplotlib/collections.py::Collection.draw"
+      ],
+      "fusion": [
+        "matplotlib/pyplot.py::draw",
+        "matplotlib/patches.py::draw_bbox",
+        "matplotlib/pyplot.py::draw_if_interactive",
+        "matplotlib/artist.py::Artist.draw",
+        "matplotlib/collections.py::Collection.draw"
+      ]
+    },
+    {
+      "query": "绘制柱状图",
+      "local": [
+        "matplotlib/pyplot.py::draw",
+        "matplotlib/patches.py::draw_bbox",
+        "matplotlib/pyplot.py::draw_if_interactive",
+        "matplotlib/patches.py::Patch.draw",
+        "matplotlib/collections.py::Collection.draw"
+      ],
+      "rewrite": [
+        "matplotlib/pyplot.py::draw",
+        "matplotlib/patches.py::draw_bbox",
+        "matplotlib/pyplot.py::draw_if_interactive",
+        "matplotlib/artist.py::Artist.draw",
+        "matplotlib/axis.py::Axis.draw"
+      ],
+      "without_vectors": [
+        "matplotlib/pyplot.py::draw",
+        "matplotlib/patches.py::draw_bbox",
+        "matplotlib/pyplot.py::draw_if_interactive",
+        "matplotlib/artist.py::Artist.draw",
+        "matplotlib/collections.py::Collection.draw"
+      ],
+      "fusion": [
+        "matplotlib/pyplot.py::draw",
+        "matplotlib/patches.py::draw_bbox",
+        "matplotlib/pyplot.py::draw_if_interactive",
+        "matplotlib/artist.py::Artist.draw",
+        "matplotlib/collections.py::Collection.draw"
+      ]
+    },
+    {
+      "query": "创建一组子图",
+      "local": [
+        "matplotlib/backends/_backend_tk.py::add_tooltip",
+        "matplotlib/colorbar.py::make_axes",
+        "matplotlib/bezier.py::make_wedged_bezier2",
+        "matplotlib/_constrained_layout.py::make_layoutgrids",
+        "matplotlib/colors.py::make_norm_from_scale"
+      ],
+      "rewrite": [
+        "matplotlib/backends/_backend_tk.py::add_tooltip",
+        "matplotlib/colorbar.py::make_axes",
+        "matplotlib/_api/deprecation.py::make_keyword_only",
+        "matplotlib/_constrained_layout.py::make_layoutgrids",
+        "matplotlib/bezier.py::make_wedged_bezier2"
+      ],
+      "without_vectors": [
+        "matplotlib/backends/_backend_tk.py::add_tooltip",
+        "matplotlib/colorbar.py::make_axes",
+        "matplotlib/bezier.py::make_wedged_bezier2",
+        "matplotlib/_constrained_layout.py::make_layoutgrids",
+        "matplotlib/_api/deprecation.py::make_keyword_only"
+      ],
+      "fusion": [
+        "matplotlib/backends/_backend_tk.py::add_tooltip",
+        "matplotlib/colorbar.py::make_axes",
+        "matplotlib/bezier.py::make_wedged_bezier2",
+        "matplotlib/_constrained_layout.py::make_layoutgrids",
+        "matplotlib/_api/deprecation.py::make_keyword_only"
+      ]
+    },
+    {
+      "query": "保存图像文件",
+      "local": [
+        "matplotlib/testing/compare.py::save_diff_image",
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages",
+        "matplotlib/testing/compare.py::compare_images",
+        "matplotlib/backends/backend_pdf.py::PdfFile.__init__",
+        "matplotlib/mathtext.py::math_to_image"
+      ],
+      "rewrite": [
+        "matplotlib/testing/compare.py::save_diff_image",
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages",
+        "matplotlib/backends/backend_pdf.py::PdfFile.__init__",
+        "matplotlib/testing/compare.py::compare_images",
+        "matplotlib/mathtext.py::math_to_image"
+      ],
+      "without_vectors": [
+        "matplotlib/testing/compare.py::save_diff_image",
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages",
+        "matplotlib/backends/backend_pdf.py::PdfFile.__init__",
+        "matplotlib/testing/compare.py::compare_images",
+        "matplotlib/mathtext.py::math_to_image"
+      ],
+      "fusion": [
+        "matplotlib/testing/compare.py::save_diff_image",
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages",
+        "matplotlib/testing/compare.py::compare_images",
+        "matplotlib/backends/backend_pdf.py::PdfFile.__init__",
+        "matplotlib/mathtext.py::math_to_image"
+      ]
+    },
+    {
+      "query": "读取图片",
+      "local": [
+        "matplotlib/testing/compare.py::_load_image",
+        "matplotlib/testing/compare.py::compare_images",
+        "matplotlib/testing/compare.py::save_diff_image",
+        "matplotlib/axes/_base.py::_AxesBase.draw",
+        "matplotlib/backends/backend_webagg.py::WebAggApplication.FavIcon.get"
+      ],
+      "rewrite": [
+        "matplotlib/testing/compare.py::_load_image",
+        "matplotlib/testing/compare.py::compare_images",
+        "matplotlib/testing/compare.py::save_diff_image",
+        "matplotlib/axes/_base.py::_AxesBase.draw",
+        "matplotlib/backends/backend_webagg.py::WebAggApplication.FavIcon.get"
+      ],
+      "without_vectors": [
+        "matplotlib/testing/compare.py::_load_image",
+        "matplotlib/testing/compare.py::compare_images",
+        "matplotlib/testing/compare.py::save_diff_image",
+        "matplotlib/axes/_base.py::_AxesBase.draw",
+        "matplotlib/backends/backend_webagg.py::WebAggApplication.FavIcon.get"
+      ],
+      "fusion": [
+        "matplotlib/testing/compare.py::_load_image",
+        "matplotlib/testing/compare.py::compare_images",
+        "matplotlib/testing/compare.py::save_diff_image",
+        "matplotlib/axes/_base.py::_AxesBase.draw",
+        "matplotlib/backends/backend_webagg.py::WebAggApplication.FavIcon.get"
+      ]
+    },
+    {
+      "query": "把颜色转为十六进制",
+      "local": [
+        "matplotlib/axes/_axes.py::Axes.bar",
+        "matplotlib/axes/_axes.py::Axes.hist",
+        "matplotlib/axes/_axes.py::Axes.scatter",
+        "matplotlib/backends/_backend_tk.py::NavigationToolbar2Tk._set_image_for_button",
+        "matplotlib/backends/backend_ps.py::RendererPS.draw_gouraud_triangles"
+      ],
+      "rewrite": [
+        "matplotlib/axes/_axes.py::Axes.bar",
+        "matplotlib/axes/_axes.py::Axes.hist",
+        "matplotlib/axes/_axes.py::Axes.scatter",
+        "matplotlib/backends/_backend_tk.py::NavigationToolbar2Tk._set_image_for_button",
+        "matplotlib/backends/backend_ps.py::RendererPS.draw_gouraud_triangles"
+      ],
+      "without_vectors": [
+        "matplotlib/axes/_axes.py::Axes.bar",
+        "matplotlib/axes/_axes.py::Axes.hist",
+        "matplotlib/axes/_axes.py::Axes.scatter",
+        "matplotlib/backends/_backend_tk.py::NavigationToolbar2Tk._set_image_for_button",
+        "matplotlib/backends/backend_ps.py::RendererPS.draw_gouraud_triangles"
+      ],
+      "fusion": [
+        "matplotlib/axes/_axes.py::Axes.bar",
+        "matplotlib/axes/_axes.py::Axes.hist",
+        "matplotlib/axes/_axes.py::Axes.scatter",
+        "matplotlib/backends/_backend_tk.py::NavigationToolbar2Tk._set_image_for_button",
+        "matplotlib/backends/backend_ps.py::RendererPS.draw_gouraud_triangles"
+      ]
+    },
+    {
+      "query": "关闭图形窗口",
+      "local": [
+        "matplotlib/pyplot.py::close",
+        "matplotlib/backends/backend_qt.py::MainWindow.closeEvent",
+        "matplotlib/mlab.py::window_hanning",
+        "matplotlib/dviread.py::Dvi.close",
+        "matplotlib/backends/backend_pdf.py::PdfFile.close"
+      ],
+      "rewrite": [
+        "matplotlib/pyplot.py::close",
+        "matplotlib/backends/backend_qt.py::MainWindow.closeEvent",
+        "matplotlib/mlab.py::window_hanning",
+        "matplotlib/dviread.py::Dvi.close",
+        "matplotlib/backends/backend_pdf.py::PdfFile.close"
+      ],
+      "without_vectors": [
+        "matplotlib/pyplot.py::close",
+        "matplotlib/backends/backend_qt.py::MainWindow.closeEvent",
+        "matplotlib/mlab.py::window_hanning",
+        "matplotlib/dviread.py::Dvi.close",
+        "matplotlib/backends/backend_pdf.py::PdfFile.close"
+      ],
+      "fusion": [
+        "matplotlib/pyplot.py::close",
+        "matplotlib/backends/backend_qt.py::MainWindow.closeEvent",
+        "matplotlib/mlab.py::window_hanning",
+        "matplotlib/dviread.py::Dvi.close",
+        "matplotlib/backends/backend_pdf.py::PdfFile.close"
+      ]
+    },
+    {
+      "query": "使用指定绘图后端",
+      "local": [],
+      "rewrite": [],
+      "without_vectors": [],
+      "fusion": []
+    },
+    {
+      "query": "设置图例",
+      "local": [],
+      "rewrite": [],
+      "without_vectors": [],
+      "fusion": []
+    },
+    {
+      "query": "量子天文台",
+      "local": [],
+      "rewrite": [],
+      "without_vectors": [],
+      "fusion": []
+    }
+  ]
+}

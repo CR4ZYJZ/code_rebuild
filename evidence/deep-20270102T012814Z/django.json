@@ -1,0 +1,156 @@
+{
+  "snapshot": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+  "questions": [
+    {
+      "query": "分页获取指定页面，页码超出范围时怎么办",
+      "rewrite": "分页获取指定页面，页码超出范围时怎么办",
+      "scores": {
+        "django/core/paginator.py::Paginator.get_page": 0.700933,
+        "django/core/paginator.py::Paginator.validate_number": 0.564485,
+        "django/core/mail/__init__.py::send_mail": 0.25474,
+        "django/utils/html.py::escape": 0.281637,
+        "django/urls/base.py::reverse": 0.350031,
+        "django/contrib/admin/templatetags/admin_list.py::pagination": 0.5806,
+        "django/core/paginator.py::Paginator.get_elided_page_range": 0.616052,
+        "django/core/mail/__init__.py::mail_admins": 0.143713,
+        "django/utils/html.py::conditional_escape": 0.292479,
+        "django/urls/resolvers.py::URLResolver.reverse": 0.300346
+      }
+    },
+    {
+      "query": "分页器校验页码",
+      "rewrite": "分页器校验页码",
+      "scores": {
+        "django/core/paginator.py::Paginator.get_page": 0.594492,
+        "django/core/paginator.py::Paginator.validate_number": 0.624316,
+        "django/core/mail/__init__.py::send_mail": 0.208033,
+        "django/utils/html.py::escape": 0.262126,
+        "django/urls/base.py::reverse": 0.340389,
+        "django/contrib/admin/templatetags/admin_list.py::pagination": 0.519114,
+        "django/core/paginator.py::Paginator.get_elided_page_range": 0.554362,
+        "django/core/mail/__init__.py::mail_admins": 0.112495,
+        "django/utils/html.py::conditional_escape": 0.275421,
+        "django/urls/resolvers.py::URLResolver.reverse": 0.29629
+      }
+    },
+    {
+      "query": "发送邮件",
+      "rewrite": "发送邮件",
+      "scores": {
+        "django/core/paginator.py::Paginator.get_page": 0.095411,
+        "django/core/paginator.py::Paginator.validate_number": 0.127281,
+        "django/core/mail/__init__.py::send_mail": 0.594405,
+        "django/utils/html.py::escape": 0.327232,
+        "django/urls/base.py::reverse": 0.243415,
+        "django/contrib/admin/templatetags/admin_list.py::pagination": 0.154656,
+        "django/core/paginator.py::Paginator.get_elided_page_range": 0.116865,
+        "django/core/mail/__init__.py::mail_admins": 0.490144,
+        "django/utils/html.py::conditional_escape": 0.236778,
+        "django/urls/resolvers.py::URLResolver.reverse": 0.088979
+      }
+    },
+    {
+      "query": "HTML 转义",
+      "rewrite": "HTML 转义",
+      "scores": {
+        "django/core/paginator.py::Paginator.get_page": 0.238689,
+        "django/core/paginator.py::Paginator.validate_number": 0.259848,
+        "django/core/mail/__init__.py::send_mail": 0.259354,
+        "django/utils/html.py::escape": 0.662774,
+        "django/urls/base.py::reverse": 0.347457,
+        "django/contrib/admin/templatetags/admin_list.py::pagination": 0.26936,
+        "django/core/paginator.py::Paginator.get_elided_page_range": 0.22852,
+        "django/core/mail/__init__.py::mail_admins": 0.167832,
+        "django/utils/html.py::conditional_escape": 0.518657,
+        "django/urls/resolvers.py::URLResolver.reverse": 0.254049
+      }
+    },
+    {
+      "query": "URL reverse",
+      "rewrite": "URL reverse",
+      "scores": {
+        "django/core/paginator.py::Paginator.get_page": 0.355992,
+        "django/core/paginator.py::Paginator.validate_number": 0.308774,
+        "django/core/mail/__init__.py::send_mail": 0.257064,
+        "django/utils/html.py::escape": 0.447498,
+        "django/urls/base.py::reverse": 0.663621,
+        "django/contrib/admin/templatetags/admin_list.py::pagination": 0.475207,
+        "django/core/paginator.py::Paginator.get_elided_page_range": 0.368089,
+        "django/core/mail/__init__.py::mail_admins": 0.196364,
+        "django/utils/html.py::conditional_escape": 0.267528,
+        "django/urls/resolvers.py::URLResolver.reverse": 0.749459
+      }
+    },
+    {
+      "query": "量子天文台",
+      "rewrite": "量子天文台",
+      "scores": {
+        "django/core/paginator.py::Paginator.get_page": 0.084413,
+        "django/core/paginator.py::Paginator.validate_number": 0.104394,
+        "django/core/mail/__init__.py::send_mail": 0.121111,
+        "django/utils/html.py::escape": 0.156179,
+        "django/urls/base.py::reverse": 0.204907,
+        "django/contrib/admin/templatetags/admin_list.py::pagination": 0.121095,
+        "django/core/paginator.py::Paginator.get_elided_page_range": 0.102898,
+        "django/core/mail/__init__.py::mail_admins": 0.151126,
+        "django/utils/html.py::conditional_escape": 0.137916,
+        "django/urls/resolvers.py::URLResolver.reverse": 0.127927
+      }
+    }
+  ],
+  "summaries": {},
+  "selected": [
+    "django/core/paginator.py::Paginator.get_page",
+    "django/core/paginator.py::Paginator.validate_number",
+    "django/core/mail/__init__.py::send_mail",
+    "django/utils/html.py::escape",
+    "django/urls/base.py::reverse",
+    "django/contrib/admin/templatetags/admin_list.py::pagination",
+    "django/core/paginator.py::Paginator.get_elided_page_range",
+    "django/core/mail/__init__.py::mail_admins",
+    "django/utils/html.py::conditional_escape",
+    "django/urls/resolvers.py::URLResolver.reverse"
+  ],
+  "records": [
+    {
+      "stage": "rewrite",
+      "model": "deepseek-flash",
+      "digest": "3fec1d5e94e3e8b06da9f9656d7d62028307718212aeec045771dacf3a07eef1",
+      "state": "http_402",
+      "elapsed_ns": 446517400
+    },
+    {
+      "stage": "describe",
+      "model": "deepseek-flash",
+      "digest": "4e717dbe9e4b26ecbba3b92182b09c4b6dc749b65275c8eef07a3dc3b5a6234d",
+      "state": "http_402",
+      "elapsed_ns": 470786300
+    },
+    {
+      "stage": "documents",
+      "model": "text-embedding-v4",
+      "digest": "0275ac2ad43a48bf5cd82cfdb12f44a3951c1fb2c18ae49a56cbd332664413d2",
+      "state": "live",
+      "reported": "text-embedding-v4",
+      "tokens": {
+        "prompt_tokens": 135,
+        "total_tokens": 135
+      },
+      "elapsed_ns": 592934300,
+      "reused": 0,
+      "requested": 10
+    },
+    {
+      "stage": "query",
+      "model": "text-embedding-v4",
+      "digest": "8888d857051742c070f4ffd0d0fe8fe0999b78c7485fb7810d136b66ff4a4e94",
+      "state": "live",
+      "reported": "text-embedding-v4",
+      "tokens": {
+        "prompt_tokens": 37,
+        "total_tokens": 37
+      },
+      "elapsed_ns": 445663900
+    }
+  ]
+}

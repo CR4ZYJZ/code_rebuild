@@ -1,0 +1,248 @@
+{
+  "snapshot": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b",
+  "questions": [
+    {
+      "query": "绘制折线图",
+      "rewrite": "绘制折线图",
+      "scores": {
+        "matplotlib/pyplot.py::draw": 0.361616,
+        "matplotlib/backends/_backend_tk.py::add_tooltip": 0.268069,
+        "matplotlib/testing/compare.py::save_diff_image": 0.251186,
+        "matplotlib/testing/compare.py::_load_image": 0.204553,
+        "matplotlib/axes/_axes.py::Axes.bar": 0.423978,
+        "matplotlib/pyplot.py::close": 0.281692,
+        "matplotlib/patches.py::draw_bbox": 0.263899,
+        "matplotlib/colorbar.py::make_axes": 0.282211,
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages": 0.223316,
+        "matplotlib/testing/compare.py::compare_images": 0.172641
+      }
+    },
+    {
+      "query": "绘制散点图",
+      "rewrite": "绘制散点图",
+      "scores": {
+        "matplotlib/pyplot.py::draw": 0.345362,
+        "matplotlib/backends/_backend_tk.py::add_tooltip": 0.334409,
+        "matplotlib/testing/compare.py::save_diff_image": 0.30206,
+        "matplotlib/testing/compare.py::_load_image": 0.247276,
+        "matplotlib/axes/_axes.py::Axes.bar": 0.394624,
+        "matplotlib/pyplot.py::close": 0.314667,
+        "matplotlib/patches.py::draw_bbox": 0.294125,
+        "matplotlib/colorbar.py::make_axes": 0.244896,
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages": 0.189371,
+        "matplotlib/testing/compare.py::compare_images": 0.203542
+      }
+    },
+    {
+      "query": "绘制柱状图",
+      "rewrite": "绘制柱状图",
+      "scores": {
+        "matplotlib/pyplot.py::draw": 0.281103,
+        "matplotlib/backends/_backend_tk.py::add_tooltip": 0.308383,
+        "matplotlib/testing/compare.py::save_diff_image": 0.195335,
+        "matplotlib/testing/compare.py::_load_image": 0.207842,
+        "matplotlib/axes/_axes.py::Axes.bar": 0.527823,
+        "matplotlib/pyplot.py::close": 0.262999,
+        "matplotlib/patches.py::draw_bbox": 0.256406,
+        "matplotlib/colorbar.py::make_axes": 0.314252,
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages": 0.158019,
+        "matplotlib/testing/compare.py::compare_images": 0.209073
+      }
+    },
+    {
+      "query": "创建一组子图",
+      "rewrite": "创建一组子图",
+      "scores": {
+        "matplotlib/pyplot.py::draw": 0.462036,
+        "matplotlib/backends/_backend_tk.py::add_tooltip": 0.307797,
+        "matplotlib/testing/compare.py::save_diff_image": 0.342292,
+        "matplotlib/testing/compare.py::_load_image": 0.259088,
+        "matplotlib/axes/_axes.py::Axes.bar": 0.476085,
+        "matplotlib/pyplot.py::close": 0.448079,
+        "matplotlib/patches.py::draw_bbox": 0.343912,
+        "matplotlib/colorbar.py::make_axes": 0.451097,
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages": 0.3359,
+        "matplotlib/testing/compare.py::compare_images": 0.252271
+      }
+    },
+    {
+      "query": "保存图像文件",
+      "rewrite": "保存图像文件",
+      "scores": {
+        "matplotlib/pyplot.py::draw": 0.307708,
+        "matplotlib/backends/_backend_tk.py::add_tooltip": 0.229721,
+        "matplotlib/testing/compare.py::save_diff_image": 0.686417,
+        "matplotlib/testing/compare.py::_load_image": 0.5026,
+        "matplotlib/axes/_axes.py::Axes.bar": 0.207148,
+        "matplotlib/pyplot.py::close": 0.294556,
+        "matplotlib/patches.py::draw_bbox": 0.367762,
+        "matplotlib/colorbar.py::make_axes": 0.141196,
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages": 0.500301,
+        "matplotlib/testing/compare.py::compare_images": 0.449605
+      }
+    },
+    {
+      "query": "读取图片",
+      "rewrite": "读取图片",
+      "scores": {
+        "matplotlib/pyplot.py::draw": 0.25323,
+        "matplotlib/backends/_backend_tk.py::add_tooltip": 0.261181,
+        "matplotlib/testing/compare.py::save_diff_image": 0.490882,
+        "matplotlib/testing/compare.py::_load_image": 0.681417,
+        "matplotlib/axes/_axes.py::Axes.bar": 0.184851,
+        "matplotlib/pyplot.py::close": 0.215317,
+        "matplotlib/patches.py::draw_bbox": 0.39099,
+        "matplotlib/colorbar.py::make_axes": 0.11626,
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages": 0.429957,
+        "matplotlib/testing/compare.py::compare_images": 0.453657
+      }
+    },
+    {
+      "query": "把颜色转为十六进制",
+      "rewrite": "把颜色转为十六进制",
+      "scores": {
+        "matplotlib/pyplot.py::draw": 0.252564,
+        "matplotlib/backends/_backend_tk.py::add_tooltip": 0.328677,
+        "matplotlib/testing/compare.py::save_diff_image": 0.308064,
+        "matplotlib/testing/compare.py::_load_image": 0.292275,
+        "matplotlib/axes/_axes.py::Axes.bar": 0.303173,
+        "matplotlib/pyplot.py::close": 0.17878,
+        "matplotlib/patches.py::draw_bbox": 0.354767,
+        "matplotlib/colorbar.py::make_axes": 0.319965,
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages": 0.221931,
+        "matplotlib/testing/compare.py::compare_images": 0.273061
+      }
+    },
+    {
+      "query": "关闭图形窗口",
+      "rewrite": "关闭图形窗口",
+      "scores": {
+        "matplotlib/pyplot.py::draw": 0.440997,
+        "matplotlib/backends/_backend_tk.py::add_tooltip": 0.330972,
+        "matplotlib/testing/compare.py::save_diff_image": 0.338588,
+        "matplotlib/testing/compare.py::_load_image": 0.275687,
+        "matplotlib/axes/_axes.py::Axes.bar": 0.279004,
+        "matplotlib/pyplot.py::close": 0.653236,
+        "matplotlib/patches.py::draw_bbox": 0.367827,
+        "matplotlib/colorbar.py::make_axes": 0.258107,
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages": 0.251289,
+        "matplotlib/testing/compare.py::compare_images": 0.215748
+      }
+    },
+    {
+      "query": "使用指定绘图后端",
+      "rewrite": "使用指定绘图后端",
+      "scores": {
+        "matplotlib/pyplot.py::draw": 0.559931,
+        "matplotlib/backends/_backend_tk.py::add_tooltip": 0.315272,
+        "matplotlib/testing/compare.py::save_diff_image": 0.421065,
+        "matplotlib/testing/compare.py::_load_image": 0.317186,
+        "matplotlib/axes/_axes.py::Axes.bar": 0.478828,
+        "matplotlib/pyplot.py::close": 0.495843,
+        "matplotlib/patches.py::draw_bbox": 0.418153,
+        "matplotlib/colorbar.py::make_axes": 0.491976,
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages": 0.34775,
+        "matplotlib/testing/compare.py::compare_images": 0.251918
+      }
+    },
+    {
+      "query": "设置图例",
+      "rewrite": "设置图例",
+      "scores": {
+        "matplotlib/pyplot.py::draw": 0.386409,
+        "matplotlib/backends/_backend_tk.py::add_tooltip": 0.420355,
+        "matplotlib/testing/compare.py::save_diff_image": 0.29871,
+        "matplotlib/testing/compare.py::_load_image": 0.271087,
+        "matplotlib/axes/_axes.py::Axes.bar": 0.441229,
+        "matplotlib/pyplot.py::close": 0.367815,
+        "matplotlib/patches.py::draw_bbox": 0.324585,
+        "matplotlib/colorbar.py::make_axes": 0.363542,
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages": 0.271084,
+        "matplotlib/testing/compare.py::compare_images": 0.2321
+      }
+    },
+    {
+      "query": "量子天文台",
+      "rewrite": "量子天文台",
+      "scores": {
+        "matplotlib/pyplot.py::draw": 0.140331,
+        "matplotlib/backends/_backend_tk.py::add_tooltip": 0.181609,
+        "matplotlib/testing/compare.py::save_diff_image": 0.122025,
+        "matplotlib/testing/compare.py::_load_image": 0.113742,
+        "matplotlib/axes/_axes.py::Axes.bar": 0.119242,
+        "matplotlib/pyplot.py::close": 0.126486,
+        "matplotlib/patches.py::draw_bbox": 0.156425,
+        "matplotlib/colorbar.py::make_axes": 0.129005,
+        "matplotlib/backends/backend_pdf.py::PdfFile.writeImages": 0.048731,
+        "matplotlib/testing/compare.py::compare_images": 0.101527
+      }
+    }
+  ],
+  "summaries": {},
+  "selected": [
+    "matplotlib/pyplot.py::draw",
+    "matplotlib/backends/_backend_tk.py::add_tooltip",
+    "matplotlib/testing/compare.py::save_diff_image",
+    "matplotlib/testing/compare.py::_load_image",
+    "matplotlib/axes/_axes.py::Axes.bar",
+    "matplotlib/pyplot.py::close",
+    "matplotlib/patches.py::draw_bbox",
+    "matplotlib/colorbar.py::make_axes",
+    "matplotlib/backends/backend_pdf.py::PdfFile.writeImages",
+    "matplotlib/testing/compare.py::compare_images"
+  ],
+  "records": [
+    {
+      "stage": "rewrite",
+      "model": "deepseek-flash",
+      "digest": "574cf47d815b395fe7f876e2720f5478df5dcde581ee08d838c44e4c555c6d07",
+      "state": "http_402",
+      "elapsed_ns": 559089800
+    },
+    {
+      "stage": "describe",
+      "model": "deepseek-flash",
+      "digest": "d00d6a277324d9f7361430ba8c2b632a053ba746328101372807558410a206e2",
+      "state": "http_402",
+      "elapsed_ns": 466445500
+    },
+    {
+      "stage": "documents",
+      "model": "text-embedding-v4",
+      "digest": "efa9a5b7e3d5b0e84f359104413d6e1240821268eb5ee36f41321d4b2e11923a",
+      "state": "live",
+      "reported": "text-embedding-v4",
+      "tokens": {
+        "prompt_tokens": 94,
+        "total_tokens": 94
+      },
+      "elapsed_ns": 474516900,
+      "reused": 0,
+      "requested": 10
+    },
+    {
+      "stage": "query",
+      "model": "text-embedding-v4",
+      "digest": "3630f1f7a77219638617a6ee5e8b4dc70fd5b2aac776519c590ca4a303deeaa1",
+      "state": "live",
+      "reported": "text-embedding-v4",
+      "tokens": {
+        "prompt_tokens": 51,
+        "total_tokens": 51
+      },
+      "elapsed_ns": 558157200
+    },
+    {
+      "stage": "query",
+      "model": "text-embedding-v4",
+      "digest": "8e849756e9c234e4cc138e4eaff823d32e3e8667548cfe32e59b76a49c153afb",
+      "state": "live",
+      "reported": "text-embedding-v4",
+      "tokens": {
+        "prompt_tokens": 4,
+        "total_tokens": 4
+      },
+      "elapsed_ns": 317405200
+    }
+  ]
+}
