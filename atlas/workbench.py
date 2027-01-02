@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .search import search
 from . import panorama, knowledge, focus, branches, sheets, observations
-from . import strata, investigation, relocate
+from . import strata, investigation, relocate, runtime_info
 from .flow import diagram
 from .regions import inspect_flow
 from .equivalence import evaluate
@@ -100,6 +100,7 @@ def dispatch(index, path, args):
 
     routes = {
         "/api/desk": lambda replay=False: desk(index,replay),
+        "/api/runtime_info": lambda: runtime_info.report(index),
         "/api/layers": lambda **kw: strata.browse(index,**kw),
         "/api/investigate": lambda **kw: investigation.ask(index,**kw),
         "/api/citation": lambda **kw: investigation.source(index,**kw),
