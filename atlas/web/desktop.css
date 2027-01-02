@@ -280,6 +280,7 @@ dialog:has(.settings){width:min(584px,90vw);max-height:86vh}
 .settings h3{font-size:15px;margin:10px 0 2px}
 .settings select,.settings input{border:1px solid #cdd9e2;padding:7px;border-radius:6px;max-width:70%;background:white}
 .settings input{width:78px}
+.settings #runtimeImage{max-width:100%;width:100%;font:12px var(--mono)}
 .settings summary{cursor:pointer;padding:7px 0}
 .settings details code{margin-top:8px}
 .outbound{font:12px/1.55 var(--mono);color:#c7e3e4;background:#182a3b;border-radius:7px;padding:10px;white-space:pre-wrap;max-height:215px;overflow:auto}

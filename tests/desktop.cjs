@@ -145,6 +145,14 @@ async function run() {
     await page.screenshot({path:out+'/desktop-relocate.png'});
     await $('#createCopy').click();
     await $('#move').filter({hasText:'隔离副本已生成'}).waitFor();
+    await $('#runGuide').click({timeout:2000});
+    assert.equal(await $('#copyRehearsal').isDisabled(),true);
+    await $('#runtimeImage').fill('sha256:'+'a'.repeat(64));
+    assert.equal(await $('#copyRehearsal').isEnabled(),true);
+    const cmd=await $('#prepareCommand').textContent();
+    assert.match(cmd,/atlas\.rehearsal/);
+    assert.doesNotMatch(cmd,/--approve/);
+    await $('#closeDialog').click();
     assert.equal(fs.readdirSync(path.join(cache,'sandboxes')).length,1);
     assert.deepEqual(fs.readFileSync(file),before);
     await $('#refreshDesk').click();

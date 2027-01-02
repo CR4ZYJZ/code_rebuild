@@ -502,6 +502,31 @@ function reason(){
   }
   area.append(note('以上为静态可达性。条件分支、外部依赖和真实执行顺序需要结合测试核验。'));
 }
+function isolationGuide(job){
+  const area=el('div','','settings');
+  const image=el('input');image.id='runtimeImage';
+  image.placeholder='sha256:…';image.autocomplete='off';image.maxLength=71;
+  image.setAttribute('aria-label','本机 Linux 镜像 ID');
+  const command=mono('请先填写本机镜像 ID');command.id='prepareCommand';
+  const copyCommand=button('复制预览命令',()=>copy(command.textContent),'secondary wide','copyRehearsal');
+  copyCommand.disabled=true;
+  const root=native?'解压后的便携包目录':'Code Atlas 源码根目录';
+  const python=native?'.\\runtime\\python.exe -I -B -X utf8':'python -B';
+  image.oninput=()=>{
+    const id=image.value;
+    const valid=/^sha256:[0-9a-f]{64}$/.test(id)&&!/[\r\n\u2018\u2019\u201a\u201b]/.test(job.directory);
+    copyCommand.disabled=!valid;
+    command.textContent=valid?python+" -m atlas.rehearsal '"+job.directory.replaceAll("'","''")+"' --image "+id:
+      '需要完整的本地镜像 ID 和可引用的副本路径';
+  };
+  area.append(note('先准备可信的本机 Linux Python 镜像与依赖。仅运行 unittest 自动发现的测试。'),
+    sub('1　预览环境与两份副本'),note('从 '+root+' 打开 PowerShell。可用 docker image ls --no-trunc 查看本地镜像 ID。'),
+    image,command,copyCommand,
+    note('如需附加离线 wheel，预览和确认命令都应添加 --wheels 并指定仅含可信 wheel 的目录。'),
+    sub('2　核对后再运行'),note('检查预览中的文件摘要、镜像和依赖数量。在同一命令末尾追加 --approve 和返回的 approval 值，才会启动两个无网络的临时容器。'),
+    el('p','不会挂载原项目或拉取镜像。无测试、依赖缺失或引擎不可用均不能验证行为。仅在可信隔离环境运行。','risk'));
+  modal('隔离运行 · 尚未执行',area);
+}
 function field(id,text,value,limit,placeholder=''){
   const label=el('label',text,'field'),input=el('input');
   input.id=id;input.value=value;input.maxLength=limit;input.placeholder=placeholder;
@@ -622,6 +647,7 @@ async function move(){
           const job=await api('relocate_create',{...args,preview:p.stamp});
           preview.replaceChildren(sub('隔离副本已生成'),mono(job.directory),
             note('baseline 与 candidate 均为 Python 源文件副本。未运行目标代码，行为仍待核验。'),
+            button('准备隔离测试',()=>isolationGuide(job),'secondary wide','runGuide'),
             button('复制副本目录',()=>copy(job.directory),'secondary wide'),diff);
           preview.scrollIntoView({block:'nearest'});
         }),'primary wide','createCopy');
