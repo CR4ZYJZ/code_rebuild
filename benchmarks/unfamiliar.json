@@ -1,0 +1,144 @@
+{
+  "schema": "unfamiliar/1",
+  "policy": "Exact case-sensitive source key, module path and qualified function. Rank the first five unique functions. Unavailable gold symbols stay in the denominator. Null expects no result. No edits to this list or ranking rules after unsealing. No external model calls. Each pair uses the same source task.",
+  "projects": [
+    {
+      "name": "scikit-learn",
+      "pkg": "sklearn",
+      "version": "1.7.2",
+      "files": 322,
+      "snapshot": "eb580b534d8cbad80250de76761f46673615f1efc250223e0d53c23fbb52e3ee",
+      "questions": [
+        [
+          "把数据集划分为训练集和测试集",
+          "split a dataset into training and test sets",
+          "sklearn/model_selection/_split.py::train_test_split"
+        ],
+        [
+          "交叉验证模型得分",
+          "cross validation score for an estimator",
+          "sklearn/model_selection/_validation.py::cross_val_score"
+        ],
+        [
+          "创建机器学习流水线",
+          "make a pipeline of estimators",
+          "sklearn/pipeline.py::make_pipeline"
+        ],
+        [
+          "计算分类准确率",
+          "classification accuracy score",
+          "sklearn/metrics/_classification.py::accuracy_score"
+        ],
+        [
+          "生成混淆矩阵",
+          "confusion matrix for classification",
+          "sklearn/metrics/_classification.py::confusion_matrix"
+        ],
+        [
+          "计算均方误差",
+          "mean squared error regression loss",
+          "sklearn/metrics/_regression.py::mean_squared_error"
+        ],
+        [
+          "样本之间的成对距离",
+          "pairwise distances between samples",
+          "sklearn/metrics/pairwise.py::pairwise_distances"
+        ],
+        [
+          "加载鸢尾花数据",
+          "load the iris dataset",
+          "sklearn/datasets/_base.py::load_iris"
+        ],
+        [
+          "拟合逻辑回归",
+          "fit logistic regression",
+          "sklearn/linear_model/_logistic.py::LogisticRegression.fit"
+        ],
+        [
+          "生成分类数据集",
+          "generate a classification dataset",
+          "sklearn/datasets/_samples_generator.py::make_classification"
+        ],
+        [
+          "石窟壁画数字修复",
+          "fresco restoration in caves",
+          null
+        ],
+        [
+          "海豚声呐导航",
+          "dolphin sonar navigation",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "SQLAlchemy",
+      "pkg": "sqlalchemy",
+      "version": "2.0.58",
+      "files": 218,
+      "snapshot": "e834ddf87f35caabba50a25be28721d231dd9e734ee8b441cd1d61f3fbcd1868",
+      "questions": [
+        [
+          "创建数据库引擎",
+          "create a database engine",
+          "sqlalchemy/engine/create.py::create_engine"
+        ],
+        [
+          "提交会话中的事务",
+          "commit a database session",
+          "sqlalchemy/orm/session.py::Session.commit"
+        ],
+        [
+          "回滚会话事务",
+          "roll back a session transaction",
+          "sqlalchemy/orm/session.py::Session.rollback"
+        ],
+        [
+          "把新对象加入会话",
+          "add an object to a session",
+          "sqlalchemy/orm/session.py::Session.add"
+        ],
+        [
+          "刷新会话中待写入的变更",
+          "flush pending changes in a session",
+          "sqlalchemy/orm/session.py::Session.flush"
+        ],
+        [
+          "通过引擎打开连接",
+          "get a connection from the engine",
+          "sqlalchemy/engine/base.py::Engine.connect"
+        ],
+        [
+          "在连接上执行语句",
+          "execute a statement on a connection",
+          "sqlalchemy/engine/base.py::Connection.execute"
+        ],
+        [
+          "创建元数据中定义的所有表",
+          "create all tables in metadata",
+          "sqlalchemy/sql/schema.py::MetaData.create_all"
+        ],
+        [
+          "构造数据库连接地址",
+          "make a database URL",
+          "sqlalchemy/engine/url.py::make_url"
+        ],
+        [
+          "释放引擎连接池",
+          "dispose the engine connection pool",
+          "sqlalchemy/engine/base.py::Engine.dispose"
+        ],
+        [
+          "山地自行车越野",
+          "mountain biking trails",
+          null
+        ],
+        [
+          "歌剧服装缝制",
+          "opera costume tailoring",
+          null
+        ]
+      ]
+    }
+  ]
+}
