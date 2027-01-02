@@ -186,7 +186,7 @@ def _witness(index,graph,view,chosen,edges):
                           level=level,group=g["label"],business=g["id"],module=card["module"],
                           summary=card["summary"],model=card["model"],incoming=card["incoming"],
                           outgoing=card["outgoing"],unresolved=card["unresolved"],
-                          writes=card["writes"],raises=c.get("raises",[])[:8]))
+                          decorated=c.get("decorated",False),writes=card["writes"],raises=c.get("raises",[])[:8]))
         raises.update(c.get("raises",[]))
         writes.update(c.get("writes",[]))
     bindings={(k,json.loads(site)["order"]):dst for k,dst,site in index.db.execute(
@@ -240,6 +240,8 @@ def _solve(index,stats,graph,view,packet,args):
         risks.append("有多个同名终点")
     if graph.warnings:
         risks.append(str(len(graph.warnings))+" 项文件解析告警")
+    if any(n["decorated"] for n in nodes):
+        risks.append("含装饰器，静态函数体无法保证实际调用行为")
     if unresolved:
         risks.append(str(unresolved)+" 处调用未解析或位于项目外")
     if limits:

@@ -63,7 +63,7 @@ async function trial(browser,project){
     const citation=page.waitForResponse(r=>r.url().endsWith('/api/citation'));
     await $('#submit').click();
     const report=await (await answer).json();
-    const card=(await (await citation).json()).card;
+    const {card,contract}=await (await citation).json();
     assert.equal(report.query,question);
     assert.equal(report.key,card.id);
     assert.equal(report.nodes[0].line,card.line);
@@ -74,6 +74,18 @@ async function trial(browser,project){
     assert.equal(await page.locator('body').evaluate(e=>e.scrollWidth<=e.clientWidth),true);
     const image=path.join(out,project+'.png');
     await page.screenshot({path:image});
+    const extra={};
+    if(project==='pandas'){
+      assert.equal(card.line,880);
+      extra.stubs=contract.overloads.map(o=>o.line);
+      assert.deepEqual(extra.stubs,[631,690,750,810]);
+      assert.equal(contract.decorated,true);
+      assert(report.edges.some(e=>e.source===card.id&&e.target.endsWith('::_read')&&e.line===1026));
+      await $('#overloads summary').click();
+      assert.equal(await $('#overloads code').count(),4);
+      await $('#source .risk').filter({hasText:'装饰器'}).waitFor();
+      extra.concreteCalls=report.edges.filter(e=>e.source===card.id).map(e=>[e.target,e.line]);
+    }
     const branch=report.edges[0];
     if(branch){
       const next=page.waitForResponse(r=>r.url().endsWith('/api/citation'));
@@ -85,6 +97,12 @@ async function trial(browser,project){
     }
     await $('#tab-reason').click();
     await $('#reason').filter({hasText:'校验源码'}).waitFor();
+    if(project==='django'){
+      await $('#compareEvidence').click();
+      await $('#comparison').filter({hasText:'首位不同'}).waitFor();
+      extra.comparison=await $('#comparison .candidate code').allTextContents();
+      assert.deepEqual(extra.comparison,[index.rows[0].expected,report.key]);
+    }
     await $('#facet-business').click();
     await $('#breadcrumbs small').filter({hasText:'全部职责'}).waitFor();
     assert.deepEqual(errors,[]);
@@ -92,7 +110,7 @@ async function trial(browser,project){
       calls:overview.stats.edges,model:overview.layers.model,snapshot:index.snapshot,query:question,
       selected:report.key,line:card.line,firstMatchesReference:report.key===index.rows[0].expected,
       nodes:report.nodes.length,edges:report.edges.length,verified:report.verified,
-      sameAsDevelopment:report.key===index.rows[0].replay.key,screenshot:digest(image),errors};
+      sameAsDevelopment:report.key===index.rows[0].replay.key,screenshot:digest(image),...extra,errors};
   }finally{
     if(page)await page.close();
     if(server.exitCode===null){const closed=once(server,'exit');server.kill();await closed;}

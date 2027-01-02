@@ -138,3 +138,30 @@ class Investigation(Fixture):
         self.assertEqual(r["status"],"review")
         self.assertEqual({c["id"] for c in r["candidates"]},{"a.py::A.run","a.py::B.run"})
         self.assertTrue(any("备选" in s for s in r["risks"]))
+
+    def test_decorated_overload_uses_actual_body_keeps_stub_locations_and_blocks_move(self):
+        from atlas import sandbox
+        i=self.index("from typing import overload\n"
+                     "@overload\ndef parse(x: bytes) -> bytes: ...\n"
+                     "@overload\ndef parse(x: str) -> str: ...\n"
+                     "@document('text')\ndef parse(x): return clean(x)\n"
+                     "def clean(x): return x\ndef use(x): return parse(x)\n")
+        key="a.py::parse"
+        answer=agent.ask(i,"parse")
+        self.assertEqual(answer["key"],key)
+        self.assertEqual(answer["nodes"][0]["line"],7)
+        self.assertEqual([e["line"] for e in answer["edges"]],[7])
+        self.assertEqual(len(agent.ask(i,"use → clean")["path"]),2)
+        self.assertTrue(any("装饰器" in r for r in answer["risks"]))
+        citation=agent.source(i,key)
+        self.assertEqual([o["line"] for o in citation["contract"]["overloads"]],[3,5])
+        self.assertIn("document",citation["lines"][0]["text"])
+        self.assertTrue(citation["contract"]["decorated"])
+        self.assertTrue(sandbox.preview(i,key,[key],"guarded")["blocked"])
+
+    def test_unimplemented_overloads_or_rebound_symbols_are_not_collapsed(self):
+        from atlas.parser import extract
+        decl="from typing import overload\n@overload\ndef f(x: int): ...\n@overload\ndef f(x: str): ...\n"
+        for suffix in ["@overload\ndef f(x): ...","@log\ndef f(x): ...","def f(x): ...",
+                       "def f(x): return x\noverload = shadow","@typing.overload\ndef f(x): pass"]:
+            self.assertEqual(len(extract("m.py",decl+suffix)),3)

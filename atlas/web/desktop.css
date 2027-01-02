@@ -172,6 +172,9 @@ h3:first-child{margin-top:0}
 .summary .note{margin:10px 0 14px;color:#2a4055}
 .summary .row:last-child{gap:10px}
 .summary button:not(.path){flex:1}
+#overloads{margin:6px 0 12px;font-size:13px;color:#41627b}
+#overloads summary{cursor:pointer}
+#overloads code{max-height:170px;overflow:auto;white-space:pre-wrap}
 .condition{margin:-2px 0 12px;border-radius:7px}
 .codeBlock{background:#162636;border-radius:9px;color:#dce7ed;margin-top:19px;padding-top:8px}
 .codeBlock .row{padding:3px 12px 9px;color:#a3bdc9;font:11px var(--mono)}

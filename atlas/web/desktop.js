@@ -328,7 +328,8 @@ function render(data){
   if(data){
     stats.append(el('span',data.nodes.length+' 个函数　'+data.edges.length+' 处调用　'+data.branches.length+' 个条件调用'));
     if(data.limits.length||data.status==='no_path')stats.append(button(data.status==='no_path'?'未找到路径':'局部结果',()=>panel('reason'),'notice'));
-    else if(data.cached)stats.append(el('span','已复用','cached'));
+    else if(data.risks.length)stats.append(button('待核验 '+data.risks.length,()=>panel('reason'),'notice'));
+    if(data.cached)stats.append(el('span','已复用','cached'));
   }else stats.textContent='等待选择入口';
   board.show(data);
   $('source').replaceChildren(note(data?.summary||'请选择有 Python 源码的项目。'));
@@ -387,6 +388,15 @@ async function inspect(key,line=0,edge=null){
     name,path,note(c.title));
   if(edge)detail.append(el('div','L'+edge.line+' → '+edge.target.split('::').at(-1)+
       (edge.condition?' · '+edge.condition:''),'condition'));
+  if(data.contract.overloads?.length){
+    const declarations=el('details');declarations.id='overloads';
+    declarations.append(el('summary',data.contract.overloads.length+' 处重载声明 · 实现 L'+c.line));
+    for(const d of data.contract.overloads){
+      declarations.append(mono('L'+d.line+'  '+d.signature));
+    }
+    detail.append(declarations);
+  }
+  if(data.contract.decorated)detail.append(el('p','含装饰器，请核验实际调用行为。','risk'));
   const actions=row(button('追溯上游',()=>ask({key,direction:'in'}),'secondary','traceIn'),
       button('展开下游',()=>ask({key,direction:'out'}),'primary','traceOut'));
   detail.append(actions);
@@ -403,7 +413,10 @@ async function inspect(key,line=0,edge=null){
   }
   const facts=el('div','','facts');
   facts.append(sub('静态摘要'),note(c.summary));
-  if(c.model)facts.append(sub('已存模型摘要'),note(c.model));
+  if(c.model){
+    facts.append(sub('已存模型摘要'),note(c.model));
+    if(data.contract.overloads?.length)facts.append(note('归档按函数名关联，可能只覆盖重载声明。'));
+  }
   if(c.writes.length)facts.append(sub('可能写入'),mono(c.writes.join(' · ')));
   if(data.contract.raises?.length)facts.append(sub('异常'),mono(data.contract.raises.join(' · ')));
   if(data.edges.length){

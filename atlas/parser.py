@@ -213,11 +213,13 @@ def overload_groups(body):
     if counts["overload"]!=1 or "overload" not in imports_at:
         return {}
 
+    def placeholder(n):
+        return (len(n.body)==1 and isinstance(n.body[0],ast.Expr)
+                and isinstance(n.body[0].value,ast.Constant) and n.body[0].value.value is Ellipsis)
+
     def stub(n):
         return (len(n.decorator_list)==1 and isinstance(n.decorator_list[0],ast.Name)
-                and n.decorator_list[0].id=="overload" and len(n.body)==1
-                and isinstance(n.body[0],ast.Expr) and isinstance(n.body[0].value,ast.Constant)
-                and n.body[0].value.value is Ellipsis)
+                and n.decorator_list[0].id=="overload" and placeholder(n))
 
     result={}
     for name,ids in names.items():
@@ -226,7 +228,11 @@ def overload_groups(body):
             continue
         actual=body[ids[-1]]
         declarations=[body[i] for i in ids[:-1]]
-        if not actual.decorator_list and all(map(stub,declarations)):
+        # Keep decorators on the concrete body. They can alter runtime behavior
+        # and still disqualify a function from automatic relocation.
+        markers=(d.func if isinstance(d,ast.Call) else d for d in actual.decorator_list)
+        if (not placeholder(actual) and all(map(stub,declarations)) and
+                not any(getattr(d,"id",getattr(d,"attr",""))=="overload" for d in markers)):
             result[actual]=declarations
     return result
 
