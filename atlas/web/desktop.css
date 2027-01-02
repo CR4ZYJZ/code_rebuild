@@ -124,6 +124,11 @@ h1{font-size:21px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-o
 .fn.root.selected{box-shadow:0 0 0 4px #038e7c29,0 5px 14px #0c5b5926}
 .mainCard{display:flex;width:100%;height:100%;align-items:stretch;flex-flow:column;text-align:left;gap:3px;padding:9px 11px}
 .mainCard:hover{background:transparent;color:inherit}
+.compact .fn{height:56px}
+.compact .mainCard{padding:7px 10px;gap:4px}
+.compact .fnHead{font-size:14px}
+.compact .fnFile{display:none}
+.compact .fnName{font-size:13px}
 .fnHead{display:flex;gap:6px;align-items:center;font-size:13px;line-height:19px}
 .fnHead strong,.fnName,.fnFile{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fnHead strong{padding-right:8px}

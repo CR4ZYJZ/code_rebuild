@@ -1,6 +1,6 @@
 // Project only the current answer. Preserve real site IDs when folding a shared descendant.
 const $ = id=>document.getElementById(id);
-const W=186, H=80, dx=278, dy=108;
+const W=186, dx=278;
 const svg=(name,attrs={})=>{
   const n=document.createElementNS('http://www.w3.org/2000/svg',name);
   for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
@@ -46,7 +46,13 @@ export class Board {
       this.transform();
     };
     this.board.onlostpointercapture=()=>{this.drag=null;this.board.classList.remove('panning');};
-    new ResizeObserver(()=>this.fit()).observe(this.board);
+    new ResizeObserver(()=>{
+      if(this.width && this.compact!==this.tight())this.draw();
+      else this.fit();
+    }).observe(this.board);
+  }
+  tight(){
+    return this.board.clientHeight<520 || this.rows>6;
   }
   transform(){
     this.space.style.transform='translate('+this.x+'px,'+this.y+'px) scale('+this.z+')';
@@ -67,7 +73,7 @@ export class Board {
     this.y=Math.max(12,(h-this.height*this.z)/2);
     if(!full&&this.height*this.z>h){
       const root=this.positions.get(this.data.key);
-      this.y=h/2-(root.y+H/2)*this.z;
+      this.y=h/2-(root.y+this.cardHeight/2)*this.z;
       this.x=Math.min(this.x,w/2-(root.x+W/2)*this.z);
     }
     this.transform();
@@ -126,7 +132,12 @@ export class Board {
     }
     const min=Math.min(...columns.keys()),max=Math.max(...columns.keys());
     this.width=(max-min)*dx+W;
-    this.height=(Math.max(...[...columns.values()].map(c=>c.length))-1)*dy+H;
+    this.rows=Math.max(...[...columns.values()].map(c=>c.length));
+    this.compact=this.tight();
+    this.space.classList.toggle('compact',this.compact);
+    const dy=this.compact?72:108, H=this.compact?56:80;
+    this.cardHeight=H;
+    this.height=(this.rows-1)*dy+H;
     const pos=new Map();
     for(const [level,col] of columns){
       col.forEach((n,i)=>{
@@ -144,6 +155,7 @@ export class Board {
   }
   edge(canvas,e,route,index,count){
     const a=this.positions.get(e.source), b=this.positions.get(e.target);
+    const H=this.cardHeight;
     const from=a.x+W, end=b.x, y1=a.y+H/2, y2=b.y+H/2;
     const offset=(index-(count-1)/2)*18;
     let d,x,y;
@@ -212,16 +224,17 @@ export class Board {
   draw(){
     const r=this.data;
     this.space.replaceChildren();
-    $('branches').replaceChildren();
     $('empty').hidden=Boolean(r?.nodes.length);
     $('zoom').hidden=$('mapHint').hidden=!$('empty').hidden;
     $('expandAll').disabled=!this.folded.size;
     this.width=0;
     if(!r?.nodes.length){
+      $('branches').replaceChildren();
       $('empty').textContent=r?.summary||'没有可浏览的 Python 函数。请检查目录和解析提示。';
       return;
     }
     const edges=this.layout();
+    $('branches').replaceChildren();
     const canvas=svg('svg',{width:this.width,height:this.height,class:'wires'});
     const defs=svg('defs');
     for(const [kind,fill] of [['normal','#89a4b1'],['conditional','#c98237'],['route','#009b84']]){

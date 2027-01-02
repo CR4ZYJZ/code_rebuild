@@ -41,6 +41,7 @@ async function run() {
       await page.setViewportSize({width,height});
       await $('#fit').click();
       assert.equal(await page.locator('body').evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+      assert(parseInt(await $('#scale').textContent())>=80, 'compact cards stay legible');
       const canvas=await $('#board').boundingBox();
       for(const b of await $('.fn').all()){
         const r=await b.boundingBox();
