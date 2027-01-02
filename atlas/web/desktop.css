@@ -263,3 +263,10 @@ dialog h2{font-size:17px}
   #cacheStats,.legend .plain,.legend .guard{display:none}
   h1{font-size:17px}
 }
+
+#comparison{margin:15px 0;padding:12px;background:#f4f8fa;border-radius:9px}
+#comparison button{font-family:inherit;font-size:12px;padding:9px 0}
+#comparison code{font-size:12px;overflow-wrap:anywhere}
+.topics{display:flex;flex-wrap:wrap;gap:8px}
+.topics button{padding:5px 9px;background:#e8f4f1;color:#056b60;font:13px var(--mono)}
+#layerInfo,#scopeHome{color:#b9cbdf}

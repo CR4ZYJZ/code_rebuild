@@ -12,7 +12,7 @@ import tempfile
 import threading
 
 from .index import Index,digest
-from .workbench import create_server,dispatch,maximum_body
+from .workbench import create_server,desk,dispatch,maximum_body
 
 SAMPLE=Path(__file__).resolve().parents[1]/"examples"/"tickets"
 CACHE=Path(os.environ.get("LOCALAPPDATA",Path.home()/".cache"))/"CodeAtlas"/"workspace"
@@ -37,6 +37,8 @@ class Workspace:
         self.notice=""
         self.recent={}
         self.last=""
+        self.replay=True
+        self.prepared=None
         try:
             doc=json.loads(self.file.read_bytes())
             for name in doc["paths"][:8]:
@@ -57,6 +59,12 @@ class Workspace:
         except OSError:
             self.notice="无法保存最近项目，本次仍可使用。"
 
+    def _recent(self,key):
+        path=self.recent[key].resolve(strict=True)
+        if _identity(path)!=key:
+            raise ValueError("Recent directory moved")
+        return self.open(path)
+
     def open(self,root):
         if str(root).startswith(("\\\\","//")):
             raise ValueError("Select a local directory")
@@ -68,11 +76,15 @@ class Workspace:
         index.progress=self.progress
         try:
             index.refresh()
+            # Complete the next graph before exchanging roots. Cancellation in any
+            # semantic phase keeps both the previous session and its UI valid.
+            prepared=desk(index,self.replay)["layers"]
         except BaseException:
             index.close()
             raise
         self.close()
         self.index=index
+        self.prepared=prepared
         self.session=secrets.token_hex(16)
         self.last=""
         if root!=SAMPLE:
@@ -86,7 +98,9 @@ class Workspace:
         if not self.index:
             if self.last in self.recent:
                 try:
-                    return self.open(self.recent[self.last])
+                    return self._recent(self.last)
+                except Cancelled:
+                    self.notice="已取消恢复上次项目，当前显示工单样例。"
                 except (ValueError,OSError):
                     self.notice="上次项目不可用，已回到工单样例。"
             return self.open(SAMPLE)
@@ -110,7 +124,7 @@ class Workspace:
             if key not in self.recent:
                 raise ValueError("Unknown recent project")
             if action=="recent":
-                return self.open(self.recent[key])
+                return self._recent(key)
             self.recent.pop(key)
             if self.last==key:
                 self.last=""
@@ -122,12 +136,21 @@ class Workspace:
         args=msg.get("args",{})
         if len(json.dumps(args,ensure_ascii=False,separators=(",",":")).encode())>maximum_body(path):
             raise ValueError("Request is too large")
-        return dispatch(self.index,path,args)
+        result=dispatch(self.index,path,args)
+        if path=="/api/desk":
+            self.replay=args.get("replay",False)
+            if self.prepared and self.prepared["stamp"]==result["layers"]["stamp"]:
+                result["layers"]=self.prepared
+            self.prepared=None
+        elif path=="/api/refresh":
+            self.prepared=None
+        return result
 
     def close(self):
         if self.index:
             self.index.close()
             self.index=None
+            self.prepared=None
 
 
 def serve_pipe(cache,stdin,stdout):
@@ -143,8 +166,10 @@ def serve_pipe(cache,stdin,stdout):
             stdout.flush()
 
         def progress(phase,count):
-            if identifier in cancelled:
-                raise Cancelled
+            with lock:
+                if identifier in cancelled:
+                    cancelled.discard(identifier)
+                    raise Cancelled
             send(phase=phase,count=count)
 
         with closing(Workspace(cache,progress)) as workspace:

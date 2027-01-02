@@ -3,6 +3,7 @@ import {Board} from './board.js';
 
 const $=id=>document.getElementById(id);
 const icons={
+  info:'M12 3a9 9 0 1 0 .01 0 M12 11v6 M12 7v.6',
   folder:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 10h18',
   down:'m6 9 6 6 6-6', forward:'m9 6 6 6-6 6', close:'m6 6 12 12 M18 6 6 18',
   layers:'m2 8 10-5 10 5-10 5z M2 12l10 5 10-5 M2 16l10 5 10-5',
@@ -48,8 +49,9 @@ const sub=text=>el('h3',text);
 const note=text=>el('p',text,'note');
 const mono=text=>el('code',text);
 let noticeTimer,filterTimer,pendingId,delay;
-let state,overview,report,citation,focused,activeQuery,seq=0,request=0,treeSeq=0;
-let facet='module',scope='project',replay=true,view='source',lastMove,loading=false;
+let state,overview,report,activeQuery,seq=0,request=0,treeSeq=0;
+let layer,comparison,hasArchive=false;
+let facet='module',scope='project',replay=true,lastMove,loading=false;
 const board=new Board(inspect);
 const context=()=>({replay,stamp:overview.layers.stamp});
 const kinds={project:'项目',module:'模块',file:'文件',function:'函数',business:'职责'};
@@ -72,11 +74,14 @@ $('cancel').onclick=()=>{cancel(pendingId);$('cancel').hidden=true;$('progress')
 async function busy(text,fn){
   if(loading)return;
   loading=true;
+  const panes=[document.querySelector('main'),$('rail')];
+  for(const pane of panes)pane.inert=true;
   $('progress').textContent=text;$('cancel').hidden=true;
   delay=setTimeout(()=>$('shade').hidden=false,180);
   try{return await fn();}
   finally{
     clearTimeout(delay);$('shade').hidden=true;loading=false;
+    for(const pane of panes)pane.inert=false;
   }
 }
 function modal(title,...items){
@@ -87,6 +92,8 @@ function modal(title,...items){
 $('closeDialog').onclick=()=>$('dialogs').close();
 
 function dashboard(data){
+  if(overview?.layers.snapshot!==data.layers.snapshot)hasArchive=false;
+  if(data.layers.questions)hasArchive=true;
   overview=data;
   const st=data.stats, layers=data.layers;
   $('projectName').textContent=data.project;
@@ -112,7 +119,7 @@ async function reload(refresh=false){
   $('submit').disabled=false;activeQuery=null;
   clearTimeout(filterTimer);
   if(refresh)await api('refresh');
-  scope='project';facet='module';lastMove=null;
+  scope='project';facet='module';lastMove=null;comparison=null;layer=null;
   $('filter').value='';
   $('move').replaceChildren();
   $('classic').href='/index.html';
@@ -177,7 +184,7 @@ $('reportOpen').onclick=$('evidenceMode').onclick=()=>{
     note('当前覆盖 '+l.model+' 个函数、'+l.questions+' 个已存问题。'));
   if(['missing','damaged'].includes(l.archive))items.push(note('归档缺失或校验失败，当前只用本地静态索引。'));
   items.push(button(replay?'停用归档回放':'启用匹配的归档',()=>{
-    replay=!replay;$('dialogs').close();busy('正在更新证据来源…',()=>reload());
+    $('dialogs').close();switchEvidence(false);
   },'secondary','toggleReplay'));
   if(l.warnings){
     items.push(sub('解析告警 · '+l.warnings));
@@ -191,7 +198,7 @@ async function browse(next=scope,offset=0){
   const n=++treeSeq,q=$('filter').value.trim();
   const data=await api('layers',{...context(),key:next,facet,query:q,offset});
   if(n!==treeSeq)return;
-  scope=next;
+  scope=next;layer=data;
   for(const k of ['module','business'])$('facet-'+k).classList.toggle('on',k===facet);
   $('scope').hidden=scope==='project';
   $('scope').textContent='范围 · '+data.current.label+' ×';
@@ -220,6 +227,37 @@ async function browse(next=scope,offset=0){
   if(offset+data.items.length<data.total)
     tree.append(button('加载更多',()=>browse(scope,offset+data.items.length),'loadMore'));
 }
+$('layerInfo').onclick=()=>{
+  if(!layer)return;
+  const c=layer.current;
+  const lines=[sub(kinds[c.kind]+' · '+c.label),note(c.summary),
+    note(num(c.size)+' 个函数 · '+num(c.internal)+' 处内部调用 · '+num(c.incoming)+' 处传入 · '+num(c.outgoing)+' 处传出'),
+    note('项目外或未解析 '+num(c.unresolved)+' 处。'+(c.basis==='manual'?'该职责由人工确认。':''))];
+  if(c.entry){
+    lines.push(button('追踪入口 · '+c.entry.split('::').at(-1),()=>{
+      $('dialogs').close();ask({key:c.entry});
+    },'primary','jumpEntry'));
+  }
+  if(c.topics.length){
+    const topics=el('div','','topics');
+    for(const term of c.topics)topics.append(button(term,()=>{
+      $('dialogs').close();$('filter').value=term;browse();
+    }));
+    lines.push(sub('在本层查找主题'),topics);
+  }
+  if(c.writes.length)lines.push(sub('可能写入'),mono(c.writes.join(' · ')));
+  const entries=c.kind==='project'?overview.entries:c.lines;
+  if(entries.length){
+    lines.push(sub('代表函数'));
+    for(const entry of entries){
+      const b=button(entry.id,()=>{$('dialogs').close();ask({key:entry.id});},'candidate');
+      if(entry.title)b.append(note(entry.title));
+      else b.append(el('small','L'+entry.line));
+      lines.push(b);
+    }
+  }
+  modal('层级摘要',...lines);
+};
 function selectLayer(key){
   $('filter').value='';
   return browse(key);
@@ -231,6 +269,21 @@ $('openRail').onclick=()=>document.body.classList.toggle('showRail');
 $('closeRail').onclick=()=>document.body.classList.remove('showRail');
 $('openPanel').onclick=()=>document.body.classList.toggle('hidePanel');
 
+async function switchEvidence(compare){
+  const previous=report,params=activeQuery;
+  await busy('切换本机索引证据并复核同一问题…',async()=>{
+    const next=await api('desk',{replay:!replay});
+    replay=!replay;
+    dashboard(next);
+    await browse();
+    if(!params){render(null);return;}
+    await ask(params);
+    if(compare&&previous&&report){
+      comparison=replay?{agent:previous,replay:report}:{agent:report,replay:previous};
+      panel('reason');
+    }
+  });
+}
 async function ask(args){
   if(!args?.query&&!args?.key)return;
   const n=++request;++seq;
@@ -268,7 +321,7 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Escape')document.body.classList.remove('showRail');
 });
 function render(data){
-  ++seq;report=data;focused=null;citation=null;
+  ++seq;report=data;comparison=null;
   $('flowTitle').textContent=data?.query||data?.key?.split('::').at(-1)||'项目调用图';
   const stats=$('flowStats');
   stats.replaceChildren();
@@ -284,7 +337,6 @@ function render(data){
 }
 
 function panel(name){
-  view=name;
   for(const k of ['source','reason','move']){
     $(k).hidden=k!==name;
     $('tab-'+k).classList.toggle('on',k===name);
@@ -318,8 +370,7 @@ async function inspect(key,line=0,edge=null){
   const n=++seq;
   const data=await api('citation',{...context(),key,line});
   if(n!==seq)return;
-  citation=data;
-  focused=key;
+  document.body.classList.remove('showRail');
   const c=data.card;
   const source=$('source');
   panel('source');
@@ -381,6 +432,25 @@ function reason(){
   area.replaceChildren();
   if(!report){area.append(note('没有可分析的函数，请检查解析提示。'));return;}
   area.append(sub('本地 Agent'),note(report.summary));
+  if(hasArchive&&report.query){
+    area.append(button(replay?'与纯本地检索对照':'与已存模型证据对照',()=>switchEvidence(true),
+      'secondary wide','compareEvidence'));
+    if(comparison){
+      const box=el('section');box.id='comparison';
+      const {agent,replay:fusion}=comparison;
+      const same=agent.key===fusion.key;
+      box.append(sub(same?(agent.key?'首位一致':'两种方式均无匹配'):'首位不同 · 请人工核验'),
+        note('当前图采用'+(replay?'归档回放':'纯本地检索')+'。点击下方函数可从指定入口重新追踪。'));
+      for(const [name,r] of [['纯本地',agent],['归档回放',fusion]]){
+        const b=button(name,()=>ask({key:r.key}),'candidate');
+        b.disabled=!r.key;
+        b.append(mono(r.key||'无匹配'));
+        if(r.rewrite)b.append(note('历史改写 · '+r.rewrite));
+        box.append(b);
+      }
+      area.append(box);
+    }
+  }
   const list=el('ol','','steps');
   for(const step of report.steps){
     const item=el('li');
@@ -431,7 +501,11 @@ async function move(){
   choose(r.nodes);
   const preview=el('section','','preview');
   const form=el('div');
+  let revision=0;
+  function invalidate(){revision++;preview.replaceChildren();}
   const go=button('预览职责校正',async()=>{
+    invalidate();
+    const rev=revision;
     const choices=selected.filter(s=>s.check.checked);
     if(!choices.length||choices.length>24){toast('请选择 1 至 24 个函数');return;}
     const parts=Object.fromEntries(choices.map(s=>[s.key,s.part.value.trim()]));
@@ -450,19 +524,24 @@ async function move(){
       stamp:overview.layers.review,keys,entry:keys.includes(r.key)?r.key:keys[0]};
     if(!input.label||!input.reason){toast('请填写职责名称和本次校正理由');return;}
     const proof=await api('curation_preview',input);
-    if(report!==r)return;
+    if(report!==r||revision!==rev)return;
     const confirmGroup=button('确认校正并预览迁移',async()=>{
-      confirmGroup.disabled=true;
-      try{
+      if(report!==r||revision!==rev||loading)return;
+      invalidate();
+      const group=await busy('正在保存本机校正记录…',async()=>{
         const change=await api('curation_apply',{...proof.input,preview:proof.preview});
-        lastMove=change.groups.find(g=>g.id===proof.revision);
+        const saved=change.groups.find(g=>g.id===proof.revision);
+        if(report!==r)return;
+        lock(saved);
         dashboard(await api('desk',{replay}));
-        await browse();
-        lock(lastMove);
-        await plan(lastMove.id,module,parts);
-      }finally{confirmGroup.disabled=false;}
+        facet='business';
+        await selectLayer('manual-'+saved.id);
+        return saved;
+      });
+      if(group&&report===r)await plan(group.id,module,parts);
     },'primary wide','approveGroup');
     preview.replaceChildren(sub('待确认的本地校正'),note('将 '+keys.length+' 个函数归入「'+input.label+'」。入口为 '+input.entry+'。'),
+      note('校正理由 · '+proof.input.reason),
       note(proof.before.length?'将调整已有职责 '+proof.before.map(g=>g.label).join('、'):'无重叠的人工职责。'),
       note('确认后会记录校正与理由，原项目文件保持不变。'),confirmGroup);
     preview.scrollIntoView({block:'nearest'});
@@ -478,13 +557,13 @@ async function move(){
     go.textContent='重新预览迁移';
     reset.hidden=false;
   }
-  const reset=button('重新选取职责',()=>{lastMove=null;area.replaceChildren();move();},'muted');
+  const reset=button('重新选取职责',()=>{invalidate();lastMove=null;area.replaceChildren();move();},'muted');
   reset.hidden=true;
   const approved=el('div');
   form.append(field('reviewLabel','职责名称',r.nodes[0].title.slice(0,60),60),
     field('reviewWhy','校正理由','',300,'记录到本机审计历史'),
     field('moduleName','目标包名','workflow',40),sub('选择函数并分配子包'),picker,go,reset);
-  form.oninput=()=>preview.replaceChildren();
+  form.oninput=invalidate;
   area.append(sub('跨模块迁移'),note('仅生成隔离副本。原入口和签名保留，依赖在调用时从原模块取值。'),approved,form,preview);
   if(overview.active){
     const data=await api('curations');
@@ -492,12 +571,10 @@ async function move(){
     for(const g of data.groups.filter(g=>g.active&&g.keys.includes(r.key)&&g.keys.length<=24)){
       approved.append(button('沿用已确认职责 · '+g.label,()=>{
         choose(g.keys.map(id=>({id,name:id.split('::').at(-1),path:id.split('::')[0]})));
-        lock(g);preview.replaceChildren();
+        invalidate();lock(g);
       },'secondary wide'));
     }
   }
-  let revision=0;
-  form.addEventListener('input',()=>revision++);
   async function plan(group,module,parts){
     const rev=++revision;
     const args={group,module,parts,stamp:overview.layers.review};

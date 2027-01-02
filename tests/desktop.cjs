@@ -66,6 +66,15 @@ async function run() {
     assert.equal(await $('.fn').count(),8);
     await $('#tab-reason').click();
     await $('#reason').filter({hasText:'校验源码'}).waitFor();
+    await $('#compareEvidence').click();
+    await $('#comparison').filter({hasText:'首位一致'}).waitFor();
+    assert.equal(await $('#comparison .candidate').count(),2);
+    await $('#compareEvidence').click();
+    await $('#evidenceMode').filter({hasText:'已存模型证据'}).waitFor();
+    await $('#comparison').filter({hasText:'首位一致'}).waitFor();
+    await $('#layerInfo').click();
+    await $('#dialogBody').filter({hasText:'8 个函数'}).waitFor();
+    await $('#closeDialog').click();
     await page.screenshot({path:out+'/desktop-reason.png'});
     await $('#facet-business').click();
     await $('#tree .leaf').first().click();
@@ -75,6 +84,10 @@ async function run() {
     await $('#tree .leaf').filter({hasText:'access.py'}).first().click();
     await $('#tree .leaf').filter({hasText:'access.py'}).first().click();
     await $('#tree .leaf[data-key="access.py::read_roles"]').waitFor();
+    await $('#layerInfo').click();
+    await $('#dialogBody').filter({hasText:'2 个函数'}).waitFor();
+    await $('#jumpEntry').click();
+    await $('#sourceName').filter({hasText:'check_permission'}).waitFor();
     await $('#scopeHome').click();
     async function ask(q){
       await $('#question').fill(q);
@@ -96,12 +109,33 @@ async function run() {
     await $('#toggleReplay').click();
     await $('#evidenceMode').filter({hasText:'静态语义索引'}).waitFor();
     await $('#sourceName').filter({hasText:'review_ticket'}).waitFor();
+    await $('#facet-business').click();
+    await $('#tree .leaf').first().click();
+    await $('#scope').filter({hasText:'工单审核流程'}).waitFor();
     await $('#tab-move').click();
     await $('#reviewLabel').fill('审核与外联');
     await $('#reviewWhy').fill('核对三份工单模块的调用关系');
+    // A response to old selections must not be confirmable once the form has changed.
+    let captured,release;
+    const entered=new Promise(done=>captured=done);
+    const allow=new Promise(done=>release=done);
+    const pending=page.waitForResponse(r=>r.url().endsWith('/api/curation_preview'));
+    await page.route('**/api/curation_preview',async route=>{
+      const response=await route.fetch();
+      captured();await allow;
+      await route.fulfill({response});
+    },{times:1});
+    await $('#reviewPlan').click();
+    await entered;
+    await $('#reviewWhy').fill('已修改核验理由');
+    release();
+    await (await pending).finished();
+    await page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));
+    assert.equal(await $('#approveGroup').count(),0,'stale review must not appear');
     await $('#reviewPlan').click();
     await $('#approveGroup').click();
     await $('#createCopy').waitFor();
+    assert.match(await $('#scope').textContent(),/审核与外联/);
     await page.screenshot({path:out+'/desktop-relocate.png'});
     await $('#createCopy').click();
     await $('#move').filter({hasText:'隔离副本已生成'}).waitFor();

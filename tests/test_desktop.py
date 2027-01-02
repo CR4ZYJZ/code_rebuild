@@ -121,3 +121,53 @@ class Desktop(Fixture):
         session=w.handle(dict(action="workspace"))["session"]
         with self.assertRaises(ValueError):
             w.handle(dict(action="api",session=session,route="status",args=dict(test="x"*33000)))
+
+    def test_cancel_during_stratification_does_not_replace_root(self):
+        w=self.workspace()
+        first=w.handle(dict(action="workspace"))
+        path=self.base/"cancel"
+        path.mkdir()
+        (path/"f.py").write_text("def run(): return 1")
+        def stop(phase,n):
+            if phase=="layers":
+                raise desktop.Cancelled()
+        w.progress=stop
+        with self.assertRaises(desktop.Cancelled):
+            w.open(path)
+        self.assertEqual(w.state(),first)
+        self.assertEqual(w.index.root,SAMPLE)
+        firstReport=w.handle(dict(action="api",session=first["session"],route="desk",args=dict(replay=True)))
+        self.assertEqual(firstReport["layers"]["built"],16)
+        nextReport=w.handle(dict(action="api",session=first["session"],route="desk",args=dict(replay=True)))
+        self.assertEqual(nextReport["layers"]["built"],0)
+
+    def test_recent_entry_cannot_rebind_to_changed_directory_link(self):
+        w=self.workspace()
+        src=self.base/"approved"
+        src.mkdir()
+        initial=w.open(src)
+        key=initial["project"]
+        live=w.handle(dict(action="sample",session=initial["session"]))
+        w.recent[key]=self.base/"unapproved"
+        w.recent[key].mkdir()
+        with self.assertRaises(ValueError):
+            w.handle(dict(action="recent",session=live["session"],project=key))
+        self.assertTrue(w.state()["sample"])
+
+    def test_cancel_automatic_restore_can_still_use_sample(self):
+        w=self.workspace()
+        other=self.base/"restore"
+        other.mkdir()
+        w.open(other)
+        w.close()
+        x=self.workspace()
+        cancelled=[]
+        def stop(phase,n):
+            if not cancelled:
+                cancelled.append(phase)
+                raise desktop.Cancelled()
+        x.progress=stop
+        state=x.handle(dict(action="workspace"))
+        self.assertTrue(state["sample"])
+        self.assertIn("取消",state["notice"])
+        self.assertEqual(x.index.root,SAMPLE)
