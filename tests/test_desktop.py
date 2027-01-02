@@ -216,3 +216,52 @@ class Desktop(Fixture):
         self.assertIn("return 2",call("citation",key="run.py::run",replay=True)["lines"][0]["text"])
         with self.assertRaises(ValueError):
             call("citation",key="run.py::run",stamp=old["layers"]["stamp"],replay=True)
+
+    def test_private_workspace_uses_only_memory_without_loading_or_writing_recent(self):
+        secret=self.base/"sensitive"
+        secret.mkdir()
+        (secret/"user.py").write_text("def invoice(): return 2")
+        cache=self.base/"missing"
+        with self.assertRaises(ValueError):
+            desktop.Workspace(cache,private=True,allow_models=True)
+        w=desktop.Workspace(cache,private=True)
+        self.addCleanup(w.close)
+        w.state()
+        active=w.open(secret)
+        self.assertEqual(active["recent"],[])
+        def call(route,**kw):
+            return w.handle(dict(action="api",session=active["session"],route=route,args=kw))
+        self.assertTrue(call("desk")["private"])
+        self.assertFalse(call("desk")["consultations"])
+        self.assertEqual(call("investigate",query="invoice")["key"],"user.py::invoice")
+        self.assertTrue(call("questions"))
+        self.assertIn("return 2",call("citation",key="user.py::invoice")["lines"][0]["text"])
+        for route in ("advice_send","curation_apply","sandbox_create","relocate_create","advice_grant",
+                      "review","share","skills","compare","sandbox_preview"):
+            with self.assertRaisesRegex(ValueError,"read-only"):
+                call(route)
+        self.assertEqual(call("refresh")["parsed"],0)
+        self.assertEqual({row[2] for row in w.index.db.execute("PRAGMA database_list")},{""})
+        self.assertEqual(w.index.db.execute("PRAGMA temp_store").fetchone()[0],2)
+        w.close()
+        self.assertFalse(cache.exists())
+        other=desktop.Workspace(cache,private=True)
+        self.addCleanup(other.close)
+        self.assertTrue(other.state()["sample"])
+        other.open(secret)
+        self.assertEqual(dispatch(other.index,"/api/questions",{}),[])
+        self.assertFalse(cache.exists())
+
+    def test_private_workspace_does_not_load_persisted_state_or_leak_to_normal_history(self):
+        saved=self.workspace()
+        project=self.base/"normal"
+        project.mkdir()
+        saved.open(project)
+        saved.close()
+        before={p:p.read_bytes() for p in saved.cache.rglob("*") if p.is_file()}
+        private=desktop.Workspace(saved.cache,private=True)
+        self.addCleanup(private.close)
+        self.assertTrue(private.state()["sample"])
+        private.open(project)
+        private.close()
+        self.assertEqual(before,{p:p.read_bytes() for p in saved.cache.rglob("*") if p.is_file()})

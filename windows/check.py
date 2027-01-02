@@ -67,11 +67,11 @@ def run(archive):
     embedded={"python":result[0],"sqlite":result[1],"isolated":True}
     smoke=app/"WindowSmoke.exe"
     build.compile_host(app,smoke,smoke=True)
-    def launch(exe,title=""):
+    def launch(exe,title="",*args):
         info=subprocess.STARTUPINFO()
         info.dwFlags |= subprocess.STARTF_USESHOWWINDOW
         info.wShowWindow=0
-        proc=subprocess.Popen([exe],cwd=folder,env=env,startupinfo=info)
+        proc=subprocess.Popen([exe,*args],cwd=folder,env=env,startupinfo=info)
         try:
             if title:
                 close_window(proc,title)
@@ -81,7 +81,17 @@ def run(archive):
             if proc.poll() is None:
                 proc.kill()
                 proc.wait(timeout=5)
+    workspace=Path(env["LOCALAPPDATA"])/"CodeAtlas/workspace"
+    launch(app/"CodeAtlas-Private.exe","私密只读 · Code Atlas","--allow-models")
+    if workspace.exists():
+        raise ValueError("Private executable created a workspace")
     launch(smoke)
+    before=build.inventory(workspace)
+    launch(smoke,"","--private")
+    private=json.loads((folder/"private.json").read_text(encoding="utf-8-sig"))
+    if (not before or before!=build.inventory(workspace) or private["error"] or not private["childExited"]
+            or private["childExitCode"] or private["passed"][-1]!="no-history"):
+        raise ValueError("Private session failed")
     smoke.unlink()
     native=json.loads((folder/"smoke.json").read_text(encoding="utf-8-sig"))
     print(json.dumps(native,ensure_ascii=False),flush=True)
@@ -94,6 +104,7 @@ def run(archive):
         raise ValueError("Source changed")
     evidence=dict(archive=archive.name,sha256=build.hashfile(archive),bytes=archive.stat().st_size,
                   release=json.loads((app/"build.json").read_bytes()),runtime=embedded,native=native,
+                  privacy=private,workspaceUnchanged=True,privateStartup=True,
                   productionRestored=True,privateProfile=True,bundleUnchanged=True,fixtureUnchanged=True,
                   elapsedMs=round((time.monotonic()-started)*1000))
     (folder/"result.json").write_bytes((json.dumps(evidence,indent=2)+"\n").encode())

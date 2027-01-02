@@ -28,8 +28,11 @@ def _identity(path):
 
 class Workspace:
     """One open root per window. Only native folder selection can introduce a new path."""
-    def __init__(self,cache,progress=None,allow_models=False):
-        self.cache=Path(cache).resolve()
+    def __init__(self,cache,progress=None,allow_models=False,private=False):
+        if private and allow_models:
+            raise ValueError("Private sessions are offline")
+        self.private=private
+        self.cache=Path(cache) if private else Path(cache).resolve()
         self.allow_models=allow_models
         self.file=self.cache/"recent.json"
         self.progress=progress or (lambda phase,count: None)
@@ -40,6 +43,8 @@ class Workspace:
         self.last=""
         self.replay=True
         self.prepared=None
+        if private:
+            return
         try:
             doc=json.loads(self.file.read_bytes())
             if not isinstance(doc["paths"],list) or not isinstance(doc.get("last",""),str):
@@ -55,6 +60,8 @@ class Workspace:
             self.notice="最近项目记录不可用，已回到工单样例。"
 
     def _save(self):
+        if self.private:
+            return
         content=dict(last=self.last,paths=[str(p) for p in self.recent.values()])
         try:
             with tempfile.NamedTemporaryFile(dir=self.cache,delete=False) as f:
@@ -75,7 +82,7 @@ class Workspace:
         root=Path(root).resolve(strict=True)
         if str(root).startswith(("\\\\","//")):
             raise ValueError("Select a local directory")
-        index=Index(root,self.cache)
+        index=Index(root,self.cache,private=self.private)
         index.online=False
         index.allow_models=self.allow_models
         index.progress=self.progress
@@ -92,7 +99,7 @@ class Workspace:
         self.prepared=prepared
         self.session=secrets.token_hex(16)
         self.last=""
-        if root!=SAMPLE:
+        if not self.private and root!=SAMPLE:
             self.last=_identity(root)
             self.recent.pop(self.last,None)
             self.recent=dict([(self.last,root),*list(self.recent.items())[:7]])
@@ -161,7 +168,7 @@ class Workspace:
             self.prepared=None
 
 
-def serve_pipe(cache,stdin,stdout,allow_models=False):
+def serve_pipe(cache,stdin,stdout,allow_models=False,private=False):
     # The reader handles cancellation while the single worker owns SQLite.
     requests=queue.Queue()
     cancelled=set()
@@ -180,7 +187,7 @@ def serve_pipe(cache,stdin,stdout,allow_models=False):
                     raise Cancelled
             send(phase=phase,count=count)
 
-        with closing(Workspace(cache,progress,allow_models)) as workspace:
+        with closing(Workspace(cache,progress,allow_models,private)) as workspace:
             while True:
                 msg=requests.get()
                 if msg is None:
@@ -241,16 +248,18 @@ def main():
     parser.add_argument("--cache",type=Path,default=CACHE)
     parser.add_argument("--port",type=int,default=0)
     parser.add_argument("--pipe",action="store_true",help=argparse.SUPPRESS)
-    parser.add_argument("--allow-models",action="store_true",
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--private",action="store_true",help="Read-only session with in-memory project data")
+    mode.add_argument("--allow-models",action="store_true",
                         help="Permit user-approved, billable candidate consultations. Defaults to offline.")
     args=parser.parse_args()
     if args.pipe:
         sys.stdin.reconfigure(encoding="utf8")
         sys.stdout.reconfigure(encoding="utf8")
-        serve_pipe(args.cache,sys.stdin,sys.stdout,args.allow_models)
+        serve_pipe(args.cache,sys.stdin,sys.stdout,args.allow_models,args.private)
         return
     try:
-        with closing(Index(args.target,args.cache)) as index:
+        with closing(Index(args.target,args.cache,private=args.private)) as index:
             index.online=False
             index.allow_models=args.allow_models
             index.refresh()

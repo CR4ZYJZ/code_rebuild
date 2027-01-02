@@ -4,11 +4,19 @@ Code Atlas  |  图谱桌面  |  Windows x64
 需要 Windows 10/11 x64、.NET Framework 4.8 及本机 Microsoft Edge WebView2 Runtime。
 不需要安装 Python、配置 API 密钥或启动服务器。本包未进行商业代码签名。
 
-首次显示工单样例。点左上角项目选择本机 Python 目录，按 Ctrl+K 提问。
+敏感项目请双击 CodeAtlas-Private.exe。源码索引、问答和工程记录只在内存中，
+不读取普通窗口的最近项目，不允许模型外发或生成副本。系统、剪贴板和
+WebView2 自身仍有独立的数据处理机制。严格断网请在隔离主机上使用。
+
+普通窗口首次显示工单样例。点左上角项目选择本机 Python 目录，按 Ctrl+K 提问。
 源码目录保持只读。迁移需人工确认，生成的副本仅包含索引中的 Python 文件，
 依赖环境、非 Python 资源与行为等价性需另外核验。请勿直接替换原项目。
 索引、最近项目、提问和副本保存在 %LOCALAPPDATA%\CodeAtlas\workspace。
 清除历史只删除提问缓存。移除最近项目只删除目录记录。关闭客户端后可自行备份本机状态。
+
+如需云端咨询，先自行配置 DEEPSEEK_API_KEY 或 DASHSCOPE_API_KEY 用户环境变量。
+单独运行 CodeAtlas.exe --allow-models，在“隐私与环境”确认服务、字段与请求次数。
+请检查问题与文档内容。发送可能产生费用，失败也会消耗次数，撤销无法收回已发送内容。
 
 build.json 记录来源版本。SHA256SUMS 可核对文件完整性。Python 授权文件在 runtime\LICENSE.txt。
 WebView2 SDK 附带 WebView2-LICENSE.txt 与 WebView2-NOTICE.txt。

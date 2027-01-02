@@ -97,7 +97,8 @@ function dashboard(data){
   if(overview?.layers.snapshot!==data.layers.snapshot)hasArchive=false;
   if(data.layers.questions)hasArchive=true;
   overview=data;
-  $('modeName').textContent=data.consultations?'可选云咨询':'本地离线';
+  $('modeName').textContent=data.private?'私密只读':data.consultations?'可选云咨询':'本地离线';
+  $('classic').hidden=$('tab-move').hidden=data.private;
   $('modeOpen').classList.toggle('cloud',data.consultations);
   const st=data.stats, layers=data.layers;
   $('projectName').textContent=data.project;
@@ -129,7 +130,7 @@ async function reload(refresh=false){
   $('move').replaceChildren();
   $('classic').href='/index.html';
   dashboard(await api('desk',{replay}));
-  document.title=overview.project+' · Code Atlas';
+  document.title=(overview.private?'私密只读':overview.project)+' · Code Atlas';
   const history=await api('questions',{replay});
   await browse();
   const last=history[0]?.request;
@@ -180,7 +181,8 @@ $('historyOpen').onclick=async()=>{
       await api('clear_questions');$('dialogs').close();toast('提问历史已清除');
     },'danger'));
   }
-  modal('本机提问历史',note('只展示本项目当前源码、校正和证据版本下的记录。'),...items);
+  modal(overview.private?'本次提问历史':'本机提问历史',
+    note(overview.private?'切换目录或关闭私密窗口后清空。':'只展示本项目当前源码、校正和证据版本下的记录。'),...items);
 };
 $('reportOpen').onclick=$('evidenceMode').onclick=()=>{
   const l=overview.layers;

@@ -21,7 +21,12 @@ namespace AtlasDesktop
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new MainWindow(args.Length == 1 && args[0] == "--allow-models"));
+#if PRIVATE
+            Application.Run(new MainWindow(false, true));
+#else
+            bool privateSession = Array.IndexOf(args, "--private") >= 0;
+            Application.Run(new MainWindow(args.Length == 1 && args[0] == "--allow-models", privateSession));
+#endif
         }
     }
 
@@ -42,11 +47,13 @@ namespace AtlasDesktop
         bool selecting;
 
         readonly bool allowModels;
+        readonly bool memoryOnly;
         readonly Dictionary<string,string> credentials = new Dictionary<string,string>();
 
-        public MainWindow(bool enableModels)
+        public MainWindow(bool enableModels, bool privateSession)
         {
-            allowModels = enableModels;
+            memoryOnly = privateSession;
+            allowModels = enableModels && !privateSession;
             // Only the opted-in Python worker should inherit provider credentials.
             foreach (string key in new [] { "DEEPSEEK_API_KEY", "DASHSCOPE_API_KEY" })
             {
@@ -93,11 +100,20 @@ namespace AtlasDesktop
                     throw new FileNotFoundException();
                 var options = new CoreWebView2EnvironmentOptions(
                     "--disable-background-networking --disable-sync --disable-component-update --no-first-run");
-                var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Store, "WebView"), options);
+                var profile = Path.Combine(Store, memoryOnly ? "PrivateView" : "WebView");
+                var env = await CoreWebView2Environment.CreateAsync(null, profile, options);
                 if (closing) return;
-                await view.EnsureCoreWebView2Async(env);
+                if (memoryOnly)
+                {
+                    var control = env.CreateCoreWebView2ControllerOptions();
+                    control.IsInPrivateModeEnabled = true;
+                    await view.EnsureCoreWebView2Async(env, control);
+                }
+                else await view.EnsureCoreWebView2Async(env);
                 if (closing) return;
                 CoreWebView2 core = view.CoreWebView2;
+                if (memoryOnly && !core.Profile.IsInPrivateModeEnabled)
+                    throw new InvalidOperationException("Private profile unavailable");
                 core.Settings.AreHostObjectsAllowed = false;
                 core.Settings.AreDevToolsEnabled = false;
                 core.Settings.AreDefaultContextMenusEnabled = false;
@@ -139,7 +155,8 @@ namespace AtlasDesktop
         {
             var info = new ProcessStartInfo {
                 FileName = Path.Combine(AppDir, "runtime", "python.exe"),
-                Arguments = "-I -B -u -X utf8 -m atlas.desktop --pipe" + (allowModels ? " --allow-models" : ""),
+                Arguments = "-I -B -u -X utf8 -m atlas.desktop --pipe" +
+                    (memoryOnly ? " --private" : allowModels ? " --allow-models" : ""),
                 WorkingDirectory = AppDir,
                 UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,

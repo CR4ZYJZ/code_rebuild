@@ -62,14 +62,22 @@ def desk(index,replay=False):
             entries=[dict(id=k,title=graph.nodes[k]["title"],size=1)
                      for k in sorted(graph.adj,key=graph.priority)[:6]]
         return dict(layers=report,entries=entries,project=index.stats["project"],
-                    consultations=getattr(index,"allow_models",False) is True,
+                    consultations=getattr(index,"allow_models",False) is True,private=index.private,
                     stats=dict(index.stats,warnings=index.stats["warnings"][:50]),
                     sample=graph.snapshot==TICKETS["snapshot"],active=sum(
                         g["kind"]=="manual" for g in view["groups"].values()))
     return overview(index)
 
 
+# New features must explicitly opt in to private windows after a storage review.
+PRIVATE_ROUTES=frozenset("/api/"+route for route in (
+    "status","desk","runtime_info","advice_status","layers","investigate","citation",
+    "questions","clear_questions","refresh"))
+
+
 def dispatch(index, path, args):
+    if index.private and path not in PRIVATE_ROUTES:
+        raise ValueError("Private session is read-only")
     def compare_observations(raw,side="candidate",project="",run="primary"):
         report = json.loads(raw)
         if project:

@@ -49,6 +49,26 @@ namespace AtlasDesktop
                 browser = web.Environment.BrowserVersionString;
                 await WaitFor("ticket", "document.querySelector('#sourceName')?.textContent==='review_ticket' && document.querySelectorAll('.fn').length===8");
                 await WaitFor("packet", "document.querySelector('#evidenceMode')?.textContent.includes('5')");
+                if (memoryOnly)
+                {
+                    if (!web.Profile.IsInPrivateModeEnabled || allowModels) throw new InvalidOperationException();
+                    checks.Add("in-private");
+                    await WaitFor("private-controls", "document.querySelector('#modeName').textContent==='私密只读' && document.querySelector('#tab-move').hidden && document.querySelector('#classic').hidden");
+                    await PressControl("#privacyOpen");
+                    await WaitFor("private-storage", "document.querySelector('#dialogBody').textContent.includes('内存') && !document.querySelector('#advicePreview')");
+                    await PressControl("#closeDialog");
+                    testFolder = Path.Combine(folder, "第二个 项目");
+                    await PressControl("#projects");
+                    await PressControl("#chooseFolder");
+                    await WaitFor("private-project", "document.querySelector('#sourceName')?.textContent==='farewell'");
+                    await PressControl("#projects");
+                    await WaitFor("no-history", "!document.querySelector('#dialogBody .flat')");
+                    Close();
+                    return;
+                }
+                await PressControl("#privacyOpen");
+                await WaitFor("default-offline", "document.querySelector('#dialogBody').textContent.includes('DEEPSEEK_API_KEY') && !document.querySelector('#advicePreview')");
+                await PressControl("#closeDialog");
                 await Task.Delay(200);
                 using (var f = File.Create(Path.Combine(folder, "native.png")))
                     await web.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, f);
@@ -105,7 +125,7 @@ namespace AtlasDesktop
         {
             var result = new { passed = checks, error = error, browser = browser,
                                childExited = started && child.HasExited, childExitCode = started && child.HasExited ? child.ExitCode : -1 };
-            File.WriteAllText(Path.Combine(folder, "smoke.json"), json.Serialize(result));
+            File.WriteAllText(Path.Combine(folder, memoryOnly ? "private.json" : "smoke.json"), json.Serialize(result));
         }
     }
 }

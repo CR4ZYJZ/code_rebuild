@@ -80,7 +80,7 @@ def icon():
     return struct.pack("<HHHBBBBHHII",0,1,1,size,size,0,0,1,32,len(body),22)+body
 
 
-def compile_host(app,output,smoke=False):
+def compile_host(app,output,smoke=False,private=False):
     compiler=Path(os.environ["SystemRoot"])/"Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     with tempfile.TemporaryDirectory() as tmp:
         glyph=Path(tmp)/"app.ico"
@@ -89,6 +89,8 @@ def compile_host(app,output,smoke=False):
              "/win32manifest:"+str(WINDOWS/"host.manifest"),"/win32icon:"+str(glyph),"/out:"+str(output),
              "/reference:System.Drawing.dll","/reference:System.Web.Extensions.dll","/reference:System.Windows.Forms.dll",
              *["/reference:"+str(app/d) for d in DLLS],str(WINDOWS/"Host.cs")]
+        if private:
+            cmd.append("/define:PRIVATE")
         if smoke:
             cmd.extend(["/define:SMOKE",str(WINDOWS/"Smoke.cs")])
         subprocess.run(cmd,check=True)
@@ -136,6 +138,7 @@ def build(inputs,name,trial=False):
     write(app,"build.json",json.dumps(dict(source=revision,architecture="x64",inputs=INPUTS,
                                            trial=trial),indent=2).encode())
     compile_host(app,app/"CodeAtlas.exe")
+    compile_host(app,app/"CodeAtlas-Private.exe",private=True)
     seal(app)
     verify(app)
     with ZipFile(archive,"x",compression=ZIP_DEFLATED,compresslevel=6) as z:

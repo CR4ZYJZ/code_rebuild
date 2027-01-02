@@ -11,8 +11,11 @@ export async function settings(ui,selected={}){
   root.append(note('正在读取本机设置与工程声明…'));
   const info=await api('runtime_info');
   if(!root.isConnected||!dialog.open)return;
-  root.replaceChildren(row(el('b',overview.project,'grow'),el('span',overview.consultations?'可选云咨询':'本地离线','badge')),
-    note('解析、建图和本地提问都在本机完成。源码索引、历史和副本保存在本机缓存中，未加密。请保护缓存和系统账号。'),
+  const mode=overview.private?'私密只读':overview.consultations?'可选云咨询':'本地离线';
+  const storage=overview.private?'索引和问答仅存在于内存中。切换项目或退出后清空。已禁用外部模型、历史项目和副本生成。系统缓存、剪贴板及浏览器由本机管理。':
+    '解析和建图在本机完成。普通模式的源码索引、历史和副本保存在本机缓存中，未加密。敏感项目可使用私密只读模式。';
+  root.replaceChildren(row(el('b',overview.project,'grow'),el('span',mode,'badge')),
+    note(storage),
     sub('Python 环境 · 未运行目标项目'),
     row(mono('工作台 '+info.host),el('b',label[info.version],info.version==='matches'?'badge':'risk')));
   for(const c of info.constraints)root.append(mono(c.file+' · '+c.field+' '+(c.spec||'无法识别')+' · '+label[c.state]));
@@ -24,7 +27,9 @@ export async function settings(ui,selected={}){
   if(info.version==='different'){
     root.append(el('p','当前解释器与项目声明存在差异。可继续查看静态图，运行验证需要匹配的独立环境。','risk'));
   }
-  root.append(sub('使用自己的模型账号'));
+  if(overview.private)return;
+  root.append(sub('私密只读启动'),mono(native?'CodeAtlas-Private.exe':'python -m atlas.desktop "项目目录" --private'),
+    sub('使用自己的模型账号'));
   const area=el('div','','settings');
   root.append(area);
   const launch=native?'CodeAtlas.exe --allow-models':'python -m atlas.desktop "项目目录" --allow-models';

@@ -35,7 +35,7 @@ def _service(provider):
 
 
 def _enabled(index):
-    return getattr(index,"allow_models",False) is True
+    return not index.private and getattr(index,"allow_models",False) is True
 
 
 def _grant(index,service):

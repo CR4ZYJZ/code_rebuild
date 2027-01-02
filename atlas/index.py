@@ -61,25 +61,33 @@ def files(root, errors):
 
 
 class Index:
-    def __init__(self, root, cache, memory_root=None):
+    def __init__(self, root, cache, memory_root=None, *, private=False):
+        self.private = private
         self.root = Path(root).resolve(strict=True)
         if not self.root.is_dir():
             raise ValueError("Expected a Python source directory")
-        cache = Path(cache).resolve()
-        if cache.is_relative_to(self.root):
-            raise ValueError("Cache must be outside the source directory")
-        cache.mkdir(exist_ok=True, parents=True)
-        self.cache = cache
-        records = (Path(memory_root) if memory_root else cache/"engineering").resolve()
-        if records.is_relative_to(self.root):
-            raise ValueError("Memory must be outside the source directory")
-        records.mkdir(exist_ok=True,parents=True)
         token = digest(str(self.root).encode())[:24]
         self.project_token = token
-        self.db = sqlite3.connect(cache / f"{token}-{SCHEMA}.sqlite")
+        if private:
+            self.cache=None
+            self.db=sqlite3.connect(":memory:")
+            self.db.execute("PRAGMA temp_store=MEMORY")
+            self.db.execute("ATTACH DATABASE ':memory:' AS engineering")
+            self.db.execute("ATTACH DATABASE ':memory:' AS exchange")
+        else:
+            cache = Path(cache).resolve()
+            if cache.is_relative_to(self.root):
+                raise ValueError("Cache must be outside the source directory")
+            cache.mkdir(exist_ok=True, parents=True)
+            self.cache = cache
+            records = (Path(memory_root) if memory_root else cache/"engineering").resolve()
+            if records.is_relative_to(self.root):
+                raise ValueError("Memory must be outside the source directory")
+            records.mkdir(exist_ok=True,parents=True)
+            self.db = sqlite3.connect(cache / f"{token}-{SCHEMA}.sqlite")
+            self.db.execute("ATTACH DATABASE ? AS engineering",(str(records/f"{token}.sqlite"),))
+            self.db.execute("ATTACH DATABASE ? AS exchange",(str(records/"exchange.sqlite"),))
         self.db.row_factory = sqlite3.Row
-        self.db.execute("ATTACH DATABASE ? AS engineering",(str(records/f"{token}.sqlite"),))
-        self.db.execute("ATTACH DATABASE ? AS exchange",(str(records/"exchange.sqlite"),))
         self.db.executescript(exchange.TABLES)
         self.db.executescript(memory.TABLES)
         self.db.executescript(curation.TABLES)
