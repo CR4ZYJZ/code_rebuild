@@ -28,8 +28,9 @@ def _identity(path):
 
 class Workspace:
     """One open root per window. Only native folder selection can introduce a new path."""
-    def __init__(self,cache,progress=None):
+    def __init__(self,cache,progress=None,allow_models=False):
         self.cache=Path(cache).resolve()
+        self.allow_models=allow_models
         self.file=self.cache/"recent.json"
         self.progress=progress or (lambda phase,count: None)
         self.index=None
@@ -76,6 +77,7 @@ class Workspace:
             raise ValueError("Select a local directory")
         index=Index(root,self.cache)
         index.online=False
+        index.allow_models=self.allow_models
         index.progress=self.progress
         try:
             # Reopening the current path also reuses its database. A cancelled
@@ -159,7 +161,7 @@ class Workspace:
             self.prepared=None
 
 
-def serve_pipe(cache,stdin,stdout):
+def serve_pipe(cache,stdin,stdout,allow_models=False):
     # The reader handles cancellation while the single worker owns SQLite.
     requests=queue.Queue()
     cancelled=set()
@@ -178,7 +180,7 @@ def serve_pipe(cache,stdin,stdout):
                     raise Cancelled
             send(phase=phase,count=count)
 
-        with closing(Workspace(cache,progress)) as workspace:
+        with closing(Workspace(cache,progress,allow_models)) as workspace:
             while True:
                 msg=requests.get()
                 if msg is None:
@@ -234,23 +236,27 @@ def serve_pipe(cache,stdin,stdout):
 
 
 def main():
-    parser=argparse.ArgumentParser(description="Code Atlas offline workspace")
+    parser=argparse.ArgumentParser(description="Code Atlas local workspace",allow_abbrev=False)
     parser.add_argument("target",nargs="?",type=Path,default=SAMPLE)
     parser.add_argument("--cache",type=Path,default=CACHE)
     parser.add_argument("--port",type=int,default=0)
     parser.add_argument("--pipe",action="store_true",help=argparse.SUPPRESS)
+    parser.add_argument("--allow-models",action="store_true",
+                        help="Permit user-approved, billable candidate consultations. Defaults to offline.")
     args=parser.parse_args()
     if args.pipe:
         sys.stdin.reconfigure(encoding="utf8")
         sys.stdout.reconfigure(encoding="utf8")
-        serve_pipe(args.cache,sys.stdin,sys.stdout)
+        serve_pipe(args.cache,sys.stdin,sys.stdout,args.allow_models)
         return
     try:
         with closing(Index(args.target,args.cache)) as index:
             index.online=False
+            index.allow_models=args.allow_models
             index.refresh()
             with create_server(index,args.port) as server:
-                print(f"http://127.0.0.1:{server.server_port}/desktop.html",flush=True)
+                suffix="#window="+server.window if server.window else ""
+                print(f"http://127.0.0.1:{server.server_port}/desktop.html{suffix}",flush=True)
                 server.serve_forever()
     except KeyboardInterrupt:
         pass

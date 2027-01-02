@@ -30,6 +30,7 @@
     <div id="sideBottom">
       <button id="historyOpen" data-ico="history">提问历史</button>
       <button id="reportOpen" data-ico="database">索引与证据<span id="warningCount"></span></button>
+      <button id="privacyOpen" data-ico="shield">隐私与环境</button>
       <a id="classic" href="/index.html" data-ico="grid">完整工作台<span data-ico="forward"></span></a>
     </div>
   </aside>
@@ -41,7 +42,7 @@
         <input id="question" placeholder="提问业务流程、输入函数名，或用 A → B 追踪路径" aria-label="向本地 Agent 提问" maxlength="200" autocomplete="off">
         <kbd>Ctrl K</kbd><button id="submit" data-ico="arrow" type="submit">提问</button>
       </form>
-      <span class="local"><i></i> 本地离线</span>
+      <button id="modeOpen" class="local" title="查看数据范围和运行环境"><i></i><span id="modeName">本地离线</span></button>
       <button id="refreshDesk" title="重新扫描源目录并增量更新" data-ico="refresh">更新索引</button>
       <button id="openPanel" data-ico="panel" aria-label="切换证据面板" title="切换证据面板"></button>
     </header>

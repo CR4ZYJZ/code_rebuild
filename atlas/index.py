@@ -106,7 +106,8 @@ class Index:
         """)
         self.db.executescript(units.TABLES)
         from . import knowledge,panorama,branches,sheets,observations,strata
-        from . import investigation
+        from . import investigation, advice
+        self.db.executescript(advice.TABLES)
         self.db.executescript(investigation.TABLES)
         self.db.executescript(strata.TABLES)
         self.db.executescript(observations.TABLES)

@@ -17,11 +17,11 @@ namespace AtlasDesktop
     static class Program
     {
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new MainWindow());
+            Application.Run(new MainWindow(args.Length == 1 && args[0] == "--allow-models"));
         }
     }
 
@@ -41,8 +41,19 @@ namespace AtlasDesktop
         bool started;
         bool selecting;
 
-        public MainWindow()
+        readonly bool allowModels;
+        readonly Dictionary<string,string> credentials = new Dictionary<string,string>();
+
+        public MainWindow(bool enableModels)
         {
+            allowModels = enableModels;
+            // Only the opted-in Python worker should inherit provider credentials.
+            foreach (string key in new [] { "DEEPSEEK_API_KEY", "DASHSCOPE_API_KEY" })
+            {
+                string value = allowModels ? Environment.GetEnvironmentVariable(key) : null;
+                if (!String.IsNullOrWhiteSpace(value)) credentials[key] = value;
+                Environment.SetEnvironmentVariable(key, null, EnvironmentVariableTarget.Process);
+            }
             Text = "Code Atlas · 图谱桌面";
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             StartPosition = FormStartPosition.CenterScreen;
@@ -128,7 +139,7 @@ namespace AtlasDesktop
         {
             var info = new ProcessStartInfo {
                 FileName = Path.Combine(AppDir, "runtime", "python.exe"),
-                Arguments = "-I -B -u -X utf8 -m atlas.desktop --pipe",
+                Arguments = "-I -B -u -X utf8 -m atlas.desktop --pipe" + (allowModels ? " --allow-models" : ""),
                 WorkingDirectory = AppDir,
                 UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
@@ -141,6 +152,8 @@ namespace AtlasDesktop
                 if (!String.IsNullOrEmpty(value)) info.EnvironmentVariables[key] = value;
             }
             info.EnvironmentVariables["PATH"] = Environment.SystemDirectory;
+            foreach (var item in credentials) info.EnvironmentVariables[item.Key] = item.Value;
+            credentials.Clear();
             child.StartInfo = info;
             child.EnableRaisingEvents = true;
             child.OutputDataReceived += (s, e) => {

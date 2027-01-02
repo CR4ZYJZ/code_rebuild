@@ -37,6 +37,12 @@ async function run() {
     assert.equal(await $('.site').count(),8);
     assert.match(await $('#question').inputValue(),/工单审核流程/);
     await page.screenshot({path:out+'/desktop.png'});
+    await $('#privacyOpen').click({timeout:2000});
+    await $('#dialogBody').filter({hasText:'未运行目标项目'}).waitFor();
+    assert.equal(await $('#advicePreview').count(),0);
+    assert(await $('#dialogBody').getByText('DEEPSEEK_API_KEY',{exact:true}).isVisible());
+    await page.screenshot({path:out+'/desktop-privacy.png'});
+    await $('#closeDialog').click();
     for (const [width,height] of [[1200,740],[1010,680],[1680,960]]) {
       await page.setViewportSize({width,height});
       await $('#fit').click();

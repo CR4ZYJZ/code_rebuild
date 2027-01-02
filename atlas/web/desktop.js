@@ -1,8 +1,10 @@
 import {api,workspace,native,cancel} from './transport.js';
 import {Board} from './board.js';
+import {settings} from './settings.js';
 
 const $=id=>document.getElementById(id);
 const icons={
+  shield:'M12 3L4 6v5q0 7 8 10 8-3 8-10V6z M9 12l2 2 4-5',
   info:'M12 3a9 9 0 1 0 .01 0 M12 11v6 M12 7v.6',
   folder:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 10h18',
   down:'m6 9 6 6 6-6', forward:'m9 6 6 6-6 6', close:'m6 6 12 12 M18 6 6 18',
@@ -95,6 +97,8 @@ function dashboard(data){
   if(overview?.layers.snapshot!==data.layers.snapshot)hasArchive=false;
   if(data.layers.questions)hasArchive=true;
   overview=data;
+  $('modeName').textContent=data.consultations?'可选云咨询':'本地离线';
+  $('modeOpen').classList.toggle('cloud',data.consultations);
   const st=data.stats, layers=data.layers;
   $('projectName').textContent=data.project;
   $('projectName').title=data.project;
@@ -120,6 +124,7 @@ async function reload(refresh=false){
   clearTimeout(filterTimer);
   if(refresh)await api('refresh');
   scope='project';facet='module';lastMove=null;comparison=null;layer=null;
+  $('question').value='';
   $('filter').value='';
   $('move').replaceChildren();
   $('classic').href='/index.html';
@@ -157,6 +162,10 @@ $('projects').onclick=()=>{
   modal('打开项目',...items);
 };
 $('refreshDesk').onclick=()=>busy('正在对比文件与调用关系…',()=>reload(true));
+$('privacyOpen').onclick=$('modeOpen').onclick=()=>settings({
+  el,button,row,sub,note,mono,modal,toast,ask,report,overview,context:context(),
+  current:()=>report,dialog:$('dialogs')
+});
 $('historyOpen').onclick=async()=>{
   const entries=await api('questions',{replay});
   const items=entries.map(h=>{
@@ -445,6 +454,9 @@ function reason(){
   area.replaceChildren();
   if(!report){area.append(note('没有可分析的函数，请检查解析提示。'));return;}
   area.append(sub('本地 Agent'),note(report.summary));
+  if(overview.consultations&&report.query&&report.candidates.length){
+    area.append(button('预览可选模型咨询',()=>$('privacyOpen').click(),'secondary wide'));
+  }
   if(hasArchive&&report.query){
     area.append(button(replay?'与纯本地检索对照':'与已存模型证据对照',()=>switchEvidence(true),
       'secondary wide','compareEvidence'));

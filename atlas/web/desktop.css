@@ -273,3 +273,20 @@ dialog h2{font-size:17px}
 .topics{display:flex;flex-wrap:wrap;gap:8px}
 .topics button{padding:5px 9px;background:#e8f4f1;color:#056b60;font:13px var(--mono)}
 #layerInfo,#scopeHome{color:#b9cbdf}
+
+dialog:has(.settings){width:min(584px,90vw);max-height:86vh}
+.settings{display:flex;flex-direction:column;gap:9px;font-size:13px;overflow-wrap:anywhere}
+.settings .note,.settings code{margin:0}
+.settings h3{font-size:15px;margin:10px 0 2px}
+.settings select,.settings input{border:1px solid #cdd9e2;padding:7px;border-radius:6px;max-width:70%;background:white}
+.settings input{width:78px}
+.settings summary{cursor:pointer;padding:7px 0}
+.settings details code{margin-top:8px}
+.outbound{font:12px/1.55 var(--mono);color:#c7e3e4;background:#182a3b;border-radius:7px;padding:10px;white-space:pre-wrap;max-height:215px;overflow:auto}
+.settings.response{background:#edf9f6;padding:10px;border-radius:8px}
+.local.cloud{color:#8b5205}
+.local.cloud i{background:#cf7511;box-shadow:0 0 0 3px #f7ead7}
+@media(max-height:730px){
+  #sideBottom button,#sideBottom a{padding:7px 10px}
+  #sideBottom{padding-block:6px}
+}

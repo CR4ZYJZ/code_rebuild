@@ -39,6 +39,21 @@ class WorkbenchTests(unittest.TestCase):
         self.assertEqual(status, 200, body)
         return json.loads(body)
 
+    def test_consultation_http_requires_capability_for_enabled_window(self):
+        self.index.allow_models=True
+        with create_server(self.index,0) as active:
+            self.server=active
+            self.port=active.server_port
+            self.origin=f"http://127.0.0.1:{self.port}"
+            self.assertEqual(self.request("/api/advice_preview",{})[0],403)
+            self.assertEqual(self.request("/api/advice_revoke",{},**{"X-Atlas-Window":"not-a-window"})[0],403)
+            self.assertGreaterEqual(len(active.window),32)
+            headers={"X-Atlas-Window":active.window}
+            self.assertEqual(self.request("/api/advice_status",{},**headers)[0],200)
+            self.assertEqual(self.request("/api/advice_grant",{},**headers)[0],400)
+            self.assertEqual(self.request("/api/advice_send",{},Origin="https://example.org",**headers)[0],403)
+            self.assertEqual(self.request("/api/runtime_info",{})[0],200)
+
     def test_local_only_and_read_only(self):
         self.assertEqual(self.request("/")[0], 200)
         self.assertEqual(self.request("/../app.py")[0], 404)

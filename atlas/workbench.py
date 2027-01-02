@@ -2,10 +2,11 @@
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+import secrets
 
 from .search import search
 from . import panorama, knowledge, focus, branches, sheets, observations
-from . import strata, investigation, relocate, runtime_info
+from . import strata, investigation, relocate, runtime_info, advice
 from .flow import diagram
 from .regions import inspect_flow
 from .equivalence import evaluate
@@ -23,6 +24,7 @@ ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascri
           "/index.html": ("index.html","text/html"), "/desktop.html": ("desktop.html","text/html"),
           "/desktop.css": ("desktop.css","text/css"), "/desktop.js": ("desktop.js","text/javascript"),
           "/transport.js": ("transport.js","text/javascript"), "/board.js": ("board.js","text/javascript"),
+          "/settings.js": ("settings.js","text/javascript"),
           "/map.js": ("map.js", "text/javascript"), "/map.css": ("map.css", "text/css"),
           "/mind.js": ("mind.js", "text/javascript"), "/mind.css": ("mind.css", "text/css"),
           "/explorer.js": ("explorer.js", "text/javascript"), "/explorer.css": ("explorer.css", "text/css"),
@@ -60,6 +62,7 @@ def desk(index,replay=False):
             entries=[dict(id=k,title=graph.nodes[k]["title"],size=1)
                      for k in sorted(graph.adj,key=graph.priority)[:6]]
         return dict(layers=report,entries=entries,project=index.stats["project"],
+                    consultations=getattr(index,"allow_models",False) is True,
                     stats=dict(index.stats,warnings=index.stats["warnings"][:50]),
                     sample=graph.snapshot==TICKETS["snapshot"],active=sum(
                         g["kind"]=="manual" for g in view["groups"].values()))
@@ -101,6 +104,11 @@ def dispatch(index, path, args):
     routes = {
         "/api/desk": lambda replay=False: desk(index,replay),
         "/api/runtime_info": lambda: runtime_info.report(index),
+        "/api/advice_status": lambda: advice.status(index),
+        "/api/advice_preview": lambda **kw: advice.preview(index,**kw),
+        "/api/advice_grant": lambda preview,budget,**kw: advice.authorize(index,preview,budget,**kw),
+        "/api/advice_send": lambda preview,**kw: advice.send(index,preview,**kw),
+        "/api/advice_revoke": lambda provider,grant: advice.revoke(index,provider,grant),
         "/api/layers": lambda **kw: strata.browse(index,**kw),
         "/api/investigate": lambda **kw: investigation.ask(index,**kw),
         "/api/citation": lambda **kw: investigation.source(index,**kw),
@@ -199,6 +207,9 @@ def dispatch(index, path, args):
         raise ValueError
     structures = {"/api/registry": {"offset":int},
                   "/api/desk": {"replay":bool},
+                  "/api/advice_preview": {"keys":list,"replay":bool},
+                  "/api/advice_grant": {"keys":list,"replay":bool,"budget":int},
+                  "/api/advice_send": {"keys":list,"replay":bool},
                   "/api/layers": {"offset":int,"replay":bool},
                   "/api/investigate": {"budget":int,"replay":bool},
                   "/api/citation": {"line":int,"replay":bool},
@@ -306,6 +317,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.headers.get("Origin") != "http://" + self.host or
                 self.headers.get_content_type() != "application/json"):
             return self.reply(403, {"error": "仅允许本机工作台访问"})
+        if self.server.window and self.path.startswith("/api/advice_"):
+            header=self.headers.get("X-Atlas-Window","")
+            if not header.isascii() or not secrets.compare_digest(header,self.server.window):
+                return self.reply(403,{"error":"请使用本次启动时终端显示的完整地址重新打开咨询窗口。"})
         try:
             length = int(self.headers.get("Content-Length", 0))
             if not 0 < length <= maximum_body(self.path):
@@ -323,4 +338,5 @@ class Handler(BaseHTTPRequestHandler):
 def create_server(index, port):
     server = HTTPServer(("127.0.0.1", port), Handler)
     server.index = index
+    server.window=secrets.token_hex(24) if getattr(index,"allow_models",False) is True else ""
     return server

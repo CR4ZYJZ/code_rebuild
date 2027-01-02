@@ -4,6 +4,9 @@ export const native = Boolean(bridge);
 let state, first, counter=0;
 const pageId=crypto.randomUUID();
 const active=new Map();
+const windowKey=!native&&location.pathname==='/desktop.html'&&/^#window=[0-9a-f]{48}$/.test(location.hash)
+  ?location.hash.slice(8):'';
+if(windowKey)history.replaceState(null,'',location.pathname);
 
 if(bridge) bridge.addEventListener('message',event=>{
   const data=event.data, pending=active.get(data.id);
@@ -48,7 +51,9 @@ export async function api(route,args={}){
     await workspace();
     return send({action:'api',route,args});
   }
-  const response=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},
+  const headers={'Content-Type':'application/json'};
+  if(windowKey&&route.startsWith('advice_'))headers['X-Atlas-Window']=windowKey;
+  const response=await fetch('/api/'+route,{method:'POST',headers,
     body:JSON.stringify(args)});
   const data=await response.json();
   if(!response.ok)throw Error(data.error || '查询失败');
