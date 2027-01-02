@@ -126,6 +126,15 @@ class Observed(Fixture):
 
 
 class ReviewCases(Fixture):
+    def test_explicit_source_title_outranks_narrow_translated_action(self):
+        idx=self.index()
+        q="工单审核流程"
+        packet=dict(snapshot=idx.stats["snapshot"],questions=[
+            dict(query=q,rewrite="workflow_approve",scores={"actions.py::approve_ticket":.96})],summaries={})
+        hit=api(idx,"knowledge",query=q,selection="deep",packet=packet)["hits"][0]
+        self.assertEqual(hit["match"],ROOT)
+        self.assertIn("源码文档标题完全一致",hit["why"])
+
     def test_alias_only_retarget_reaches_upstream_callers(self):
         idx=self.index("from b import f as dep\ndef run(): return dep()\ndef top(): return run()")
         for name in ("b","c"):

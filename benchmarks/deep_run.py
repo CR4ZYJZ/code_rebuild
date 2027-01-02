@@ -104,7 +104,9 @@ def verify(folder):
     print("Verified",folder.name)
 
 
-def execute(online=False,replay=None,recover=False):
+def execute(online=False,replay=None,recover=False,rescore=False):
+    if rescore and (not replay or recover or online):
+        raise ValueError("Only saved evidence can be rescored")
     if recover:
         online=True
         first=ROOT/"benchmarks/runs"/INITIAL
@@ -122,7 +124,8 @@ def execute(online=False,replay=None,recover=False):
     folder.mkdir(parents=True)
     print(name,flush=True)
     meta=dict(start=utc(),revision=git("rev-parse","HEAD"),python=sys.version,inputs=old.base.inputs(),
-              dirty=False,requests={},online=online,initial=INITIAL if recover else None)
+              dirty=False,requests={},online=online,initial=INITIAL if recover else None,
+              packets=sha(replay/"SHA256SUMS") if replay else None,rescore=rescore)
     raw,scores={},{}
     try:
         for project in PROJECTS:
@@ -154,7 +157,7 @@ def execute(online=False,replay=None,recover=False):
                 save(folder/(project+".json"),packet)
                 with patch("atlas.providers.post",side_effect=RuntimeError("Offline replay")):
                     raw[project]=evaluate(idx,packet)
-                if replay and raw[project]!=load(replay/"raw.json")[project]:
+                if replay and not rescore and raw[project]!=load(replay/"raw.json")[project]:
                     raise ValueError("Replay mismatch")
                 if old.inventory(source)!=PROJECTS[project]:
                     raise ValueError("Source drift")
@@ -175,5 +178,9 @@ if __name__=="__main__":
     group.add_argument("--replay",type=Path)
     group.add_argument("--online-public",action="store_true")
     group.add_argument("--recover-public",action="store_true")
+    group.add_argument("--rescore",type=Path)
     args=parser.parse_args()
-    verify(args.verify) if args.verify else execute(args.online_public,args.replay,args.recover_public)
+    if args.verify:
+        verify(args.verify)
+    else:
+        execute(args.online_public,args.replay or args.rescore,args.recover_public,bool(args.rescore))

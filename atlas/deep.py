@@ -123,6 +123,12 @@ def search(index,query,scope,offset,stamp,packet):
         sim=data["scores"].get(k)
         exact=k.split("::")[-1].split(".")[-1].casefold()
         row["rank"]+=3*(query.casefold()==exact)+.65*(rewrite.casefold()==exact)
+        # A precise title is stronger evidence than a generated paraphrase of a subtask.
+        if translated:
+            doc=(index.node(k)["doc"] or "").strip().partition("\n")[0]
+            if doc and doc.casefold()==query.casefold():
+                row["rank"]+=1.5
+                row["why"]=["源码文档标题完全一致",*row["why"][:4]]
         if sim is not None:
             row["rank"]+=.8*max(0,sim-.3)
         row.update(dense=sim,modelSummary=packet["summaries"].get(k,""),rewrite=rewrite,translated=translated)
