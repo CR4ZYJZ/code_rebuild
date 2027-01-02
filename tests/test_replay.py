@@ -62,7 +62,7 @@ class Repartition(Fixture):
         old=make(idx,1,parts,"parent",{})
         job=old["job"]
         handler=Path(old["directory"])/"candidate"/old["mapping"][ROOT].split("::")[0]
-        handler.write_bytes(handler.read_bytes().replace(b"return ticket",b"return (ticket)"))
+        handler.write_bytes(handler.read_bytes().replace(b"return ticket",b"return (ticket)").replace(b"\n",b"\r\n"))
         rev=sync.accept(idx,job,sync.scan(idx,job)["stamp"])
         self.assertEqual(rev["revision"],2)
         before=handler.read_bytes()
@@ -102,7 +102,8 @@ class Observed(Fixture):
         (idx.root/"a.py").write_text("def a(): return b()\ndef b(): return c()")
         idx.refresh()
         out=api(idx,"evolution")
-        self.assertEqual(out["impact"]["items"][0]["graph"],"previous")
+        self.assertIn("a.py::b",out["redirected"]["items"])
+        self.assertEqual(out["impact"]["items"][0]["path"],["a.py::a","a.py::b"])
 
     def test_capture_coverage_without_values_or_tracer_loss(self):
         import sys
@@ -122,3 +123,51 @@ class Observed(Fixture):
         self.assertIsNone(sys.gettrace())
         result=api(idx,"correlate",key="a.py::a",snapshot=data["snapshot"],rows=rows)
         self.assertEqual(result["coverage"],dict(hit=2,enumerated=2,bounded=False))
+
+
+class ReviewCases(Fixture):
+    def test_alias_only_retarget_reaches_upstream_callers(self):
+        idx=self.index("from b import f as dep\ndef run(): return dep()\ndef top(): return run()")
+        for name in ("b","c"):
+            (idx.root/(name+".py")).write_text("def f(): return 0")
+        idx.refresh()
+        api(idx,"evolution")
+        f=idx.root/"a.py"
+        f.write_text(f.read_text().replace("from b","from c"))
+        idx.refresh()
+        data=api(idx,"evolution")
+        self.assertEqual(data["redirected"]["items"],["a.py::run"])
+        self.assertIn(["a.py::top","a.py::run"],[x["path"] for x in data["impact"]["items"]])
+
+    def test_identity_decorator_records_one_case(self):
+        from atlas.capture import recording
+        idx=self.index("def passfn(fn): return fn\n@passfn\ndef a(): return 1")
+        f=idx.root/"a.py"
+        funcs={}
+        exec(compile(f.read_bytes(),str(f),"exec"),funcs)
+        with recording(idx,"a.py::a",["a.py::a"]) as report:
+            funcs["a"]()
+        self.assertEqual(len(report["rows"]),1)
+
+    def test_missing_translation_preserves_local_ranking(self):
+        idx=self.index()
+        q="工单审核流程"
+        packet=dict(snapshot=idx.stats["snapshot"],questions=[dict(query=q,rewrite=q,scores={})],summaries={})
+        hit=api(idx,"knowledge",query=q,selection="deep",packet=packet)["hits"][0]
+        self.assertEqual(hit["match"],ROOT)
+        packet["questions"][0]["rewrite"]="  "
+        with self.assertRaises(ValueError):
+            api(idx,"knowledge",query=q,selection="deep",packet=packet)
+
+    def test_previous_code_object_in_new_source_tree_does_not_match(self):
+        from atlas.capture import recording
+        idx=self.index("def f(x): return x+1")
+        f=idx.root/"a.py"
+        funcs={}
+        exec(compile(f.read_bytes(),str(f),"exec"),funcs)
+        f.write_text("def f(x): return x+100")
+        idx.refresh()
+        with recording(idx,"a.py::f",["a.py::f"]) as report:
+            funcs["f"](4)
+        self.assertFalse(report["rows"])
+        self.assertEqual(report["dropped"],1)

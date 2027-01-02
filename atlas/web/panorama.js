@@ -333,7 +333,7 @@ export function installPanorama({el,button,api,understand}){
         for(const line of row.lines)why.append(act('L'+line,()=>inspect(row.match,line),'panRow'));
       }
       if(row.rewrite){
-        why.append(el('p','模型检索词 · '+row.rewrite),el('small',row.dense==null?'该函数无向量记录':'向量余弦 '+row.dense.toFixed(3)));
+        why.append(el('p',(row.translated?'模型检索词 · ':'沿用原问题 · ')+row.rewrite),el('small',row.dense==null?'该函数无向量记录':'向量余弦 '+row.dense.toFixed(3)));
         if(row.modelSummary)why.append(el('p','模型解释，待核对 · '+row.modelSummary));
       }
       for(const e of row.support)why.append(act(short(e.source)+' L'+e.line+' → '+short(e.target),
@@ -456,7 +456,7 @@ export function installPanorama({el,button,api,understand}){
       const node=item.graph==='current'?act(label,()=>choose(item.path[0]),'panRow'):el('p',label,'shMember');
       node.title=item.path.join(' → ');detail.append(node);
     }
-    for(const [key,title] of Object.entries({added:'新增函数',changed:'实现或契约变化',removed:'移除函数',edges_in:'新增调用点',edges_out:'移除调用点'})){
+    for(const [key,title] of Object.entries({added:'新增函数',changed:'实现或契约变化',redirected:'调用指向变化',removed:'移除函数',edges_in:'新增调用点',edges_out:'移除调用点'})){
       const changes=data[key];
       detail.append(el('h3',title+'　'+changes.total));
       for(const item of changes.items){

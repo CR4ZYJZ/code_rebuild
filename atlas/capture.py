@@ -4,6 +4,7 @@ import dis
 import inspect
 import os
 import sys
+from types import CodeType
 from .observations import addresses
 
 
@@ -13,28 +14,52 @@ def recording(index,entry,keys):
             or not index.matches_disk()):
         raise ValueError("Select an indexed entry in an untraced thread")
     targets={}
+    compiled={}
     for key in keys:
         node=index.node(key)
-        name=os.path.normcase(str((index.root/node["path"]).resolve()))
-        targets[name,node["line"],node["name"]]=(key,addresses(node))
+        file=(index.root/node["path"]).resolve()
+        name=os.path.normcase(str(file))
+        if name not in compiled:
+            module=compile(file.read_bytes(),str(file),"exec",dont_inherit=True)
+            todo=[module]
+            while todo:
+                code=todo.pop()
+                compiled[name,code.co_firstlineno,code.co_name]=code
+                todo.extend(x for x in code.co_consts if isinstance(x,CodeType))
+            compiled[name]=True
+        lookup=(name,node["start"],node["name"])
+        if lookup not in compiled:
+            lookup=(name,node["line"],node["name"])
+        code=compiled.get(lookup)
+        if not code or code.co_flags & (inspect.CO_GENERATOR|inspect.CO_COROUTINE|inspect.CO_ASYNC_GENERATOR):
+            raise ValueError("Select synchronous functions with source locations")
+        targets[lookup]=(key,addresses(node),code)
     active={}
     report=dict(snapshot=index.stats["snapshot"],entry=entry,rows=[],dropped=0)
     row=None
     root=None
     events=0
+    reject=False
 
     def observe(frame,event,arg):
-        nonlocal row,root,events
+        nonlocal row,root,events,reject
         code=frame.f_code
         if event=="call":
             target=targets.get((os.path.normcase(os.path.abspath(code.co_filename)),
                                 code.co_firstlineno,code.co_name))
-            if not target or code.co_flags & (inspect.CO_GENERATOR|inspect.CO_COROUTINE|inspect.CO_ASYNC_GENERATOR):
+            if not target:
                 return None
-            k,lines=target
+            k,_,expected=target
+            if code!=expected:
+                if row is not None:
+                    reject=True
+                elif k==entry:
+                    report["dropped"]+=1
+                return None
             if row is None:
                 if k!=entry:
                     return None
+                reject=False
                 root=frame
                 row=dict(trace=[],branches=[],direct=[],sites=[],raised=False)
                 events=0
@@ -54,7 +79,7 @@ def recording(index,entry,keys):
             active.pop(frame,None)
             if frame is root:
                 row["raised"]=dis.opname[code.co_code[frame.f_lasti]] not in ("RETURN_VALUE","RETURN_CONST")
-                if events<=2000 and len(report["rows"])<500:
+                if not reject and events<=2000 and len(report["rows"])<500:
                     report["rows"].append(row)
                 else:
                     report["dropped"]+=1

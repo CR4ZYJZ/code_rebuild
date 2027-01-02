@@ -18,19 +18,31 @@ SPEC=["97525a9214b99031c9b20549360327599b1cdb6835bf30828ef3cb15161d5182",
       "ba09dd01b879e3951d3abb5bf109a7233ed7cfd62e999697dfd1cfa11300e477",
       "85f8e3c920f60af3ff47b9c5c8b60b6c781d1c788b22ca44654cd4dc95c06c09"]
 MODES=("local","rewrite","without_vectors","fusion")
+INITIAL="deep-20270102T012814Z"
+SEAL="705bc526cd0167da8e8b0ac2e4f01027d01cdbe5418ef0a46eac46204e8864c7"
 
 
 class Budget:
     """Single public cohort. An interrupted reservation is never refunded."""
-    def __init__(self,project):
+    def __init__(self,project,recover=False):
+        self.limit=3 if recover else 5
         self.db=ROOT/".local/deep-public.sqlite"
         self.project=project
         with closing(sqlite3.connect(self.db)) as db,db:
             db.execute("CREATE TABLE IF NOT EXISTS requests(project TEXT PRIMARY KEY,used INTEGER)")
-            db.execute("INSERT INTO requests VALUES(?,0)",(project,))
+            if recover:
+                db.execute("CREATE TABLE IF NOT EXISTS resumed(project TEXT PRIMARY KEY)")
+                db.execute("INSERT INTO resumed VALUES(?)",(project,))
+                prior=load(ROOT/"benchmarks/runs"/INITIAL/"manifest.json")["requests"][project]
+                if db.execute("SELECT used FROM requests WHERE project=?",(project,)).fetchone()!=(prior,):
+                    raise ValueError("Unexpected initial reservations")
+            else:
+                db.execute("INSERT INTO requests VALUES(?,0)",(project,))
         self.used=0
 
     def reserve(self):
+        if self.used>=self.limit:
+            return False
         with closing(sqlite3.connect(self.db)) as db,db:
             if db.execute("""UPDATE requests SET used=used+1 WHERE project=? AND used<8
                             AND (SELECT sum(used) FROM requests)<32""",(self.project,)).rowcount:
@@ -92,7 +104,13 @@ def verify(folder):
     print("Verified",folder.name)
 
 
-def execute(online=False,replay=None):
+def execute(online=False,replay=None,recover=False):
+    if recover:
+        online=True
+        first=ROOT/"benchmarks/runs"/INITIAL
+        if sha(first/"SHA256SUMS")!=SEAL:
+            raise ValueError("Unexpected starting packet")
+        verify(first)
     if git("status","--porcelain"):
         raise ValueError("Clean checkout required")
     if replay:
@@ -104,23 +122,30 @@ def execute(online=False,replay=None):
     folder.mkdir(parents=True)
     print(name,flush=True)
     meta=dict(start=utc(),revision=git("rev-parse","HEAD"),python=sys.version,inputs=old.base.inputs(),
-              dirty=False,requests={},online=online)
+              dirty=False,requests={},online=online,initial=INITIAL if recover else None)
     raw,scores={},{}
     try:
         for project in PROJECTS:
-            storage=ROOT/".local"/name/project
-            storage.mkdir(parents=True)
+            storage=ROOT/".local"/(INITIAL if recover else name)/project
+            storage.mkdir(parents=True,exist_ok=recover)
             source=storage/"source"
             qs=questions(project)
-            stage(project,source)
+            pinned=None
+            if recover:
+                packet=load(first/(project+".json"))
+                pinned=packet["selected"]
+                if old.inventory(source)!=PROJECTS[project] or not (storage/"cache").is_dir():
+                    raise ValueError("Expected unchanged local copy and vector cache")
+            else:
+                stage(project,source)
             with closing(Index(source,storage/"cache")) as idx:
                 if idx.refresh()["snapshot"]!=PROJECTS[project]:
                     raise ValueError("Unexpected source")
                 if online:
-                    quota=Budget(project)
+                    quota=Budget(project,recover)
                     idx.online=True
                     try:
-                        packet=deep.prepare(idx,[q for q,_ in qs],quota)
+                        packet=deep.prepare(idx,[q for q,_ in qs],quota,pinned=pinned)
                     finally:
                         idx.online=False
                         meta["requests"][project]=quota.used
@@ -149,5 +174,6 @@ if __name__=="__main__":
     group.add_argument("--verify",type=Path)
     group.add_argument("--replay",type=Path)
     group.add_argument("--online-public",action="store_true")
+    group.add_argument("--recover-public",action="store_true")
     args=parser.parse_args()
-    verify(args.verify) if args.verify else execute(args.online_public,args.replay)
+    verify(args.verify) if args.verify else execute(args.online_public,args.replay,args.recover_public)

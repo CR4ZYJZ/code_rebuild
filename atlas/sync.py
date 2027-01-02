@@ -213,7 +213,7 @@ def redistribute(index,job,business,parts):
                      if sandbox.slot(loc.split("::")[0],scan["module"],scan["parts"])==folder),
                     key=lambda k:defs[scan["nodes"][k]["handler"]].lineno)
         starts=[defs[scan["nodes"][k]["handler"]].lineno-1 for k in keys]+[len(lines)]
-        if "".join(lines[:starts[0]])!=header:
+        if "".join(lines[:starts[0]]).replace("\r\n","\n").replace("\r","\n")!=header:
             raise ValueError("Cannot attribute package header changes")
         for k,start,end in zip(keys,starts,starts[1:]):
             blocks[k]=lines[start:end]

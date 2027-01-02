@@ -79,8 +79,11 @@ def evolution(index,stamp=""):
               (SELECT count(*) FROM json_each(data,'$.nodes'))
               FROM engineering.observed_graph ORDER BY id DESC LIMIT 8""")]
     changed={k for k in a.keys()&b.keys() if a[k]!=b[k]}
+    # Rebinding an import may change a resolved call without affecting its source.
+    redirected={e[0] for e in introduced+dropped if e[0] in a and e[0] in b}-changed
     return dict(snapshot=graph.snapshot,previous=latest[0][0] if latest else "",count=len(b),
-                timeline=timeline,impact=upstream(prior,live,changed|(a.keys()^b.keys())),
+                timeline=timeline,redirected=_slice(redirected),
+                impact=upstream(prior,live,changed|redirected|(a.keys()^b.keys())),
                 added=_slice(b.keys()-a.keys()),removed=_slice(a.keys()-b.keys()),
                 changed=_slice(changed),
                 edges_in=_slice(introduced),edges_out=_slice(dropped),warnings=bool(graph.warnings))

@@ -25,7 +25,7 @@ def cosine(a,b):
     return round(max(-1,min(1,sum(x*y for x,y in zip(a,b))/(math.hypot(*a)*math.hypot(*b)))),6)
 
 
-def prepare(index,queries,allowance):
+def prepare(index,queries,allowance,*,pinned=None):
     """Caller explicitly authorizes a trusted source tree and the exact query list."""
     if (not getattr(index,"online",False) or allowance is None or type(queries)!=list
             or not 1<=len(queries)<=20 or any(type(q)!=str or not q.strip() or len(q)>200 for q in queries)
@@ -35,11 +35,17 @@ def prepare(index,queries,allowance):
     session=Session(index,allowance)
     phrases=session.chat("rewrite",REWRITE,queries,lambda x:strings(x,len(queries))) or queries
     # Retrieve before summarization. Labels and expected targets are never input to this API.
-    pool=[]
-    for phrase in phrases:
-        result=knowledge.search(index,phrase,selection="summary")
-        pool.append([hit["match"] for hit in result["hits"]])
-    keys=list(dict.fromkeys(row[i] for i in range(15) for row in pool if i<len(row)))[:10]
+    if pinned is None:
+        pool=[]
+        for phrase in phrases:
+            result=knowledge.search(index,phrase,selection="summary")
+            pool.append([hit["match"] for hit in result["hits"]])
+        keys=list(dict.fromkeys(row[i] for i in range(15) for row in pool if i<len(row)))[:10]
+    else:
+        if (type(pinned)!=list or len(pinned)>10 or len(set(pinned))!=len(pinned)
+                or any(type(k)!=str for k in pinned)):
+            raise ValueError("Invalid fixed candidates")
+        keys=list(pinned)
     docs=[]
     for k in keys:
         node=index.node(k)
@@ -83,7 +89,8 @@ def validate(index,packet):
     queries={}
     for item in packet["questions"]:
         if (type(item)!=dict or type(item.get("scores"))!=dict
-                or any(type(item.get(t))!=str or not 0<len(item[t])<=200 for t in ("query","rewrite"))
+                or any(type(item.get(t))!=str or not 0<len(item[t])<=200 or item[t]!=item[t].strip()
+                       or not item[t].isprintable() for t in ("query","rewrite"))
                 or item["query"] in queries or any(type(s) not in (int,float) or not -1<=s<=1
                                                     for s in item["scores"].values())):
             raise ValueError("Invalid evidence")
@@ -102,10 +109,11 @@ def search(index,query,scope,offset,stamp,packet):
     if not data:
         return dict(original,deep="fallback")
     rewrite=data["rewrite"]
-    other=knowledge.search(index,rewrite,scope,0,stamp,selection="summary")
+    translated=rewrite.casefold()!=query.casefold()
+    other=knowledge.search(index,rewrite,scope,0,stamp,selection="summary") if translated else original
     # Fuse only retrievable results. Dense evidence cannot create an ungrounded hit.
     merged={}
-    for weight,group in ((1,original),(1.25,other)):
+    for weight,group in ([(1,original),(1.25,other)] if translated else [(1,original)]):
         for pos,row in enumerate(group["hits"]):
             k=row["match"]
             if k not in merged:
@@ -117,7 +125,7 @@ def search(index,query,scope,offset,stamp,packet):
         row["rank"]+=3*(query.casefold()==exact)+.65*(rewrite.casefold()==exact)
         if sim is not None:
             row["rank"]+=.8*max(0,sim-.3)
-        row.update(dense=sim,modelSummary=packet["summaries"].get(k,""),rewrite=rewrite)
+        row.update(dense=sim,modelSummary=packet["summaries"].get(k,""),rewrite=rewrite,translated=translated)
     cards={}
     for hit in sorted(merged.values(),key=lambda h:(-h["rank"],h["match"])):
         cards.setdefault(hit["id"],hit)
