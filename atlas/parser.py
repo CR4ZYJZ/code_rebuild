@@ -170,18 +170,21 @@ class Calls(ast.NodeVisitor):
         self.guards.pop()
 
     def visit_If(self, node):
-        if isinstance(node.test, ast.Call):
+        expression = isinstance(node, ast.IfExp)
+        if not expression and isinstance(node.test, ast.Call):
             self.context = "predicate"
         self.visit(node.test)
         test = ast.unparse(node.test)
-        self.branch(node.body, test)
-        self.branch(node.orelse, f"not ({test})")
+        previous = self.disabled
+        # Retain call ordinals for source edits, but don't follow a literal dead arm.
+        literal = isinstance(node.test, ast.Constant) and node.test.value is not Ellipsis
+        self.disabled = previous or (literal and not node.test.value)
+        self.branch([node.body] if expression else node.body, test)
+        self.disabled = previous or (literal and bool(node.test.value))
+        self.branch([node.orelse] if expression else node.orelse, f"not ({test})")
+        self.disabled = previous
 
-    def visit_IfExp(self, node):
-        self.visit(node.test)
-        test = ast.unparse(node.test)
-        self.branch([node.body], test)
-        self.branch([node.orelse], f"not ({test})")
+    visit_IfExp = visit_If
 
     def visit_ExceptHandler(self, node):
         self.branch(node.body, "except " + (ast.unparse(node.type) if node.type else "*"))

@@ -63,6 +63,8 @@ def partition(index,stamp=""):
     links=Counter()
     inside=Counter()
     for call in graph.calls:
+        if (call["source"],call["order"]) in graph.inactive:
+            continue
         a,b=owner[call["source"]],owner[call["target"]]
         if a==b:
             inside[a]+=1
@@ -213,7 +215,8 @@ def understand(index,key="",query="",stamp="",group="",pinned=None):
         raise ValueError("Invalid selection")
     ids=list(dict.fromkeys([*depth,*selection,*(pinned or [])]))
     included=set(ids)
-    edges=[e for k in ids for e in graph.sites[k] if e["source"]==k and e["target"] in included]
+    edges=[e for k in ids for e in graph.sites[k] if e["source"]==k and e["target"] in included
+           and (k,e["order"]) not in graph.inactive]
     suggestions=infer(graph,key,depth,[e for e in edges if e["source"] in depth and e["target"] in depth])
     functions=[]
     for k in ids:

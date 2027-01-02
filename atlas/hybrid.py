@@ -8,7 +8,8 @@ from .registry import fingerprint
 from .search import INTENT,tokens
 
 WORDS=Path(__file__).with_name("phrases.txt").read_text(encoding="utf8")
-VERSION=fingerprint([Path(__file__).read_text(encoding="utf8"),WORDS])
+VERSION=fingerprint([Path(__file__).read_text(encoding="utf8"),WORDS,
+                     Path(__file__).with_name("parser.py").read_text(encoding="utf8")])
 LANG={k:set(v) for k,v in INTENT.items()}
 TRANSLATE={}
 for row in WORDS.splitlines():
@@ -148,12 +149,14 @@ def candidates(index,graph,query,lexical=False):
     return hits,weights
 
 
-def ranked(index,graph,view,query,profiles,vector,mode):
+def ranked(index,graph,view,query,profiles,vector,mode,allowed=None):
     hits,idf=candidates(index,graph,query,mode=="names")
     scores={}
     semantic={}
     norm=sqrt(sum(w*w for w in idf.values())) or 1
     for key,row in hits.items():
+        if allowed is not None and key not in allowed:
+            continue
         name=key.split("::",1)[1]
         direct={t for t,(w,_) in row.items() if w>=12}
         n=len(terms(name.split(".")[-1]))
@@ -211,6 +214,8 @@ def ranked(index,graph,view,query,profiles,vector,mode):
             if sim>.3 or matching:
                 scores[key]=scores.get(key,0)+max(0,sim)*38+30*matching
                 notes[key]="模型摘要 L"+str(p["line"])
+    if allowed is not None:
+        scores={k:v for k,v in scores.items() if k in allowed}
     pool=sorted(scores,key=lambda k:(-scores[k],k))[:160]
     for key in pool:
         row=hits[key]

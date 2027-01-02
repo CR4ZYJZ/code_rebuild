@@ -136,9 +136,10 @@ class Projection:
                 self.sites[k].append(call)
         functions=self.kind["function"]
         assignments={}
+        live=[e for e in self.calls if (e["source"],e["order"]) not in self.inactive]
         for kind,owner in (("function",{k:k for k in functions}),("feature",feature_owner),
                            ("module",module_owner),("business",assignments)):
-            edges,cycles,roots=links_for(self.calls,owner)
+            edges,cycles,roots=links_for(live,owner)
             self.links[kind]=edges
             self.cycles[kind]=cycles
             cyclic={k for part in cycles for k in part}
@@ -154,7 +155,7 @@ class Projection:
             if kind=="function":
                 # Preserve call-site order for discovery and rendering of sibling branches.
                 adj=defaultdict(dict)
-                for e in self.calls:
+                for e in live:
                     adj[e["source"]][e["target"]]=None
                 self.adj={k:list(adj[k]) for k in functions}
                 leaders=[min(part,key=self.priority) for part in roots if any(self.adj[k] for k in part)]
@@ -166,7 +167,8 @@ class Projection:
             group.update(size=len(keys),leader=keys[0] if keys else "",concepts=concepts(rows),
                 title=rows[0]["title"] if rows else "无索引函数",unresolved=sum(r["unresolved"] for r in rows),
                 writes=sorted({v for r in rows for v in r["writes"]})[:8])
-            group["internal"]=sum(e["source"] in self.belongs(k) and e["target"] in self.belongs(k)
+            group["internal"]=sum((e["source"],e["order"]) not in self.inactive and
+                                  e["source"] in self.belongs(k) and e["target"] in self.belongs(k)
                                   for e in self.sites[k])
             if group.get("basis") and not group.get("entry"):
                 group["leader"]=""
@@ -189,7 +191,7 @@ class Projection:
             shared_business_functions=sum(self.nodes[k]["size"] for k in self.kind["business"]
                                           if self.nodes[k]["basis"]=="shared"),
             isolated=sum(not self.sites[k] for k in functions))
-        self.stamp=fingerprint([SCHEMA,self.snapshot,self.epoch,self.stats,self.warnings,self.calls,
+        self.stamp=fingerprint([SCHEMA,self.snapshot,self.epoch,self.stats,self.warnings,self.calls,sorted(self.inactive),
                                 [(k,self.nodes[k]["title"],feature_owner[k]) for k in functions]])
 
     def business(self,leaders,features):
@@ -284,7 +286,7 @@ class Projection:
                     break
             for edge in self.sites[k]:
                 src=edge["source"]
-                if edge["target"]==k and src not in toward:
+                if edge["target"]==k and src not in toward and (src,edge["order"]) not in self.inactive:
                     toward[src]=edge
                     queue.append(src)
         return result

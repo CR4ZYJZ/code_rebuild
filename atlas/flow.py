@@ -44,6 +44,8 @@ def diagram(index, key, *, annotations=None):
             calls = []
             for order in step.pop("sites"):
                 site = node["calls"][order - 1]
+                if site.get("inactive"):
+                    continue
                 target = targets.get(order)
                 if target and target not in seen:
                     if len(seen) >= MAX_FUNCTIONS or level >= 8:
