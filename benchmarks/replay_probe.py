@@ -40,6 +40,8 @@ def sample(root,project):
         return Paginator.get_page,run,[1,2,3,-1,20,"x",None,1.5]
     if project=="pandas":
         import pandas.io as package
+        # A shared package is one level above io. Resolve its helpers from the checked copy.
+        sys.modules["pandas"].__path__.insert(0,str(root/"pandas"))
         name="pandas.io.common"
         source=root/"pandas/io/common.py"
     elif project=="plot":
