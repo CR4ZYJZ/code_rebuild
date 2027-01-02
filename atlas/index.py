@@ -1,4 +1,5 @@
 """Content-addressed parse cache and durable, local call graph."""
+from contextlib import contextmanager
 import hashlib
 import io
 import json
@@ -129,9 +130,22 @@ class Index:
         return not errors and digest(json.dumps(hashes,sort_keys=True).encode())==self.stats["snapshot"]
 
     def refresh(self):
-        with self.db:
-            self.db.execute("BEGIN IMMEDIATE")
-            return self._refresh()
+        with self.updating() as stats:
+            return stats
+
+    @contextmanager
+    def updating(self):
+        """Commit related projections together with the parse or roll them all back."""
+        before=self.stats
+        try:
+            with self.db:
+                self.db.execute("BEGIN IMMEDIATE")
+                yield self._refresh()
+        except BaseException:
+            self.stats=before
+            self._architecture=None
+            self.catalog=None
+            raise
 
     def _refresh(self):
         self.progress("scan",0)
@@ -141,61 +155,60 @@ class Index:
         reusable = fingerprint and fingerprint[0] == PARSER_FINGERPRINT
         hashes, warnings = {}, []
         parsed = 0
-        with self.db:
-            for file in files(self.root, warnings):
-                path = file.relative_to(self.root).as_posix()
-                try:
-                    raw = file.read_bytes()
-                    hashes[path] = digest(raw)
-                except OSError as exc:
-                    warnings.append(dict(path=path, message=type(exc).__name__))
-                    continue
-                if len(hashes)==1 or len(hashes)%40==0:
-                    self.progress("parse",len(hashes))
-                if reusable and hashes[path] == prev.get(path):
-                    continue
-                parsed += 1
-                error = ""
-                try:
-                    encoding, _ = tokenize.detect_encoding(io.BytesIO(raw).readline)
-                    definitions = {}
-                    nodes = extract(path, raw.decode(encoding), definitions)
-                except (SyntaxError, ValueError, UnicodeError, LookupError, RecursionError) as exc:
-                    nodes = []
-                    error = f"{type(exc).__name__}, line {getattr(exc, 'lineno', '?')}"
-                units.touch(self.db,path)
-                self.db.execute("DELETE FROM nodes WHERE path=?", (path,))
-                self.db.execute("DELETE FROM module_values WHERE path=?", (path,))
-                if not error:
-                    self.db.executemany("INSERT INTO module_values VALUES(?,?,?)",
-                        ((path, name, registry.fingerprint(values)) for name,values in definitions.items()))
-                self.db.execute("INSERT OR REPLACE INTO files VALUES(?,?,?)", (path, hashes[path], error))
-                self.db.executemany("INSERT INTO nodes VALUES(?,?,?,?)",
-                                    [(n["id"], path, n["symbol"], json.dumps(n)) for n in nodes])
-                units.touch(self.db,path)
-            removed = prev.keys() - hashes.keys()
-            for key in removed:
-                units.touch(self.db,key)
-                self.db.execute("DELETE FROM module_values WHERE path=?", (key,))
-                self.db.execute("DELETE FROM files WHERE path=?", (key,))
-                self.db.execute("DELETE FROM nodes WHERE path=?", (key,))
-            self.progress("link",len(hashes))
-            linked = 0
-            if parsed or removed or full:
-                linked = units.relink(self.db,full)
-                self.db.execute("DELETE FROM reviews WHERE id NOT IN (SELECT id FROM nodes)")
-            if not reusable:
-                self.db.execute("INSERT OR REPLACE INTO metadata VALUES('parser',?)", (PARSER_FINGERPRINT,))
-                self.catalog = None
-            snapshot = digest(json.dumps(hashes, sort_keys=True).encode())
-            previous = digest(json.dumps(prev, sort_keys=True).encode())
-            if (previous == TICKETS["snapshot"]) != (snapshot == TICKETS["snapshot"]):
-                self.db.execute("INSERT OR IGNORE INTO touched SELECT id FROM nodes")
-            self.progress("contracts",len(hashes))
-            epoch = registry.sync(self.db, snapshot, parsed or removed, previous)
-            exchange.invalidate(self,snapshot,epoch)
-            semantic = units.sync(self.db,full,linked)
-            self.progress("units",semantic["built"])
+        for file in files(self.root, warnings):
+            path = file.relative_to(self.root).as_posix()
+            try:
+                raw = file.read_bytes()
+                hashes[path] = digest(raw)
+            except OSError as exc:
+                warnings.append(dict(path=path, message=type(exc).__name__))
+                continue
+            if len(hashes)==1 or len(hashes)%40==0:
+                self.progress("parse",len(hashes))
+            if reusable and hashes[path] == prev.get(path):
+                continue
+            parsed += 1
+            error = ""
+            try:
+                encoding, _ = tokenize.detect_encoding(io.BytesIO(raw).readline)
+                definitions = {}
+                nodes = extract(path, raw.decode(encoding), definitions)
+            except (SyntaxError, ValueError, UnicodeError, LookupError, RecursionError) as exc:
+                nodes = []
+                error = f"{type(exc).__name__}, line {getattr(exc, 'lineno', '?')}"
+            units.touch(self.db,path)
+            self.db.execute("DELETE FROM nodes WHERE path=?", (path,))
+            self.db.execute("DELETE FROM module_values WHERE path=?", (path,))
+            if not error:
+                self.db.executemany("INSERT INTO module_values VALUES(?,?,?)",
+                    ((path, name, registry.fingerprint(values)) for name,values in definitions.items()))
+            self.db.execute("INSERT OR REPLACE INTO files VALUES(?,?,?)", (path, hashes[path], error))
+            self.db.executemany("INSERT INTO nodes VALUES(?,?,?,?)",
+                                [(n["id"], path, n["symbol"], json.dumps(n)) for n in nodes])
+            units.touch(self.db,path)
+        removed = prev.keys() - hashes.keys()
+        for key in removed:
+            units.touch(self.db,key)
+            self.db.execute("DELETE FROM module_values WHERE path=?", (key,))
+            self.db.execute("DELETE FROM files WHERE path=?", (key,))
+            self.db.execute("DELETE FROM nodes WHERE path=?", (key,))
+        self.progress("link",len(hashes))
+        linked = 0
+        if parsed or removed or full:
+            linked = units.relink(self.db,full)
+            self.db.execute("DELETE FROM reviews WHERE id NOT IN (SELECT id FROM nodes)")
+        if not reusable:
+            self.db.execute("INSERT OR REPLACE INTO metadata VALUES('parser',?)", (PARSER_FINGERPRINT,))
+            self.catalog = None
+        snapshot = digest(json.dumps(hashes, sort_keys=True).encode())
+        previous = digest(json.dumps(prev, sort_keys=True).encode())
+        if (previous == TICKETS["snapshot"]) != (snapshot == TICKETS["snapshot"]):
+            self.db.execute("INSERT OR IGNORE INTO touched SELECT id FROM nodes")
+        self.progress("contracts",len(hashes))
+        epoch = registry.sync(self.db, snapshot, parsed or removed, previous)
+        exchange.invalidate(self,snapshot,epoch)
+        semantic = units.sync(self.db,full,linked)
+        self.progress("units",semantic["built"])
         warnings.extend(dict(path=r[0], message=r[1]) for r in
                         self.db.execute("SELECT path,error FROM files WHERE error<>'' ORDER BY path"))
         self.stats = dict(project=self.root.name, files=len(hashes), parsed=parsed,

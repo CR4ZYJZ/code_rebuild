@@ -165,3 +165,11 @@ class Investigation(Fixture):
         for suffix in ["@overload\ndef f(x): ...","@log\ndef f(x): ...","def f(x): ...",
                        "def f(x): return x\noverload = shadow","@typing.overload\ndef f(x): pass"]:
             self.assertEqual(len(extract("m.py",decl+suffix)),3)
+
+    def test_source_citation_uses_physical_python_line_breaks(self):
+        i=self.index('def start():\n    """a\u2028b\fmore"""\n    return end()\n\ndef end(): return 0\n')
+        report=agent.ask(i,key="a.py::start")
+        site=report["edges"][0]
+        source=agent.source(i,site["source"],line=site["line"])
+        self.assertEqual(len(source["lines"]),3)
+        self.assertEqual(source["lines"][-1],{"line":3,"text":"    return end()"})

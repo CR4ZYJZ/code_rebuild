@@ -302,7 +302,9 @@ def source(index,key,line=0,limit=100,replay=False,stamp=""):
     if (type(line)!=int or type(limit)!=int or not 1<=limit<=200
             or (line and not n["start"]<=line<=n["end"])):
         raise ValueError("Invalid citation")
-    data=n["source"].splitlines()
+    # The parser normalizes CR/LF. A form feed or Unicode line separator
+    # inside a literal is still part of a single physical Python line.
+    data=n["source"].split("\n")
     start=max(0,(line or n["start"])-n["start"]-limit//3)
     lines=[dict(line=n["start"]+i,text=text) for i,text in enumerate(data[start:start+limit],start)]
     linked=[e for e in graph.sites[key] if (e["source"],e["order"]) not in graph.inactive]

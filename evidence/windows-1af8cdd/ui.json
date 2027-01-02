@@ -1,0 +1,129 @@
+{
+  "archive": "1af8cdd53197d4d27747ff89c2bcaaf5d373987a",
+  "rankingRef": "8b635550f648276d2d0b33f6f4c3bb4eaa5b20ed",
+  "browser": "159.0.4402.78",
+  "start": "2027-01-02T03:39:25.843Z",
+  "rows": [
+    {
+      "project": "tickets",
+      "msStart": 1720,
+      "msReady": 3285,
+      "functions": 8,
+      "files": 3,
+      "calls": 8,
+      "model": 5,
+      "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+      "query": "工单审核流程",
+      "selected": "review.py::review_ticket",
+      "line": 6,
+      "firstMatchesReference": true,
+      "nodes": 8,
+      "edges": 8,
+      "verified": 8,
+      "sameAsDevelopment": true,
+      "screenshot": "1caab3d61dc7d0e4bd48ae6a22dc6c5f5f02a3574873c93ee96fce1fda53c77b",
+      "errors": []
+    },
+    {
+      "project": "django",
+      "msStart": 50399,
+      "msReady": 92115,
+      "functions": 9122,
+      "files": 883,
+      "calls": 6067,
+      "model": 10,
+      "snapshot": "3bb76e8f4545f216f8b72fd25826ff83464c7f6a71b83d4de29088b0439ff1fe",
+      "query": "分页获取指定页面，页码超出范围时怎么办",
+      "selected": "django/core/paginator.py::Paginator.get_elided_page_range",
+      "line": 149,
+      "firstMatchesReference": false,
+      "nodes": 2,
+      "edges": 1,
+      "verified": 1,
+      "sameAsDevelopment": true,
+      "screenshot": "6c60102086f5f01fe6f0377295368688b303ce7e133b5e716fd9e0028e37a4b0",
+      "comparison": [
+        "django/core/paginator.py::Paginator.get_page",
+        "django/core/paginator.py::Paginator.get_elided_page_range"
+      ],
+      "errors": []
+    },
+    {
+      "project": "pandas",
+      "msStart": 50597,
+      "msReady": 86371,
+      "functions": 7078,
+      "files": 299,
+      "calls": 7791,
+      "model": 10,
+      "snapshot": "bee803a56917618dc294530efbe309cb37fc227d2f972fb3c603adc1e060e2c5",
+      "query": "读取 CSV 文件",
+      "selected": "pandas/io/parsers/readers.py::read_csv",
+      "line": 880,
+      "firstMatchesReference": true,
+      "nodes": 7,
+      "edges": 10,
+      "verified": 10,
+      "sameAsDevelopment": true,
+      "screenshot": "39365e447cf114558dd60cc991634e91f2e089a4702cb3064ba08daf4fb123c4",
+      "stubs": [
+        631,
+        690,
+        750,
+        810
+      ],
+      "concreteCalls": [
+        [
+          "pandas/util/_exceptions.py::find_stack_level",
+          950
+        ],
+        [
+          "pandas/util/_exceptions.py::find_stack_level",
+          972
+        ],
+        [
+          "pandas/util/_exceptions.py::find_stack_level",
+          983
+        ],
+        [
+          "pandas/util/_exceptions.py::find_stack_level",
+          992
+        ],
+        [
+          "pandas/util/_exceptions.py::find_stack_level",
+          1003
+        ],
+        [
+          "pandas/io/parsers/readers.py::_refine_defaults_read",
+          1013
+        ],
+        [
+          "pandas/io/parsers/readers.py::_read",
+          1026
+        ]
+      ],
+      "errors": []
+    },
+    {
+      "project": "plot",
+      "msStart": 31296,
+      "msReady": 54481,
+      "functions": 5652,
+      "files": 154,
+      "calls": 4718,
+      "model": 10,
+      "snapshot": "257682c2495ac49a0243fb9cbe2c87faf45afc9726552cd77d20ccbdef84619b",
+      "query": "绘制折线图",
+      "selected": "matplotlib/pyplot.py::draw",
+      "line": 1225,
+      "firstMatchesReference": false,
+      "nodes": 15,
+      "edges": 20,
+      "verified": 20,
+      "sameAsDevelopment": true,
+      "screenshot": "67f4b9f5920ee05ce2226782796f968c40f45959827e96fcc96c13e43451adf7",
+      "errors": []
+    }
+  ],
+  "end": "2027-01-02T03:43:35.682Z"
+}

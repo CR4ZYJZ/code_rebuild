@@ -171,3 +171,48 @@ class Desktop(Fixture):
         self.assertTrue(state["sample"])
         self.assertIn("取消",state["notice"])
         self.assertEqual(x.index.root,SAMPLE)
+
+    def test_corrupt_recent_list_or_last_id_does_not_prevent_startup(self):
+        w=self.workspace()
+        w.cache.mkdir()
+        for data in [dict(paths=[],last=[]),dict(paths=str(self.base),last="a")]:
+            with self.subTest(data=data):
+                w.file.write_text(json.dumps(data),encoding="utf8")
+                x=self.workspace()
+                state=x.handle(dict(action="workspace"))
+                self.assertTrue(state["sample"])
+                self.assertTrue(state["notice"])
+                self.assertEqual(state["recent"],[])
+
+    def test_cancel_same_root_reopen_or_refresh_during_semantic_pass_is_atomic(self):
+        path=self.base/"active"
+        path.mkdir()
+        file=path/"run.py"
+        file.write_text("def run(): return 1",encoding="utf8")
+        stop=False
+        def interrupt(phase,count):
+            if stop and phase=="layers":
+                raise desktop.Cancelled
+        w=self.workspace(interrupt)
+        initial=w.open(path)
+        def call(route,**kw):
+            return w.handle(dict(action="api",session=initial["session"],route=route,args=kw))
+        old=call("desk",replay=True)
+        file.write_text("def run(): return 2",encoding="utf8")
+        stop=True
+        for reopen in [True,False]:
+            with self.subTest(reopen=reopen):
+                with self.assertRaises(desktop.Cancelled):
+                    if reopen:
+                        w.open(path)
+                    else:
+                        call("refresh")
+                self.assertEqual(w.state(),initial)
+                citation=call("citation",key="run.py::run",stamp=old["layers"]["stamp"],replay=True)
+                self.assertIn("return 1",citation["lines"][0]["text"])
+        stop=False
+        stats=call("refresh")
+        self.assertEqual(stats["parsed"],1)
+        self.assertIn("return 2",call("citation",key="run.py::run",replay=True)["lines"][0]["text"])
+        with self.assertRaises(ValueError):
+            call("citation",key="run.py::run",stamp=old["layers"]["stamp"],replay=True)

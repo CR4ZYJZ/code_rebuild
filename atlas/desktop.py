@@ -41,13 +41,16 @@ class Workspace:
         self.prepared=None
         try:
             doc=json.loads(self.file.read_bytes())
+            if not isinstance(doc["paths"],list) or not isinstance(doc.get("last",""),str):
+                raise ValueError("Invalid recent project list")
             for name in doc["paths"][:8]:
                 if isinstance(name,str) and Path(name).is_absolute() and not name.startswith(("\\\\","//")):
                     self.recent[_identity(name)]=Path(name)
             self.last=doc.get("last","")
         except FileNotFoundError:
             pass
-        except (ValueError,OSError,KeyError,TypeError):
+        except (ValueError,OSError,KeyError,TypeError,RecursionError):
+            self.recent.clear()
             self.notice="最近项目记录不可用，已回到工单样例。"
 
     def _save(self):
@@ -75,10 +78,10 @@ class Workspace:
         index.online=False
         index.progress=self.progress
         try:
-            index.refresh()
-            # Complete the next graph before exchanging roots. Cancellation in any
-            # semantic phase keeps both the previous session and its UI valid.
-            prepared=desk(index,self.replay)["layers"]
+            # Reopening the current path also reuses its database. A cancelled
+            # semantic pass must not invalidate the active session in that case.
+            with index.updating():
+                prepared=desk(index,self.replay)["layers"]
         except BaseException:
             index.close()
             raise
@@ -136,13 +139,16 @@ class Workspace:
         args=msg.get("args",{})
         if len(json.dumps(args,ensure_ascii=False,separators=(",",":")).encode())>maximum_body(path):
             raise ValueError("Request is too large")
+        if path=="/api/refresh" and args=={}:
+            with self.index.updating():
+                prepared=desk(self.index,self.replay)["layers"]
+            self.prepared=prepared
+            return dispatch(self.index,"/api/status",{})
         result=dispatch(self.index,path,args)
         if path=="/api/desk":
             self.replay=args.get("replay",False)
             if self.prepared and self.prepared["stamp"]==result["layers"]["stamp"]:
                 result["layers"]=self.prepared
-            self.prepared=None
-        elif path=="/api/refresh":
             self.prepared=None
         return result
 

@@ -1,0 +1,43 @@
+{
+  "archive": "CodeAtlas-1af8cdd-win-x64.zip",
+  "sha256": "ca82d832b740d372ef19ef4b71fc9a113cf1534fee92bd6d2df1019930b54f4e",
+  "bytes": 11989576,
+  "release": {
+    "source": "1af8cdd53197d4d27747ff89c2bcaaf5d373987a",
+    "architecture": "x64",
+    "inputs": {
+      "python-3.13.17-embed-amd64.zip": "9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38",
+      "microsoft.web.webview2.1.0.2903.40.nupkg": "ef128016dd1e51c59178c827ed5b8aa3322c57afa8675d930f8109505542ad74"
+    },
+    "trial": false
+  },
+  "runtime": {
+    "python": "3.13.17",
+    "sqlite": "3.50.4",
+    "isolated": true
+  },
+  "native": {
+    "passed": [
+      "ticket",
+      "packet",
+      "line10",
+      "forged-folder-blocked",
+      "origin-policy",
+      "picker-cancelled",
+      "switch",
+      "sample",
+      "classic",
+      "return",
+      "recent"
+    ],
+    "error": "",
+    "browser": "159.0.4402.78",
+    "childExited": true,
+    "childExitCode": 0
+  },
+  "productionRestored": true,
+  "privateProfile": true,
+  "bundleUnchanged": true,
+  "fixtureUnchanged": true,
+  "elapsedMs": 20406
+}
