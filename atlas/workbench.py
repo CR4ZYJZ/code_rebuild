@@ -85,8 +85,8 @@ def dispatch(index, path, args):
         "/api/branches": lambda **kw: branches.analyze(index,**kw),
         "/api/sheet": lambda **kw: sheets.load(index,**kw),
         "/api/save_sheet": lambda **kw: sheets.save(index,**kw),
-        "/api/sheet_plan": lambda keys,stamp,revision,group,module: sheets.package(index,keys,stamp,revision,group,module),
-        "/api/sheet_create": lambda keys,stamp,revision,group,module,preview: sheets.package(index,keys,stamp,revision,group,module,preview),
+        "/api/sheet_plan": lambda keys,stamp,revision,group,module,parent="": sheets.package(index,keys,stamp,revision,group,module,parent=parent),
+        "/api/sheet_create": lambda keys,stamp,revision,group,module,preview,parent="": sheets.package(index,keys,stamp,revision,group,module,preview,parent),
         "/api/evolution": lambda **kw: observations.evolution(index,**kw),
         "/api/correlate": lambda **kw: observations.correlate(index,**kw),
         "/api/focus": lambda **kw: focus.around(index,**kw),
@@ -177,7 +177,7 @@ def dispatch(index, path, args):
                   "/api/save_sheet": {"keys":list,"revision":int,"drawing":dict},
                   "/api/health": {"offset":int},
                   "/api/diagnose": {"revision":int},
-                  "/api/knowledge": {"offset":int},
+                  "/api/knowledge": {"offset":int,"packet":dict},
                   "/api/knowledge_card": {"offset":int},
                   "/api/architecture": {"offset":int},
                   "/api/explore": {"offset":int,"child_offset":int},
@@ -262,6 +262,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", 0))
             maximum = 262144 if self.path in ("/api/impact","/api/replay","/api/save") else 32768
+            if self.path=="/api/knowledge":
+                maximum=131072
             if self.path in ("/api/compare_observations","/api/correlate"):
                 maximum = 8388608
             if not 0 < length <= maximum:

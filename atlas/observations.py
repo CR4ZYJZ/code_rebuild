@@ -1,5 +1,7 @@
 """Compare explicit project snapshots and correlate imported baseline probes without execution."""
 import ast
+from collections import defaultdict,deque
+from datetime import datetime,timezone
 import json
 from . import architecture,branches
 from .registry import fingerprint
@@ -13,6 +15,31 @@ CREATE TABLE IF NOT EXISTS engineering.observed_graph(
 
 def _slice(keys):
     return dict(total=len(keys),items=sorted(keys)[:40])
+
+
+def upstream(previous,live,seeds):
+    """Shortest caller witness per candidate. Never join edges across generations."""
+    paths={}
+    for graph,label in ((live,"current"),(previous,"previous")):
+        reverse=defaultdict(list)
+        for src,dst,_,_ in graph["edges"]:
+            reverse[dst].append(src)
+        seen=set(seeds)
+        queue=deque([[k] for k in sorted(seeds & graph["nodes"].keys())])
+        while queue:
+            path=queue.popleft()
+            if len(path)>3:
+                continue
+            for src in reverse.get(path[0],[]):
+                if src in seen:
+                    continue
+                seen.add(src)
+                new=[src]+path
+                queue.append(new)
+                if src not in paths or len(new)<len(paths[src]["path"]):
+                    paths[src]=dict(path=new,graph=label)
+    ordered=sorted(paths.values(),key=lambda row:(len(row["path"]),row["path"]))
+    return dict(total=len(paths),items=ordered[:40],depth=3)
 
 
 @consistent
@@ -36,6 +63,7 @@ def evolution(index,stamp=""):
     if latest and latest[0][1]==signature:
         latest=latest[1:]
     else:
+        live["created"]=datetime.now(timezone.utc).isoformat(timespec="seconds")
         db.execute("INSERT INTO engineering.observed_graph(snapshot,stamp,data) VALUES(?,?,?)",
                    (graph.snapshot,signature,json.dumps(live)))
         db.execute("DELETE FROM engineering.observed_graph WHERE id NOT IN "
@@ -45,9 +73,16 @@ def evolution(index,stamp=""):
     before,after=({tuple(e[:3]):e for e in item["edges"]} for item in (prior,live))
     introduced=[after[k] for k in after.keys()-before.keys()]
     dropped=[before[k] for k in before.keys()-after.keys()]
+    timeline=[dict(id=seq,snapshot=snap,created=created,count=count)
+              for seq,snap,created,count in db.execute("""
+              SELECT id,snapshot,json_extract(data,'$.created'),
+              (SELECT count(*) FROM json_each(data,'$.nodes'))
+              FROM engineering.observed_graph ORDER BY id DESC LIMIT 8""")]
+    changed={k for k in a.keys()&b.keys() if a[k]!=b[k]}
     return dict(snapshot=graph.snapshot,previous=latest[0][0] if latest else "",count=len(b),
+                timeline=timeline,impact=upstream(prior,live,changed|(a.keys()^b.keys())),
                 added=_slice(b.keys()-a.keys()),removed=_slice(a.keys()-b.keys()),
-                changed=_slice({k for k in a.keys()&b.keys() if a[k]!=b[k]}),
+                changed=_slice(changed),
                 edges_in=_slice(introduced),edges_out=_slice(dropped),warnings=bool(graph.warnings))
 
 
@@ -128,4 +163,6 @@ def correlate(index,key,snapshot,rows,target="",stamp=""):
         else:
             counts[hits[0]["id"]].append(i)
     return dict(snapshot=snapshot,paths=[dict(id=k,cases=v) for k,v in counts.items()],
-                total=len(rows),ambiguous=ambiguous,unmatched=unmatched)
+                total=len(rows),ambiguous=ambiguous,unmatched=unmatched,
+                coverage=dict(hit=sum(bool(c) for c in counts.values()),enumerated=len(paths),
+                              bounded=bool(result["bounded"])))

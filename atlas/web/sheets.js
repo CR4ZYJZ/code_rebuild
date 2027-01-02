@@ -52,6 +52,8 @@ export function sheetEditor({el,api,review}){
     $('shAssign').disabled=!ids.length||saving;
     $('shPreview').disabled=dirty()||!sheet.revision||sheet.stale||saving;
     $('shRead').hidden=!sheet.job||dirty();
+    $('shMove').hidden=!sheet.parents[$('shApproval').value];
+    $('shMove').disabled=$('shPreview').disabled;
     const assigned=new Set(ids.map(k=>state.parts?.[k]||'未分配'));
     $('shHint').textContent=(ids.length?'选区 · '+[...assigned].join('、')+'。':'')+
       (sheet.approved.length?'分配后保存草稿，再核对已确认组。':'请先确认业务组并显示全部成员。');
@@ -271,16 +273,21 @@ export function sheetEditor({el,api,review}){
   }
   $('shApproval').onchange=()=>{sheet.job=sheet.jobs[$('shApproval').value]||'';details();};
   $('shRead').onclick=safely(read);
-  $('shPreview').onclick=safely(async()=>{
+  $('shMove').onclick=safely(()=>preview(true));
+  $('shPreview').onclick=safely(()=>preview(false));
+  async function preview(inherit){
     const group=Number($('shApproval').value),module=$('shModule').value.trim();
     const approved=sheet.approved.find(g=>g.id===group);
     if(dirty()||!approved)return message('请先保存草稿并选择已确认业务组。');
     const parts=approved.keys.map(k=>state.parts?.[k]);
     if(parts.some(p=>!p)||new Set(parts).size<2)return message('请为组内每个函数分配职责，至少两个不同的包。');
     if(!/^[a-z][a-z0-9_]{0,39}$/.test(module))return message('请填写小写字母开头的模块前缀。');
-    const args={keys,revision:sheet.revision,group,module,stamp:sheet.stamp};
+    const args={keys,revision:sheet.revision,group,module,stamp:sheet.stamp,parent:inherit?sheet.parents[group]:''};
     show('隔离分包预览',approved.label+' · 草稿 v'+sheet.revision);
     const plan=await api('sheet_plan',args);
+    if(inherit)paper.append(el('h3','继承 '+args.parent+' · v'+plan.origin.revision+' · 迁移 '+plan.moves.length+' 个函数'),
+      el('p',plan.moves.join('、')),el('small','保留已确认的实现。原副本保留，可从图码同步记录查看。'));
+    else if(sheet.parents[group])paper.append(el('p','从原项目创建，不继承先前副本中的人工编辑。','brCaution'));
     mapping(plan);
     for(const b of plan.blocked)paper.append(el('p',b.id+'　'+b.reason,'brCaution'));
     if(plan.blocked.length)return;
@@ -288,10 +295,10 @@ export function sheetEditor({el,api,review}){
     feedback.textContent=plan.packages.length+' 个包 · '+plan.crossings.length+' 处跨包调用 · 只生成隔离副本，不运行代码';
     confirmAction('确认生成副本',async()=>{
       const created=await api('sheet_create',{...args,preview:plan.preview});
-      sheet.jobs[group]=sheet.job=created.job;details();await read();
+      sheet.parents[group]=sheet.jobs[group]=sheet.job=created.job;details();await read();
       paper.prepend(el('p','副本目录 · '+created.directory));
     });
-  });
+  }
   $('sheetReview').onclick=()=>{
     const ids=members(),entry=ids.includes(focus)?focus:ids[0];
     if(!entry||saving)return;

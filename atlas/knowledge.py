@@ -119,7 +119,12 @@ def _cosine(a,b):
     return sum(x*y for x,y in zip(a,b))/(math.hypot(*a)*math.hypot(*b))
 
 
-def search(index,query="",scope="business",offset=0,stamp="",mode="local",selection="all"):
+def search(index,query="",scope="business",offset=0,stamp="",mode="local",selection="all",packet=None):
+    if selection=="deep":
+        from . import deep
+        if offset<0 or mode!="local":
+            raise ValueError("Offline replay only")
+        return deep.search(index,query.strip(),scope,offset,stamp,packet)
     if selection not in ("all","precise","hybrid","names","summary"):
         raise ValueError("Invalid result selection")
     if scope not in ("business","module") or offset<0 or len(query)>200 or mode not in ("local","models"):

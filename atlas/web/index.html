@@ -53,8 +53,10 @@
     <section class="panRail">
       <div class="panTabs"><button id="panBook">业务知识库</button><button id="panIssues">架构检查</button></div>
       <form id="panAsk"><input id="panQuery" maxlength="200" aria-label="搜索项目知识" placeholder="业务问题、函数或职责"><button>查找</button></form>
+      <input id="panPacket" type="file" accept=".json" hidden>
       <div class="panFilters"><select id="panScope" aria-label="条目类别"></select>
-        <select id="panSelection" aria-label="检索范围"><option value="hybrid">混合检索</option><option value="precise">精选</option><option value="all">全部匹配</option></select>
+        <select id="panSelection" aria-label="检索范围"><option value="hybrid">混合检索</option><option value="precise">精选</option><option value="all">全部匹配</option><option value="deep" hidden>模型融合</option></select>
+        <button id="panImport" title="导入本快照的模型检索记录，仅本机使用">载入证据</button>
         <button id="panLearn" hidden>模型归纳</button><button id="panVector" hidden>向量查找</button></div>
       <small id="panResults"></small><div id="panCards"></div><div id="panNav"></div>
     </section>
@@ -108,7 +110,8 @@
         <small id="shHint"></small>
         <div id="shReviewed"><select id="shApproval" aria-label="已确认业务组"></select>
         <input id="shModule" placeholder="模块名前缀" aria-label="模块前缀" value="feature" maxlength="40">
-        <button id="shPreview">预览隔离分包</button></div>
+        <button id="shPreview">预览隔离分包</button>
+        <button id="shMove" hidden>继承副本再分包</button></div>
         <button id="shRead" hidden>回读副本</button>
       </section>
       <div id="sheetDetails"></div></aside>

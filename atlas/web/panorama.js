@@ -15,7 +15,7 @@ export function installPanorama({el,button,api,understand}){
   const cards=$('panCards'),detail=$('panDetail'),scope=$('panScope'),query=$('panQuery');
   let view,expanded,stamp,serial=0,issues,online,source,anchor,active,offset,selected,bookMode;
   let width=0,height=0,scale=1,x=0,y=0,drag,boxes=[],ratio;
-  let lens=false,only=false;
+  let lens=false,only=false,packet;
   const decisions={new:'待判断',stale:'待复核',priority:'优先核查',accepted:'符合预期'};
   const direction=$('panDirection'),depth=$('panDepth'),selection=$('panSelection');
   const message=t=>{$('panMsg').hidden=!t;$('panMsg').textContent=t;};
@@ -332,6 +332,10 @@ export function installPanorama({el,button,api,understand}){
         why.append(el('p',row.description),el('small','概念相似度 '+row.similarity.toFixed(2)+' · '+row.why.join(' / ')));
         for(const line of row.lines)why.append(act('L'+line,()=>inspect(row.match,line),'panRow'));
       }
+      if(row.rewrite){
+        why.append(el('p','模型检索词 · '+row.rewrite),el('small',row.dense==null?'该函数无向量记录':'向量余弦 '+row.dense.toFixed(3)));
+        if(row.modelSummary)why.append(el('p','模型解释，待核对 · '+row.modelSummary));
+      }
       for(const e of row.support)why.append(act(short(e.source)+' L'+e.line+' → '+short(e.target),
         ()=>inspect(e.source,e.line),'panRow'));
       detail.querySelector('.panInspect').after(why);
@@ -341,7 +345,8 @@ export function installPanorama({el,button,api,understand}){
     message(issues?'正在检查依赖和实现…':'正在读取项目知识…');
     bookMode=mode;
     const data=issues?await request('health',{stamp,kind:scope.value,offset:start}):
-      await request('knowledge',{stamp,query:query.value,scope:scope.value,offset:start,mode,selection:selection.value});
+      await request('knowledge',{stamp,query:query.value,scope:scope.value,offset:start,mode,selection:selection.value,
+        ...(selection.value==='deep'?{packet}:{})});
     message('');
     $('panResults').textContent=issues?'共 '+data.total+' 条建议 · 待复核 '+(data.states.stale||0):
       data.count+' 张知识卡 · '+(selection.value==='precise'&&query.value.trim()?'精选 '+data.total+' / '+data.candidates:'匹配 '+data.total)+
@@ -350,7 +355,9 @@ export function installPanorama({el,button,api,understand}){
       $('panResults').textContent='混合 · '+data.total+' 张卡 / '+data.candidates+' 个函数'+(data.limited?' · 精排前 160':'')+
         (data.documents?' · 新建 '+data.documents+' 条摘要':'');
     if(data.cached)$('panResults').textContent+=' · 已复用';
-    $('panVector').hidden=issues||!online||!data.vectorized;
+    if(data.deep)$('panResults').textContent=data.deep==='fallback'?'问题未收录，使用本地混合检索 · '+data.total+' 张卡':
+      '模型融合 · '+data.total+' 张卡 · '+data.scored+' 个向量分数'+(data.limited?' · 每路前 15':'');
+    $('panVector').hidden=issues||!online||!data.vectorized||!!data.deep;
     cards.replaceChildren();
     for(const row of issues?data.items:data.hits){
       const b=act('',async()=>{
@@ -373,7 +380,7 @@ export function installPanorama({el,button,api,understand}){
     if(mode==='models'&&!data.records.some(r=>['live','cache'].includes(r.state)))message('向量服务不可用，正在展示本地检索结果。');
   }
   async function switchMode(audit){
-    issues=audit;selection.hidden=issues;
+    issues=audit;selection.hidden=issues;$('panImport').hidden=issues;
     $('panBook').classList.toggle('panOn',!issues);
     $('panIssues').classList.toggle('panOn',issues);
     $('panAsk').hidden=issues;$('panLearn').hidden=issues||!online;
@@ -390,6 +397,20 @@ export function installPanorama({el,button,api,understand}){
   $('panPathOnly').onclick=run(()=>{only=!only;return refresh();});
   direction.onchange=depth.onchange=run(()=>refresh());
   $('panAsk').onsubmit=run(e=>{e.preventDefault();return list(0,true);});
+  $('panImport').onclick=()=>$('panPacket').click();
+  $('panPacket').onchange=run(async()=>{
+    const file=$('panPacket').files[0];$('panPacket').value='';
+    if(!file)return;
+    if(file.size>100000)return message('请选择单个项目的模型记录文件。');
+    const next=JSON.parse(await file.text());
+    await request('knowledge',{stamp,query:'',selection:'deep',packet:next});
+    packet=next;
+    selection.querySelector('[value=deep]').hidden=false;
+    selection.value='deep';
+    if(!packet.questions.some(row=>row.query===query.value))query.value=packet.questions[0]?.query||'';
+    await list(0,true);
+    message('已载入 '+packet.questions.length+' 个固定问题 · 本地回放，来源需自行核验');
+  });
   $('panLearn').onclick=run(async()=>{
     if(!confirm('发送固定公开工单和模型摘要给 DeepSeek 和百炼，可能计费。不会发送人工校正。'))return;
     message('正在核对模型引用和向量…');
@@ -405,6 +426,7 @@ export function installPanorama({el,button,api,understand}){
   }
   $('panCollapse').onclick=run(reset);
   async function init(){
+    packet=undefined;selection.querySelector('[value=deep]').hidden=true;
     detail.replaceChildren();cards.replaceChildren();query.value='';stamp='';view=null;
     direction.value='both';depth.value='2';selection.value='hybrid';
     $('panIssues').textContent='架构检查';
@@ -424,6 +446,16 @@ export function installPanorama({el,button,api,understand}){
     const text=data.previous?'从 '+data.previous.slice(0,10)+' 到 '+data.snapshot.slice(0,10):'已保存首个架构快照';
     detail.replaceChildren(el('h2','架构演化'),el('p',text),el('small',data.count+' 个函数 · 与上次查看时的快照对照'));
     if(data.warnings)detail.append(el('p','存在未解析的文件，请核对变化。'));
+    detail.append(el('h3','观察时间线 · UTC'));
+    for(const item of data.timeline)detail.append(el('p','#'+item.id+' · '+(item.created?.slice(0,19).replace('T',' ')||'早期记录')+
+      ' · '+item.snapshot.slice(0,8)+' · '+item.count+' 函数','shMember'));
+    detail.append(el('h3','可能受影响的调用者 · '+data.impact.total),
+      el('small','沿同一版本的调用边回查三跳，最多显示 40 条。属于静态估计。'));
+    for(const item of data.impact.items){
+      const label=(item.graph==='current'?'当前':'上次')+' · '+item.path.map(short).join(' → ');
+      const node=item.graph==='current'?act(label,()=>choose(item.path[0]),'panRow'):el('p',label,'shMember');
+      node.title=item.path.join(' → ');detail.append(node);
+    }
     for(const [key,title] of Object.entries({added:'新增函数',changed:'实现或契约变化',removed:'移除函数',edges_in:'新增调用点',edges_out:'移除调用点'})){
       const changes=data[key];
       detail.append(el('h3',title+'　'+changes.total));

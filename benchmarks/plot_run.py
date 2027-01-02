@@ -41,19 +41,11 @@ def verify(folder):
     print(folder.name,summary)
 
 
-def run():
-    if git("status","--porcelain"):
-        raise ValueError("Clean checkout required")
+def stage(root):
     spec=load(SPEC)
     dist=distribution("matplotlib")
     if dist.version!=spec["version"]:
         raise ValueError("Distribution mismatch")
-    name=datetime.now(timezone.utc).strftime("plot-%Y%m%dT%H%M%SZ")
-    print(name,flush=True)
-    folder=ROOT/"benchmarks/runs"/name
-    folder.mkdir(parents=True)
-    storage=ROOT/".local"/name
-    root=storage/"source"
     root.mkdir(parents=True)
     for p in dist.files:
         if p.parts[0]!="matplotlib" or p.suffix!=".py" or "tests" in p.parts or "__pycache__" in p.parts:
@@ -66,6 +58,18 @@ def run():
             out.write(p.locate().read_bytes())
     if study.inventory(root)!=spec["digest"] or len(list(root.rglob("*.py")))!=spec["files"]:
         raise ValueError("Input mismatch")
+
+
+def run():
+    if git("status","--porcelain"):
+        raise ValueError("Clean checkout required")
+    name=datetime.now(timezone.utc).strftime("plot-%Y%m%dT%H%M%SZ")
+    print(name,flush=True)
+    folder=ROOT/"benchmarks/runs"/name
+    folder.mkdir(parents=True)
+    storage=ROOT/".local"/name
+    root=storage/"source"
+    stage(root)
     meta=dict(format="plot/1",revision=git("rev-parse","HEAD"),dirty=False,inputs=study.base.inputs(),
               start=utc(),python=sys.version,spec=sha(SPEC))
     raw,summary={},{}

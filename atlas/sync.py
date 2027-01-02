@@ -195,3 +195,37 @@ def apply(index,job,stamp,module,preview,layout="keep"):
         index.db.execute("BEGIN IMMEDIATE")
         current(index)
         return _repack(index,job,stamp,module,preview,layout)
+
+def redistribute(index,job,business,parts):
+    """Regroup accepted definitions. The file header belongs to the package, not a function."""
+    scan,data=_compare(index,job)
+    if not data or scan["blocked"] or scan["dirty"] or memory.frozen(index,data["nodes"]):
+        raise ValueError("Resolve conflicts before reassignment")
+    if (scan.get("business")!=business or not scan.get("parts") or data["links"]
+            or set(parts)!=set(scan["nodes"]) or parts==scan["parts"]):
+        raise ValueError("Select a changed, complete partition of the same approved group")
+    blocks={}
+    header='"""Extracted implementations. Public entry points stay in the source modules."""\n\n\n'
+    for folder,text in data["handlers"].items():
+        defs,_=features.layout(text,folder)
+        lines=sandbox.physical_lines(text)
+        keys=sorted((k for k,loc in scan["mapping"].items()
+                     if sandbox.slot(loc.split("::")[0],scan["module"],scan["parts"])==folder),
+                    key=lambda k:defs[scan["nodes"][k]["handler"]].lineno)
+        starts=[defs[scan["nodes"][k]["handler"]].lineno-1 for k in keys]+[len(lines)]
+        if "".join(lines[:starts[0]])!=header:
+            raise ValueError("Cannot attribute package header changes")
+        for k,start,end in zip(keys,starts,starts[1:]):
+            blocks[k]=lines[start:end]
+    files={}
+    for k in sorted(parts):
+        parent=Path(k.split("::")[0]).parent
+        dest=(parent/parts[k]).as_posix()
+        lines=files.setdefault(dest,sandbox.physical_lines(header))
+        if not lines[-1].endswith(("\n","\r")):
+            lines[-1]+="\n"
+        data["nodes"][k]["line"]=len(lines)+1
+        lines.extend(blocks[k])
+    data["handlers"]={k:"".join(v) for k,v in files.items()}
+    data["plan"]["parts"]=parts
+    return data,sorted(k for k in parts if scan["parts"][k]!=parts[k]),scan["stamp"]

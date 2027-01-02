@@ -51,15 +51,18 @@ def _scope(index,keys,stamp):
               for g in view["groups"].values() if g["kind"]=="manual" and set(g["keys"])<=owner.keys()
               and level=="function" and 2<=len(g["keys"])<=24]
     jobs={}
+    parents={}
     if row and not stale and approved:
-        for job,gid,version in index.db.execute("""
-                SELECT j.job,json_extract(g.record,'$.plan.business.id'),json_extract(g.record,'$.plan.business.version')
+        for job,revision,gid,version in index.db.execute("""
+                SELECT j.job,j.revision,json_extract(g.record,'$.plan.business.id'),json_extract(g.record,'$.plan.business.version')
                 FROM sheet_jobs j JOIN sandbox_graphs g ON g.job=j.job AND g.revision=1
-                WHERE j.scope=? AND j.revision=? ORDER BY j.rowid""",(scope,row["revision"])):
+                WHERE j.scope=? AND j.revision<=? ORDER BY j.rowid""",(scope,row["revision"])):
             if any(g["id"]==gid and g["version"]==version for g in approved):
-                jobs[str(gid)]=job
+                parents[str(gid)]=job
+                if revision==row["revision"]:
+                    jobs[str(gid)]=job
     return dict(scope=scope,stamp=view["stamp"],evidence=evidence,level=level,layout=layout,nodes=rows,
-                approved=approved,jobs=jobs,job=jobs.get(str(approved[0]["id"]),"") if approved else "",
+                approved=approved,parents=parents,jobs=jobs,job=jobs.get(str(approved[0]["id"]),"") if approved else "",
                 edges=list(edges.values()),outside=outside,revision=row["revision"] if row else 0,stale=stale,
                 drawing=json.loads(row["drawing"]) if row and not stale else None)
 
@@ -106,7 +109,7 @@ def save(index,keys,stamp,revision,drawing):
         return dict(revision=revision+1,stamp=stamp)
 
 
-def package(index,keys,stamp,revision,group,module,preview=None):
+def package(index,keys,stamp,revision,group,module,preview=None,parent=""):
     """A saved layout proposes physical destinations, never approval or changed business edges."""
     from . import sandbox
     with index.db:
@@ -121,12 +124,18 @@ def package(index,keys,stamp,revision,group,module,preview=None):
             raise ValueError("Assign each approved function")
         parts={k:assignments[k] for k in item["keys"]}
         args=(index,item["entry"],item["keys"],module)
-        plan=sandbox._prepare(*args,business=item,parts=parts)[0]
-        token=fingerprint([stamp,revision,scope["scope"],scope["evidence"],plan["stamp"]])
+        prior,moves,base=None,[],""
+        if parent:
+            from .sync import redistribute
+            if parent!=scope["parents"].get(str(group)):
+                raise ValueError("Outdated parent")
+            prior,moves,base=redistribute(index,parent,item,parts)
+        plan=sandbox._prepare(*args,business=item,parts=parts,prior=prior)[0]
+        token=fingerprint([stamp,revision,scope["scope"],scope["evidence"],plan["stamp"],base])
         if preview is None:
-            return dict(plan,preview=token)
+            return dict(plan,preview=token,moves=moves)
         if preview!=token or plan["blocked"]:
             raise ValueError("Stale or blocked plan")
-        result=sandbox._create(*args,plan["stamp"],business=item,parts=parts)
+        result=sandbox._create(*args,plan["stamp"],business=item,parts=parts,prior=prior)
         index.db.execute("INSERT INTO sheet_jobs VALUES(?,?,?)",(scope["scope"],revision,result["job"]))
         return result

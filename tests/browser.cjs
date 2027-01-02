@@ -55,7 +55,12 @@ async function run() {
     await $('#panWorld .panModule').filter({hasText:'actions.py'}).locator('.panFold').first().click();
     await $('#panWorld .panFeature').nth(3).waitFor();
     await $('#panQuery').fill('工单审核流程');
-    await $('#panAsk button').first().click();
+    const packet={snapshot:"40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+      questions:[{query:"工单审核流程",rewrite:"review_ticket",scores:{"review.py::review_ticket":.7}}],summaries:{}};
+    await $('#panPacket').setInputFiles({name:'mock.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(packet))});
+    await $('.panRationale').filter({hasText:'向量余弦 0.700'}).waitFor();
+    await $('#panSelection').selectOption('hybrid');
+    await $('#panResults').filter({hasText:'混合 ·'}).waitFor();
     await $('#panWorld .panFunction').filter({hasText:'review_ticket'}).waitFor();
     await $('.panRationale').filter({hasText:'概念相似度'}).waitFor();
     await $('#branchOpen').click();
@@ -310,6 +315,12 @@ async function run() {
     await $('#shState').filter({hasText:/与登记图一致/}).waitFor();
     await $('#shDone').click();await $('#sheetClose').click();await $('#sheetOpen').click();
     await $('#shRead').click();await $('#shState').filter({hasText:/与登记图一致/}).waitFor();
+    await $('#shDone').click();
+    await piece('notify').click();await $('#shPart').fill('notification');await $('#shAssign').click();
+    await $('#sheetSave').click();await $('#sheetNotice').filter({hasText:/已保存/}).waitFor();
+    await $('#shMove').click();
+    await $('#shReviewBody h3').filter({hasText:'迁移 1 个函数'}).waitFor();
+    await $('#shConfirm').click();await $('#shState').filter({hasText:/与登记图一致/}).waitFor();
     await $('#shDone').click();await $('#sheetClose').click();await $('#panClose').click();
     await $('#boundaryCenter').click();
     await $('#boundaryQuestion').fill('工单审核流程');
@@ -363,8 +374,8 @@ async function run() {
     await $('#labClose').click();
     await $('#syncCenter').click();
     await $('#syncGraph').waitFor();
-    assert.equal(await $('#syncJob option').count(),4);
-    assert.equal(await $('#syncJob option').filter({hasText:'feature-'}).count(),1);
+    assert.equal(await $('#syncJob option').count(),5);
+    assert.equal(await $('#syncJob option').filter({hasText:'feature-'}).count(),2);
     assert.equal(await $('#syncJob option').filter({hasText:'reviewed-'}).count(),1);
     await $('#link2').click();
     await $('#linkApply').waitFor();

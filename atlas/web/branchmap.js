@@ -16,6 +16,11 @@ export function branches({el,act,request}){
       if(f.size>8388608)throw Error('仅支持 8 MB 以内的 raw.json');
       const data=JSON.parse(await f.text());
       if(id!==version)return;
+      if(data.entry===key&&data.snapshot===result.snapshot&&Array.isArray(data.rows)){
+        record=data.rows;await compare();
+        if(data.dropped)status.textContent+=' · 另丢弃 '+data.dropped;
+        return;
+      }
       const run=[data,...Object.values(data)].find(d=>d?.snapshot===result.snapshot&&d?.baseline?.rows);
       if(!run)throw Error('找不到当前源码快照的基线记录。');
       record=run.baseline.rows.map((r,i)=>({trace:r.trace,direct:r.direct,branches:r.branches,
@@ -28,7 +33,8 @@ export function branches({el,act,request}){
     const data=await request('correlate',{key,target:result.target,stamp,snapshot:result.snapshot,rows:record});
     if(id!==version)return;
     observed=new Map(data.paths.map(p=>[p.id,p.cases]));
-    status.textContent='基线 '+data.total+' 例 · 未匹配 '+data.unmatched.length+' · 歧义 '+data.ambiguous.length;
+    status.textContent='基线 '+data.total+' 例 · 未匹配 '+data.unmatched.length+' · 歧义 '+data.ambiguous.length+
+      ' · 已观测路径 '+data.coverage.hit+'/'+data.coverage.enumerated+(data.coverage.bounded?'（截断）':'');
     await draw();
   }
   async function inspect(s,path,b){
