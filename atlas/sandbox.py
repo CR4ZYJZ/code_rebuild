@@ -115,7 +115,7 @@ def physical_lines(source):
     return io.StringIO(source,newline="").readlines()
 
 
-def transfer(source,path,node,module):
+def transfer(source,path,node,module,base=None):
     fn, params, deps = locate(path,source,node)
     parts = fn.name.strip("_").split("_")
     stem = Path(path).stem.strip("_").lower() or "module"
@@ -124,7 +124,9 @@ def transfer(source,path,node,module):
         name = "private"+name[:1].upper()+name[1:]
     if not name.isidentifier() or not name.isascii():
         raise Unsupported("无法生成实现名称")
-    package = Path(path).parent
+    folder = Path(path).parent
+    package = Path(base) if base is not None else folder
+    levels = len(folder.relative_to(package).parts)
     file = (package/module/"handler.py").as_posix()
     call = params+["_atlas_get_"+d+"=lambda: "+d for d in deps]
     bindings = (", *, "+", ".join("_atlas_get_"+d for d in deps)) if deps else ""
@@ -146,6 +148,8 @@ def transfer(source,path,node,module):
     binding = f"{module}.handler import {name} as _atlas_impl"
     body = (f"if __package__:\n    from .{binding}\nelse:\n    from {binding}\n"
             f"return _atlas_impl({arguments})")
+    if levels:
+        body = "from "+"."*(levels+1)+binding+f"\nreturn _atlas_impl({arguments})"
     statements = fn.body[len(doc):]
     fn.body = doc+ast.parse(body).body
     code = ast.unparse(fn)
@@ -174,26 +178,36 @@ def slot(path,module,split):
     return (folder.parent/folder.name[len(prefix):]).as_posix()
 
 
-def _prepare(index,key,keys,module,prior=None,business=None,parts=None):
+def _prepare(index,key,keys,module,prior=None,business=None,parts=None,shared=False):
     if prior:
         business=prior["plan"].get("business")
         parts=prior["plan"].get("parts")
+        shared="relocation" in prior["plan"]
     if parts is not None and (not business or set(parts)!=set(keys)
             or any(not isinstance(v,str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,29}",v)
-                   for v in parts.values()) or len(set(parts.values()))<2):
+                   for v in parts.values()) or (not shared and len(set(parts.values()))<2)):
         raise ValueError("Each reviewed function needs one valid part")
     if (not isinstance(keys,list) or not 1<=len(keys)<=24 or not all(isinstance(k,str) for k in keys)
             or len(keys)!=len(set(keys)) or not re.fullmatch(r"[a-z][a-z0-9_]{0,39}",module)):
         raise ValueError("Invalid selection")
     allowed = {n["id"] for n in index.graph(key,"both",3,75)["nodes"]}
-    if not set(keys)<=allowed or not index.matches_disk():
+    if (not shared and not set(keys)<=allowed) or not index.matches_disk():
         raise ValueError("Unrelated or modified source")
     original = tree(index)
     destination = "_atlas_"+module
     protected = memory.frozen(index,keys)
     blocked,code,helpers,rewrites,dependencies,mapping = [],{},{},{},{},{}
     existing = {p.casefold() for p in original}
-    for uid in sorted(keys):
+    move = None
+    if shared:
+        if not business or set(business["keys"])!=set(keys) or not parts:
+            raise ValueError("Missing approved relocation")
+        from . import relocate
+        try:
+            move = relocate.boundary(index,original,keys,module,parts)
+        except Unsupported as exc:
+            blocked.append(dict(id=key,reason=str(exc)))
+    for uid in sorted(keys) if not blocked else []:
         node = index.node(uid)
         path = node["path"]
         try:
@@ -201,7 +215,8 @@ def _prepare(index,key,keys,module,prior=None,business=None,parts=None):
                 raise Unsupported("已确认的冻结约束，需先复核工程记忆")
             raw = original[path]
             source = raw.decode("utf8")
-            item = transfer(source,path,node,destination+("__"+parts[uid] if parts else ""))
+            item = transfer(source,path,node,destination+("__"+parts[uid] if parts else ""),
+                            move["base"] if move else None)
             file = item["file"]
             base = Path(file).parent.as_posix().casefold()
             if (base+".py" in existing or any(p.startswith(base+"/") for p in existing)
@@ -234,10 +249,15 @@ def _prepare(index,key,keys,module,prior=None,business=None,parts=None):
         try:
             nodes = features.package(index,module,original,code,mapping,dependencies,
                                      prior["nodes"] if prior else None)
+            if move:
+                move["ports"]=relocate.ports(index,original,dependencies)
             if business:
                 for name in [k for k in code if k.endswith("/node.json")]:
                     manifest=json.loads(code[name])
                     manifest["business"]=business
+                    if move:
+                        manifest["relocation"]=dict(move,ports=[p for p in move["ports"]
+                                                               if p["source"] in manifest["nodes"]])
                     if parts:
                         manifest["part"]=parts[next(iter(manifest["nodes"]))]
                     code[name]=json.dumps(manifest,ensure_ascii=False,indent=2)+"\n"
@@ -291,6 +311,8 @@ def _prepare(index,key,keys,module,prior=None,business=None,parts=None):
         if not blocked:
             from .migration import schedule
             plan["migration"]=schedule(plan["packages"],plan["crossings"])
+    if move:
+        plan["relocation"]=move
     if prior and "arrangement" in prior:
         plan["arrangement"] = prior["arrangement"]
     plan["stamp"] = fingerprint(plan)
@@ -306,12 +328,12 @@ def create(index,key,keys,module,stamp):
     return _create(index,key,keys,module,stamp)
 
 
-def _create(index,key,keys,module,stamp,prior=None,business=None,parts=None):
+def _create(index,key,keys,module,stamp,prior=None,business=None,parts=None,shared=False):
     with index.db:
         if not index.db.in_transaction:
             index.db.execute("BEGIN IMMEDIATE")
         current(index)
-        plan,original,code,nodes = _prepare(index,key,keys,module,prior,business,parts)
+        plan,original,code,nodes = _prepare(index,key,keys,module,prior,business,parts,shared)
         if plan["blocked"] or plan["stamp"]!=stamp:
             raise ValueError("Preview changed or blocked")
         parent = index.cache/"sandboxes"

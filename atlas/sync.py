@@ -59,6 +59,8 @@ def _compare(index,job):
     business=plan.get("business")
     if business:
         result["business"]=business
+        if "relocation" in plan:
+            result["relocation"]=plan["relocation"]
         if "parts" in plan:
             result.update(parts=plan["parts"],crossings=plan["crossings"],packages=plan.get("packages",[]))
         try:
@@ -220,6 +222,8 @@ def redistribute(index,job,business,parts):
     files={}
     for k in sorted(parts):
         parent=Path(k.split("::")[0]).parent
+        if "relocation" in data["plan"]:
+            parent=Path(data["plan"]["relocation"]["base"])
         dest=(parent/parts[k]).as_posix()
         lines=files.setdefault(dest,sandbox.physical_lines(header))
         if not lines[-1].endswith(("\n","\r")):
