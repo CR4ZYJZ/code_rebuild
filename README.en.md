@@ -2,6 +2,14 @@
 
 [简体中文](README.md) · English quick start and interface overview. The full design and pilot notes are in Chinese.
 
+## Open an unfamiliar Python project offline
+
+Run `python -m atlas.desktop "/path/to/source"` with Python 3.10+ and open the printed loopback address. Omit the path to try the ticket sample. Follow calls, compare candidate functions and inspect the implementation and its conditions. Default mode keeps readable source and question history in a local cache. Add `--private` for a read-only, in-memory project session. [Windows x64 build](windows/README.md) includes `CodeAtlas.exe` and `CodeAtlas-Private.exe`.
+
+The first graph needs no API key or pretrained model. Local analysis uses Python syntax, indexed call sites, a bilingual vocabulary and rule-based descriptions. Dynamic dispatch may be missing. Cloud consultation is optional, separately launched, and subject to per-project review and a request limit. [Privacy and runtime checks](docs/adr/0020-privacy.md) · [Unseen projects and repeatability](evidence/desktop.md)
+
+![Ticket approval workflow with source citations](docs/images/desktop.png)
+
 ## Replay a real review without API keys
 
 Run `python -m atlas` in the checkout. In **项目全景与知识库**, use **载入证据** to load the [ticket model packet](evidence/deep-20270102T013300Z/tickets.json). Open **分支对照** and use **对照运行轨迹** to compare the [three recorded cases](evidence/replay-20270102T013304Z/tickets-trace.json) with candidate paths. To regenerate that trace in a disposable copy, run `python -B -m benchmarks.capture_tickets`.

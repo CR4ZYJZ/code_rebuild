@@ -1,27 +1,31 @@
 # Code Atlas · 代码图谱工作台
 
-[English](README.en.md) · [目标与进度](docs/roadmap.md) · [总体设计 v1.2](docs/superpowers/specs/2026-12-29-graph-engineering-design.md) · [研究记录](evidence/README.md) · [参与开发](CONTRIBUTING.md)
+[English](README.en.md) · [目标与进度](docs/roadmap.md) · [总体设计 v1.3](docs/superpowers/specs/2026-12-29-graph-engineering-design.md) · [研究记录](evidence/README.md) · [参与开发](CONTRIBUTING.md)
 
 提问“工单审核流程”，沿权限判断、通过或驳回、记录与通知逐层展开，点行号核对源码。可以按共同写入、业务概念和调用关系选出跨文件的实现，先预览变更，再生成隔离副本供人工核验。原项目保持只读。
 
-![本机工作台展示工单流程，复用了 DeepSeek 与百炼缓存](docs/images/business-flow.png)
+![Windows 桌面的工单审核流程，条件分支可展开到调用行](docs/images/desktop.png)
+
+**首次分析陌生 Python 项目可以断网。** 解析器把函数和调用点存入本地 SQLite，客户端按模块或业务职责浏览。输入 `review_ticket → read_roles`，就能沿两跳调用核对权限读取。静态图保留未解析位置，不保证覆盖运行时分派。
+
+[桌面使用指南](docs/adr/0019-desktop.md) · [离线、隐私、环境与模型授权](docs/adr/0020-privacy.md) · [首次打开与陌生项目评测](evidence/desktop.md)
 
 <a id="quickstart"></a>
 ## 本地运行
 
-需要 Git 和 Python 3.10+，应用仅使用标准库和本地静态文件。已实测 Windows 上的 CPython 3.10.4。
+**Windows x64 便携包** 需要 WebView2 Runtime 和 .NET Framework 4.8。按[构建指南](windows/README.md)生成 ZIP 并完整解压。双击 `CodeAtlas.exe` 打开工单，点左上角项目名选择本机目录。敏感工程请直接双击 `CodeAtlas-Private.exe`，只在内存里建图。仓库提供构建脚本，未提交二进制包。
+
+**源码方式** 需要 Git 和 Python 3.10+。基础分析只使用标准库和本地静态文件。
 
 ```sh
 git clone https://github.com/CR4ZYJZ/code_rebuild.git
 cd code_rebuild
-python -m atlas
+python -m atlas.desktop
 ```
 
-用浏览器打开终端打印的 [本机地址](http://127.0.0.1:8765)，用 Ctrl+C 停止。端口忙时加 `--port 0`。在本仓库目录执行以下命令可分析另一份获准读取的 Python 源码，路径指向导入根目录。
+使用终端打印的本机地址，按 Ctrl+C 停止。要直接分析获准读取的项目，使用 `python -m atlas.desktop "/path/to/python-source"`。私密模式追加 `--private`，不读取持久项目历史，关闭后丢弃内存索引和问答。日常模式会缓存可读源码，请保护本机缓存。两种模式都无需密钥。
 
-```sh
-python -m atlas "/path/to/python-source" --port 0
-```
+点 **完整工作台** 可进入以下高级功能，也可以运行 `python -m atlas "/path/to/python-source" --port 0`。如需用自己的账号咨询候选入口，按[项目授权指南](docs/adr/0020-privacy.md)单独启用。
 
 ### 用工单试一次审查
 

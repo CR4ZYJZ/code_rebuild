@@ -1,0 +1,61 @@
+{
+  "archive": "CodeAtlas-b2436a8-win-x64.zip",
+  "sha256": "113798c1276cbeabc3b454dd554e004e4ec97b0aeaa10471a5bae02a9cc510d3",
+  "bytes": 12019630,
+  "release": {
+    "source": "b2436a8e9393f4f65eeb13f77509ca7e7cf04ea4",
+    "architecture": "x64",
+    "inputs": {
+      "python-3.13.17-embed-amd64.zip": "9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38",
+      "microsoft.web.webview2.1.0.2903.40.nupkg": "ef128016dd1e51c59178c827ed5b8aa3322c57afa8675d930f8109505542ad74"
+    },
+    "trial": false
+  },
+  "runtime": {
+    "python": "3.13.17",
+    "sqlite": "3.50.4",
+    "isolated": true
+  },
+  "native": {
+    "passed": [
+      "ticket",
+      "packet",
+      "default-offline",
+      "line10",
+      "forged-folder-blocked",
+      "origin-policy",
+      "picker-cancelled",
+      "switch",
+      "sample",
+      "classic",
+      "return",
+      "recent"
+    ],
+    "error": "",
+    "browser": "159.0.4402.78",
+    "childExited": true,
+    "childExitCode": 0
+  },
+  "privacy": {
+    "passed": [
+      "ticket",
+      "packet",
+      "in-private",
+      "private-controls",
+      "private-storage",
+      "private-project",
+      "no-history"
+    ],
+    "error": "",
+    "browser": "159.0.4402.78",
+    "childExited": true,
+    "childExitCode": 0
+  },
+  "workspaceUnchanged": true,
+  "privateStartup": true,
+  "productionRestored": true,
+  "privateProfile": true,
+  "bundleUnchanged": true,
+  "fixtureUnchanged": true,
+  "elapsedMs": 20610
+}
