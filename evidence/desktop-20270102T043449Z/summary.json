@@ -1,0 +1,378 @@
+{
+  "tickets": {
+    "files": 3,
+    "functions": 8,
+    "calls": 8,
+    "layers": {
+      "project": 1,
+      "module": 3,
+      "file": 3,
+      "business": 1,
+      "function": 8
+    },
+    "indexBytes": 421888,
+    "gates": {
+      "snapshot": true,
+      "full": true,
+      "restart": true,
+      "incremental": true,
+      "witness": true,
+      "cache": true,
+      "local": true,
+      "packet": true,
+      "isolated": true,
+      "executed": true,
+      "matched": true
+    },
+    "scores": {
+      "known": {
+        "names": {
+          "positive": 5,
+          "missing": 0,
+          "top1": 0,
+          "top5": 0,
+          "mrr5": 0.0,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 0.3413,
+          "warmMs": null
+        },
+        "hybrid": {
+          "positive": 5,
+          "missing": 0,
+          "top1": 5,
+          "top5": 5,
+          "mrr5": 1.0,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 0.4066,
+          "warmMs": null
+        },
+        "agent": {
+          "positive": 5,
+          "missing": 0,
+          "top1": 5,
+          "top5": 5,
+          "mrr5": 1.0,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 4.1653,
+          "warmMs": 3.6921
+        },
+        "replay": {
+          "positive": 5,
+          "missing": 0,
+          "top1": 5,
+          "top5": 5,
+          "mrr5": 1.0,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 5.4942,
+          "warmMs": 4.1175
+        }
+      }
+    },
+    "ms": {
+      "cold": 32.47,
+      "warm": 5.88,
+      "incremental": 23.79
+    },
+    "rebuilt": {
+      "project": 1,
+      "module": 3,
+      "file": 3,
+      "business": 1,
+      "function": 8
+    },
+    "reused": 0,
+    "warnings": 0,
+    "cases": 3,
+    "packages": 3,
+    "moved": 0,
+    "ports": 9,
+    "model": 5,
+    "handlers": 8
+  },
+  "django": {
+    "files": 883,
+    "functions": 9122,
+    "calls": 6067,
+    "layers": {
+      "project": 1,
+      "module": 18,
+      "file": 883,
+      "business": 4186,
+      "function": 9122
+    },
+    "indexBytes": 180916224,
+    "gates": {
+      "snapshot": true,
+      "full": true,
+      "restart": true,
+      "incremental": true,
+      "witness": true,
+      "cache": true,
+      "local": true,
+      "packet": true,
+      "isolated": true,
+      "executed": true,
+      "matched": true
+    },
+    "scores": {
+      "known": {
+        "names": {
+          "positive": 5,
+          "missing": 0,
+          "top1": 1,
+          "top5": 1,
+          "mrr5": 0.2,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 2.4571,
+          "warmMs": null
+        },
+        "hybrid": {
+          "positive": 5,
+          "missing": 0,
+          "top1": 5,
+          "top5": 5,
+          "mrr5": 1.0,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 15.7759,
+          "warmMs": null
+        },
+        "agent": {
+          "positive": 5,
+          "missing": 0,
+          "top1": 5,
+          "top5": 5,
+          "mrr5": 1.0,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 70.466,
+          "warmMs": 17.5453
+        },
+        "replay": {
+          "positive": 5,
+          "missing": 0,
+          "top1": 4,
+          "top5": 5,
+          "mrr5": 0.9,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 109.2345,
+          "warmMs": 22.3409
+        }
+      }
+    },
+    "ms": {
+      "cold": 5043840.95,
+      "warm": 4385.97,
+      "incremental": 12265.78
+    },
+    "rebuilt": {
+      "project": 1,
+      "module": 4,
+      "file": 7,
+      "business": 7,
+      "function": 7
+    },
+    "reused": 14184,
+    "warnings": 0,
+    "cases": 8,
+    "packages": 2,
+    "moved": 4,
+    "ports": 10,
+    "model": 10,
+    "handlers": 4
+  },
+  "pandas": {
+    "files": 299,
+    "functions": 7078,
+    "calls": 7791,
+    "layers": {
+      "project": 1,
+      "module": 18,
+      "file": 299,
+      "business": 3196,
+      "function": 7078
+    },
+    "indexBytes": 159334400,
+    "gates": {
+      "snapshot": true,
+      "full": true,
+      "restart": true,
+      "incremental": true,
+      "witness": true,
+      "cache": true,
+      "local": true,
+      "packet": true,
+      "isolated": true,
+      "executed": true,
+      "matched": true
+    },
+    "scores": {
+      "known": {
+        "names": {
+          "positive": 12,
+          "missing": 0,
+          "top1": 3,
+          "top5": 5,
+          "mrr5": 0.333333,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 1.4788,
+          "warmMs": null
+        },
+        "hybrid": {
+          "positive": 12,
+          "missing": 0,
+          "top1": 9,
+          "top5": 10,
+          "mrr5": 0.791667,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 59.6668,
+          "warmMs": null
+        },
+        "agent": {
+          "positive": 12,
+          "missing": 0,
+          "top1": 9,
+          "top5": 10,
+          "mrr5": 0.791667,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 104.6176,
+          "warmMs": 14.8652
+        },
+        "replay": {
+          "positive": 12,
+          "missing": 0,
+          "top1": 10,
+          "top5": 11,
+          "mrr5": 0.875,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 104.1745,
+          "warmMs": 14.0459
+        }
+      }
+    },
+    "ms": {
+      "cold": 91678.93,
+      "warm": 3681.95,
+      "incremental": 5888.14
+    },
+    "rebuilt": {
+      "project": 1,
+      "module": 1,
+      "file": 1,
+      "business": 1,
+      "function": 1
+    },
+    "reused": 10587,
+    "warnings": 0,
+    "cases": 6,
+    "packages": 2,
+    "moved": 2,
+    "ports": 9,
+    "model": 10,
+    "handlers": 2
+  },
+  "plot": {
+    "files": 154,
+    "functions": 5652,
+    "calls": 4718,
+    "layers": {
+      "project": 1,
+      "module": 84,
+      "file": 154,
+      "business": 2634,
+      "function": 5652
+    },
+    "indexBytes": 113790976,
+    "gates": {
+      "snapshot": true,
+      "full": true,
+      "restart": true,
+      "incremental": true,
+      "witness": true,
+      "cache": true,
+      "local": true,
+      "packet": true,
+      "isolated": true,
+      "executed": true,
+      "matched": true
+    },
+    "scores": {
+      "known": {
+        "names": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 0,
+          "top5": 0,
+          "mrr5": 0.0,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 0.5772,
+          "warmMs": null
+        },
+        "hybrid": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 1,
+          "top5": 1,
+          "mrr5": 0.1,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 19.751,
+          "warmMs": null
+        },
+        "agent": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 1,
+          "top5": 1,
+          "mrr5": 0.1,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 48.3808,
+          "warmMs": 9.8186
+        },
+        "replay": {
+          "positive": 10,
+          "missing": 0,
+          "top1": 5,
+          "top5": 8,
+          "mrr5": 0.633333,
+          "negative": 1,
+          "abstained": 1,
+          "medianMs": 79.6779,
+          "warmMs": 9.9093
+        }
+      }
+    },
+    "ms": {
+      "cold": 42641.96,
+      "warm": 2369.87,
+      "incremental": 5431.21
+    },
+    "rebuilt": {
+      "project": 1,
+      "module": 20,
+      "file": 31,
+      "business": 66,
+      "function": 83
+    },
+    "reused": 8324,
+    "warnings": 0,
+    "cases": 6,
+    "packages": 2,
+    "moved": 0,
+    "ports": 7,
+    "model": 10,
+    "handlers": 2
+  }
+}

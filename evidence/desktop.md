@@ -17,6 +17,8 @@
 
 [六次逐次记录](cold-20270102T040814Z/raw.json) · [环境与来源](cold-20270102T040814Z/manifest.json) · [一致性汇总](cold-20270102T040814Z/summary.json) · [独立进程脚本](../benchmarks/cold_worker.py)
 
+发布前又用修复后的 Windows 包重复了两轮。每个项目累计 9 次打开，除了时间，记录的图和追踪指标全部一致。[发布前复核](#发布前复核)保留了一次异常计时和后续独立重跑的结果。
+
 ## 在没有见过的项目里找业务入口
 
 [清单](../benchmarks/unfamiliar.json) 在提交 `010c1b5` 固定，SHA-256 为 `3f362c38ed4b21671564f98d38dd1b0a97789ea1f726096d448181ba927be081`。每个项目 10 个业务意图，每条有中英两个说法和一个目标函数，每种语言另有两道无关问题。只在四项目首次验证完成后对这套清单做第一次评测。实验顺序和上一批次的摘要写在[实验清单](holdout-20270102T032021Z/manifest.json)。这是开发团队内部事前封存，尚未进行第三方盲标。
@@ -30,6 +32,32 @@
 每题最多取 5 个不同候选，按相对文件路径和限定名精确匹配。目标缺失也计入分母。本次所有标注符号均存在。两种语言共享目标，不能把 40 个问题当作互相独立的 40 个意图。无关问题 `fresco restoration in caves` 误命中 `sklearn/utils/estimator_checks.py::check_n_features_in`。中文跨语言检索仍是短板。留出集已公开，下一轮只能作为回归样本。
 
 [原始问题、结果、耗时与行号](holdout-20270102T032021Z/raw.json) · [分语言分方法得分](holdout-20270102T032021Z/summary.json)
+
+### 模型能从现有候选中找回多少入口
+
+按文件路径和限定名把同一意图的两次本地提问配对。在前五个候选里，5 个目标两种问法都出现，2 个只在中文出现，12 个只在英文出现，还有 1 个两边都缺失。举例来说，中文“生成混淆矩阵”没有返回候选，预写的英文问题把 `confusion_matrix` 排在第一。
+
+[桌面咨询入口](../atlas/web/settings.js)只提供本次本地结果的前五个候选，[服务端](../atlas/advice.py)只接受候选序号或留空。保持这批中文问题和候选不变，即使模型每次都选对，首位命中最多也只有 **7/20**，其中 3 道题根本没有候选可供咨询。这里计算的是这一组候选的上限，没有实际调用模型。前置的问题改写、扩大召回范围或更好的本地跨语言检索才可能改变这个上限。
+
+事后取两种问法各自的前五并集，最多十个候选，可覆盖 19/20 个目标。英文题是在评测前人工提供的，合并后也没有重排到前五。这项分析不能当成机器翻译或大模型的实测命中率。下面的代码可在仓库根目录复核分布，元组依次代表中文、英文是否命中。
+
+```python
+from collections import Counter
+import json
+from pathlib import Path
+data=json.loads(Path("evidence/holdout-20270102T032021Z/raw.json").read_bytes())
+totals=Counter()
+for project,trial in data.items():
+    rows=[r for r in trial["rows"] if r["expected"]]
+    pairs={lang:{r["expected"]:r["agent"]["hits"] for r in rows if r["language"]==lang} for lang in ("zh","en")}
+    zh,en=pairs["zh"],pairs["en"]
+    assert zh.keys()==en.keys() and len(zh)*2==len(rows)
+    assert all(len(page)<=5 for page in [*zh.values(),*en.values()])
+    result=Counter((k in zh[k],k in en[k]) for k in zh)
+    totals.update(result)
+    print(project,result,"empty zh",sum(not page for page in zh.values()))
+print(totals)
+```
 
 ## 四个已知工程对照
 
@@ -77,6 +105,15 @@
 
 [测量程序](../benchmarks/desktop_run.py)及[行为探针](../benchmarks/replay_probe.py)记录调用帧、观察结果、异常、签名、文件摘要和差异摘要。验证了输入目录和分析副本已恢复，副本图回读无漂移，候选确实经过了提取后的实现。pandas 和 Matplotlib 的运行复用本机已安装的原生依赖。脚本针对指定的可信公开输入执行，未运行上游项目完整测试套件。以上 23 组观察不属于新加的 Docker 运行入口。后者仅在[内部夹具](../tests/test_rehearsal.py)检查了测试工作进程、临时依赖、错误路径和确认边界，本机容器引擎没有运行。
 
+## 发布前复核
+
+提交 `dbf28e3` 修复了五个实际问题。折叠一条短分支后，仍可通过长分支看到同一函数。业务邻域中的调用示例和外部调用方列表排除了已判定不可执行的调用。上次工程的索引损坏时，桌面保留原文件并回到工单。私密窗口的目录提示与内存模式一致。隔离测试的摘要纳入了 `unittest.TestCase.subTest` 标识和重复次数，因此同一父测试下少执行一次相同参数的子测试，也会返回 `unverified`。
+
+- [369 项 Python 测试](check-dbf28e3/tests.txt)和[五组界面测试](check-dbf28e3/manifest.json)通过。[桌面图谱](check-dbf28e3/desktop.txt)覆盖上游、下游和双向的不等长汇合与环。[咨询测试](check-dbf28e3/consultation.txt)仅使用本地预设响应。实际 [Windows 普通和私密窗口](windows-dbf28e3/result.json)分别通过 13 项和 8 项检查。
+- 在[首次界面复测](windows-dbf28e3/ui-timeout.json)中，工单完成后，Django 等待后端启动超时，记录只含工单。[单独建缓存重跑](windows-dbf28e3/ui.json)按原顺序完成了四个项目。在等待期间本机时钟发生了长时间跳变。[四项目回归](desktop-20270102T043449Z/raw.json)中的 Django 冷启动、[一次断网复测](cold-20270102T043522Z/raw.json)中的 SciPy 首次测量以及整套 Python 测试的时间都跨过了异常间隔。这些数值按原样保留，不用于速度比较。
+- [四项目汇总](desktop-20270102T043449Z/summary.json)中，32 个正例和 4 个负例的本地及回放前五、节点、引用位置与 `b2436a8` 一致，23 组迁移行为观察均一致。[单独重测的六次首次打开](cold-20270102T060305Z/raw.json)与前两轮逐项目比较，函数及调用图摘要、局部追踪结果均一致。18 次测量覆盖两个公开代码快照，测量次数不能当成独立项目数。所有复测只使用已封存数据和本机代码，没有重新调用模型。
+- 最后一轮使用 `dbf28e3` 便携版，三次打开 FastAPI 用时 2.85、2.87、3.09 秒，SciPy 用时 49.63、57.06、48.12 秒。时间仅计后端分析与概览生成，完整测量范围见[首轮说明](#陌生项目第一次打开能否离线建图)。
+
 ## 原始数据与重算
 
 - [首次已知项目](desktop-20270102T031132Z/manifest.json) · [原始输出](desktop-20270102T031132Z/raw.json) · [留出集](holdout-20270102T032021Z/manifest.json) 共享提交 `8b63555`。先完成四项目，再打开两个留出项目。未重写尝试。
@@ -90,7 +127,10 @@ python -m benchmarks.desktop_run --verify evidence/desktop-20270102T031132Z
 python -m benchmarks.desktop_run --verify evidence/holdout-20270102T032021Z
 python -m benchmarks.desktop_run --verify evidence/desktop-20270102T033831Z
 python -m benchmarks.desktop_run --verify evidence/desktop-20270102T041453Z
+python -m benchmarks.desktop_run --verify evidence/desktop-20270102T043449Z
 python -m benchmarks.cold_open --verify evidence/cold-20270102T040814Z
+python -m benchmarks.cold_open --verify evidence/cold-20270102T043522Z
+python -m benchmarks.cold_open --verify evidence/cold-20270102T060305Z
 python -m unittest discover -v
 ```
 

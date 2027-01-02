@@ -1,0 +1,1 @@
+{"browser":"159.0.4402.78","consultation":"local test doubles only","explicitGrants":2,"simulatedRequests":2,"remoteRequests":0,"scope":true,"revocation":true,"errors":[]}

@@ -1,0 +1,38 @@
+{
+  "fastapi": {
+    "stable": true,
+    "timesMs": [
+      3701.119,
+      3484.428,
+      3657.909
+    ],
+    "functions": 418,
+    "calls": 447,
+    "missing": 1546,
+    "warnings": 0,
+    "entry": "fastapi/routing.py::get_request_handler.<locals>.app",
+    "sites": 53,
+    "digest": "b4348c1575ddee481a3e5654f80adbe22c3db87a0de7dfd20eb85855ad0f29c0",
+    "view": "c0a94a4f91595e736cacd688e53eea0762c2ae22646e76f08d53d2d30cd25162",
+    "python": "3.13.17",
+    "sqlite": "3.50.4"
+  },
+  "scipy": {
+    "stable": true,
+    "timesMs": [
+      2221121.151,
+      88851.535,
+      77010.13
+    ],
+    "functions": 7957,
+    "calls": 8469,
+    "missing": 37736,
+    "warnings": 0,
+    "entry": "scipy/stats/_distribution_infrastructure.py::ContinuousDistribution._iccdf_complement_safe",
+    "sites": 24,
+    "digest": "7a9352d07622aabea67d916e0e84690baa83ddca797dcb77338b2c86f05b839a",
+    "view": "eed0175ed1d0d5a5981354d739c2d52ac42a54e5cfc79b4b384a200d05e524a3",
+    "python": "3.13.17",
+    "sqlite": "3.50.4"
+  }
+}

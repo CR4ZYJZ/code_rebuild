@@ -1,0 +1,29 @@
+{
+  "archive": "dbf28e3c57d39d2a3cd82e2f0b3fbfc4993dc4fb",
+  "rankingRef": "8b635550f648276d2d0b33f6f4c3bb4eaa5b20ed",
+  "browser": "159.0.4402.78",
+  "start": "2027-01-02T04:35:20.682Z",
+  "rows": [
+    {
+      "project": "tickets",
+      "msStart": 1658,
+      "msReady": 3516,
+      "functions": 8,
+      "files": 3,
+      "calls": 8,
+      "model": 5,
+      "snapshot": "40e834080cc5247ebc67b068a548b1e5dbd831f8264d3d010f400e85e62c4baa",
+      "query": "工单审核流程",
+      "selected": "review.py::review_ticket",
+      "line": 6,
+      "firstMatchesReference": true,
+      "nodes": 8,
+      "edges": 8,
+      "verified": 8,
+      "sameAsDevelopment": true,
+      "screenshot": "78fe19f95bcdd8431d8a3d631bcc99fd7ceebdbfc24dfd2d7bdff5bd598b4438",
+      "errors": []
+    }
+  ],
+  "end": "2027-01-02T05:22:37.061Z"
+}

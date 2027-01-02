@@ -30,6 +30,32 @@ flowchart TD
 
 [实测报告](../../evidence/desktop.md)分别记录静态建图的可重复性、入口查找的命中率和特定测试下的行为。图摘要相同不能据此推断所有边都正确。能找到正确名称还应核对是否指向实现，例如 pandas 的 `read_csv` 有四条重载声明。
 
+## 可复核的最小例子
+
+在一个新建的临时目录里保存下列两个文件。示例刻意在模块顶层抛错，以便区分读取文本和导入执行。用私密窗口选择这个目录，或从本仓库运行 `python -m atlas.desktop "临时目录" --private`。不要直接运行示例文件。
+
+**intake.py**
+
+```python
+from storage import persist
+
+def receive(packet, hook):
+    """遥测数据入库"""
+    if packet:
+        persist(packet)
+        hook(packet)
+
+raise RuntimeError("Do not import this sample")
+```
+
+**storage.py**
+
+```python
+def persist(packet): pass
+```
+
+输入“遥测数据入库”。本地文档匹配到 `receive`，图上有一条通向 `storage.py` 中 `persist` 的边，标注第 6 行及条件 `packet`。`hook` 的具体实现由调用者传入，当前结果提示 1 处调用未解析或位于项目外。这个例子在便携包的私密后端跑过。它只验证文档命中、一条明确绑定和一处动态缺口。若源码缺少相应词语，换用标识符 `receive` 也可以查入口。
+
 ## 三种启动选择
 
 | 用途 | Windows 便携包 | 源码启动 | 数据与权限 |
@@ -70,4 +96,4 @@ python -m atlas.rehearsal "副本目录" --image "sha256:完整镜像ID" --wheel
 python -m atlas.rehearsal "副本目录" --image "sha256:完整镜像ID" --wheels "离线依赖目录" --approve "本次approval"
 ```
 
-`same-tests-passed` 只表示两个环境的 Python 版本相同、用例标识摘要相同、运行了至少一个用例且没有失败或跳过。`test-failure` 表示发现失败，`unverified` 包括未发现测试、环境异常、跳过或用例集不同。需要检查基线和候选两份结果。它们不能按业务行为完全等价解读。工具不会把容器的原始输出作为研究数据发布。本次环境缺少运行中的 Docker 引擎，已测试可信夹具的工作进程、离线 wheel、预览与拒绝路径，容器实跑仍待验证。
+`same-tests-passed` 只表示两个环境的 Python 版本相同、用例标识摘要相同（含 `subTest` 的标识和重复次数）、运行了至少一个用例且没有失败或跳过。`test-failure` 表示发现失败，`unverified` 包括未发现测试、环境异常、跳过或用例集不同。需要检查基线和候选两份结果。它们不能按业务行为完全等价解读。工具不会把容器的原始输出作为研究数据发布。本次环境缺少运行中的 Docker 引擎，已测试可信夹具的工作进程、离线 wheel、预览与拒绝路径，容器实跑仍待验证。
