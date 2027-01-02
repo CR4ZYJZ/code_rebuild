@@ -60,6 +60,29 @@ class Rehearsal(Fixture):
         self.assertTrue(i.matches_disk())
         self.assertNotIn("private sample",str(result))
 
+    def test_worker_compares_successful_subtests_with_multiplicity(self):
+        import base64
+        def run(values):
+            source=("import unittest\nclass Suite(unittest.TestCase):\n"
+                    "    def test_parent(self):\n"
+                    f"        for value in {values!r}:\n"
+                    "            with self.subTest(value=value): self.assertTrue(value)\n")
+            data=dict(files={"test_values.py":base64.b64encode(source.encode()).decode()},wheels={})
+            p=subprocess.run([sys.executable,"-I","-B","-X","utf8","-c",rehearsal.WORKER],
+                             input=json.dumps(data).encode(),capture_output=True,cwd=self.base,
+                             env=rehearsal.minimal_env(),timeout=30,check=True)
+            self.assertNotIn(b"private value",p.stdout)
+            return rehearsal.check(p.stdout)
+        before=run(["private value","private value"])
+        after=run(["private value"])
+        self.assertEqual((before["ran"],after["ran"],before["failed"],after["failed"]),(1,1,0,0))
+        _,job=self.job()
+        preview=rehearsal.prepare(job,self.image)
+        with patch.object(rehearsal,"_container",side_effect=[before,after]):
+            self.assertEqual(rehearsal.execute(job,self.image,preview["approval"])["state"],"unverified")
+        self.assertNotEqual(after["cases"],run(["different value"])["cases"])
+        self.assertEqual(run([1,2])["cases"],run([2,1])["cases"])
+
     def test_missing_engine_or_no_tests_never_means_verified(self):
         i,d=self.job()
         plan=rehearsal.prepare(d,self.image)

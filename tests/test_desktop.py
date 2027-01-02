@@ -73,6 +73,26 @@ class Desktop(Fixture):
         self.assertEqual(w.handle(dict(action="workspace")),active)
         self.assertEqual(w.index.root,SAMPLE)
 
+    def test_damaged_recent_database_preserved_and_fallback_can_switch(self):
+        first=self.workspace()
+        project=self.base/"damaged"
+        project.mkdir()
+        (project/"demo.py").write_bytes(b"def sample(): pass")
+        state=first.open(project)
+        first.close()
+        db,=first.cache.glob(state["project"]+"-*.sqlite")
+        original=b"not an sqlite file"*100
+        db.write_bytes(original)
+        second=self.workspace()
+        fallback=second.handle(dict(action="workspace"))
+        self.assertTrue(fallback["sample"])
+        self.assertIn("索引",fallback["notice"])
+        self.assertEqual(db.read_bytes(),original)
+        other=self.base/"working"
+        other.mkdir()
+        self.assertEqual(second.open(other)["name"],"working")
+        self.assertEqual(db.read_bytes(),original)
+
     def test_missing_previous_project_falls_back_instead_of_scanning_elsewhere(self):
         other=self.base/"old"
         other.mkdir()

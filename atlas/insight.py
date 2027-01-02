@@ -116,6 +116,8 @@ def neighborhood(index,key,stamp):
     visible={focus,*peers}
     links={}
     for call in graph.calls:
+        if (call["source"],call["order"]) in graph.inactive:
+            continue
         a,b=(view["owner"][call[k]] for k in ("source","target"))
         if a in visible and b in visible and a!=b:
             links.setdefault((a,b),dict(source=a,target=b,count=view["links"][a,b],sample=call))
@@ -226,7 +228,8 @@ def understand(index,key="",query="",stamp="",group="",pinned=None):
         functions.append(dict(id=k,name=node["name"],title=node["title"],path=node["path"],line=node["line"],
             depth=depth.get(k),writes=node["writes"],raises=contract["raises"],unresolved=node["unresolved"],
             owner=owner["label"],kind=owner["kind"],shared=graph.nodes[node["business"]]["basis"]=="shared",
-            callers=sorted({e["source"] for e in graph.sites[k] if e["target"]==k and e["source"] not in included})))
+            callers=sorted({e["source"] for e in graph.sites[k] if e["target"]==k and e["source"] not in included
+                            and (e["source"],e["order"]) not in graph.inactive})))
     outside=[]
     if selected["kind"]=="manual":
         reachable=index.graph(selected["entry"],"both",3,75)["nodes"]

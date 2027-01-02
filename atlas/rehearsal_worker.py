@@ -17,7 +17,12 @@ class Results(unittest.TestResult):
 
     def startTest(self,test):
         super().startTest(test)
-        self.cases.append(test.id())
+        self.cases.append(("test",test.id()))
+
+    def addSubTest(self,test,subtest,err):
+        # Keep repeated parameter sets. Only their collective digest leaves the worker.
+        self.cases.append(("subtest",test.id(),subtest.id()))
+        super().addSubTest(test,subtest,err)
 
 
 def unpack(directory,contents):

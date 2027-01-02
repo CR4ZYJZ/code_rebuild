@@ -104,28 +104,31 @@ export class Board {
   }
   layout(){
     const r=this.data;
-    const nodes=new Map(r.nodes.map(n=>[n.id,n]));
     const signed=new Map([[r.key,0]]);
-    const children=new Set();
-    const visible=new Set([r.key]);
-    // Use the direction of first discovery. Never hide a second path to a shared node.
-    const queue=[r.key];
-    for(const k of queue){
+    const children=new Set(), visibleSites=new Set();
+    // Folding can make a longer path the shortest remaining route. Follow each
+    // requested direction independently, just like the investigation planner.
+    const sides=r.direction==='both'?['out','in']:[r.direction];
+    const queue=sides.map(side=>[r.key,side,0]);
+    const visited=new Map(sides.map(side=>[side,new Set([r.key])]));
+    for(const [k,side,distance] of queue){
+      const forward=side==='out';
       for(const e of r.edges){
-        const forward=e.source===k;
-        if(!forward && e.target!==k)continue;
+        if((forward?e.source:e.target)!==k)continue;
         const next=forward?e.target:e.source;
-        const a=nodes.get(k), b=nodes.get(next);
-        if(!b || b.level!==a.level+1 || (forward?r.direction==='in':r.direction==='out'))continue;
         children.add(k);
-        if(this.folded.has(k)||visible.has(next))continue;
-        visible.add(next);queue.push(next);
-        signed.set(next,(forward?1:-1)*b.level);
+        if(this.folded.has(k))continue;
+        visibleSites.add(e);
+        const seen=visited.get(side);
+        if(seen.has(next))continue;
+        seen.add(next);
+        queue.push([next,side,distance+1]);
+        if(!signed.has(next))signed.set(next,(forward?1:-1)*(distance+1));
       }
     }
     const columns=new Map();
     for(const n of r.nodes){
-      if(!visible.has(n.id))continue;
+      if(!signed.has(n.id))continue;
       const level=signed.get(n.id);
       if(!columns.has(level))columns.set(level,[]);
       columns.get(level).push(n);
@@ -147,11 +150,7 @@ export class Board {
       });
     }
     this.positions=pos;
-    return r.edges.filter(e=>{
-      if(!visible.has(e.source)||!visible.has(e.target))return false;
-      const a=nodes.get(e.source),b=nodes.get(e.target);
-      return a.level===b.level||!this.folded.has(a.level<b.level?a.id:b.id);
-    });
+    return r.edges.filter(e=>visibleSites.has(e));
   }
   edge(canvas,e,route,index,count){
     const a=this.positions.get(e.source), b=this.positions.get(e.target);

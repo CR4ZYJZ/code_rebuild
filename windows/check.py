@@ -90,13 +90,14 @@ def run(archive):
     launch(smoke,"","--private")
     private=json.loads((folder/"private.json").read_text(encoding="utf-8-sig"))
     if (not before or before!=build.inventory(workspace) or private["error"] or not private["childExited"]
-            or private["childExitCode"] or private["passed"][-1]!="no-history"):
-        raise ValueError("Private session failed")
+            or private["childExitCode"] or private["passed"][-1]!="no-history"
+            or "picker-storage" not in private["passed"]):
+        raise ValueError("Private session failed: "+private["error"])
     smoke.unlink()
     native=json.loads((folder/"smoke.json").read_text(encoding="utf-8-sig"))
     print(json.dumps(native,ensure_ascii=False),flush=True)
     if (native["error"] or not native["childExited"] or native["childExitCode"]
-            or native["passed"][-1]!="recent"):
+            or native["passed"][-1]!="recent" or "picker-storage" not in native["passed"]):
         raise ValueError("Native smoke failed")
     launch(app/"CodeAtlas.exe","第二个 项目 · Code Atlas")
     build.verify(app)

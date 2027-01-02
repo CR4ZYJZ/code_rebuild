@@ -161,8 +161,43 @@ async function run() {
     await $('#project').filter({hasText:'tickets'}).waitFor();
     await $('#backDesk').click();
     await $('#sourceName').filter({hasText:'review_ticket'}).waitFor();
+    // Exercise the real board with a short route, a longer join, and a cycle.
+    const joins=await page.evaluate(async()=>{
+      const {Board}=await import('/board.js');
+      const board=new Board(()=>{});
+      return ['out','in','both'].map(direction=>{
+        const nodes=['root','A','B','C','X','Y'].map((id,i)=>({
+          id,level:[0,1,1,2,2,3][i],line:i+1,path:'fixture.py',title:id,name:id
+        }));
+        const edges=[['root','A'],['root','B'],['A','X'],['B','C'],['C','X'],['X','Y'],['Y','X']]
+          .map(([a,b],order)=>{
+            const reverse=direction==='in'||(direction==='both'&&[1,3,4].includes(order));
+            return {order,source:reverse?b:a,target:reverse?a:b,line:order+10,condition:order===4?'flag':''};
+          });
+        if(direction==='both')edges.pop(); // Y requires a direction change after folding A.
+        board.show({key:'root',direction,nodes,edges,path:[]});
+        const fold=id=>document.querySelector('.fn[data-key="'+id+'"] .fold').click();
+        fold('A');
+        const visible=Array.from(document.querySelectorAll('.fn'),n=>n.dataset.key).sort();
+        const lines=Array.from(document.querySelectorAll('.site'),n=>Number(n.dataset.line)).sort();
+        const x=id=>board.positions.get(id)?.x;
+        const moved=direction==='out'?x('X')>x('C'):x('X')<x('C');
+        const branches=document.querySelectorAll('#branches button').length;
+        fold('B');
+        const hidden=!board.positions.has('X');
+        document.getElementById('expandAll').click();
+        return {visible,lines,moved,branches,hidden,restored:board.positions.size};
+      });
+    });
+    for(const [index,join] of joins.entries()){
+      assert.deepEqual(join.visible,index===2?['A','B','C','X','root']:['A','B','C','X','Y','root']);
+      // In "both", A→X still appears on the upstream path root←B←C←X←A.
+      // Y remains hidden because reaching it here would switch direction at X.
+      assert.deepEqual(join.lines,index===2?[10,11,12,13,14]:[10,11,13,14,15,16]);
+      assert(join.moved && join.hidden && join.branches===1 && join.restored===6);
+    }
     assert.deepEqual(errors,[]);
-    console.log(JSON.stringify({browser:browser.version(),functions:8,edges:8,windows:4,
+    console.log(JSON.stringify({browser:browser.version(),functions:8,edges:8,windows:4,unequalJoins:joins.length,
       selection:true,fold:true,history:true,route:true,scope:true,isolated:1,sourceUnchanged:true,errors}));
   } catch (e) {
     if (page) {

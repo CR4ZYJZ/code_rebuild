@@ -71,9 +71,7 @@ class Index:
         if private:
             self.cache=None
             self.db=sqlite3.connect(":memory:")
-            self.db.execute("PRAGMA temp_store=MEMORY")
-            self.db.execute("ATTACH DATABASE ':memory:' AS engineering")
-            self.db.execute("ATTACH DATABASE ':memory:' AS exchange")
+            records=None
         else:
             cache = Path(cache).resolve()
             if cache.is_relative_to(self.root):
@@ -85,7 +83,21 @@ class Index:
                 raise ValueError("Memory must be outside the source directory")
             records.mkdir(exist_ok=True,parents=True)
             self.db = sqlite3.connect(cache / f"{token}-{SCHEMA}.sqlite")
-            self.db.execute("ATTACH DATABASE ? AS engineering",(str(records/f"{token}.sqlite"),))
+        try:
+            self._configure(records)
+        except BaseException:
+            # A damaged cache can fail during ATTACH. Release all file handles
+            # before a different workspace is opened, even on Windows.
+            self.db.close()
+            raise
+
+    def _configure(self, records):
+        if self.private:
+            self.db.execute("PRAGMA temp_store=MEMORY")
+            self.db.execute("ATTACH DATABASE ':memory:' AS engineering")
+            self.db.execute("ATTACH DATABASE ':memory:' AS exchange")
+        else:
+            self.db.execute("ATTACH DATABASE ? AS engineering",(str(records/f"{self.project_token}.sqlite"),))
             self.db.execute("ATTACH DATABASE ? AS exchange",(str(records/"exchange.sqlite"),))
         self.db.row_factory = sqlite3.Row
         self.db.executescript(exchange.TABLES)

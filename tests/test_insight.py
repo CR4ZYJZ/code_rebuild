@@ -42,6 +42,33 @@ class Insight(Fixture):
         self.assertEqual(idx.stats["edges"],0)
         self.assertIsNone(api(idx,"understand",query="火山在哪里")["key"])
 
+    def test_inactive_sites_cannot_supply_neighbors_or_callers(self):
+        idx=self.index("""def run():
+    if False:
+        save()
+    save()
+
+def save():
+    if False:
+        run()
+""")
+        book=api(idx,"business_catalog")
+        args=dict(action="assign",label="保存",entry="a.py::save",keys=["a.py::save"],
+                  reason="检查保存动作",stamp=book["stamp"])
+        preview=api(idx,"curation_preview",**args)
+        api(idx,"curation_apply",**args,preview=preview["preview"])
+        stamp=api(idx,"business_catalog")["stamp"]
+        focus=api(idx,"business_neighborhood",key="a.py::run",stamp=stamp)
+        self.assertEqual([(e["count"],e["sample"]["line"],e["cycle"]) for e in focus["edges"]],[(1,4,False)])
+        # A caller seen only in a literal dead branch must not imply an inbound dependency.
+        save=api(idx,"understand",key="a.py::save",stamp=stamp)
+        self.assertEqual(save["functions"][0]["callers"],["a.py::run"])
+        extra=self.base/"project"/"unused.py"
+        extra.write_bytes(b"from a import save\ndef ignore():\n    if False: save()\n")
+        idx.refresh()
+        save=api(idx,"understand",key="a.py::save")
+        self.assertEqual(save["functions"][0]["callers"],["a.py::run"])
+
     def test_overlay_preserves_original_and_edge_counts(self):
         idx=self.index()
         book=api(idx,"business_catalog")

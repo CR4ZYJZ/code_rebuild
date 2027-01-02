@@ -41,6 +41,15 @@ namespace AtlasDesktop
             await view.CoreWebView2.ExecuteScriptAsync("document.querySelector('" + selector + "').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))");
         }
 
+        void CheckPicker(FolderBrowserDialog dialog)
+        {
+            bool valid = memoryOnly
+                ? dialog.Description.Contains("内存") && !dialog.Description.Contains("用户目录")
+                : dialog.Description.Contains("用户目录");
+            if (!valid) error = "Picker storage notice disagrees with active session";
+            else checks.Add("picker-storage");
+        }
+
         async partial void Smoke()
         {
             try

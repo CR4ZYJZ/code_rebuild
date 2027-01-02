@@ -7,6 +7,7 @@ from pathlib import Path
 import queue
 import re
 import secrets
+import sqlite3
 import sys
 import tempfile
 import threading
@@ -113,6 +114,8 @@ class Workspace:
                     return self._recent(self.last)
                 except Cancelled:
                     self.notice="已取消恢复上次项目，当前显示工单样例。"
+                except sqlite3.Error:
+                    self.notice="上次项目索引无法打开，已保留原缓存并回到工单样例。"
                 except (ValueError,OSError):
                     self.notice="上次项目不可用，已回到工单样例。"
             return self.open(SAMPLE)

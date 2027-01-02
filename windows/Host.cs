@@ -193,13 +193,22 @@ namespace AtlasDesktop
 
         string PickFolder()
         {
-#if SMOKE
-            if (testFolder != null) return testFolder;
-#endif
             using (var dialog = new FolderBrowserDialog {
-                Description = "选择本地 Python 项目。目录只读，索引保存在用户目录。",
+                Description = memoryOnly
+                    ? "选择本地 Python 项目。私密只读，项目索引仅保存在内存中。"
+                    : "选择本地 Python 项目。目录只读，索引保存在用户目录。",
                 ShowNewFolderButton = false, RootFolder = Environment.SpecialFolder.Desktop
-            }) return dialog.ShowDialog(this) == DialogResult.OK ? dialog.SelectedPath : null;
+            })
+            {
+#if SMOKE
+                if (testFolder != null)
+                {
+                    CheckPicker(dialog);
+                    return testFolder;
+                }
+#endif
+                return dialog.ShowDialog(this) == DialogResult.OK ? dialog.SelectedPath : null;
+            }
         }
 
         async void Receive(object sender, CoreWebView2WebMessageReceivedEventArgs e)
