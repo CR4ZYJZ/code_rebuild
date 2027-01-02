@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .search import search
 from . import panorama, knowledge, focus, branches, sheets, observations
+from . import strata, investigation, relocate
 from .flow import diagram
 from .regions import inspect_flow
 from .equivalence import evaluate
@@ -19,6 +20,9 @@ from . import operations, registry, versions, units, context
 
 WEB = Path(__file__).with_name("web")
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+          "/index.html": ("index.html","text/html"), "/desktop.html": ("desktop.html","text/html"),
+          "/desktop.css": ("desktop.css","text/css"), "/desktop.js": ("desktop.js","text/javascript"),
+          "/transport.js": ("transport.js","text/javascript"), "/board.js": ("board.js","text/javascript"),
           "/map.js": ("map.js", "text/javascript"), "/map.css": ("map.css", "text/css"),
           "/mind.js": ("mind.js", "text/javascript"), "/mind.css": ("mind.css", "text/css"),
           "/explorer.js": ("explorer.js", "text/javascript"), "/explorer.css": ("explorer.css", "text/css"),
@@ -44,6 +48,22 @@ def graph_evidence(index, **params):
                     omitted=len(pending[30:]))
     graph.update(epoch=index.stats["epoch"], templates=operations.templates(index))
     return graph
+
+
+def desk(index,replay=False):
+    from .snapshot import consistent
+    @consistent
+    def overview(index):
+        report,graph,view,_=strata.context(index,replay)
+        entries=graph.entries[:6]
+        if not entries and graph.adj:
+            entries=[dict(id=k,title=graph.nodes[k]["title"],size=1)
+                     for k in sorted(graph.adj,key=graph.priority)[:6]]
+        return dict(layers=report,entries=entries,project=index.stats["project"],
+                    stats=dict(index.stats,warnings=index.stats["warnings"][:50]),
+                    sample=graph.snapshot==TICKETS["snapshot"],active=sum(
+                        g["kind"]=="manual" for g in view["groups"].values()))
+    return overview(index)
 
 
 def dispatch(index, path, args):
@@ -79,6 +99,15 @@ def dispatch(index, path, args):
         return status()
 
     routes = {
+        "/api/desk": lambda replay=False: desk(index,replay),
+        "/api/layers": lambda **kw: strata.browse(index,**kw),
+        "/api/investigate": lambda **kw: investigation.ask(index,**kw),
+        "/api/citation": lambda **kw: investigation.source(index,**kw),
+        "/api/questions": lambda replay=False: investigation.history(index,replay),
+        "/api/clear_questions": lambda: investigation.clear(index),
+        "/api/relocate_plan": lambda group,stamp,module,parts: relocate.package(index,group,stamp,module,parts),
+        "/api/relocate_create": lambda group,stamp,module,parts,preview:
+            relocate.package(index,group,stamp,module,parts,preview),
         "/api/knowledge": lambda **kw: knowledge.search(index,**kw),
         "/api/knowledge_card": lambda **kw: knowledge.detail(index,**kw),
         "/api/knowledge_enrich": lambda stamp: knowledge.enrich(index,stamp),
@@ -168,6 +197,13 @@ def dispatch(index, path, args):
     if not isinstance(args, dict):
         raise ValueError
     structures = {"/api/registry": {"offset":int},
+                  "/api/desk": {"replay":bool},
+                  "/api/layers": {"offset":int,"replay":bool},
+                  "/api/investigate": {"budget":int,"replay":bool},
+                  "/api/citation": {"line":int,"replay":bool},
+                  "/api/questions": {"replay":bool},
+                  "/api/relocate_plan": {"parts":dict,"group":int},
+                  "/api/relocate_create": {"parts":dict,"group":int},
                   "/api/panorama": {"expanded":dict,"offset":int},
                   "/api/focus": {"only":bool},
                   "/api/sheet": {"keys":list},
@@ -223,6 +259,16 @@ def dispatch(index, path, args):
     return routes[path](**args)
 
 
+def maximum_body(path):
+    if path in ("/api/impact","/api/replay","/api/save"):
+        return 262144
+    if path=="/api/knowledge":
+        return 131072
+    if path in ("/api/compare_observations","/api/correlate"):
+        return 8388608
+    return 32768
+
+
 class Handler(BaseHTTPRequestHandler):
     timeout = 3
 
@@ -261,12 +307,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {"error": "仅允许本机工作台访问"})
         try:
             length = int(self.headers.get("Content-Length", 0))
-            maximum = 262144 if self.path in ("/api/impact","/api/replay","/api/save") else 32768
-            if self.path=="/api/knowledge":
-                maximum=131072
-            if self.path in ("/api/compare_observations","/api/correlate"):
-                maximum = 8388608
-            if not 0 < length <= maximum:
+            if not 0 < length <= maximum_body(self.path):
                 raise ValueError
             data = dispatch(self.server.index, self.path, json.loads(self.rfile.read(length)))
         except KeyError:

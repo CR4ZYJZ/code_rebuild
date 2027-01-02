@@ -1,0 +1,123 @@
+import io
+import json
+from unittest.mock import patch
+
+from atlas import desktop
+from atlas.workbench import dispatch
+from .test_flow import Fixture,ROOT,SAMPLE
+
+
+class Desktop(Fixture):
+    def workspace(self,progress=None):
+        w=desktop.Workspace(self.base/"personal cache",progress=progress)
+        self.addCleanup(w.close)
+        return w
+
+    def test_switch_guard_persistence_no_api_for_paths(self):
+        events=[]
+        w=self.workspace(lambda phase,n: events.append((phase,n)))
+        first=w.handle(dict(action="workspace"))
+        self.assertTrue(first["sample"])
+        self.assertFalse(first["recent"])
+        self.assertFalse(w.index.online)
+        a=self.base/"甲 项目"
+        a.mkdir()
+        (a/"start.py").write_text("def start(): pass",encoding="utf8")
+        second=w.open(a)
+        self.assertNotEqual(first["session"],second["session"])
+        self.assertEqual(second["recent"][0]["name"],"甲 项目")
+        self.assertNotIn(str(a.parent),str(second))
+        self.assertIn(("parse",1),events)
+        old=dict(action="api",session=first["session"],route="refresh",args={})
+        with self.assertRaises(ValueError):
+            w.handle(old)
+        live=dict(old,session=second["session"])
+        for request in [dict(live,action="select",path=str(SAMPLE)),
+                        dict(live,action="recent",project=str(SAMPLE)),
+                        dict(live,action="open"),dict(live,route="refresh",args=dict(path="..")),
+                        dict(live,route="desktop/open")]:
+            with self.assertRaises((ValueError,KeyError,TypeError)):
+                w.handle(request)
+        self.assertEqual(w.handle(dict(live,route="status"))["nodes"],1)
+        with self.assertRaises((OSError,ValueError)):
+            w.open(a/"gone")
+        self.assertEqual(w.index.root,a)
+        w.close()
+        x=self.workspace()
+        third=x.handle(dict(action="workspace"))
+        self.assertFalse(third["sample"])
+        self.assertEqual(third["name"],"甲 项目")
+        project=third["recent"][0]["id"]
+        active=x.handle(dict(action="sample",session=third["session"]))
+        self.assertTrue(active["sample"])
+        again=x.handle(dict(action="recent",session=active["session"],project=project))
+        self.assertEqual(again["name"],"甲 项目")
+        forgotten=x.handle(dict(action="forget",session=again["session"],project=project))
+        self.assertEqual(forgotten["recent"],[])
+        self.assertTrue(a.is_dir())
+        with self.assertRaises(ValueError):
+            x.handle(dict(action="recent",session=again["session"],project=project))
+
+    def test_cancel_during_index_keeps_current_session(self):
+        w=self.workspace()
+        active=w.handle(dict(action="workspace"))
+        path=self.base/"other"
+        path.mkdir()
+        (path/"module.py").write_text("def tick(): pass")
+        def stop(phase,n):
+            if phase=="parse":
+                raise desktop.Cancelled()
+        w.progress=stop
+        with self.assertRaises(desktop.Cancelled):
+            w.open(path)
+        self.assertEqual(w.handle(dict(action="workspace")),active)
+        self.assertEqual(w.index.root,SAMPLE)
+
+    def test_missing_previous_project_falls_back_instead_of_scanning_elsewhere(self):
+        other=self.base/"old"
+        other.mkdir()
+        w=self.workspace()
+        w.open(other)
+        w.close()
+        other.rename(self.base/"renamed")
+        state=self.workspace().handle(dict(action="workspace"))
+        self.assertTrue(state["sample"])
+        self.assertTrue(state["notice"])
+
+    def test_stdio_frames_no_private_paths_or_provider_calls(self):
+        raw=io.StringIO('not json\n{}\n{"action":"workspace","id":"q1"}\n'
+                        '{"action":"api","session":"stale","route":"refresh","id":"q2","args":{}}\n')
+        out=io.StringIO()
+        with patch("atlas.providers.Session",side_effect=AssertionError):
+            desktop.serve_pipe(self.base/"personal",raw,out)
+        rows=[json.loads(line) for line in out.getvalue().splitlines()]
+        self.assertTrue(any(r.get("phase") for r in rows if r.get("id")=="q1"))
+        self.assertTrue(next(r for r in rows if r.get("id")=="q1" and "ok" in r)["ok"])
+        self.assertFalse(rows[-1]["ok"])
+        self.assertNotIn(str(self.base),out.getvalue())
+
+    def test_shared_dispatch_strict_and_searchable(self):
+        i=self.index()
+        def api(route,**args):
+            return dispatch(i,"/api/"+route,args)
+        overview=api("desk",replay=True)
+        args=dict(replay=True,stamp=overview["layers"]["stamp"])
+        self.assertEqual(overview["entries"][0]["id"],ROOT)
+        self.assertTrue(overview["sample"])
+        self.assertEqual(api("layers",**args)["total"],3)
+        self.assertEqual(api("investigate",**args,query="工单审核流程")["key"],ROOT)
+        self.assertEqual(api("citation",**args,key=ROOT)["start"],6)
+        self.assertEqual(len(api("questions",replay=True)),1)
+        self.assertTrue(api("clear_questions")["cleared"])
+        self.assertEqual(api("questions",replay=True),[])
+        for route,params in [("desk",dict(path="..")),("layers",dict(offset=True)),
+                ("investigate",dict(query="q",budget="12")),("citation",dict(key=ROOT,line=True)),
+                ("relocate_plan",dict(group=1,stamp="",module="core",parts={},preview="bad"))]:
+            with self.assertRaises((TypeError,ValueError)):
+                api(route,**params)
+
+    def test_native_and_web_limits_are_the_same(self):
+        w=self.workspace()
+        session=w.handle(dict(action="workspace"))["session"]
+        with self.assertRaises(ValueError):
+            w.handle(dict(action="api",session=session,route="status",args=dict(test="x"*33000)))

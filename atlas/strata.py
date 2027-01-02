@@ -109,7 +109,9 @@ def _build(index,graph,view,summaries):
                         data["label"],digest,json.dumps(data,ensure_ascii=False)))
         words.extend((w,key,n) for w,n in terms.items() if len(w)<=80)
 
-    for key in graph.adj:
+    for pos,key in enumerate(graph.adj):
+        if pos%500==0:
+            index.progress("layers",pos)
         n=graph.nodes[key]
         gid=view["owner"][key]
         business=view["groups"][gid]
@@ -174,6 +176,8 @@ def _build(index,graph,view,summaries):
 
 
 def context(index,replay=False,stamp=""):
+    if getattr(index,"_architecture",None) is None:
+        index.progress("graph",index.stats["nodes"])
     graph,view=insight.partition(index)
     evidence,signature=packet(index,replay)
     key=fingerprint([VERSION,graph.stamp,view["stamp"],index.stats["project"],signature])

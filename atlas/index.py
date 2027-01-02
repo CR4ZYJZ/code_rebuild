@@ -114,6 +114,7 @@ class Index:
         self.db.executescript(knowledge.TABLES)
         self.db.executescript(panorama.TABLES)
         self.stats = {}
+        self.progress = lambda phase,count: None
 
     def close(self):
         self.db.close()
@@ -133,6 +134,7 @@ class Index:
             return self._refresh()
 
     def _refresh(self):
+        self.progress("scan",0)
         full = units.begin(self.db)
         prev = dict(self.db.execute("SELECT path,hash FROM files"))
         fingerprint = self.db.execute("SELECT value FROM metadata WHERE key='parser'").fetchone()
@@ -148,6 +150,8 @@ class Index:
                 except OSError as exc:
                     warnings.append(dict(path=path, message=type(exc).__name__))
                     continue
+                if len(hashes)==1 or len(hashes)%40==0:
+                    self.progress("parse",len(hashes))
                 if reusable and hashes[path] == prev.get(path):
                     continue
                 parsed += 1
@@ -175,6 +179,7 @@ class Index:
                 self.db.execute("DELETE FROM module_values WHERE path=?", (key,))
                 self.db.execute("DELETE FROM files WHERE path=?", (key,))
                 self.db.execute("DELETE FROM nodes WHERE path=?", (key,))
+            self.progress("link",len(hashes))
             linked = 0
             if parsed or removed or full:
                 linked = units.relink(self.db,full)
@@ -186,9 +191,11 @@ class Index:
             previous = digest(json.dumps(prev, sort_keys=True).encode())
             if (previous == TICKETS["snapshot"]) != (snapshot == TICKETS["snapshot"]):
                 self.db.execute("INSERT OR IGNORE INTO touched SELECT id FROM nodes")
+            self.progress("contracts",len(hashes))
             epoch = registry.sync(self.db, snapshot, parsed or removed, previous)
             exchange.invalidate(self,snapshot,epoch)
             semantic = units.sync(self.db,full,linked)
+            self.progress("units",semantic["built"])
         warnings.extend(dict(path=r[0], message=r[1]) for r in
                         self.db.execute("SELECT path,error FROM files WHERE error<>'' ORDER BY path"))
         self.stats = dict(project=self.root.name, files=len(hashes), parsed=parsed,

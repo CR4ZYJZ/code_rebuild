@@ -90,7 +90,9 @@ def build(index,stamp):
     db.execute("DELETE FROM descriptions WHERE id NOT IN (SELECT id FROM units)")
     pending=db.execute("""SELECT u.id,u.stamp FROM units u LEFT JOIN descriptions d ON d.id=u.id
                           WHERE d.id IS NULL OR d.stamp!=u.stamp ORDER BY u.id""").fetchall()
-    for key,digest in pending:
+    for pos,(key,digest) in enumerate(pending):
+        if pos%250==0:
+            index.progress("describe",pos)
         node=index.node(key)
         row,fields=document(node,node["contract"])
         db.execute("INSERT OR REPLACE INTO descriptions VALUES(?,?,?)",(key,digest,json.dumps(row,ensure_ascii=False)))

@@ -1,3 +1,4 @@
+import { api, native } from './transport.js';
 import { Draft, mermaid } from './draft.js';
 import { contractView, editor, renderImpact, bindingLines } from './checks.js';
 import { installLibrary, operation } from './library.js';
@@ -36,13 +37,8 @@ function toast(message) {
   $('toast').hidden = false;
   timer = setTimeout(() => $('toast').hidden = true, 3800);
 }
-async function api(route, args={}) {
-  const response = await fetch('/api/'+route, {method:'POST', headers:{'Content-Type':'application/json'},
-    body:JSON.stringify(args)});
-  const data = await response.json();
-  if (!response.ok) throw Error(data.error);
-  return data;
-}
+$('backDesk').onclick=e=>{if(!discard())e.preventDefault();};
+if(native)document.querySelector('#tools a[target]').hidden=true;
 window.addEventListener('unhandledrejection', event => toast(event.reason.message));
 
 function download(file, data) {
@@ -451,7 +447,9 @@ async function load(refresh=false) {
   $('warnings').hidden = !stats.warnings.length;
   $('warnings').lastElementChild.textContent = stats.warnings.map(w=>w.path+' · '+w.message).join('\n');
   if (refresh) toast('重解析 '+stats.parsed+' 个文件，复用 '+stats.reused+' 个');
-  if (!refresh && stats.project === 'tickets' && !$('query').value) {
+  if (!refresh && location.hash.startsWith('#focus=')) {
+    await navigate(decodeURIComponent(location.hash.slice(7)),true);
+  } else if (!refresh && stats.project === 'tickets' && !$('query').value) {
     $('query').value = '工单审核流程';
     await search(true);
   }
